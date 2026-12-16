@@ -1,7 +1,10 @@
 # Validation plan: R1–R2 for a dossier/outcome alert product
 
-Status: plan only. No interviews or tests have been run. This is a desk-based
-plan for one narrow wedge; it is not market validation.
+Status: plan only. No interviews or tests have been run. Real interviews are
+deferred to a later phase; in this phase this plan is not executed. Until then
+use desk-only research and the visual prototype, and do not treat either as
+market validation. When interviews start, this document describes how to run
+R1–R2.
 
 ## 1. Proposed wedge and hypothesis
 

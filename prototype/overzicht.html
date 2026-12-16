@@ -1,0 +1,720 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Duiding — politiek prototype</title>
+  <style>
+    :root {
+      --paper: #f4f1ea;
+      --paper-2: #ebe6db;
+      --ink: #171512;
+      --muted: #5f594f;
+      --line: #d2c9ba;
+      --accent: #b33a2b;
+      --accent-soft: #e8d7d1;
+      --ok: #2f5d46;
+      --warn: #8a5a1f;
+      --bad: #8f2f2f;
+      --shadow: 0 18px 50px rgba(23, 21, 18, 0.12);
+      --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+      --sans: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { color-scheme: light; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.45;
+    }
+    a { color: inherit; }
+    button, input { font: inherit; }
+
+    .wrap {
+      width: min(1180px, calc(100% - 32px));
+      margin-inline: auto;
+    }
+
+    .topbar {
+      border-bottom: 1px solid var(--line);
+      background: rgba(244, 241, 234, 0.94);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(8px);
+    }
+    .topbar-inner {
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-block: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand strong {
+      font-family: var(--serif);
+      font-size: 1.25rem;
+      letter-spacing: 0.02em;
+    }
+    .brand span {
+      color: var(--muted);
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 0.76rem;
+      font-weight: 650;
+      letter-spacing: 0.02em;
+    }
+    .badge::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .hero {
+      padding-block: 44px 28px;
+    }
+    .eyebrow {
+      margin: 0 0 10px;
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 0;
+      max-width: 900px;
+      font-family: var(--serif);
+      font-size: clamp(2.4rem, 6vw, 4.8rem);
+      line-height: 0.98;
+      letter-spacing: -0.035em;
+      font-weight: 500;
+    }
+    .dek {
+      margin: 18px 0 0;
+      max-width: 760px;
+      color: var(--muted);
+      font-size: clamp(1rem, 1.6vw, 1.18rem);
+    }
+    .prototype-note {
+      margin: 22px 0 0;
+      padding: 12px 14px;
+      border-left: 4px solid var(--accent);
+      background: var(--paper-2);
+      color: var(--ink);
+      max-width: 900px;
+      font-size: 0.94rem;
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 14px;
+      align-items: end;
+      margin-block: 28px 18px;
+    }
+    .search {
+      position: relative;
+    }
+    .search input {
+      width: 100%;
+      min-height: 48px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fffdf8;
+      padding: 12px 14px 12px 40px;
+      color: var(--ink);
+      outline-offset: 3px;
+    }
+    .search input:focus-visible {
+      border-color: var(--ink);
+      outline: 2px solid var(--ink);
+    }
+    .search::before {
+      content: "Zoeken";
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 0.88rem;
+      pointer-events: none;
+    }
+    .search input::placeholder { color: transparent; }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: end;
+    }
+    .filter {
+      border: 1px solid var(--line);
+      background: transparent;
+      border-radius: 999px;
+      padding: 9px 12px;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.86rem;
+      white-space: nowrap;
+    }
+    .filter:hover { border-color: var(--ink); color: var(--ink); }
+    .filter[aria-pressed="true"] {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--paper);
+    }
+    .filter:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 0.86rem;
+      padding-block: 8px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .list {
+      display: grid;
+      gap: 0;
+    }
+    .item {
+      display: grid;
+      grid-template-columns: 104px minmax(0, 1fr) 220px;
+      gap: 18px;
+      padding-block: 22px;
+      border-bottom: 1px solid var(--line);
+      align-items: start;
+    }
+    .item-type {
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding-top: 4px;
+    }
+    .item-body h2 {
+      margin: 0 0 6px;
+      font-family: var(--serif);
+      font-size: clamp(1.18rem, 2.1vw, 1.55rem);
+      line-height: 1.12;
+      letter-spacing: -0.015em;
+      font-weight: 500;
+    }
+    .item-meta {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .item-summary {
+      margin: 10px 0 0;
+      max-width: 720px;
+      color: var(--ink);
+    }
+    .item-side {
+      display: grid;
+      gap: 8px;
+      justify-items: start;
+      font-size: 0.88rem;
+    }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 5px 9px;
+      font-size: 0.78rem;
+      font-weight: 650;
+    }
+    .status::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+    .status.adopted { color: var(--ok); border-color: #b9c9bd; background: #eef3ee; }
+    .status.adopted::before { background: var(--ok); }
+    .status.rejected { color: var(--bad); border-color: #d8b8b2; background: #f7edeb; }
+    .status.rejected::before { background: var(--bad); }
+    .status.open { color: var(--warn); border-color: #d9c6a6; background: #f8f0e3; }
+    .status.open::before { background: var(--warn); }
+
+    .open-btn {
+      border: 0;
+      border-bottom: 1px solid var(--ink);
+      background: transparent;
+      padding: 0 0 2px;
+      color: var(--ink);
+      cursor: pointer;
+      font-size: 0.88rem;
+      text-align: left;
+    }
+    .open-btn:hover { color: var(--accent); border-color: var(--accent); }
+    .open-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+    .empty {
+      padding: 40px 0;
+      color: var(--muted);
+    }
+
+    dialog {
+      width: min(720px, calc(100% - 32px));
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 0;
+      color: var(--ink);
+      background: #fffdf8;
+      box-shadow: var(--shadow);
+    }
+    dialog::backdrop {
+      background: rgba(23, 21, 18, 0.42);
+    }
+    .dialog-inner {
+      padding: 26px;
+    }
+    .dialog-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: start;
+      margin-bottom: 16px;
+    }
+    .dialog-head h2 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      line-height: 1.08;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+    }
+    .close-btn {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: transparent;
+      width: 38px;
+      height: 38px;
+      font-size: 1.2rem;
+      line-height: 1;
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
+    .close-btn:hover { border-color: var(--ink); }
+    .close-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+    .dl-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px 22px;
+      margin-block: 18px 22px;
+    }
+    .dl-item dt {
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .dl-item dd {
+      margin: 4px 0 0;
+      font-size: 0.96rem;
+    }
+    .dialog-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: var(--paper);
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 650;
+    }
+    .button.secondary {
+      background: transparent;
+      color: var(--ink);
+    }
+    .button:hover { opacity: 0.92; }
+    .button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    footer {
+      margin-top: 40px;
+      padding-block: 24px 40px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    @media (max-width: 860px) {
+      .item {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .item-side {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        justify-items: stretch;
+      }
+      .toolbar {
+        grid-template-columns: 1fr;
+      }
+      .filters {
+        justify-content: flex-start;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .hero { padding-block: 30px 20px; }
+      .item-side { grid-template-columns: 1fr; }
+      .dl-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div class="brand">
+        <strong>Duiding</strong>
+        <span>politiek / prototype</span>
+      </div>
+      <div class="badge">Prototype · fictieve voorbeelden</div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow">Overzicht / uitgelicht</p>
+      <h1>Wat speelt er nu in het parlement?</h1>
+      <p class="dek">
+        Een voorbeeldoverzicht van moties, amendementen en toezeggingen met status,
+        stemming en volgende stap. Dit is een ontwerpprototype: alle items zijn fictief.
+      </p>
+      <p class="prototype-note">
+        Dit is geen officieel parlementair registratiesysteem. De gegevens zijn
+        bedoeld om de vorm te testen; echte bronnen en versies moet je altijd
+        controleren. Volgende reale stap: koppelen aan open data en versiebeheer.
+      </p>
+    </section>
+
+    <section class="toolbar" aria-label="Zoeken en filteren">
+      <label class="search">
+        <input id="search" type="search" placeholder="Zoek op titel, onderwerp of status" aria-label="Zoeken">
+      </label>
+      <div class="filters" id="filters" role="group" aria-label="Filters">
+        <button class="filter" type="button" data-filter="all" aria-pressed="true">Alle</button>
+        <button class="filter" type="button" data-filter="motie" aria-pressed="false">Moties</button>
+        <button class="filter" type="button" data-filter="amendement" aria-pressed="false">Amendementen</button>
+        <button class="filter" type="button" data-filter="toezegging" aria-pressed="false">Toezeggingen</button>
+        <button class="filter" type="button" data-filter="open" aria-pressed="false">Open</button>
+      </div>
+    </section>
+
+    <div class="meta-row">
+      <span id="count" aria-live="polite">10 voorbeelden</span>
+      <span>Laatste check: fictief</span>
+    </div>
+
+    <main class="list" id="list" aria-label="Voorbeelddenken"></main>
+    <p class="empty" id="empty" hidden>Geen voorbeelden die aan je zoekopdracht voldoen.</p>
+  </main>
+
+  <dialog id="detail" aria-labelledby="detail-title">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow" id="detail-type">Motie</p>
+          <h2 id="detail-title">Voorbeeld</h2>
+        </div>
+        <button class="close-btn" id="close-detail" type="button" aria-label="Sluiten">×</button>
+      </div>
+      <dl class="dl-grid" id="detail-meta"></dl>
+      <p id="detail-summary"></p>
+      <div class="dialog-actions">
+        <a class="button" id="detail-source" href="https://www.tweedekamer.nl/kamerstukken/moties" target="_blank" rel="noopener">Bekijk de officiële pagina</a>
+        <button class="button secondary" id="detail-close2" type="button">Sluiten</button>
+      </div>
+    </div>
+  </dialog>
+
+  <footer class="wrap">
+    <p>
+      Prototype gemaakt om de indeling en interactie te testen. Geen echte moties,
+      stemmingen of toezeggingen. Bron: Tweede Kamer open data en parlementaire
+      documentatie; alle voorbeelden zijn fictief.
+    </p>
+  </footer>
+
+  <script>
+    const items = [
+      {
+        id: "V-001",
+        type: "Motie",
+        title: "Motie over het versnellen van de vergunningprocedure voor zonneparken",
+        date: "2026-11-12",
+        submitter: "Voorbeeldgebruiker A",
+        party: "Partij A",
+        status: "Aangenomen",
+        vote: "98–2",
+        next: "Toezegging: uitvoering in 2027",
+        summary: "De motie vraagt om een kortere procedure en vaste doorlooptijden voor zonneparken. In het voorbeeld is de motie aangenomen; de uitvoering ligt bij de uitvoeringsorganisatie.",
+        source: "https://www.tweedekamer.nl/kamerstukken/moties"
+      },
+      {
+        id: "V-002",
+        type: "Amendement",
+        title: "Amendement bij de motie over openbare verklaringen",
+        date: "2026-11-18",
+        submitter: "Voorbeeldgebruiker B",
+        party: "Partij B",
+        status: "Verworpen",
+        vote: "41–55",
+        next: "Geen uitvoering; volgende stap: nieuw voorstel",
+        summary: "Het amendement wil een verplichte openbare index van verklaringen. In het voorbeeld is het verworpen; de originele motie blijft standhouden.",
+        source: "https://www.tweedekamer.nl/kamerstukken/moties"
+      },
+      {
+        id: "V-003",
+        type: "Toezegging",
+        title: "Toezegging om een zoekmachine voor openbare verklaringen te bouwen",
+        date: "2026-10-02",
+        submitter: "Voorbeeldgebruiker C",
+        party: "Partij C",
+        status: "Open",
+        vote: "—",
+        next: "Rappel: deadline 1 juli 2027",
+        summary: "De toezegging gaat over een zoekmachine voor openbare verklaringen. In het voorbeeld is de deadline niet gehaald; de status is open en de volgende stap is een nieuwe rappel.",
+        source: "https://www.tweedekamer.nl/kamerstukken/moties"
+      },
+      {
+        id: "V-004",
+        type: "Motie",
+        title: "Motie over doorlichte publicatie van besluiten",
+        date: "2026-09-24",
+        submitter: "Voorbeeldgebruiker D",
+        party: "Partij D",
+        status: "Open",
+        vote: "—",
+        next: "Commissie: voorbereiding",
+        summary: "De motie vraagt meer doorlichte publicatie van besluiten. In het voorbeeld is de motie ingediend en loopt de commissie voorbereiding; er is nog geen stemming.",
+        source: "https://www.tweedekamer.nl/kamerstukken/moties"
+      },
+      {
+        id: "V-005",
+        type: "Motie",
+        title: "Motie over behoud van archieven van gemeenten",
+        date: "2026-08-27",
+        submitter: "Voorbeeldgebruiker E",
+        party: "Partij E",
+        status: "Verworpen",
+        vote: "76–62",
+        next: "Geen uitvoering; volgende stap: nader voorstel",
+        summary: "De motie draait om het behoud van gemeentearchieven. In het voorbeeld is de motie verworpen; de motie is daarmee afgerond.",
+        source: "https://www.tweedekamer.nl/kamerstukken/moties"
+      },
+      {
+        id: "V-006",
+        type: "Amendement",
+        title: "Amendement over toegang tot openbare data",
+        date: "2026-09-10",
+        submitter: "Voorbeeldgebruiker F",
+        party: "Partij F",
+        status: "Aangenomen",
+        vote: "112–18",
+        next: "Toezegging: test in 2027",
+        summary: "Het amendement wil openbare data beter vindbaar maken. In het voorbeeld is het aangenomen; een test is ingepland.",
+        source: "https://www.tweedekamer.nl/kamerstukken/moties"
+      },
+      {
+        id: "V-007",
+        type: "Toezegging",
+        title: "Toezegging over een revisie van de openbare informatie",
+        date: "2026-07-15",
+        submitter: "Voorbeeldgebruiker G",
+        party: "Partij G",
+        status: "Open",
+        vote: "—",
+        next: "Rappel: deadline 1 april 2027",
+        summary: "De toezegging betreft een revisie van openbare informatie. In het voorbeeld is de status open en wacht de toezegging op een nader rapport.",
+        source: "https://www.tweedekamer.nl/kamerstukken/moties"
+      },
+      {
+        id: "V-008",
+        type: "Motie",
+        title: "Motie over digitale toegang voor archieven",
+        date: "2026-06-30",
+        submitter: "Voorbeeldgebruiker H",
+        party: "Partij H",
+        status: "Aangenomen",
+        vote: "140–30",
+        next: "Uitvoering: partner selectie",
+        summary: "De motie draait om digitale toegang tot archieven. In het voorbeeld is de motie aangenomen; de uitvoering start met een partnerselectie.",
+        source: "https://www.tweedekamer.nl/kamerstukken/moties"
+      },
+      {
+        id: "V-009",
+        type: "Amendement",
+        title: "Amendement over transparantie in de uitvoering",
+        date: "2026-06-18",
+        submitter: "Voorbeeldgebruiker I",
+        party: "Partij I",
+        status: "Verworpen",
+        vote: "58–88",
+        next: "Geen uitvoering; volgende stap: nader voorstel",
+        summary: "Het amendement wil transparantie in de uitvoering versterken. In het voorbeeld is het verworpen; de originele motie blijft standhouden.",
+        source: "https://www.tweedekamer.nl/kamerstukken/moties"
+      },
+      {
+        id: "V-010",
+        type: "Motie",
+        title: "Motie over een vaste voorlichtingsdienst",
+        date: "2026-05-21",
+        submitter: "Voorbeeldgebruiker J",
+        party: "Partij J",
+        status: "Open",
+        vote: "—",
+        next: "Commissie: in behandeling",
+        summary: "De motie vraagt een vaste voorlichtingsdienst. In het voorbeeld is de motie in behandeling bij de commissie; er is nog geen stemming.",
+        source: "https://www.tweedekamer.nl/kamerstukken/moties"
+      }
+    ];
+
+    const list = document.getElementById("list");
+    const search = document.getElementById("search");
+    const count = document.getElementById("count");
+    const empty = document.getElementById("empty");
+    const filters = document.getElementById("filters");
+    const dialog = document.getElementById("detail");
+    const detailType = document.getElementById("detail-type");
+    const detailTitle = document.getElementById("detail-title");
+    const detailMeta = document.getElementById("detail-meta");
+    const detailSummary = document.getElementById("detail-summary");
+    const detailSource = document.getElementById("detail-source");
+    let activeFilter = "all";
+
+    const statusClass = {
+      "Aangenomen": "adopted",
+      "Verworpen": "rejected",
+      "Open": "open"
+    };
+
+    function matches(item) {
+      const query = search.value.trim().toLowerCase();
+      const typeMatch = activeFilter === "all" || (
+        activeFilter === "open" ? item.status === "Open" : item.type.toLowerCase() === activeFilter
+      );
+      const queryMatch = !query ||
+        [item.title, item.submitter, item.party, item.status, item.next, item.summary]
+          .some((value) => value.toLowerCase().includes(query));
+      return typeMatch && queryMatch;
+    }
+
+    function render() {
+      const visible = items.filter(matches);
+      count.textContent = `${visible.length} voorbeeld${visible.length === 1 ? "" : "en"}`;
+      empty.hidden = visible.length !== 0;
+      list.innerHTML = visible.map((item) => {
+        const cls = statusClass[item.status] || "";
+        return `
+          <article class="item">
+            <div class="item-type">${item.type}<br><span style="text-transform:none; letter-spacing:0">${item.date}</span></div>
+            <div class="item-body">
+              <h2>${item.title}</h2>
+              <p class="item-meta">${item.submitter} · ${item.party} · ${item.id}</p>
+              <p class="item-summary">${item.summary}</p>
+            </div>
+            <div class="item-side">
+              <span class="status ${cls}">${item.status}</span>
+              <span>Stem: ${item.vote}</span>
+              <span>${item.next}</span>
+              <button class="open-btn" type="button" data-id="${item.id}" aria-label="Details bekijken voor ${item.title}">Details openen</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function openDetail(id) {
+      const item = items.find((entry) => entry.id === id);
+      if (!item) return;
+      detailType.textContent = item.type;
+      detailTitle.textContent = item.title;
+      detailMeta.innerHTML = `
+        <div class="dl-item"><dt>Datum</dt><dd>${item.date}</dd></div>
+        <div class="dl-item"><dt>Indiener</dt><dd>${item.submitter}</dd></div>
+        <div class="dl-item"><dt>Partij</dt><dd>${item.party}</dd></div>
+        <div class="dl-item"><dt>Status</dt><dd>${item.status}</dd></div>
+        <div class="dl-item"><dt>Stem</dt><dd>${item.vote}</dd></div>
+        <div class="dl-item"><dt>Volgende stap</dt><dd>${item.next}</dd></div>
+      `;
+      detailSummary.textContent = item.summary;
+      detailSource.href = item.source;
+      dialog.showModal();
+    }
+
+    list.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-id]");
+      if (button) openDetail(button.dataset.id);
+    });
+
+    filters.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-filter]");
+      if (!button) return;
+      activeFilter = button.dataset.filter;
+      filters.querySelectorAll("[data-filter]").forEach((entry) => {
+        entry.setAttribute("aria-pressed", String(entry === button));
+      });
+      render();
+    });
+
+    search.addEventListener("input", render);
+
+    document.getElementById("close-detail").addEventListener("click", () => dialog.close());
+    document.getElementById("detail-close2").addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+
+    render();
+  </script>
+</body>
+</html>
