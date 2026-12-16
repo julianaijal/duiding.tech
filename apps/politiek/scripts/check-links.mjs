@@ -65,14 +65,14 @@ async function checkExternal(url) {
     let response = await fetch(url, {
       method: "HEAD",
       redirect: "follow",
-      signal: AbortSignal.timeout(15_000)
+      signal: AbortSignal.timeout(20_000)
     });
     if (response.status === 405 || response.status === 501 || response.status === 403) {
       response = await fetch(url, {
         method: "GET",
         redirect: "follow",
         headers: { Range: "bytes=0-0" },
-        signal: AbortSignal.timeout(15_000)
+        signal: AbortSignal.timeout(20_000)
       });
     }
     if (response.status === 429 || response.status === 403) {
@@ -94,7 +94,7 @@ async function worker() {
   }
 }
 
-await Promise.all(Array.from({ length: 4 }, worker));
+await Promise.all(Array.from({ length: 6 }, worker));
 
 if (warnings.length > 0) {
   console.log("Warnings:");
