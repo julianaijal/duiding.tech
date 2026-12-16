@@ -1,0 +1,47 @@
+name: site-qa
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-qa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/politiek/package-lock.json
+
+      - name: Run static checks
+        run: bash scripts/check-static.sh
+
+  live:
+    if: vars.SITE_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Smoke live URL
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          set -euo pipefail
+          curl -fsS --retry 3 --retry-delay 2 "$SITE_URL" -o /tmp/site.html
+          grep -q "<title>" /tmp/site.html
+          grep -qi "politiek" /tmp/site.html
+          echo "Live smoke passed for $SITE_URL"
