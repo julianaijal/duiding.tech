@@ -293,6 +293,7 @@ pass:
 - `npm run check:data` passes: 20 items, 67.130 total Moties, all URLs and
   document IDs consistent. `npm run check:ui` passes: `/actueel` search
   (1/20, 0/20, 20/20) and `/overzicht` filters/reset/search (10 → 5 → 2 → 10 → 2).
+- `npm run check:links` passes: 3 internal and 20 external links.
 
 Not done: manual screen-reader/keyboard/forced-colors/print audit, 200/400% zoom
 and landscape matrices, real-data audits, or usability testing. Those remain the

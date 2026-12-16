@@ -101,6 +101,8 @@ Implementation notes:
 - `data-refresh.yml` runs daily at 04:17 UTC and on demand. It refreshes the
   snapshot, opens/updates a `data/latest` PR, and does not auto-merge or
   auto-deploy.
+- `check:links` validates 3 internal and 20 external links; the static CI job
+  runs it before the optional pa11y step.
 - Use Node 22 LTS in CI; pin tool versions and add `engines`/`.nvmrc`.
   Local Node 20.9 is too old for some current tools; use Node 22.24.0 for
   builds and `npm run check:a11y`.
