@@ -10,7 +10,7 @@ const base = "https://gegevensmagazijn.tweedekamer.nl/OData/v4/2.0/Zaak";
 const params = new URLSearchParams({
   $filter: "Soort eq 'Motie'",
   $orderby: "GestartOp desc",
-  $top: "20",
+  $top: "250",
   $count: "true",
   $select: [
     "Id",
@@ -27,7 +27,7 @@ const params = new URLSearchParams({
     "Afgedaan",
     "Kabinetsappreciatie"
   ].join(","),
-  $expand: "Document($select=Id,DocumentNummer,Soort,Titel,Datum,ContentType,ContentLength)"
+  $expand: "Document($select=Id,DocumentNummer,Soort,Titel,Datum,ContentType,ContentLength),Agendapunt($select=Id,Nummer,Onderwerp,Status;$expand=Besluit($select=Id,BesluitSoort,StemmingsSoort,BesluitTekst,Status;$expand=Stemming($select=Id,Soort,ActorNaam,ActorFractie,Vergissing,Verwijderd)))"
 });
 
 const url = `${base}?${params.toString()}`;
@@ -53,6 +53,54 @@ async function fetchJson(url, attempts = 3) {
 }
 
 const data = await fetchJson(url);
+
+const summarizeStemingen = (zaak) => {
+  const stemmingen = [];
+
+  for (const agendapunt of zaak.Agendapunt || []) {
+    for (const besluit of agendapunt.Besluit || []) {
+      const votes = (besluit.Stemming || []).filter(
+        (stemming) => stemming.Verwijderd !== true,
+      );
+
+      if (votes.length === 0) continue;
+      if (!/^Stemmen/i.test(besluit.BesluitSoort || "")) continue;
+
+      const counts = {
+        Voor: 0,
+        Tegen: 0,
+        "Niet deelgenomen": 0,
+        Overig: 0
+      };
+
+      for (const vote of votes) {
+        const type = vote.Soort || "Overig";
+        if (type in counts) counts[type] += 1;
+        else counts.Overig += 1;
+      }
+
+      stemmingen.push({
+        agendapunt: agendapunt.Nummer || "",
+        agendapuntOnderwerp: agendapunt.Onderwerp || "",
+        besluitSoort: besluit.BesluitSoort || "",
+        stemmingSoort: besluit.StemmingsSoort || "",
+        voor: counts.Voor,
+        tegen: counts.Tegen,
+        nietDeelgenomen: counts["Niet deelgenomen"],
+        overig: counts.Overig,
+        total: votes.length
+      });
+    }
+  }
+
+  stemmingen.sort((a, b) =>
+    a.agendapunt.localeCompare(b.agendapunt) ||
+    a.besluitSoort.localeCompare(b.besluitSoort),
+  );
+
+  return stemmingen;
+};
+
 const items = (data.value || []).map((zaak) => {
   const document = zaak.Document?.[0] || {};
   const nummer = zaak.Nummer || "";
@@ -71,6 +119,7 @@ const items = (data.value || []).map((zaak) => {
     gewijzigdOp: zaak.GewijzigdOp,
     afgedaan: zaak.Afgedaan,
     kabinetsappreciatie: zaak.Kabinetsappreciatie,
+    stemmingen: summarizeStemingen(zaak),
     document,
     url: nummer && did
       ? `https://www.tweedekamer.nl/kamerstukken/moties/detail?id=${nummer}&did=${did}`
@@ -83,6 +132,8 @@ const snapshot = {
   source: base,
   filter: "Soort eq 'Motie'",
   orderby: "GestartOp desc",
+  top: 250,
+  scope: "250 most recent Moties; Agendapunt/Besluit/Stemming summarized",
   count: data["@odata.count"] || null,
   items
 };
