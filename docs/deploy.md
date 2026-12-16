@@ -19,8 +19,9 @@ API kan ik hier niet aanpassen.
 ## Voorwaarden
 
 - Repo `julianijal/duiding.tech`, app in `apps/politiek`.
-- Node 22 LTS lokaal (Astro 7.5.2). Voor Astro 5 of oudere builds is Node 20
-  voldoende; deze repo staat op Astro 7.
+- Node 22.24.0 is de aanbevolen buildversie. Deze project bouwt ook op
+  Node 20.9, dus de engine-floor is `>=20.9.0` voor Cloudflare-compatibiliteit;
+  gebruik 22.24.0 voor nieuwer werk.
 - Cloudflare-account met toegang tot het account en, indien nodig, Pages/WR
   en Zones-rechten.
 - Toegang tot de DNS bij Transip (dashboard of API), of iemand die die
@@ -92,9 +93,9 @@ de originele MX/records eerst te verifiëren.
 - Geen build-secrets nodig voor de statische site.
 - Later bij dynamische onderdelen (aanmelden/e-mail): secrets in
   Cloudflare (Workers/Pages), niet in de repo.
-- Node 22 is nodig voor Astro 7.5.2 (vereist Node 22.23.4+). De build gebruikt
-  overrides voor `css-what` en `esbuild` zodat de production-audit 0
-  vulnerabilities rapporteert. Node 20 is niet meer de standaard.
+- Node 22.24.0 is aanbevolen; Node 20.9 is hier ook getest en gebouwd.
+  Astro 7.5.2 werkt in deze app op beide. De engine-floor is `>=20.9.0` voor
+  Cloudflare-compatibiliteit; gebruik 22.24.0 voor nieuwer werk.
 
 ## Veilige uitrol
 
