@@ -112,6 +112,11 @@ async function main() {
         { count: "20 van 20 moties", visible: 20, hidden: 0 }
       );
 
+      const initialSearch = await page.evaluate(() => location.search);
+      if (initialSearch) {
+        failures.push(`/overzicht initial: unexpected query string ${JSON.stringify(initialSearch)}`);
+      }
+
       await page.click("#list .open-btn");
       await page.waitForFunction(() => document.querySelector("#detail")?.open);
       const detail = await page.evaluate(() => ({
@@ -202,6 +207,10 @@ async function main() {
         await readState(page, "#count", "#list .item"),
         { count: "20 van 20 moties", visible: 20, hidden: 0 }
       );
+      const clearedSearch = await page.evaluate(() => location.search);
+      if (clearedSearch) {
+        failures.push(`/overzicht cleared: unexpected query string ${JSON.stringify(clearedSearch)}`);
+      }
     } finally {
       await browser.close();
     }

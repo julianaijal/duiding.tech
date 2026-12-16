@@ -341,8 +341,14 @@ const itemMarkup = items
 
           const params = new URLSearchParams();
           if (query) params.set("q", query);
-          afgedaan.forEach((value) => params.append("afgedaan", value));
-          cabinets.forEach((value) => params.append("cabinet", value));
+          const afgedaanOptions = [...document.querySelectorAll('input[data-filter="afgedaan"]')].map((input) => input.value);
+          const cabinetOptions = [...document.querySelectorAll('input[data-filter="cabinet"]')].map((input) => input.value);
+          if (afgedaan.length < afgedaanOptions.length) {
+            afgedaan.forEach((value) => params.append("afgedaan", value));
+          }
+          if (cabinets.length < cabinetOptions.length) {
+            cabinets.forEach((value) => params.append("cabinet", value));
+          }
           const qs = params.toString();
           history.replaceState(null, "", qs ? `?${qs}` : location.pathname);
         }
