@@ -31,17 +31,52 @@ jobs:
       - name: Run static checks
         run: bash scripts/check-static.sh
 
+      - name: Production dependency audit
+        run: npm --prefix apps/politiek audit --omit=dev
+
+  a11y:
+    runs-on: ubuntu-latest
+    needs: static
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/politiek/package-lock.json
+
+      - name: Setup Chrome
+        uses: browser-actions/setup-chrome@v1
+        id: setup-chrome
+
+      - name: Install app dependencies
+        run: npm --prefix apps/politiek ci
+
+      - name: Build
+        run: npm --prefix apps/politiek run build
+
+      - name: Axe accessibility check
+        env:
+          CHROME_PATH: ${{ steps.setup-chrome.outputs.chrome-path }}
+        run: npm --prefix apps/politiek run check:a11y
+
   live:
     if: vars.SITE_URL != ''
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Smoke live URL
+      - name: Smoke live URLs
         env:
           SITE_URL: ${{ vars.SITE_URL }}
         run: |
           set -euo pipefail
-          curl -fsS --retry 3 --retry-delay 2 "$SITE_URL" -o /tmp/site.html
-          grep -q "<title>" /tmp/site.html
-          grep -qi "politiek" /tmp/site.html
+          for path in / /overzicht /actueel; do
+            url="${SITE_URL}${path}"
+            echo "Checking $url"
+            curl -fsS --retry 3 --retry-delay 2 "$url" -o /tmp/site.html
+            grep -q "<title>" /tmp/site.html
+          done
+          grep -qi "meest recente moties" /tmp/site.html
           echo "Live smoke passed for $SITE_URL"
