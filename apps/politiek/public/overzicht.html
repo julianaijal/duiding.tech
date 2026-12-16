@@ -10,25 +10,25 @@
   <style>
     :root {
       color-scheme: light;
-      --paper: #f6f3ec;
-      --paper-2: #ece7dc;
-      --surface: #fffdf8;
+      --paper: #f4f1e8;
+      --paper-2: #eae5d9;
+      --surface: #fffdf9;
       --ink: #171512;
-      --muted: #5f594f;
-      --line: #d8d0c2;
-      --line-strong: #6f675c;
-      --accent: #1f4e79;
-      --accent-soft: #e6edf4;
+      --muted: #5c554b;
+      --line: #d3cabb;
+      --line-strong: #665d50;
+      --accent: #1d4a6b;
+      --accent-soft: #e5ecef;
       --ok: #2f5d46;
       --ok-soft: #e9efea;
       --open: #8a5a1f;
       --open-soft: #f7efdf;
       --bad: #9b2c2c;
       --bad-soft: #f6e9e7;
-      --shadow: 0 18px 50px rgba(23, 21, 18, 0.14);
+      --shadow: 0 18px 48px rgba(23, 21, 18, 0.1);
       --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
       --sans: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
-      --focus: #1f4e79;
+      --focus: #1d4a6b;
     }
 
     * { box-sizing: border-box; }
@@ -147,97 +147,104 @@
     }
 
     .hero {
-      padding-block: 42px 24px;
+      padding-block: 54px 26px;
     }
     .eyebrow {
-      margin: 0 0 10px;
+      margin: 0 0 12px;
       color: var(--accent);
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 750;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
     }
     h1 {
       margin: 0;
-      max-width: 950px;
+      max-width: 1040px;
       font-family: var(--serif);
-      font-size: clamp(2.35rem, 5.6vw, 4.6rem);
-      line-height: 0.98;
-      letter-spacing: -0.035em;
+      font-size: clamp(2.9rem, 6.2vw, 5.4rem);
+      line-height: 0.94;
+      letter-spacing: -0.045em;
       font-weight: 500;
       text-wrap: balance;
     }
     .dek {
-      margin: 18px 0 0;
+      margin: 20px 0 0;
       max-width: 780px;
       color: var(--muted);
-      font-size: clamp(1.02rem, 1.5vw, 1.18rem);
+      font-size: clamp(1.05rem, 1.4vw, 1.22rem);
+      line-height: 1.45;
     }
     .prototype-note {
-      margin: 22px 0 0;
-      max-width: 920px;
-      padding: 14px 16px;
-      border-left: 5px solid var(--accent);
-      background: var(--paper-2);
+      margin: 24px 0 0;
+      max-width: 940px;
+      padding: 15px 18px;
+      border-left: 4px solid var(--accent);
+      background: rgba(234, 229, 217, 0.72);
       font-size: 0.96rem;
     }
     .prototype-note strong { color: var(--accent); }
 
     .toolbar {
       display: grid;
-      grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
-      gap: 20px;
+      grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.85fr);
+      gap: 28px;
       align-items: start;
-      margin-block: 24px 18px;
+      margin-block: 28px 22px;
     }
     .search-block label {
       display: block;
-      margin-bottom: 6px;
-      font-size: 0.9rem;
-      font-weight: 700;
+      margin-bottom: 7px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 750;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
     }
     .search input {
       width: 100%;
-      min-height: 48px;
+      min-height: 52px;
       border: 1px solid var(--line-strong);
-      border-radius: 10px;
+      border-radius: 8px;
       background: var(--surface);
-      padding: 12px 14px;
+      padding: 13px 15px;
       color: var(--ink);
     }
     .search input::placeholder { color: #6f675c; }
     .hint {
-      margin: 7px 0 0;
+      margin: 8px 0 0;
       color: var(--muted);
-      font-size: 0.84rem;
+      font-size: 0.82rem;
     }
     .filters {
       display: grid;
-      gap: 12px;
+      gap: 18px;
     }
     .filter-group {
       margin: 0;
-      padding: 12px;
-      border: 1px solid var(--line-strong);
-      border-radius: 10px;
-      background: rgba(255, 253, 248, 0.55);
+      padding: 0;
+      border: 0;
+      background: none;
     }
     .filter-group legend {
-      padding: 0 6px;
-      font-size: 0.86rem;
+      padding: 0;
+      margin-bottom: 7px;
+      color: var(--muted);
+      font-size: 0.78rem;
       font-weight: 750;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
     }
     .filter-options {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px 14px;
+      gap: 6px 18px;
     }
     .filter-options label {
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      min-height: 32px;
-      font-size: 0.9rem;
+      min-height: 36px;
+      font-size: 0.94rem;
       cursor: pointer;
     }
     .filter-options input {
@@ -253,6 +260,9 @@
       gap: 12px;
       flex-wrap: wrap;
       min-height: 44px;
+      margin-top: 2px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
     }
     .chips {
       display: flex;
@@ -267,20 +277,20 @@
       gap: 6px;
       border: 1px solid var(--line-strong);
       border-radius: 999px;
-      padding: 5px 6px 5px 10px;
+      padding: 4px 4px 4px 10px;
       background: var(--surface);
       font-size: 0.86rem;
     }
     .chip button {
-      width: 32px;
-      height: 32px;
+      width: auto;
+      min-height: 28px;
       border: 0;
-      border-radius: 50%;
+      border-radius: 999px;
       background: transparent;
       color: var(--ink);
       cursor: pointer;
-      font-size: 1.1rem;
-      line-height: 1;
+      font-size: 0.78rem;
+      padding: 4px 8px;
     }
     .chip button:hover { background: var(--paper-2); }
     .clear {
@@ -297,7 +307,7 @@
     .clear:hover { background: var(--surface); }
 
     .results {
-      margin-top: 18px;
+      margin-top: 22px;
     }
     .results-head {
       display: flex;
@@ -305,15 +315,15 @@
       justify-content: space-between;
       gap: 16px;
       flex-wrap: wrap;
-      padding-block: 8px 12px;
+      padding-block: 10px 14px;
       border-bottom: 1px solid var(--line);
     }
     .results-head h2 {
       margin: 0;
       font-family: var(--serif);
-      font-size: 1.55rem;
+      font-size: 1.8rem;
       font-weight: 600;
-      letter-spacing: -0.015em;
+      letter-spacing: -0.025em;
     }
     #count {
       margin: 0;
@@ -333,29 +343,34 @@
     }
     .item {
       display: grid;
-      grid-template-columns: 104px minmax(0, 1fr) 310px;
-      gap: 18px;
-      padding-block: 22px;
+      grid-template-columns: 112px minmax(0, 1fr) 300px;
+      gap: 22px;
+      padding-block: 26px;
       border-bottom: 1px solid var(--line);
       align-items: start;
     }
     .item[hidden] { display: none; }
     .item-type {
       color: var(--muted);
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       line-height: 1.35;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
     }
     .item-type span {
       display: block;
+      margin-top: 3px;
       color: var(--muted);
-      font-size: 0.78rem;
+      font-size: 0.8rem;
+      letter-spacing: 0;
+      text-transform: none;
     }
     .item-body h3 {
-      margin: 0 0 6px;
+      margin: 0 0 8px;
       font-family: var(--serif);
-      font-size: clamp(1.16rem, 2vw, 1.5rem);
-      line-height: 1.12;
-      letter-spacing: -0.015em;
+      font-size: clamp(1.25rem, 2.1vw, 1.7rem);
+      line-height: 1.08;
+      letter-spacing: -0.025em;
       font-weight: 600;
       text-wrap: balance;
     }
@@ -365,12 +380,13 @@
       font-size: 0.9rem;
     }
     .item-summary {
-      margin: 10px 0 0;
+      margin: 8px 0 0;
       max-width: 720px;
+      font-size: 0.98rem;
     }
     .item-side {
       display: grid;
-      gap: 10px;
+      gap: 12px;
       justify-items: start;
       font-size: 0.9rem;
     }
@@ -378,70 +394,77 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      border: 1px solid var(--line-strong);
-      border-radius: 999px;
-      padding: 5px 9px;
-      font-size: 0.8rem;
-      font-weight: 700;
+      border: 0;
+      border-radius: 0;
+      padding: 0;
+      background: none;
+      font-size: 0.9rem;
+      font-weight: 750;
     }
     .status::before {
       content: "";
-      width: 7px;
-      height: 7px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       background: currentColor;
     }
-    .status.in-behandeling { color: var(--open); background: var(--open-soft); border-color: #b8915f; }
-    .status.aangenomen { color: var(--ok); background: var(--ok-soft); border-color: #8fae99; }
+    .status.in-behandeling { color: var(--open); }
+    .status.aangenomen { color: var(--ok); }
     .status.verworpen,
-    .status.verstreken { color: var(--bad); background: var(--bad-soft); border-color: #bf9691; }
+    .status.verstreken { color: var(--bad); }
     .status.openstaand,
-    .status.voldaan { color: var(--ok); background: var(--ok-soft); border-color: #8fae99; }
+    .status.voldaan { color: var(--ok); }
     .item-vote {
       margin: 0;
       color: var(--muted);
-      font-size: 0.86rem;
+      font-size: 0.88rem;
     }
     .next-step {
       width: 100%;
-      max-width: 280px;
-      padding: 9px 10px;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      background: rgba(236, 231, 220, 0.55);
+      max-width: 300px;
+      padding: 1px 0 1px 12px;
+      border: 0;
+      border-left: 2px solid var(--line-strong);
+      border-radius: 0;
+      background: none;
     }
     .next-step span {
       display: block;
       color: var(--muted);
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 750;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
     }
     .next-step strong {
       display: block;
-      margin-top: 2px;
-      font-size: 0.9rem;
+      margin-top: 3px;
+      font-size: 0.94rem;
     }
     .next-step small {
       display: block;
-      margin-top: 3px;
+      margin-top: 4px;
       color: var(--muted);
-      font-size: 0.8rem;
+      font-size: 0.82rem;
     }
     .open-btn {
       min-height: 44px;
       min-width: 24px;
-      border: 1px solid var(--line-strong);
-      border-radius: 9px;
+      border: 0;
+      border-bottom: 1px solid var(--line-strong);
+      border-radius: 0;
       background: transparent;
       color: var(--ink);
-      padding: 9px 12px;
+      padding: 8px 0;
       cursor: pointer;
       font-size: 0.92rem;
       font-weight: 700;
     }
-    .open-btn:hover { background: var(--accent-soft); }
+    .open-btn:hover {
+      background: none;
+      border-bottom-color: var(--accent);
+      color: var(--accent);
+    }
     .open-btn:focus-visible {
       outline: 3px solid var(--focus);
       outline-offset: 2px;
@@ -475,10 +498,10 @@
     }
 
     dialog {
-      width: min(760px, calc(100% - 32px));
+      width: min(820px, calc(100% - 32px));
       max-height: calc(100dvh - 32px);
       border: 1px solid var(--line-strong);
-      border-radius: 14px;
+      border-radius: 10px;
       padding: 0;
       color: var(--ink);
       background: var(--surface);
@@ -490,22 +513,22 @@
     .dialog-inner {
       max-height: inherit;
       overflow-y: auto;
-      padding: 26px;
+      padding: 30px;
     }
     .dialog-head {
       display: flex;
       justify-content: space-between;
       gap: 16px;
       align-items: start;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
     .dialog-head h2 {
       margin: 0;
       font-family: var(--serif);
-      font-size: clamp(1.5rem, 3vw, 2rem);
-      line-height: 1.08;
+      font-size: clamp(1.7rem, 3vw, 2.35rem);
+      line-height: 1.06;
       font-weight: 600;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.03em;
     }
     .close-btn {
       flex: 0 0 auto;
@@ -635,13 +658,13 @@
         <strong>Duiding</strong>
         <span>politiek / ontwerp</span>
       </div>
-      <div class="badge">Ontwerp · fictieve voorbeelden</div>
+      <div class="badge">Ontwerp A · fictieve voorbeelden</div>
     </div>
   </header>
 
   <main class="wrap">
     <section class="hero">
-      <p class="eyebrow">Ontwerp / overzicht</p>
+      <p class="eyebrow">Ontwerp A / overzicht</p>
       <h1>Zoek een dossier en zie wat er gebeurde</h1>
       <p class="dek">
         Tweede Kamer: moties, amendementen en toezeggingen. Zoek op nummer of titel,
@@ -936,7 +959,7 @@
         label.textContent = text;
         const button = document.createElement("button");
         button.type = "button";
-        button.textContent = "×";
+        button.textContent = "Verwijderen";
         button.setAttribute("aria-label", `${text} filter verwijderen`);
         button.addEventListener("click", onRemove);
         chip.append(label, button);

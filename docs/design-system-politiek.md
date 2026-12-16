@@ -269,10 +269,17 @@ Prototype is separate from the Astro build until it is intentionally deployed.
 - If real interviews remain impossible, keep all findings desk-based/design
   hypotheses and do not present them as validated demand or usability.
 
-## 10. Verification status (2026-12-16)
+## 10. Verification status (2026-12-16, v3)
 
-Created `prototype/overzicht-v2.html` with the design above. Checked in this
-pass:
+Created `prototype/overzicht-v3.html` with the design above: A, nuchter/editorial, met de rust van B. `overzicht-v2.html` blijft als voorganger in de repo. De v3 gebruikt:
+
+- een grotere serif-titel, lijst-eerste compositie en meer wit;
+- filters zonder vakjes, met kleine hoofdletters en meer ruimte;
+- status als tekst plus punt, zonder pill- of kaartachtergrond;
+- “volgende stap” als lijnen met linker rule, en “Details openen” als onderlijn;
+- minder schaduwen, één accentkleur en een rustiger papier/톤.
+
+Gecontroleerd in deze pass:
 
 - `html-validate` 8.29.1: 0 problems.
 - `pa11y` 9.1.1 with `WCAG2AA`: no issues found.
@@ -296,6 +303,12 @@ pass:
   document IDs consistent. `npm run check:ui` passes: `/actueel` search
   (1/20, 0/20, 20/20) and `/overzicht` filters/reset/search (10 → 5 → 2 → 10 → 2).
 - `npm run check:links` passes: 3 internal and 20 external links.
+- v3: `check:ui` passes; axe reports 0 violations and 0 incomplete on both
+  built pages (26 and 21 passes); no horizontal overflow at 320, 390, 768 or
+  1440px; dialog opens at 352px on a 390px viewport and Escape returns focus
+  to the trigger button.
+
+The older v2 checks above remain historical.
 
 Not done: manual screen-reader/keyboard/forced-colors/print audit, 200/400% zoom
 and landscape matrices, real-data audits, or usability testing. Those remain the
