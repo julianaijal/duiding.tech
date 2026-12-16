@@ -17,7 +17,14 @@ const items = data.items.map((item) => {
     dateLabel: date && !Number.isNaN(date.getTime())
       ? formatter.format(date)
       : "datum onbekend",
-    documentNumber: item.document?.DocumentNummer || ""
+    documentNumber: item.document?.DocumentNummer || "",
+    search: [
+      item.nummer,
+      item.displayTitle,
+      item.soort,
+      item.status,
+      item.kabinetsappreciatie
+    ].filter(Boolean).join(" ").toLowerCase()
   };
 });
 
@@ -269,6 +276,49 @@ const fetchedLabel = new Intl.DateTimeFormat("nl-NL", {
       color: var(--muted);
       font-size: 0.88rem;
     }
+    .toolbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 14px 18px;
+      align-items: end;
+      margin-top: 22px;
+      padding: 14px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+    .field {
+      display: grid;
+      gap: 6px;
+    }
+    .field label {
+      font-size: 0.82rem;
+      font-weight: 750;
+    }
+    .field input {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid var(--line-strong);
+      border-radius: 9px;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+    }
+    .count {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+    [hidden] { display: none !important; }
+    .noscript {
+      margin: 14px 0 0;
+      padding: 12px 14px;
+      border: 1px dashed var(--line-strong);
+      border-radius: 10px;
+      color: var(--muted);
+    }
 
     footer {
       margin-top: 40px;
@@ -330,9 +380,20 @@ const fetchedLabel = new Intl.DateTimeFormat("nl-NL", {
       </div>
     </section>
 
+    <section class="toolbar" aria-label="Moties filteren">
+      <div class="field">
+        <label for="motie-search">Zoeken</label>
+        <input id="motie-search" type="search" placeholder="Nummer, titel of onderwerp" autocomplete="off">
+      </div>
+      <p class="count" id="filter-count" aria-live="polite">20 van 20 moties</p>
+    </section>
+    <noscript>
+      <p class="noscript">Zet JavaScript aan om moties te filteren; alle moties blijven anders zichtbaar.</p>
+    </noscript>
+
     <ul class="list" id="moties">
       {items.map((item) => (
-        <li class="item">
+        <li class="item" data-search={item.search}>
           <div class="item-date">
             <strong>{item.dateLabel}</strong>
             {item.vergadertjaar ? item.vergadertjaar : "—"}
@@ -365,5 +426,24 @@ const fetchedLabel = new Intl.DateTimeFormat("nl-NL", {
       </p>
     </footer>
   </main>
+
+  <script>
+    const search = document.getElementById("motie-search");
+    const count = document.getElementById("filter-count");
+    const items = [...document.querySelectorAll("#moties .item")];
+
+    if (search && count) {
+      const update = () => {
+        const query = search.value.trim().toLowerCase();
+        const visible = items.filter((item) => item.dataset.search.includes(query));
+        items.forEach((item) => {
+          item.hidden = !visible.includes(item);
+        });
+        count.textContent = `${visible.length} van ${items.length} moties`;
+      };
+      search.addEventListener("input", update);
+      update();
+    }
+  </script>
 </body>
 </html>
