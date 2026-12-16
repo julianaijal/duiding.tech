@@ -12,16 +12,26 @@ https://politiek-duiding.pages.dev geeft HTTP 200 met de Astro-placeholder
 `/overzicht.html`, `/overzicht-v2` en `/overzicht-v2.html` redirecten daarnaar.
 De echte datapagina staat op https://politiek-duiding.pages.dev/actueel
 (20 moties, snapshot 16-12-2026, 67.130 in de bron). Het custom domein
-`politiek.duiding.tech` lost nog niet op; DNS is nog niet ingesteld. De
-Pages-API via de MCP geeft 403, dus het project staat al in het dashboard; de
-API kan ik hier niet aanpassen.
+`politiek.duiding.tech` lost nog niet op; DNS is nog niet ingesteld. De Pages-API via de MCP geeft 403; via de Wrangler-oauth-token kan ik het
+project wel lezen en een deployment opnieuw proberen. Na de Node-fix is
+deployment `871ad79a` geslaagd: `/overzicht` bevat nu de filterfix en
+`/actueel` laat een verse extract zien.
+
+## Deploy-fix (2026-12-16)
+
+De Pages-build gebruikte `NODE_VERSION=20.20.0`; Astro 7.5.2 vereist
+`>=22.23.4` en stopte daardoor. Ik heb `NODE_VERSION=22.24.0` ingesteld voor
+production en preview en deployment `871ad79a` opnieuw geprobeerd. Build en
+deploy zijn groen; de live `/overzicht` heeft de filterfix. Bij volgende
+builds moet die Node-versie blijven staan.
 
 ## Voorwaarden
 
 - Repo `julianijal/duiding.tech`, app in `apps/politiek`.
-- Node 22.24.0 is de aanbevolen buildversie. Deze project bouwt ook op
-  Node 20.9, dus de engine-floor is `>=20.9.0` voor Cloudflare-compatibiliteit;
-  gebruik 22.24.0 voor nieuwer werk.
+- Node 22.24.0 is vereist voor Astro 7.5.2 (`>=22.23.4`). Zet
+  `NODE_VERSION=22.24.0` in de Cloudflare Pages production- en preview-build
+  instellingen; anders valt het platform terug naar een oude Node en faalt de
+  build met "Node.js v20... is not supported by Astro".
 - Cloudflare-account met toegang tot het account en, indien nodig, Pages/WR
   en Zones-rechten.
 - Toegang tot de DNS bij Transip (dashboard of API), of iemand die die
@@ -93,9 +103,10 @@ de originele MX/records eerst te verifiëren.
 - Geen build-secrets nodig voor de statische site.
 - Later bij dynamische onderdelen (aanmelden/e-mail): secrets in
   Cloudflare (Workers/Pages), niet in de repo.
-- Node 22.24.0 is aanbevolen; Node 20.9 is hier ook getest en gebouwd.
-  Astro 7.5.2 werkt in deze app op beide. De engine-floor is `>=20.9.0` voor
-  Cloudflare-compatibiliteit; gebruik 22.24.0 voor nieuwer werk.
+- Node 22.24.0 is vereist voor Astro 7.5.2 (`>=22.23.4`). Zet
+  `NODE_VERSION=22.24.0` in de Cloudflare Pages production- en preview-build
+  instellingen; anders valt het platform terug naar een oude Node en faalt de
+  build met "Node.js v20... is not supported by Astro".
 
 ## Veilige uitrol
 

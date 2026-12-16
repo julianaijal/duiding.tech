@@ -240,10 +240,10 @@ Proposed periodic suite:
 
 Keep the pipeline proportionate: build/HTML/axe/Lighthouse/links first; add
 content/live monitoring as the site grows. Use Node 22 LTS in CI if available;
-pin tool versions and add `engines`/`.nvmrc`. Astro 7.5.2 is aanbevolen
-op Node 22.23.4+; deze app bouwt ook op Node 20.9, dus de engine-floor is
-`>=20.9.0` voor Cloudflare-compatibiliteit. Overrides houden `css-what` en
-`esbuild` buiten hun advisory ranges.
+pin tool versions and add `engines`/`.nvmrc`. Astro 7.5.2 requires Node
+22.23.4+; set `engines` to `>=22.23.4`, keep `.nvmrc` at 22.24.0, and set
+`NODE_VERSION=22.24.0` in Cloudflare Pages production and preview. Overrides
+keep `css-what` and `esbuild` outside their advisory ranges.
 Prototype is separate from the Astro build until it is intentionally deployed.
 
 ## 9. What would validate this design
