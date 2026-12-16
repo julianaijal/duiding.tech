@@ -5,9 +5,10 @@ Omgeving voor meerdere onderwerpen. Dit project begint met politieke informatie;
 ## Live
 
 De Cloudflare Pages-site is live op https://politiek-duiding.pages.dev.
-De hoofd-URL leidt naar `/overzicht`. Dat is de pagina met de 20 meest
-recente echte moties, in de A-opzet (nuchter/editorial, met de rust van B).
-`/overzicht.html` redirect naar `/overzicht`; `/overzicht-v2` en
+De hoofd-URL `/` is een korte uitlegpagina met de pagina's die nu beschikbaar
+zijn. De 20 meest recente echte moties staan op `/overzicht/` (A-opzet,
+nuchter/editorial, met de rust van B) en `/actueel/` (eenvoudiger lijst).
+`/overzicht.html` redirect naar `/overzicht/`; `/overzicht-v2` en
 `/overzicht-v2.html` redirecten daarnaar. Het custom domein
 `politiek.duiding.tech` is nog niet actief.
 

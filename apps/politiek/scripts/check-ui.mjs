@@ -8,6 +8,7 @@ const chromePath =
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 
 const appPath = "file://" + path.resolve(here, "../dist/actueel/index.html");
+const rootPath = "file://" + path.resolve(here, "../dist/index.html");
 const designPath = "file://" + path.resolve(here, "../dist/overzicht/index.html");
 
 const failures = [];
@@ -69,6 +70,34 @@ async function expectState(label, actual, expected) {
 }
 
 async function main() {
+  {
+    const { browser, page } = await open(rootPath);
+    try {
+      const root = await page.evaluate(() => ({
+        title: document.title,
+        pathname: location.pathname,
+        links: [...document.querySelectorAll("main a[href]")].map((link) => link.getAttribute("href")),
+        text: document.body.innerText
+      }));
+      if (!root.title.includes("Duiding.tech")) {
+        failures.push(`/ root: unexpected title ${JSON.stringify(root.title)}`);
+      }
+      const looksLikeRoot =
+        root.pathname === "/" || root.pathname.endsWith("/index.html");
+      if (!looksLikeRoot) {
+        failures.push(`/ root: unexpected pathname ${JSON.stringify(root.pathname)}`);
+      }
+      if (!root.links.includes("/overzicht/") || !root.links.includes("/actueel/")) {
+        failures.push(`/ root: missing page links ${JSON.stringify(root.links)}`);
+      }
+      if (!root.text.includes("Wat je nu kunt openen")) {
+        failures.push("/ root: missing explanation section");
+      }
+    } finally {
+      await browser.close();
+    }
+  }
+
   {
     const { browser, page } = await open(appPath);
     try {
@@ -222,7 +251,9 @@ async function main() {
     process.exit(1);
   }
 
-  console.log("UI check passed: /actueel search and /overzicht filters/reset/search.");
+  console.log(
+    "UI check passed: / explanation links, /actueel search and /overzicht filters/reset/search."
+  );
 }
 
 await main();

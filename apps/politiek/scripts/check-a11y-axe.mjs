@@ -13,6 +13,7 @@ const cliUrls = process.argv.slice(2);
 const urls = cliUrls.length
   ? cliUrls
   : [
+      "file://" + path.resolve(here, "../dist/index.html"),
       "file://" + path.resolve(here, "../dist/actueel/index.html"),
       "file://" + path.resolve(here, "../dist/overzicht/index.html")
     ];
