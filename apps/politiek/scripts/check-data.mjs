@@ -33,6 +33,18 @@ for (const [index, item] of items.entries()) {
       errors.push(`${label}: unexpected url ${item.url}`);
     }
   }
+  if (typeof item.status !== "string" || !item.status) {
+    errors.push(`${label}: missing status`);
+  }
+  if (typeof item.kabinetsappreciatie !== "string" || !item.kabinetsappreciatie) {
+    errors.push(`${label}: missing kabinetsappreciatie`);
+  }
+  if (typeof item.afgedaan !== "boolean") {
+    errors.push(`${label}: afgedaan must be a boolean`);
+  }
+  if (!item.vergaderjaar) {
+    errors.push(`${label}: missing vergaderjaar`);
+  }
 }
 
 if (errors.length > 0) {

@@ -1,0 +1,436 @@
+---
+import data from "../data/recent-moties.json";
+import overzichtCss from "../styles/overzicht.css?raw";
+
+const formatter = new Intl.DateTimeFormat("nl-NL", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+const shortFormatter = new Intl.DateTimeFormat("nl-NL", {
+  day: "numeric",
+  month: "short",
+});
+
+const esc = (value) =>
+  String(value ?? "").replace(/[&<>"']/g, (char) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char],
+  );
+
+const items = data.items.map((item) => {
+  const date = item.gestartOp
+    ? new Date(item.gestartOp.includes("T") ? item.gestartOp : `${item.gestartOp}T00:00:00`)
+    : null;
+  const dateLabel = date && !Number.isNaN(date.getTime()) ? formatter.format(date) : "Datum onbekend";
+  const dateShort = date && !Number.isNaN(date.getTime()) ? shortFormatter.format(date) : "";
+  const cabinet =
+    item.kabinetsappreciatie || "Niet beschikbaar bij gewijzigde moties en/of amendementen";
+  const cabinetKey = cabinet === "Nog niet bekend" ? "unknown" : "not-available";
+  const cabinetLabel =
+    cabinet === "Niet beschikbaar bij gewijzigde moties en/of amendementen"
+      ? "Niet beschikbaar"
+      : cabinet;
+  const afgedaan = Boolean(item.afgedaan);
+  const documentNumber = item.document?.DocumentNummer || "Documentnummer onbekend";
+  const year = item.vergaderjaar || "Vergaderjaar onbekend";
+  const title = item.onderwerp || item.titel || item.citeertitel || item.nummer;
+  const summary = item.titel || title;
+  const status = item.status || "Status onbekend";
+  const changed = item.gewijzigdOp ? new Date(item.gewijzigdOp) : null;
+  const changedLabel =
+    changed && !Number.isNaN(changed.getTime()) ? formatter.format(changed) : "Niet bekend";
+  const search = [
+    item.nummer,
+    item.titel,
+    item.onderwerp,
+    item.citeertitel,
+    status,
+    cabinet,
+    documentNumber,
+    afgedaan ? "afgedaan" : "niet afgedaan",
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+
+  return {
+    id: item.nummer,
+    type: "motie",
+    typeLabel: "Motie",
+    date: date?.toISOString() || "",
+    dateLabel,
+    dateShort,
+    number: item.nummer,
+    documentNumber,
+    year,
+    title,
+    summary,
+    status,
+    statusLabel: status,
+    cabinetKey,
+    cabinetLabel,
+    afgedaan: afgedaan ? "yes" : "no",
+    afgedaanLabel: afgedaan ? "Ja" : "Nee",
+    changedLabel,
+    url: item.url || "#",
+    search,
+  };
+});
+
+const itemMarkup = items
+  .map(
+    (item) => `
+        <li
+          class="item"
+          data-id="${esc(item.id)}"
+          data-type="${esc(item.type)}"
+          data-type-label="${esc(item.typeLabel)}"
+          data-date="${esc(item.date)}"
+          data-date-label="${esc(item.dateLabel)}"
+          data-number="${esc(item.number)}"
+          data-document-number="${esc(item.documentNumber)}"
+          data-year="${esc(item.year)}"
+          data-afgedaan="${esc(item.afgedaan)}"
+          data-afgedaan-label="${esc(item.afgedaanLabel)}"
+          data-cabinet="${esc(item.cabinetKey)}"
+          data-cabinet-label="${esc(item.cabinetLabel)}"
+          data-status="${esc(item.status.toLowerCase())}"
+          data-status-label="${esc(item.statusLabel)}"
+          data-changed-label="${esc(item.changedLabel)}"
+          data-title="${esc(item.title)}"
+          data-summary="${esc(item.summary)}"
+          data-url="${esc(item.url)}"
+          data-search="${esc(item.search)}"
+        >
+          <div class="item-type">${esc(item.typeLabel)}<span>${esc(item.dateShort)}</span></div>
+          <div class="item-body">
+            <h3>${esc(item.title)}</h3>
+            <p class="item-meta">Document ${esc(item.documentNumber)} · ${esc(item.year)}</p>
+            <p class="item-summary">Onderwerp: ${esc(item.summary)}</p>
+          </div>
+          <div class="item-side">
+            <span class="status">${esc(item.statusLabel)}</span>
+            <p class="item-vote">Afgedaan: ${esc(item.afgedaanLabel)}</p>
+            <div class="next-step"><span>Volgende stap</span><strong>Niet beschikbaar in deze snapshot</strong><small>Kabinet: ${esc(item.cabinetLabel)}</small></div>
+            <button class="open-btn" type="button" data-id="${esc(item.id)}" aria-haspopup="dialog">Details openen</button>
+            <a class="open-btn document-link" href="${esc(item.url)}" target="_blank" rel="noopener">TK-document</a>
+          </div>
+        </li>`,
+  )
+  .join("\n");
+---
+
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="De 20 recentste Tweede Kamer-moties uit een snapshot van de TK-odata, met zoeken, filters en een eenduidige weergave van wat de bron wel en niet bevat.">
+    <title>Recente moties — duiding.tech</title>
+    <meta name="robots" content="noindex">
+    <style set:html={overzichtCss}></style>
+  </head>
+  <body>
+    <a class="skip-link" href="#list">Ga naar de lijst</a>
+
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <div class="brand">
+          <strong>Duiding</strong>
+          <span>politiek / echte data</span>
+        </div>
+        <div class="badge">20 recente moties</div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="hero">
+        <p class="eyebrow">Recente moties / echte data</p>
+        <h1>De 20 recentste moties</h1>
+        <p class="dek">
+          Zoek op nummer, onderwerp of trefwoord. Dit is een documentenoverzicht op
+          basis van de TK-odata; stemmingen, behandeling en uitvoering staan niet in
+          deze snapshot.
+        </p>
+        <p class="prototype-note">
+          <strong>Bron en scope.</strong> Snapshot
+          16 december 2026 om 21:22; 20 van 67.130 moties. Alle items zijn moties;
+          één is afgedaan. De kabinetappreciatie is meestal “Nog niet bekend”.
+          Dit is geen volledig dossiersysteem.
+        </p>
+      </section>
+
+      <section class="toolbar" aria-labelledby="filters-title">
+        <div class="search-block">
+          <label for="search">Zoeken</label>
+          <input id="search" type="search" placeholder="Zoek op nummer, onderwerp of trefwoord" aria-describedby="search-help">
+          <p class="hint" id="search-help">Zoek op nummer, titel, onderwerp, documentnummer of status. Kabinet en afgedaan zijn filterbaar.</p>
+        </div>
+
+        <div>
+          <h2 id="filters-title" class="eyebrow">Filters</h2>
+          <p class="hint">Alle 20 zijn moties; het type is daardoor geen filter.</p>
+          <div class="filters">
+            <fieldset class="filter-group">
+              <legend>Afgedaan</legend>
+              <div class="filter-options">
+                <label><input type="checkbox" data-filter="afgedaan" value="no" checked> Nee</label>
+                <label><input type="checkbox" data-filter="afgedaan" value="yes" checked> Afgedaan</label>
+              </div>
+            </fieldset>
+            <fieldset class="filter-group">
+              <legend>Kabinetappreciatie</legend>
+              <div class="filter-options">
+                <label><input type="checkbox" data-filter="cabinet" value="unknown" checked> Nog niet bekend</label>
+                <label><input type="checkbox" data-filter="cabinet" value="not-available" checked> Niet beschikbaar</label>
+              </div>
+            </fieldset>
+          </div>
+        </div>
+
+        <div class="toolbar-footer">
+          <div class="chips" id="active-filters" role="group" aria-label="Actieve filters"></div>
+          <button class="clear" id="clear" type="button">Filters en zoekopdracht wissen</button>
+        </div>
+      </section>
+
+      <noscript>
+        <p class="noscript">
+          De zoek- en filterfuncties vereisen JavaScript. De volledige lijst staat
+          hieronder; je kunt alle moties bekijken en de TK-documenten openen.
+        </p>
+      </noscript>
+
+      <section class="results" aria-labelledby="results-title">
+        <div class="results-head">
+          <div>
+            <h2 id="results-title">Recente moties</h2>
+            <p class="results-meta">Snapshot 16-12-2026 · 20 van 67.130 moties · documenten, geen stemmen</p>
+          </div>
+          <p id="count" role="status" aria-live="polite">20 van 20 moties</p>
+        </div>
+
+        <div class="empty" id="empty" hidden>
+          <h3>Geen resultaten</h3>
+          <p id="empty-text">Er vallen geen moties aan deze zoekopdracht en filters tevoren.</p>
+          <button id="empty-clear" type="button">Filters en zoekopdracht wissen</button>
+        </div>
+
+        <ul class="list" id="list" tabindex="-1">
+          <Fragment set:html={itemMarkup} />
+        </ul>
+      </section>
+    </main>
+
+    <dialog id="detail" aria-labelledby="detail-title">
+      <div class="dialog-inner">
+        <div class="dialog-head">
+          <div>
+            <p class="eyebrow" id="detail-type">Motie</p>
+            <h2 id="detail-title">Motie</h2>
+          </div>
+          <button class="close-btn" id="close-detail" type="button" aria-label="Sluiten">×</button>
+        </div>
+        <dl class="dl-grid" id="detail-meta"></dl>
+        <p id="detail-summary"></p>
+        <p class="provenance">
+          <strong>Bron:</strong> Tweede Kamer ODATA, snapshot 16 december 2026 om
+          21:22. Dit is een motierecord; stemmingen, behandeling en uitvoering
+          staan niet in deze snapshot.
+        </p>
+        <div class="dialog-actions">
+          <a class="button" id="detail-link" href="#" target="_blank" rel="noopener">Open TK-document</a>
+          <button class="button secondary" id="detail-close2" type="button">Sluiten</button>
+        </div>
+      </div>
+    </dialog>
+
+    <footer>
+      <p>
+        Bron: <a href="https://gegevensmagazijn.tweedekamer.nl/OData/v4/2.0/Zaak" rel="noopener">Tweede Kamer ODATA</a>,
+        snapshot 16 december 2026. 67.130 moties in de bron; deze pagina toont de
+        20 meest recente. Dit is geen officieel parlementair registratiesysteem en
+        geen marktvalidatie.
+      </p>
+    </footer>
+
+    <script is:inline>
+      (() => {
+        const items = [...document.querySelectorAll(".item")];
+        const search = document.getElementById("search");
+        const clear = document.getElementById("clear");
+        const count = document.getElementById("count");
+        const empty = document.getElementById("empty");
+        const emptyText = document.getElementById("empty-text");
+        const emptyClear = document.getElementById("empty-clear");
+        const active = document.getElementById("active-filters");
+        const dialog = document.getElementById("detail");
+        const detailType = document.getElementById("detail-type");
+        const detailTitle = document.getElementById("detail-title");
+        const detailMeta = document.getElementById("detail-meta");
+        const detailSummary = document.getElementById("detail-summary");
+        const detailLink = document.getElementById("detail-link");
+        let lastTrigger = null;
+        let searchTimer = null;
+
+        const afgedaanLabels = { no: "Nee", yes: "Afgedaan" };
+        const cabinetLabels = { unknown: "Nog niet bekend", "not-available": "Niet beschikbaar" };
+
+        function checkedValues(filter) {
+          return [...document.querySelectorAll(`input[data-filter="${filter}"]:checked`)].map((input) => input.value);
+        }
+
+        function addChip(text, onRemove) {
+          const chip = document.createElement("span");
+          chip.className = "chip";
+          const label = document.createElement("span");
+          label.textContent = text;
+          const button = document.createElement("button");
+          button.type = "button";
+          button.textContent = "Verwijderen";
+          button.setAttribute("aria-label", `${text} filter verwijderen`);
+          button.addEventListener("click", onRemove);
+          chip.append(label, button);
+          active.append(chip);
+        }
+
+        function labelFor(filter, value) {
+          const input = document.querySelector(`input[data-filter="${filter}"][value="${value}"]`);
+          return input?.closest("label")?.textContent.trim() || value;
+        }
+
+        function update() {
+          const query = search.value.trim().toLowerCase();
+          const afgedaan = checkedValues("afgedaan");
+          const cabinets = checkedValues("cabinet");
+          const visible = items.filter((item) => {
+            if (afgedaan.length && !afgedaan.includes(item.dataset.afgedaan)) return false;
+            if (cabinets.length && !cabinets.includes(item.dataset.cabinet)) return false;
+            if (query && !(item.dataset.search || "").toLowerCase().includes(query)) return false;
+            return true;
+          });
+
+          items.forEach((item) => {
+            item.hidden = !visible.includes(item);
+          });
+
+          empty.hidden = visible.length !== 0;
+          count.textContent = `${visible.length} van ${items.length} moties`;
+
+          active.replaceChildren();
+          afgedaan.forEach((value) => {
+            addChip(afgedaanLabels[value] || value, () => {
+              document.querySelector(`input[data-filter="afgedaan"][value="${value}"]`).checked = false;
+              update();
+            });
+          });
+          cabinets.forEach((value) => {
+            addChip(cabinetLabels[value] || value, () => {
+              document.querySelector(`input[data-filter="cabinet"][value="${value}"]`).checked = false;
+              update();
+            });
+          });
+
+          if (visible.length === 0) {
+            const parts = [];
+            if (query) parts.push(`Je zoekopdracht: “${search.value.trim()}”`);
+            if (afgedaan.length) parts.push(`Afgedaan: ${afgedaan.map((value) => afgedaanLabels[value] || value).join(", ")}`);
+            if (cabinets.length) parts.push(`Kabinetappreciatie: ${cabinets.map((value) => cabinetLabels[value] || value).join(", ")}`);
+            emptyText.textContent = `Geen moties die aan deze filters voldoen.${parts.length ? " " + parts.join(" · ") : ""} Dit is een selectie van 20 recente moties; het zegt niets over de hele Kamer.`;
+          }
+
+          const params = new URLSearchParams();
+          if (query) params.set("q", query);
+          afgedaan.forEach((value) => params.append("afgedaan", value));
+          cabinets.forEach((value) => params.append("cabinet", value));
+          const qs = params.toString();
+          history.replaceState(null, "", qs ? `?${qs}` : location.pathname);
+        }
+
+        function reset() {
+          search.value = "";
+          document.querySelectorAll('input[type="checkbox"]').forEach((input) => {
+            input.checked = true;
+          });
+          update();
+        }
+
+        function addDetail(label, value) {
+          const wrapper = document.createElement("div");
+          wrapper.className = "dl-item";
+          const dt = document.createElement("dt");
+          dt.textContent = label;
+          const dd = document.createElement("dd");
+          dd.textContent = value;
+          wrapper.append(dt, dd);
+          detailMeta.append(wrapper);
+        }
+
+        function openDetail(id, trigger) {
+          const item = items.find((entry) => entry.dataset.id === id);
+          if (!item) return;
+          lastTrigger = trigger;
+          if (trigger) trigger.focus();
+          detailMeta.replaceChildren();
+          detailType.textContent = item.dataset.typeLabel;
+          detailTitle.textContent = item.dataset.title;
+          addDetail("Nummer", item.dataset.number);
+          addDetail("Documentnummer", item.dataset.documentNumber);
+          addDetail("Datum", item.dataset.dateLabel);
+          addDetail("Vergaderjaar", item.dataset.year);
+          addDetail("Documentstatus", item.dataset.statusLabel);
+          addDetail("Behandeling", "Niet beschikbaar in deze snapshot");
+          addDetail("Kabinetappreciatie", item.dataset.cabinetLabel);
+          addDetail("Afgedaan", item.dataset.afgedaanLabel);
+          addDetail("Laatst gewijzigd", item.dataset.changedLabel);
+          detailSummary.textContent = item.dataset.summary;
+          detailLink.href = item.dataset.url;
+          dialog.showModal();
+        }
+
+        document.getElementById("list").addEventListener("click", (event) => {
+          const button = event.target.closest(".open-btn[data-id]");
+          if (button) openDetail(button.dataset.id, button);
+        });
+
+        document.querySelectorAll('input[data-filter]').forEach((input) => {
+          input.addEventListener("change", update);
+        });
+
+        search.addEventListener("input", () => {
+          window.clearTimeout(searchTimer);
+          searchTimer = window.setTimeout(update, 200);
+        });
+
+        clear.addEventListener("click", reset);
+        emptyClear.addEventListener("click", reset);
+
+        document.getElementById("close-detail").addEventListener("click", () => dialog.close());
+        document.getElementById("detail-close2").addEventListener("click", () => dialog.close());
+
+        dialog.addEventListener("click", (event) => {
+          if (event.target === dialog) dialog.close();
+        });
+        dialog.addEventListener("close", () => {
+          const trigger = lastTrigger;
+          lastTrigger = null;
+          if (trigger) window.requestAnimationFrame(() => trigger.focus());
+        });
+
+        const params = new URLSearchParams(location.search);
+        search.value = params.get("q") || "";
+        if (params.has("afgedaan")) {
+          document.querySelectorAll('input[data-filter="afgedaan"]').forEach((input) => {
+            input.checked = params.getAll("afgedaan").includes(input.value);
+          });
+        }
+        if (params.has("cabinet")) {
+          document.querySelectorAll('input[data-filter="cabinet"]').forEach((input) => {
+            input.checked = params.getAll("cabinet").includes(input.value);
+          });
+        }
+        update();
+      })();
+    </script>
+  </body>
+</html>

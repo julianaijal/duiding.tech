@@ -9,12 +9,13 @@ const chromePath =
   process.env.CHROME_PATH ||
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 
-const defaultUrls = [
-  "file://" + path.resolve(here, "../dist/actueel/index.html"),
-  "file://" + path.resolve(here, "../dist/overzicht.html")
-];
-
-const urls = process.argv.slice(2).length ? process.argv.slice(2) : defaultUrls;
+const cliUrls = process.argv.slice(2);
+const urls = cliUrls.length
+  ? cliUrls
+  : [
+      "file://" + path.resolve(here, "../dist/actueel/index.html"),
+      "file://" + path.resolve(here, "../dist/overzicht/index.html")
+    ];
 
 if (!fs.existsSync(axePath)) {
   console.error(`axe-core not found at ${axePath}. Run npm install first.`);

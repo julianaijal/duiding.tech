@@ -8,7 +8,7 @@ const chromePath =
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 
 const appPath = "file://" + path.resolve(here, "../dist/actueel/index.html");
-const designPath = "file://" + path.resolve(here, "../dist/overzicht.html");
+const designPath = "file://" + path.resolve(here, "../dist/overzicht/index.html");
 
 const failures = [];
 
@@ -109,39 +109,98 @@ async function main() {
       await expectState(
         "/overzicht initial",
         await readState(page, "#count", "#list .item"),
-        { count: "10 van 10 voorbeelden", visible: 10, hidden: 0 }
+        { count: "20 van 20 moties", visible: 20, hidden: 0 }
       );
 
-      await setChecked(page, 'input[data-filter="type"][value="amendement"]', false);
-      await setChecked(page, 'input[data-filter="type"][value="toezegging"]', false);
-      await expectState(
-        "/overzicht type Moties",
-        await readState(page, "#count", "#list .item"),
-        { count: "5 van 10 voorbeelden", visible: 5, hidden: 5 }
-      );
-
-      for (const status of ["in-behandeling", "verworpen", "openstaand", "verstreken", "voldaan"]) {
-        await setChecked(page, `input[data-filter="status"][value="${status}"]`, false);
+      await page.click("#list .open-btn");
+      await page.waitForFunction(() => document.querySelector("#detail")?.open);
+      const detail = await page.evaluate(() => ({
+        title: document.querySelector("#detail-title")?.textContent || "",
+        meta: document.querySelector("#detail-meta")?.textContent || "",
+        href: document.querySelector("#detail-link")?.href || ""
+      }));
+      if (!detail.title.includes("Tijs van den Brink")) {
+        failures.push(`/overzicht dialog: unexpected title ${JSON.stringify(detail.title)}`);
       }
+      if (!detail.meta.includes("Niet beschikbaar in deze snapshot")) {
+        failures.push("/overzicht dialog: missing honest 'not available' state");
+      }
+      if (!detail.href.includes("2026Z28783")) {
+        failures.push(`/overzicht dialog: unexpected document link ${detail.href}`);
+      }
+      await page.keyboard.press("Escape");
+      await new Promise((resolve) => setTimeout(resolve, 150));
+      const focus = await page.evaluate(() => document.activeElement?.className || "");
+      if (!focus.includes("open-btn")) {
+        failures.push(`/overzicht dialog: focus did not return, got ${JSON.stringify(focus)}`);
+      }
+
+      await setChecked(page, 'input[data-filter="afgedaan"][value="no"]', false);
       await expectState(
-        "/overzicht Moties + Aangenomen",
+        "/overzicht afgedaan Ja",
         await readState(page, "#count", "#list .item"),
-        { count: "2 van 10 voorbeelden", visible: 2, hidden: 8 }
+        { count: "1 van 20 moties", visible: 1, hidden: 19 }
+      );
+
+      await setChecked(page, 'input[data-filter="cabinet"][value="unknown"]', false);
+      await setChecked(page, 'input[data-filter="cabinet"][value="not-available"]', true);
+      await expectState(
+        "/overzicht afgedaan Ja + kabinet niet beschikbaar",
+        await readState(page, "#count", "#list .item"),
+        { count: "0 van 20 moties", visible: 0, hidden: 20 }
+      );
+
+      await setChecked(page, 'input[data-filter="cabinet"][value="unknown"]', true);
+      await setChecked(page, 'input[data-filter="cabinet"][value="not-available"]', false);
+      await expectState(
+        "/overzicht afgedaan Ja + kabinet nog niet bekend",
+        await readState(page, "#count", "#list .item"),
+        { count: "1 van 20 moties", visible: 1, hidden: 19 }
+      );
+
+      await setChecked(page, 'input[data-filter="cabinet"][value="unknown"]', false);
+      await expectState(
+        "/overzicht afgedaan Ja zonder kabinetfilter",
+        await readState(page, "#count", "#list .item"),
+        { count: "1 van 20 moties", visible: 1, hidden: 19 }
       );
 
       await page.click("#clear");
       await expectState(
         "/overzicht reset",
         await readState(page, "#count", "#list .item"),
-        { count: "10 van 10 voorbeelden", visible: 10, hidden: 0 }
+        { count: "20 van 20 moties", visible: 20, hidden: 0 }
       );
 
-      await setSearch(page, "#search", "archieven");
+      await setChecked(page, 'input[data-filter="cabinet"][value="unknown"]', false);
+      await expectState(
+        "/overzicht kabinet niet beschikbaar",
+        await readState(page, "#count", "#list .item"),
+        { count: "1 van 20 moties", visible: 1, hidden: 19 }
+      );
+
+      await page.click("#clear");
+      await setSearch(page, "#search", "2026Z28783");
       await new Promise((resolve) => setTimeout(resolve, 300));
       await expectState(
         "/overzicht search",
         await readState(page, "#count", "#list .item"),
-        { count: "2 van 10 voorbeelden", visible: 2, hidden: 8 }
+        { count: "1 van 20 moties", visible: 1, hidden: 19 }
+      );
+
+      await setSearch(page, "#search", "zzzz");
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      await expectState(
+        "/overzicht no match",
+        await readState(page, "#count", "#list .item"),
+        { count: "0 van 20 moties", visible: 0, hidden: 20 }
+      );
+
+      await page.click("#clear");
+      await expectState(
+        "/overzicht cleared",
+        await readState(page, "#count", "#list .item"),
+        { count: "20 van 20 moties", visible: 20, hidden: 0 }
       );
     } finally {
       await browser.close();

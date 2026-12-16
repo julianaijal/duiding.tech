@@ -88,5 +88,8 @@ jobs:
             curl -fsSL --retry 3 --retry-delay 2 "$url" -o /tmp/site.html
             grep -q "<title>" /tmp/site.html
           done
-          grep -qi "meest recente moties" /tmp/site.html
+          curl -fsSL "${SITE_URL}/overzicht" -o /tmp/overzicht.html
+          grep -q "20 van 20 moties" /tmp/overzicht.html
+          curl -fsSL "${SITE_URL}/actueel" -o /tmp/actueel.html
+          grep -qi "meest recente moties" /tmp/actueel.html
           echo "Live smoke passed for $SITE_URL"
