@@ -95,7 +95,9 @@ Implementation notes:
 - CI now runs `static` (build, HTML/pa11y, production audit), `a11y`
   (Chrome + axe on the built `/overzicht` and `/actueel` pages) and `live`
   smoke checks on `/`, `/overzicht` and `/actueel` when the `SITE_URL`
-  repository variable is set.
+  repository variable is set. In CI the static job skips pa11y to avoid the
+  Chromium sandbox issue; the `a11y` job covers WCAG with axe. Local
+  `scripts/check-static.sh` still runs pa11y.
 - Use Node 22 LTS in CI; pin tool versions and add `engines`/`.nvmrc`.
   Local Node 20.9 is too old for some current tools; use Node 22.24.0 for
   builds and `npm run check:a11y`.

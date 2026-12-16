@@ -75,3 +75,5 @@ Scope: publieke, vooral read-only informatiesite; eventueel aanmelden en e-maila
   dev-only QA-tooling; die worden niet in de statische build gebracht.
 - Build met Node 22.24.0; axe-core 0 violations en 0 incomplete op `/overzicht`
   en `/actueel`; pa11y 0 issues op de placeholder, het design en `/actueel`.
+- GitHub Actions `site-qa` groen: `static`, `a11y` en `live` (de live-job
+  controleert `/`, `/overzicht` en `/actueel` op `politiek-duiding.pages.dev`).
