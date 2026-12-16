@@ -7,15 +7,15 @@ Dit document beschrijft beide routes: DNS bij Transip (snel) of DNS bij Cloudfla
 ## Huidige status (2026-12-16)
 
 Er is al een Cloudflare Pages-project `politiek-duiding`:
-https://politiek-duiding.pages.dev geeft HTTP 200 met de Astro-placeholder
-(`noindex`). De v2-design staat op https://politiek-duiding.pages.dev/overzicht;
-`/overzicht.html`, `/overzicht-v2` en `/overzicht-v2.html` redirecten daarnaar.
-De echte datapagina staat op https://politiek-duiding.pages.dev/actueel
+https://politiek-duiding.pages.dev geeft HTTP 200 en leidt nu naar
+`/overzicht`. De v3-design (A, nuchter/editorial, met de rust van B) staat op
+`/overzicht`; `/overzicht.html` toont hetzelfde bestand,
+`/overzicht-v2` en `/overzicht-v2.html` redirecten daarnaar. De echte
+datapagina staat op https://politiek-duiding.pages.dev/actueel
 (20 moties, snapshot 16-12-2026, 67.130 in de bron). Het custom domein
 `politiek.duiding.tech` lost nog niet op; DNS is nog niet ingesteld. De Pages-API via de MCP geeft 403; via de Wrangler-oauth-token kan ik het
 project wel lezen en een deployment opnieuw proberen. Na de Node-fix is
-deployment `871ad79a` geslaagd: `/overzicht` bevat nu de filterfix en
-`/actueel` laat een verse extract zien.
+deployment `871ad79a` geslaagd; daarna volgden de v3 en de root-redirect.
 
 ## Deploy-fix (2026-12-16)
 

@@ -4,12 +4,12 @@ Omgeving voor meerdere onderwerpen. Dit project begint met politieke informatie;
 
 ## Live
 
-De Cloudflare Pages-placeholder is live op https://politiek-duiding.pages.dev.
-Die pagina is nog de oude Astro-placeholder (`noindex`).
-
-De v2-design is live op https://politiek-duiding.pages.dev/overzicht.
-`/overzicht.html`, `/overzicht-v2` en `/overzicht-v2.html` redirecten naar
-`/overzicht`. Het custom domein `politiek.duiding.tech` is nog niet actief.
+De Cloudflare Pages-site is live op https://politiek-duiding.pages.dev.
+De hoofd-URL leidt nu naar `/overzicht`. De v3-design (A, nuchter/editorial,
+met de rust van B) staat op https://politiek-duiding.pages.dev/overzicht;
+`/overzicht.html` toont hetzelfde bestand. `/overzicht-v2` en
+`/overzicht-v2.html` redirecten naar `/overzicht`. Het custom domein
+`politiek.duiding.tech` is nog niet actief.
 
 ## Echte data
 
