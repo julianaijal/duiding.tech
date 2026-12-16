@@ -3,7 +3,7 @@
   "source": "https://gegevensmagazijn.tweedekamer.nl/OData/v4/2.0/Zaak",
   "filter": "Soort eq 'Motie'",
   "orderby": "GestartOp desc",
-  "count": null,
+  "count": 67130,
   "items": [
     {
       "id": "796e6681-aa16-415e-81ff-02222af4803c",
