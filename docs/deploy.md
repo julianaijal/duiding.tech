@@ -8,10 +8,11 @@ Dit document beschrijft beide routes: DNS bij Transip (snel) of DNS bij Cloudfla
 
 Er is al een Cloudflare Pages-project `politiek-duiding`:
 https://politiek-duiding.pages.dev geeft HTTP 200 met de Astro-placeholder
-(`noindex`). Het custom domein `politiek.duiding.tech` lost nog niet op; DNS is
-nog niet ingesteld. De Pages-API via de MCP geeft 403, dus het project staat
-al in het dashboard; de API kan ik hier niet aanpassen. De v2-design is nog
-niet op deze URL gehost.
+(`noindex`). De v2-design staat op https://politiek-duiding.pages.dev/overzicht;
+`/overzicht.html`, `/overzicht-v2` en `/overzicht-v2.html` redirecten daarnaar.
+Het custom domein `politiek.duiding.tech` lost nog niet op; DNS is nog niet
+ingesteld. De Pages-API via de MCP geeft 403, dus het project staat al in het
+dashboard; de API kan ik hier niet aanpassen.
 
 ## Voorwaarden
 
@@ -33,9 +34,10 @@ niet op deze URL gehost.
    - Build output: `dist`
    - Framework: Astro
    - Node-version: 20 (Astro 5)
-4. Het project `politiek-duiding` bestaat al; noteer de live URL
-   https://politiek-duiding.pages.dev. Bevestig dat root `apps/politiek`,
+4. Het project `politiek-duiding` bestaat al; de v2-design staat op
+   https://politiek-duiding.pages.dev/overzicht. Bevestig dat root `apps/politiek`,
    build `npm run build` en output `dist` het juiste deployment zijn.
+   `/overzicht.html` en `/overzicht-v2*` redirecten naar `/overzicht`.
 5. Voeg custom domain toe: `politiek.duiding.tech`.
    Cloudflare toont de benodigde CNAME (bijvoorbeeld naar de
    `<project>.pages.dev`-host).
