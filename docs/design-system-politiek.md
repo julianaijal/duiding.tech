@@ -269,7 +269,7 @@ Prototype is separate from the Astro build until it is intentionally deployed.
 - If real interviews remain impossible, keep all findings desk-based/design
   hypotheses and do not present them as validated demand or usability.
 
-## 10. Verification status (2026-12-16, v3)
+## 10. Verification status (2026-12-16, v3 and real-data overview)
 
 Created `prototype/overzicht-v3.html` with the design above: A, nuchter/editorial, met de rust van B. `overzicht-v2.html` blijft als voorganger in de repo. De v3 gebruikt:
 
@@ -292,24 +292,56 @@ Gecontroleerd in deze pass:
   31px difference between `scrollWidth` and `clientWidth` is the vertical
   scrollbar, not a horizontal overflow.
 - `npm run check:a11y` (axe-core 4.14.1 via `puppeteer-core`) reports 0
-  violations and 0 incomplete on `dist/overzicht.html` and
-  `dist/actueel/index.html`; 25 and 21 passes respectively.
+  violations and 0 incomplete on the v3 prototype, `/actueel/index.html` and
+  the real-data `/overzicht/index.html`; 26 and 21 passes respectively.
 - `/actueel` search works live: `2026Z28783` shows 1 of 20, a nonsense query
-  shows 0 of 20, clearing returns 20 of 20. `/overzicht` links to `/actueel`.
+  shows 0 of 20, clearing returns 20 of 20.
 - Fixed a filter-state bug: with no query parameters, the page no longer
   unchecks all Type/Status checkboxes while still showing all items. Deep
   links now apply only the filters present in the URL.
 - `npm run check:data` passes: 20 items, 67.130 total Moties, all URLs and
   document IDs consistent. `npm run check:ui` passes: `/actueel` search
-  (1/20, 0/20, 20/20) and `/overzicht` filters/reset/search (10 → 5 → 2 → 10 → 2).
-- `npm run check:links` passes: 3 internal and 20 external links.
-- v3: `check:ui` passes; axe reports 0 violations and 0 incomplete on both
-  built pages (26 and 21 passes); no horizontal overflow at 320, 390, 768 or
-  1440px, including 320px with 200% root font; the search input is 288px at
-  320px/200%; dialog opens at 352px on a 390px viewport and Escape returns
-  focus to the trigger button.
+  (1/20, 0/20, 20/20) and `/overzicht` filters/reset/search
+  (20 → 1 → 0 → 1 → 1 → 20).
+- `npm run check:links` passes: 2 internal and 21 external links.
+- v3 prototype: `check:ui` passes; axe reports 0 violations and 0 incomplete;
+  no horizontal overflow at 320, 390, 768 or 1440px, including 320px with
+  200% root font; the search input is 288px at 320px/200%; dialog opens at
+  352px on a 390px viewport and Escape returns focus to the trigger button.
 
-The older v2 checks above remain historical.
+### 10.1 Real-data overview (2026-12-16)
+
+`src/pages/overzicht.astro` now renders the 20 most recent real motions from
+`src/data/recent-moties.json` in the A-opzet. The old fictional `/overzicht`
+copy was replaced; `/overzicht.html` redirects to `/overzicht/`. The page uses
+only fields present in the snapshot: number, document number, title/subject,
+date, parliamentary year, document status, cabinet appreciation, withdrawn
+flag and the TK link. It explicitly says that treatment, votes, next steps and
+owners are not in this snapshot; it does not invent them.
+
+Gecontroleerd:
+
+- `check:data`: 20 items, 67.130 total Moties; `status`,
+  `kabinetsappreciatie`, `afgedaan` and `vergaderjaar` are present.
+- `check:ui`: 20/20 initially; Afgedaan “Ja” gives 1/20; adding
+  “Niet beschikbaar” gives 0/20; reverting gives 1/20; the dialog opens for
+  `2026Z28783`, shows “Niet beschikbaar in deze snapshot”, links to the TK
+  document, and Escape returns focus to the trigger. Search `2026Z28783`
+  gives 1/20, `zzzz` gives 0/20, clear gives 20/20 and an empty URL. Default
+  filters no longer write the four default query parameters.
+- `check:a11y` (axe): 0 violations, 0 incomplete on `/actueel` and
+  `/overzicht`; 26 passes on the overview.
+- `pa11y` WCAG2AA: no issues on `/overzicht`.
+- `check:links`: 2 internal, 21 external; the 20 item links dedupe with the
+  `/actueel` URLs.
+- `check-static.sh` includes the new page in html-validate and pa11y.
+- Live: `/` 302 to `/overzicht`, `/overzicht` 308 to `/overzicht/`,
+  `/overzicht/` 200 with “20 van 20 moties”; `/overzicht.html` redirects.
+  At 320px with 200% root font there is no overflow; the dialog is 352px on a
+  390px viewport and focus returns after Escape.
+- Data reality: all 20 are Moties, all have document status “Vrijgegeven”,
+  one is withdrawn, and cabinet appreciation is mostly “Nog niet bekend”.
+  The page states this scope; it is not a full dossier or vote dataset.
 
 Not done: manual screen-reader/keyboard/forced-colors/print audit, 200/400% zoom
 and landscape matrices, real-data audits, or usability testing. Those remain the

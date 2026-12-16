@@ -1,14 +1,17 @@
 # Site QA and periodic checks
 
 Status: audit and operating plan for the repo and prototype. The prototype uses
-fictional data. The Astro app is still a placeholder. This is not market
-validation and not a claim that the site is production-ready.
+fictional data. The Astro app now has two real-data pages: `/actueel` and
+`/overzicht`, both rendering the same 20-item recent-motions snapshot. The v3
+design prototype remains in `prototype/`. This is not market validation and
+not a claim that the site is production-ready.
 
 ## 1. What the repo currently has
 
 - `apps/politiek` is an Astro 7.5.2 app with `dev`, `build` and `preview`. Build
-  passes; output is `dist/index.html` plus `dist/_headers`. The real-data page
-  `src/pages/actueel.astro` renders a 20-item TK snapshot from
+  passes; output is `dist/index.html`, `dist/actueel/index.html` and
+  `dist/overzicht/index.html`. The real-data pages `actueel.astro` and
+  `overzicht.astro` render a 20-item TK snapshot from
   `src/data/recent-moties.json`.
 - There is no root package.json, no lint/test/typecheck script, and no
   automated accessibility, link or content check beyond the local scripts.
@@ -17,8 +20,8 @@ validation and not a claim that the site is production-ready.
 - `prototype/overzicht-v2.html` is the design pass from the swarm. It is static,
   uses 10 fictional items, has one `<main>`, split Type/Status filters, a real
   search label, 44px actions, stronger control borders, a dialog with focus
-  return, and a no-JS message. The deployed copy is
-  `apps/politiek/public/overzicht.html`.
+  return, and a no-JS message. It is not deployed; `/overzicht.html` redirects
+  to `/overzicht/`.
 - `apps/politiek/public/_headers` has a CSP report-only policy, HSTS, nosniff,
   frame denial and other headers. It is not tested against a deployed URL.
 - `npm audit --omit=dev` is now 0 after upgrading Astro 5 to 7.5.2 and adding
@@ -95,14 +98,19 @@ Implementation notes:
 - CI now runs `static` (build, HTML/pa11y, production audit), `a11y`
   (Chrome + axe and UI checks on the built `/overzicht` and `/actueel` pages)
   and `live` smoke checks on `/`, `/overzicht` and `/actueel` when the
-  `SITE_URL` repository variable is set. In CI the static job skips pa11y to
-  avoid the Chromium sandbox issue; the `a11y` job covers data, UI and WCAG.
-  Local `scripts/check-static.sh` still runs pa11y and `check:data`.
+  `SITE_URL` repository variable is set. The live job also checks that
+  `/overzicht` contains “20 van 20 moties” and `/actueel` contains its
+  recent-motions title. In CI the static job skips pa11y to avoid the
+  Chromium sandbox issue; the `a11y` job covers data, UI and WCAG.
+  Local `scripts/check-static.sh` still runs pa11y and `check:data`, and now
+  includes `dist/overzicht/index.html`.
 - `data-refresh.yml` runs daily at 04:17 UTC and on demand. It refreshes the
   snapshot, opens/updates a `data/latest` PR, and does not auto-merge or
   auto-deploy.
-- `check:links` validates 3 internal and 20 external links; the static CI job
-  runs it before the optional pa11y step.
+- `check:links` validates 2 internal and 21 external links; the static CI job
+  runs it before the optional pa11y step. The `/overzicht` page has 20
+  per-item TK links, which dedupe to the same 20 external URLs checked on
+  `/actueel` plus the source link.
 - Use Node 22 LTS in CI; pin tool versions and add `engines`/`.nvmrc`.
   Local Node 20.9 is too old for some current tools; use Node 22.24.0 for
   builds and `npm run check:a11y`.
