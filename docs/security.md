@@ -63,3 +63,15 @@ Scope: publieke, vooral read-only informatiesite; eventueel aanmelden en e-maila
 - Geen WAF als vervanging voor correcte applicatielogica.
 - Geen marketing zonder toestemming en geen éénstream mailing voor transactie en marketing.
 - Geen back-up zonder geteste restore.
+
+## Verificatie (2026-12-16)
+
+- Secret scan over 33 commits en `HEAD`: 0 hits voor GitHub/Stripe/Slack tokens,
+  JWT's, private keys en hardcoded token/secret/password-toewijzingen. Geen
+  `.env`, key- of secret-bestanden gevolgd. Alleen documenten noemen het
+  principe "geen secrets", zonder waarden.
+- `npm audit --omit=dev`: 0 vulnerabilities na Astro 7.5.2 en de overrides voor
+  `css-what` en `esbuild`. Volledige audit toont nog 9 high advisories in
+  dev-only QA-tooling; die worden niet in de statische build gebracht.
+- Build met Node 22.24.0; axe-core 0 violations en 0 incomplete op `/overzicht`
+  en `/actueel`; pa11y 0 issues op de placeholder, het design en `/actueel`.
