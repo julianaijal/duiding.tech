@@ -52,11 +52,14 @@ Strongest demand signals, in order of usefulness:
    notifications/day and 100,000 queries/day. These are developer-reported and
    come from different timeframes; they validate a niche, not a market size.
 2. MotieRadar pricing and journalist-oriented tiers: EUR 5.99 Pro, EUR 19
-   Uitgevers and EUR 49 Uitgevers Pro per month including VAT; 67,130 motions
-   since 2005; XML/JSON feeds, export and CMS integration. This is concrete
-   commercial demand for motion-specific monitoring.
-3. MotieAlert’s paid tier at EUR 5.99 per month and its coalition/party
-   comparison, StemKompas and AI explanation features.
+   Uitgevers and EUR 49 Uitgevers Pro per month including VAT; 67,065 motions
+   since 2005; data updated quarterly; XML/JSON feeds, export and CMS
+   integration. This is concrete commercial demand for analysis/export/publishing,
+   not proof of real-time alerting.
+3. MotieAlert is pre-launch (“binnenkort live”) with paid tiers Plus EUR 1/month
+   and Pro EUR 5/month for newsletter/party comparison/export; its own counts
+   are 66,806 motions since 2005 and 798,163 party votes, not 4.6m/55.5m. No
+   public evidence of real-time alerting.
 4. The need to expand beyond the Tweede Kamer: OpenTK’s developer is seeking
    funding for decentralised documents; Woo alerts and internet consultations
    have been added.
@@ -78,10 +81,11 @@ Strongest demand signals, in order of usefulness:
   feeds. It is motion-specific and journalistic/professional oriented. Its
   “over” page says data is refreshed quarterly; that may be metadata freshness
   rather than content lag, so verify before claiming real-time readiness.
-- **MotieAlert**: free plus EUR 5.99 Pro; coalition unanimity analysis, party
-  comparison, StemKompas, newsletter, exports and AI explanations. Its homepage
-  shows implausible counts (4.6 million motions, 55.5 million votes) against
-  the Kamer’s roughly 67,000 motions; those numbers should not be used as volume.
+- **MotieAlert**: free account; Plus EUR 1/month; Pro EUR 5/month incl. VAT;
+  coalition unanimity analysis, party comparison, StemKompas, newsletter,
+  exports and AI explanations. It is “binnenkort live”; its own counts are
+  66,806 motions since 2005 and 798,163 party votes. No public evidence of
+  real-time alerting.
 - **1848 Monitor**: broad Dutch/EU document index; free base and a Pro tier
   advertised around EUR 100/month. It appears to rely heavily on scraping
   tweedekamer.nl and has a confusing free/Pro boundary. Useful for breadth, not

@@ -8,12 +8,15 @@ unless a source note says otherwise.
 Date: 2026-12-16
 Mode: desk-based swarm (4 segment digests: lobbyists/NGOs, journalists,
 civil servants/committee staff, researchers/civic-tech).
+This digest is superseded in part by docs/mega-swarm-market-validation.md, which
+adds the red-team audit and corrections; use that for the consolidated view.
 
 ## Headline findings
 
 1. The product's job is filtering, triage and dossier workflow, not another
-   document search. All four segments agree that the raw material is broad and
-   fragmented; the value is turning it into a few decision-relevant signals.
+   document search. The four desk digests point in the same direction, but none
+   is primary research; the raw material is broad and fragmented, and the value
+   is turning it into a few decision-relevant signals.
 2. The useful unit is a dossier/case: motion, amendment, written question or
    letter, committee agenda, vote, cabinet response, toezegging, execution
    evidence, deadline, owner and status. Document-centric browsing is not enough.
@@ -124,17 +127,20 @@ Likely jobs:
 - Provide evidence-based status memos and coordinate with ministry/other
   bodies.
 
-Observed workflow: annual toezeggingen/motierappels, committee debates, ambtelijk
-memos with proposals on status/deadline, and status judgments ("voldaan",
-"deels voldaan", "openstaand"). Adoption is a request to the cabinet, not
+Desk-based workflow pattern: annual toezeggingen/motierappels, committee debates,
+ambtelijk memos with proposals on status/deadline, and status judgments
+("voldaan", "deels voldaan", "openstaand"). This is inference from public
+committee records, not observed user behaviour. Adoption is a request to the cabinet, not
 execution. Suspended motions lapse after 12 weeks in the Tweede Kamer (6 months
 in the Eerste Kamer) if not voted. Execution can be organised by a dedicated
 group.
 
 Scale: 4,440 motions in 2025 (peak 5,010 in 2022), 728,947 documents,
-1,030,560 votes, 1,577 toezeggingen awaiting handling, 200-250 open question
-sets; one committee rappel had 27 toezeggingen and 4 motions. The official
-portal has no full attendance data; only planned/quorum/speaker-level data.
+1,030,560 votes, a reported 1,577 toezeggingen awaiting handling (likely from
+a 2019 letter, not a current 2026 count; open Toezeggingenregistratie data
+starts 1 Sep 2022), and 200-250 open question sets; one committee rappel had
+27 toezeggingen and 4 motions. The official portal has no full attendance data;
+only planned/quorum/speaker-level data.
 No documented end-to-end execution tracker; rappel pages are snapshots.
 
 Key tensions:
@@ -196,7 +202,7 @@ unofficial aggregators.
 
 ## Cross-segment patterns
 
-| Pattern | What all four say | Implication |
+| Pattern | Common desk-based themes | Implication |
 |---|---|---|
 | Workflow > search | The problem is dossier/triage/follow-up, not exhaustive search | Build a case view and alert engine first |
 | Alert design matters | All mention fatigue/noise and need scoped cadence/channels | Exception-based alerts, digests, quiet hours, escalation |
