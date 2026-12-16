@@ -23,6 +23,14 @@ Voorbeelden:
 
 Schrijf de beschrijving in het Nederlands of Engels, maar houd het consequent. Leg in de body uit waarom, niet alleen wat.
 
+### Atomaire commits
+
+Eén commit = één reden. Geen combinatie van een fix, een nieuwe feature en
+afhankelijkheids-updates in dezelfde commit. Tests en docs mogen mee bij de
+change die ze dekken; een losse test of documentatie wordt een eigen commit.
+Bij twijfel: kleiner splitsen. Als een commit al is gezet en moet worden
+gesplitst, is history-rewrite/force-push alleen met expliciete goedkeuring.
+
 ## Pull requests
 
 - Klein en gericht; één reden per PR.
