@@ -385,7 +385,7 @@ const fetchedLabel = new Intl.DateTimeFormat("nl-NL", {
         <label for="motie-search">Zoeken</label>
         <input id="motie-search" type="search" placeholder="Nummer, titel of onderwerp" autocomplete="off">
       </div>
-      <p class="count" id="filter-count" aria-live="polite">20 van 20 moties</p>
+      <p class="count" id="filter-count" aria-live="polite">{items.length} van {items.length} moties</p>
     </section>
     <noscript>
       <p class="noscript">Zet JavaScript aan om moties te filteren; alle moties blijven anders zichtbaar.</p>

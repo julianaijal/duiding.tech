@@ -7,7 +7,7 @@ import landingCss from "../styles/landing.css?raw";
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Duiding.tech is een eerste versie over Tweede Kamer-moties. Bekijk nu de 20 meest recente moties in een overzicht of een eenvoudiger lijst.">
+    <meta name="description" content="Duiding.tech is een eerste versie over Tweede Kamer-moties. Bekijk nu de 250 meest recente moties in een overzicht of een eenvoudiger lijst.">
     <title>Duiding.tech — politieke informatie, duidelijk</title>
     <style set:html={landingCss}></style>
   </head>
@@ -30,11 +30,11 @@ import landingCss from "../styles/landing.css?raw";
         <h1>Politieke informatie, duidelijk zonder veel ruis.</h1>
         <p class="dek">
           Duiding.tech is een eerste probeersel over Tweede Kamer-moties. Je kan
-          nu kijken naar de 20 meest recente moties uit een snapshot. Een
-          volledige archiefzoeker, stemmingen en alertgegevens komen later.
+          nu kijken naar de 250 meest recente moties uit een snapshot. Een
+          volledige archiefzoeker, behandeling en alertgegevens komen later.
         </p>
         <div class="actions">
-          <a class="button" href="/overzicht/">Bekijk de 20 recente moties</a>
+          <a class="button" href="/overzicht/">Bekijk de 250 recente moties</a>
           <a class="button secondary" href="/actueel/">Bekijk de eenvoudige lijst</a>
         </div>
       </section>
@@ -52,11 +52,11 @@ import landingCss from "../styles/landing.css?raw";
             <a href="/overzicht/">
               <span class="page-index">01</span>
               <span class="page-copy">
-                <span class="page-title">Overzicht van 20 recente moties</span>
+                <span class="page-title">Overzicht van 250 recente moties</span>
                 <span class="page-desc">
-                  Zoek op nummer, onderwerp of trefwoord. Filter op afgedaan en
-                  kabinetappreciatie. Open een motie voor het documentnummer en
-                  de link naar het TK-document.
+                  Zoek op nummer, onderwerp of trefwoord. Filter op afgedaan,
+                  kabinetappreciatie en stemming. Open een motie voor het
+                  documentnummer en de link naar het TK-document.
                 </span>
               </span>
               <span class="page-arrow">Open</span>
@@ -68,7 +68,7 @@ import landingCss from "../styles/landing.css?raw";
               <span class="page-copy">
                 <span class="page-title">Recente moties in een eenvoudige lijst</span>
                 <span class="page-desc">
-                  Dezelfde 20 moties, met een zoekbalk en zonder de extra
+                  Dezelfde 250 moties, met een zoekbalk en zonder de extra
                   filters. Handig om gewoon even te scannen.
                 </span>
               </span>
@@ -84,17 +84,18 @@ import landingCss from "../styles/landing.css?raw";
           <div class="scope-col">
             <h3>Nu beschikbaar</h3>
             <ul>
-              <li>20 van de 67.130 moties in de bron</li>
+              <li>250 van de 67.130 moties in de bron</li>
               <li>Zoeken op nummer, titel, onderwerp, documentnummer of status</li>
-              <li>Filters voor “afgedaan” en “kabinetappreciatie”</li>
+              <li>Filters voor “afgedaan”, “kabinetappreciatie” en stemming</li>
+              <li>Stemmensummen waar beschikbaar</li>
               <li>Documentnummer, datum en een directe link naar het TK-document</li>
             </ul>
           </div>
           <div class="scope-col">
             <h3>Nog niet</h3>
             <ul>
-              <li>Het volledige archief: nu 20 moties, niet 67.130</li>
-              <li>Stemmen, behandeling, volgende stappen en eigenaar</li>
+              <li>Het volledige archief: nu 250 moties, niet 67.130</li>
+              <li>Behandeling, volgende stappen en eigenaar</li>
               <li>Amendementen en toezeggingen</li>
               <li>Eerste Kamer, accounts, e-mailalerten en persoonlijke lijsten</li>
             </ul>
@@ -112,7 +113,7 @@ import landingCss from "../styles/landing.css?raw";
         <p>
           Bron: <a href="https://gegevensmagazijn.tweedekamer.nl/OData/v4/2.0/Zaak" rel="noopener">Tweede Kamer ODATA</a>.
           Snapshot: 16 december 2026 om 21:22. Daarin staan 67.130 moties;
-          deze pagina toont 20.
+          deze pagina toont 250.
         </p>
         <p>
           Dit is een eerste versie, geen officieel parlementair registra systeem

@@ -12,6 +12,23 @@ const shortFormatter = new Intl.DateTimeFormat("nl-NL", {
   month: "short",
 });
 
+const withStemingen = data.items.filter((item) => item.stemmingen?.length > 0).length;
+const withoutStemingen = data.items.length - withStemingen;
+const afgedaanCount = data.items.filter((item) => item.afgedaan).length;
+const totalStemBesluiten = data.items.reduce(
+  (total, item) => total + (item.stemmingen?.length || 0),
+  0,
+);
+const totalStemVotes = data.items.reduce(
+  (total, item) =>
+    total +
+    (item.stemmingen || []).reduce(
+      (sum, stemming) => sum + (stemming.total || 0),
+      0,
+    ),
+  0,
+);
+
 const esc = (value) =>
   String(value ?? "").replace(/[&<>"']/g, (char) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char],
@@ -48,6 +65,7 @@ const items = data.items.map((item) => {
     cabinet,
     documentNumber,
     afgedaan ? "afgedaan" : "niet afgedaan",
+    (item.stemmingen || []).length > 0 ? "met stemming" : "zonder stemming",
   ]
     .filter(Boolean)
     .join(" ")
@@ -71,6 +89,8 @@ const items = data.items.map((item) => {
     cabinetLabel,
     afgedaan: afgedaan ? "yes" : "no",
     afgedaanLabel: afgedaan ? "Ja" : "Nee",
+    stemmingen: item.stemmingen || [],
+    stemmingCount: (item.stemmingen || []).length,
     changedLabel,
     url: item.url || "#",
     search,
@@ -92,6 +112,9 @@ const itemMarkup = items
           data-year="${esc(item.year)}"
           data-afgedaan="${esc(item.afgedaan)}"
           data-afgedaan-label="${esc(item.afgedaanLabel)}"
+          data-stemming="${esc(item.stemmingCount > 0 ? "yes" : "no")}"
+          data-stemming-label="${esc(item.stemmingCount > 0 ? "Met stemming" : "Zonder stemming")}"
+          data-stemming-data="${esc(JSON.stringify(item.stemmingen))}"
           data-cabinet="${esc(item.cabinetKey)}"
           data-cabinet-label="${esc(item.cabinetLabel)}"
           data-status="${esc(item.status.toLowerCase())}"
@@ -111,6 +134,7 @@ const itemMarkup = items
           <div class="item-side">
             <span class="status">${esc(item.statusLabel)}</span>
             <p class="item-vote">Afgedaan: ${esc(item.afgedaanLabel)}</p>
+            <p class="item-vote">Stemming: ${esc(item.stemmingCount > 0 ? `${item.stemmingCount} stemmingbesluit(en)` : "Geen stemming gevonden")}</p>
             <div class="next-step"><span>Volgende stap</span><strong>Niet beschikbaar in deze snapshot</strong><small>Kabinet: ${esc(item.cabinetLabel)}</small></div>
             <button class="open-btn" type="button" data-id="${esc(item.id)}" aria-haspopup="dialog">Details openen</button>
             <a class="open-btn document-link" href="${esc(item.url)}" target="_blank" rel="noopener">TK-document</a>
@@ -125,7 +149,7 @@ const itemMarkup = items
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="De 20 recentste Tweede Kamer-moties uit een snapshot van de TK-odata, met zoeken, filters en een eenduidige weergave van wat de bron wel en niet bevat.">
+    <meta name="description" content="De 250 recentste Tweede Kamer-moties uit een snapshot van de TK-odata, met zoeken, filters en waar mogelijk stemmingensummen.">
     <title>Recente moties — duiding.tech</title>
     <meta name="robots" content="noindex">
     <style set:html={overzichtCss}></style>
@@ -139,24 +163,28 @@ const itemMarkup = items
           <strong>Duiding</strong>
           <span>politiek / echte data</span>
         </div>
-        <div class="badge">20 recente moties</div>
+        <div class="badge">250 recente moties</div>
       </div>
     </header>
 
     <main class="wrap">
       <section class="hero">
         <p class="eyebrow">Recente moties / echte data</p>
-        <h1>De 20 recentste moties</h1>
+        <h1>De 250 recentste moties</h1>
         <p class="dek">
           Zoek op nummer, onderwerp of trefwoord. Dit is een documentenoverzicht op
-          basis van de TK-odata; stemmingen, behandeling en uitvoering staan niet in
-          deze snapshot.
+          basis van de TK-odata; stemmingensummen staan mee waar beschikbaar,
+          behandeling en uitvoering staan niet in deze snapshot.
         </p>
         <p class="prototype-note">
           <strong>Bron en scope.</strong> Snapshot
-          16 december 2026 om 21:22; 20 van 67.130 moties. Alle items zijn moties;
-          één is afgedaan. De kabinetappreciatie is meestal “Nog niet bekend”.
-          Dit is geen volledig dossiersysteem.
+          16 december 2026 om 21:22; 250 van 67.130 moties. Alle items zijn moties;
+          {afgedaanCount} zijn afgedaan. De kabinetappreciatie is meestal “Nog niet bekend”.
+          {withStemingen} moties hebben minstens één stemming; {withoutStemingen}
+          hebben geen stemming gevonden. Samen
+          {totalStemBesluiten.toLocaleString("nl-NL")} stemmingbesluiten en
+          {totalStemVotes.toLocaleString("nl-NL")} stemmen. Dit is geen volledig
+          dossiersysteem.
         </p>
       </section>
 
@@ -164,12 +192,12 @@ const itemMarkup = items
         <div class="search-block">
           <label for="search">Zoeken</label>
           <input id="search" type="search" placeholder="Zoek op nummer, onderwerp of trefwoord" aria-describedby="search-help">
-          <p class="hint" id="search-help">Zoek op nummer, titel, onderwerp, documentnummer of status. Kabinet en afgedaan zijn filterbaar.</p>
+          <p class="hint" id="search-help">Zoek op nummer, titel, onderwerp, documentnummer of status. Afgedaan, kabinetappreciatie en stemming zijn filterbaar.</p>
         </div>
 
         <div>
           <h2 id="filters-title" class="eyebrow">Filters</h2>
-          <p class="hint">Alle 20 zijn moties; het type is daardoor geen filter.</p>
+          <p class="hint">Alle 250 zijn moties; het type is daardoor geen filter.</p>
           <div class="filters">
             <fieldset class="filter-group">
               <legend>Afgedaan</legend>
@@ -183,6 +211,13 @@ const itemMarkup = items
               <div class="filter-options">
                 <label><input type="checkbox" data-filter="cabinet" value="unknown" checked> Nog niet bekend</label>
                 <label><input type="checkbox" data-filter="cabinet" value="not-available" checked> Niet beschikbaar</label>
+              </div>
+            </fieldset>
+            <fieldset class="filter-group">
+              <legend>Stemming</legend>
+              <div class="filter-options">
+                <label><input type="checkbox" data-filter="stemming" value="yes" checked> Met stemming</label>
+                <label><input type="checkbox" data-filter="stemming" value="no" checked> Zonder stemming</label>
               </div>
             </fieldset>
           </div>
@@ -205,9 +240,9 @@ const itemMarkup = items
         <div class="results-head">
           <div>
             <h2 id="results-title">Recente moties</h2>
-            <p class="results-meta">Snapshot 16-12-2026 · 20 van 67.130 moties · documenten, geen stemmen</p>
+            <p class="results-meta">Snapshot 16-12-2026 · 250 van 67.130 moties · documenten en stemmingen</p>
           </div>
-          <p id="count" role="status" aria-live="polite">20 van 20 moties</p>
+          <p id="count" role="status" aria-live="polite">250 van 250 moties</p>
         </div>
 
         <div class="empty" id="empty" hidden>
@@ -233,10 +268,11 @@ const itemMarkup = items
         </div>
         <dl class="dl-grid" id="detail-meta"></dl>
         <p id="detail-summary"></p>
+        <div id="detail-stemming" class="stemming" role="group" aria-label="Stemming"></div>
         <p class="provenance">
           <strong>Bron:</strong> Tweede Kamer ODATA, snapshot 16 december 2026 om
-          21:22. Dit is een motierecord; stemmingen, behandeling en uitvoering
-          staan niet in deze snapshot.
+          21:22. Dit is een motierecord; stemmingensummen staan mee waar
+          beschikbaar, behandeling en uitvoering staan niet in deze snapshot.
         </p>
         <div class="dialog-actions">
           <a class="button" id="detail-link" href="#" target="_blank" rel="noopener">Open TK-document</a>
@@ -249,7 +285,7 @@ const itemMarkup = items
       <p>
         Bron: <a href="https://gegevensmagazijn.tweedekamer.nl/OData/v4/2.0/Zaak" rel="noopener">Tweede Kamer ODATA</a>,
         snapshot 16 december 2026. 67.130 moties in de bron; deze pagina toont de
-        20 meest recente. Dit is geen officieel parlementair registratiesysteem en
+        250 meest recente. Dit is geen officieel parlementair registratiesysteem en
         geen marktvalidatie.
       </p>
     </footer>
@@ -268,6 +304,7 @@ const itemMarkup = items
         const detailType = document.getElementById("detail-type");
         const detailTitle = document.getElementById("detail-title");
         const detailMeta = document.getElementById("detail-meta");
+        const detailStemingen = document.getElementById("detail-stemming");
         const detailSummary = document.getElementById("detail-summary");
         const detailLink = document.getElementById("detail-link");
         let lastTrigger = null;
@@ -275,6 +312,7 @@ const itemMarkup = items
 
         const afgedaanLabels = { no: "Nee", yes: "Afgedaan" };
         const cabinetLabels = { unknown: "Nog niet bekend", "not-available": "Niet beschikbaar" };
+        const stemmingLabels = { yes: "Met stemming", no: "Zonder stemming" };
 
         function checkedValues(filter) {
           return [...document.querySelectorAll(`input[data-filter="${filter}"]:checked`)].map((input) => input.value);
@@ -303,9 +341,11 @@ const itemMarkup = items
           const query = search.value.trim().toLowerCase();
           const afgedaan = checkedValues("afgedaan");
           const cabinets = checkedValues("cabinet");
+          const stemmings = checkedValues("stemming");
           const visible = items.filter((item) => {
             if (afgedaan.length && !afgedaan.includes(item.dataset.afgedaan)) return false;
             if (cabinets.length && !cabinets.includes(item.dataset.cabinet)) return false;
+            if (stemmings.length && !stemmings.includes(item.dataset.stemming)) return false;
             if (query && !(item.dataset.search || "").toLowerCase().includes(query)) return false;
             return true;
           });
@@ -330,24 +370,35 @@ const itemMarkup = items
               update();
             });
           });
+          stemmings.forEach((value) => {
+            addChip(stemmingLabels[value] || value, () => {
+              document.querySelector(`input[data-filter="stemming"][value="${value}"]`).checked = false;
+              update();
+            });
+          });
 
           if (visible.length === 0) {
             const parts = [];
             if (query) parts.push(`Je zoekopdracht: “${search.value.trim()}”`);
             if (afgedaan.length) parts.push(`Afgedaan: ${afgedaan.map((value) => afgedaanLabels[value] || value).join(", ")}`);
             if (cabinets.length) parts.push(`Kabinetappreciatie: ${cabinets.map((value) => cabinetLabels[value] || value).join(", ")}`);
-            emptyText.textContent = `Geen moties die aan deze filters voldoen.${parts.length ? " " + parts.join(" · ") : ""} Dit is een selectie van 20 recente moties; het zegt niets over de hele Kamer.`;
+            if (stemmings.length) parts.push(`Stemming: ${stemmings.map((value) => stemmingLabels[value] || value).join(", ")}`);
+            emptyText.textContent = `Geen moties die aan deze filters voldoen.${parts.length ? " " + parts.join(" · ") : ""} Dit is een selectie van ${items.length} recente moties; het zegt niets over de hele Kamer.`;
           }
 
           const params = new URLSearchParams();
           if (query) params.set("q", query);
           const afgedaanOptions = [...document.querySelectorAll('input[data-filter="afgedaan"]')].map((input) => input.value);
           const cabinetOptions = [...document.querySelectorAll('input[data-filter="cabinet"]')].map((input) => input.value);
+          const stemmingOptions = [...document.querySelectorAll('input[data-filter="stemming"]')].map((input) => input.value);
           if (afgedaan.length < afgedaanOptions.length) {
             afgedaan.forEach((value) => params.append("afgedaan", value));
           }
           if (cabinets.length < cabinetOptions.length) {
             cabinets.forEach((value) => params.append("cabinet", value));
+          }
+          if (stemmings.length < stemmingOptions.length) {
+            stemmings.forEach((value) => params.append("stemming", value));
           }
           const qs = params.toString();
           history.replaceState(null, "", qs ? `?${qs}` : location.pathname);
@@ -378,6 +429,7 @@ const itemMarkup = items
           lastTrigger = trigger;
           if (trigger) trigger.focus();
           detailMeta.replaceChildren();
+          detailStemingen.replaceChildren();
           detailType.textContent = item.dataset.typeLabel;
           detailTitle.textContent = item.dataset.title;
           addDetail("Nummer", item.dataset.number);
@@ -389,6 +441,67 @@ const itemMarkup = items
           addDetail("Kabinetappreciatie", item.dataset.cabinetLabel);
           addDetail("Afgedaan", item.dataset.afgedaanLabel);
           addDetail("Laatst gewijzigd", item.dataset.changedLabel);
+
+          let stemmingen = [];
+          try {
+            stemmingen = JSON.parse(item.dataset.stemmingData || "[]");
+          } catch {
+            stemmingen = [];
+          }
+          addDetail(
+            "Stemming",
+            stemmingen.length > 0
+              ? `${stemmingen.length} stemmingbesluit(en)`
+              : "Geen stemming gevonden",
+          );
+
+          if (stemmingen.length === 0) {
+            const empty = document.createElement("p");
+            empty.className = "stemming-empty";
+            empty.textContent =
+              "Geen stemming gevonden in deze snapshot. Dat is niet hetzelfde als verworpen.";
+            detailStemingen.append(empty);
+          } else {
+            const heading = document.createElement("h3");
+            heading.textContent = "Stemming";
+            detailStemingen.append(heading);
+
+            const list = document.createElement("div");
+            list.className = "stemming-list";
+
+            for (const stemming of stemmingen) {
+              const row = document.createElement("div");
+              row.className = "stemming-row";
+
+              const title = document.createElement("div");
+              title.className = "stemming-title";
+              const decision = document.createElement("strong");
+              decision.textContent = stemming.besluitSoort || "Stemming";
+              const agenda = document.createElement("span");
+              agenda.textContent = `Agendapunt ${stemming.agendapunt || "onbekend"}${
+                stemming.agendapuntOnderwerp
+                  ? ` · ${stemming.agendapuntOnderwerp}`
+                  : ""
+              }${stemming.stemmingSoort ? ` · ${stemming.stemmingSoort}` : ""}`;
+              title.append(decision, agenda);
+
+              const counts = document.createElement("p");
+              counts.className = "stemming-counts";
+              counts.textContent = `Voor ${stemming.voor} · Tegen ${stemming.tegen} · Niet deelgenomen ${stemming.nietDeelgenomen}${
+                stemming.overig ? ` · Overig ${stemming.overig}` : ""
+              }`;
+
+              const total = document.createElement("p");
+              total.className = "stemming-total";
+              total.textContent = `${stemming.total} stemmen`;
+
+              row.append(title, counts, total);
+              list.append(row);
+            }
+
+            detailStemingen.append(list);
+          }
+
           detailSummary.textContent = item.dataset.summary;
           detailLink.href = item.dataset.url;
           dialog.showModal();
@@ -433,6 +546,11 @@ const itemMarkup = items
         if (params.has("cabinet")) {
           document.querySelectorAll('input[data-filter="cabinet"]').forEach((input) => {
             input.checked = params.getAll("cabinet").includes(input.value);
+          });
+        }
+        if (params.has("stemming")) {
+          document.querySelectorAll('input[data-filter="stemming"]').forEach((input) => {
+            input.checked = params.getAll("stemming").includes(input.value);
           });
         }
         update();

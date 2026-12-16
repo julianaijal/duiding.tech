@@ -560,6 +560,50 @@
     #detail-summary {
       margin: 0 0 16px;
     }
+    .stemming {
+      margin: 0 0 18px;
+    }
+    .stemming h3 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      font-weight: 750;
+    }
+    .stemming-list {
+      display: grid;
+      gap: 10px;
+    }
+    .stemming-row {
+      display: grid;
+      gap: 6px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--paper);
+    }
+    .stemming-title strong {
+      display: block;
+      font-size: 0.96rem;
+    }
+    .stemming-title span {
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+    .stemming-counts,
+    .stemming-total {
+      margin: 0;
+      font-size: 0.9rem;
+    }
+    .stemming-total {
+      font-weight: 750;
+    }
+    .stemming-empty {
+      margin: 0;
+      padding: 12px 14px;
+      border-left: 3px solid var(--line-strong);
+      background: var(--paper-2);
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
     .provenance {
       margin: 0 0 18px;
       padding: 12px 14px;
