@@ -1,2 +1,3 @@
-# politiek-moties
-Independent index and analysis of Dutch parliamentary motions
+# duiding.tech
+
+Omgeving voor meerdere onderwerpen. Dit project begint met politieke informatie; zie `docs/roadmap.md`.
