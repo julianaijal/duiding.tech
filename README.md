@@ -21,3 +21,7 @@ Het is een build-time snapshot, geen live feed.
 Herhaal de snapshot met `npm --prefix apps/politiek run data:fetch`, daarna
 `npm --prefix apps/politiek run build` en push. De script zet de 20 meest
 recente moties en het totale aantal opnieuw op.
+
+Er is ook een scheduled workflow `data-refresh` (dagelijks 04:17 UTC) die de
+snapshot ververst en een PR maakt. Merge die PR om de nieuwe snapshot live te
+zetten; de workflow deployt niet direct.

@@ -98,6 +98,9 @@ Implementation notes:
   `SITE_URL` repository variable is set. In CI the static job skips pa11y to
   avoid the Chromium sandbox issue; the `a11y` job covers data, UI and WCAG.
   Local `scripts/check-static.sh` still runs pa11y and `check:data`.
+- `data-refresh.yml` runs daily at 04:17 UTC and on demand. It refreshes the
+  snapshot, opens/updates a `data/latest` PR, and does not auto-merge or
+  auto-deploy.
 - Use Node 22 LTS in CI; pin tool versions and add `engines`/`.nvmrc`.
   Local Node 20.9 is too old for some current tools; use Node 22.24.0 for
   builds and `npm run check:a11y`.
