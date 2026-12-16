@@ -4,6 +4,15 @@ Doel: de statische app in `apps/politiek` publiceren op `politiek.duiding.tech`.
 Dit document beschrijft beide routes: DNS bij Transip (snel) of DNS bij Cloudflare
 (meer Cloudflare-features). Kies op basis van je e-mailopstelling.
 
+## Huidige status (2026-12-16)
+
+Er is al een Cloudflare Pages-project `politiek-duiding`:
+https://politiek-duiding.pages.dev geeft HTTP 200 met de Astro-placeholder
+(`noindex`). Het custom domein `politiek.duiding.tech` lost nog niet op; DNS is
+nog niet ingesteld. De Pages-API via de MCP geeft 403, dus het project staat
+al in het dashboard; de API kan ik hier niet aanpassen. De v2-design is nog
+niet op deze URL gehost.
+
 ## Voorwaarden
 
 - Repo `julianijal/duiding.tech`, app in `apps/politiek`.
@@ -24,8 +33,9 @@ Dit document beschrijft beide routes: DNS bij Transip (snel) of DNS bij Cloudfla
    - Build output: `dist`
    - Framework: Astro
    - Node-version: 20 (Astro 5)
-4. Projectnaam kiezen, bijvoorbeeld `politiek-duiding`.
-   Noteer de `politiek-duiding.pages.dev`-URL.
+4. Het project `politiek-duiding` bestaat al; noteer de live URL
+   https://politiek-duiding.pages.dev. Bevestig dat root `apps/politiek`,
+   build `npm run build` en output `dist` het juiste deployment zijn.
 5. Voeg custom domain toe: `politiek.duiding.tech`.
    Cloudflare toont de benodigde CNAME (bijvoorbeeld naar de
    `<project>.pages.dev`-host).
