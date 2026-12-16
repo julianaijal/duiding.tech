@@ -335,8 +335,9 @@ Gecontroleerd:
 - `check:links`: 2 internal, 21 external; the 20 item links dedupe with the
   `/actueel` URLs.
 - `check-static.sh` includes the new page in html-validate and pa11y.
-- Live: `/` 302 to `/overzicht`, `/overzicht` 308 to `/overzicht/`,
-  `/overzicht/` 200 with “20 van 20 moties”; `/overzicht.html` redirects.
+- Live: `/`, `/overzicht` and `/overzicht/` serve the real-data page
+  (200; earlier deployments used 302/308 redirects), with
+  “20 van 20 moties”; `/overzicht.html` redirects there.
   At 320px with 200% root font there is no overflow; the dialog is 352px on a
   390px viewport and focus returns after Escape.
 - Data reality: all 20 are Moties, all have document status “Vrijgegeven”,
