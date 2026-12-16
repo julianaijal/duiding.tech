@@ -287,6 +287,12 @@ pass:
   `dist/actueel/index.html`; 25 and 21 passes respectively.
 - `/actueel` search works live: `2026Z28783` shows 1 of 20, a nonsense query
   shows 0 of 20, clearing returns 20 of 20. `/overzicht` links to `/actueel`.
+- Fixed a filter-state bug: with no query parameters, the page no longer
+  unchecks all Type/Status checkboxes while still showing all items. Deep
+  links now apply only the filters present in the URL.
+- `npm run check:data` passes: 20 items, 67.130 total Moties, all URLs and
+  document IDs consistent. `npm run check:ui` passes: `/actueel` search
+  (1/20, 0/20, 20/20) and `/overzicht` filters/reset/search (10 → 5 → 2 → 10 → 2).
 
 Not done: manual screen-reader/keyboard/forced-colors/print audit, 200/400% zoom
 and landscape matrices, real-data audits, or usability testing. Those remain the

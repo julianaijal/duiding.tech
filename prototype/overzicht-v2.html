@@ -1061,12 +1061,16 @@
 
       const params = new URLSearchParams(location.search);
       search.value = params.get("q") || "";
-      document.querySelectorAll('input[data-filter="type"]').forEach((input) => {
-        input.checked = params.getAll("type").includes(input.value);
-      });
-      document.querySelectorAll('input[data-filter="status"]').forEach((input) => {
-        input.checked = params.getAll("status").includes(input.value);
-      });
+      if (params.has("type")) {
+        document.querySelectorAll('input[data-filter="type"]').forEach((input) => {
+          input.checked = params.getAll("type").includes(input.value);
+        });
+      }
+      if (params.has("status")) {
+        document.querySelectorAll('input[data-filter="status"]').forEach((input) => {
+          input.checked = params.getAll("status").includes(input.value);
+        });
+      }
       update();
     })();
   </script>

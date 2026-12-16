@@ -59,6 +59,14 @@ jobs:
       - name: Build
         run: npm --prefix apps/politiek run build
 
+      - name: Data check
+        run: npm --prefix apps/politiek run check:data
+
+      - name: UI check
+        env:
+          CHROME_PATH: ${{ steps.setup-chrome.outputs.chrome-path }}
+        run: npm --prefix apps/politiek run check:ui
+
       - name: Axe accessibility check
         env:
           CHROME_PATH: ${{ steps.setup-chrome.outputs.chrome-path }}

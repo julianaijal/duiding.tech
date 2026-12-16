@@ -15,6 +15,7 @@ fi
 
 npm --prefix apps/politiek ci
 npm --prefix apps/politiek run build
+npm --prefix apps/politiek run check:data
 
 npx --yes html-validate@8.29.1 \
   prototype/overzicht-v2.html \
