@@ -211,7 +211,8 @@ Proposed periodic suite:
    `@astrojs/check`/TypeScript; 0 errors; expected routes/assets.
 2. **HTML:** `html-validate` on `dist/**/*.html` and the prototype; 0 errors;
    nested landmarks/aria misuse/duplicate IDs fail.
-3. **Accessibility:** axe-core via Playwright on built pages and key states
+3. **Accessibility:** axe-core via `puppeteer-core` in
+   `apps/politiek/scripts/check-a11y-axe.mjs` on built pages and key states
    (initial, filtered, empty, dialog open/closed, no-JS); 0 WCAG A/AA violations
    and triage `incomplete` items; pa11y optional second engine. Manual AT/zoom/
    forced-colors/print remains human.
@@ -225,8 +226,8 @@ Proposed periodic suite:
    only with reviewed diffs. Automated checks cannot decide whether content is
    factually correct.
 7. **Security/headers:** assert `dist/_headers`; live header check; `npm audit`
-   weekly. The current Astro advisories need triage; some may not be reachable
-   in this static page, but they are not ignored.
+   weekly. Astro was upgraded to 7.5.2; `npm audit --omit=dev` is 0. Dev-only
+   QA tooling still has 9 high advisories, kept separate and not shipped.
 8. **Post-deploy/periodic:** scheduled GitHub Actions nightly + workflow_dispatch;
    synthetic monitor on the live URL every 5–15 minutes asserting 200, expected
    title/h1 and key selector; alert after two consecutive failures; dead-man
@@ -239,8 +240,9 @@ Proposed periodic suite:
 
 Keep the pipeline proportionate: build/HTML/axe/Lighthouse/links first; add
 content/live monitoring as the site grows. Use Node 22 LTS in CI if available;
-pin tool versions and add `engines`/`.nvmrc`. Prototype is separate from the
-Astro build until it is intentionally deployed.
+pin tool versions and add `engines`/`.nvmrc`. The Astro 7.5.2 build needs Node
+22.23.4+; overrides keep `css-what` and `esbuild` outside their advisory ranges.
+Prototype is separate from the Astro build until it is intentionally deployed.
 
 ## 9. What would validate this design
 
@@ -280,8 +282,12 @@ pass:
 - At a 320px viewport with 200% root font, no element extends beyond 320px; the
   31px difference between `scrollWidth` and `clientWidth` is the vertical
   scrollbar, not a horizontal overflow.
+- `npm run check:a11y` (axe-core 4.14.1 via `puppeteer-core`) reports 0
+  violations and 0 incomplete on `dist/overzicht.html` and
+  `dist/actueel/index.html`; 25 and 21 passes respectively.
+- `/actueel` search works live: `2026Z28783` shows 1 of 20, a nonsense query
+  shows 0 of 20, clearing returns 20 of 20. `/overzicht` links to `/actueel`.
 
-Not done: axe CLI on this Node 20.9 environment (the axe CLI needs Node 22), a
-manual screen-reader/keyboard/forced-colors/print audit, 200/400% zoom and
-landscape matrices, real-data audits, or usability testing. Those remain the
+Not done: manual screen-reader/keyboard/forced-colors/print audit, 200/400% zoom
+and landscape matrices, real-data audits, or usability testing. Those remain the
 next acceptance steps.

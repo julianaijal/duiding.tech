@@ -17,7 +17,8 @@ dashboard; de API kan ik hier niet aanpassen.
 ## Voorwaarden
 
 - Repo `julianijal/duiding.tech`, app in `apps/politiek`.
-- Node 20 lokaal (Astro 5). Voor Astro 7 of toekomstige upgrades is Node 22 nodig.
+- Node 22 LTS lokaal (Astro 7.5.2). Voor Astro 5 of oudere builds is Node 20
+  voldoende; deze repo staat op Astro 7.
 - Cloudflare-account met toegang tot het account en, indien nodig, Pages/WR
   en Zones-rechten.
 - Toegang tot de DNS bij Transip (dashboard of API), of iemand die die
@@ -33,7 +34,7 @@ dashboard; de API kan ik hier niet aanpassen.
    - Build command: `npm run build`
    - Build output: `dist`
    - Framework: Astro
-   - Node-version: 20 (Astro 5)
+     - Node-version: 22
 4. Het project `politiek-duiding` bestaat al; de v2-design staat op
    https://politiek-duiding.pages.dev/overzicht. Bevestig dat root `apps/politiek`,
    build `npm run build` en output `dist` het juiste deployment zijn.
@@ -89,8 +90,9 @@ de originele MX/records eerst te verifiëren.
 - Geen build-secrets nodig voor de statische site.
 - Later bij dynamische onderdelen (aanmelden/e-mail): secrets in
   Cloudflare (Workers/Pages), niet in de repo.
-- Node 20 is voldoende voor Astro 5. Astro 7 vereist Node 22.23.4+;
-  plan die upgrade bewust.
+- Node 22 is nodig voor Astro 7.5.2 (vereist Node 22.23.4+). De build gebruikt
+  overrides voor `css-what` en `esbuild` zodat de production-audit 0
+  vulnerabilities rapporteert. Node 20 is niet meer de standaard.
 
 ## Veilige uitrol
 

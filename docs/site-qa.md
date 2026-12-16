@@ -6,22 +6,26 @@ validation and not a claim that the site is production-ready.
 
 ## 1. What the repo currently has
 
-- `apps/politiek` is an Astro 5 app with `dev`, `build` and `preview`. Build
-  passes; output is `dist/index.html` plus `dist/_headers`.
-- There is no `.github/workflows`, no root package.json, no lint/test/typecheck
-  script, and no automated accessibility, link or content check.
+- `apps/politiek` is an Astro 7.5.2 app with `dev`, `build` and `preview`. Build
+  passes; output is `dist/index.html` plus `dist/_headers`. The real-data page
+  `src/pages/actueel.astro` renders a 20-item TK snapshot from
+  `src/data/recent-moties.json`.
+- There is no root package.json, no lint/test/typecheck script, and no
+  automated accessibility, link or content check beyond the local scripts.
 - `prototype/overzicht.html` is a standalone design prototype with 10 fictional
   items. It is not part of the Astro build.
 - `prototype/overzicht-v2.html` is the design pass from the swarm. It is static,
   uses 10 fictional items, has one `<main>`, split Type/Status filters, a real
   search label, 44px actions, stronger control borders, a dialog with focus
-  return, and a no-JS message.
+  return, and a no-JS message. The deployed copy is
+  `apps/politiek/public/overzicht.html`.
 - `apps/politiek/public/_headers` has a CSP report-only policy, HSTS, nosniff,
   frame denial and other headers. It is not tested against a deployed URL.
-- `npm audit --omit=dev` reported 8 Astro/sharp/zod advisories (1 critical, 3
-  high, 3 moderate, 1 low). The suggested fix is Astro 7.5.2, a major upgrade.
-  Reachability must be triaged, not assumed. Current Node is 20.9; current axe/
-  pa11y/html-validate tooling may need Node 22.
+- `npm audit --omit=dev` is now 0 after upgrading Astro 5 to 7.5.2 and adding
+  overrides for `css-what@8.1.0` and `esbuild@0.28.2`. The full audit still
+  shows 9 high dev-only vulnerabilities in QA tooling (puppeteer-core/axe
+  chains); those are not production dependencies. Build with Node 22 LTS
+  (`.nvmrc` 22).
 
 ## 2. Audit of the existing prototype and checks
 
@@ -45,9 +49,9 @@ The v2 prototype fixes many of these: static list/no-JS message, one main,
 split filters with `data-filter`, real search label, 44px actions, stronger
 borders, dialog max-height/scroll, focus return, status/next-step separation,
 fictional-data provenance, and URL query state. `html-validate` 8.29.1 and
-`pa11y` 9.1.1 `WCAG2AA` both pass v2. It still needs axe on Node 22, manual AT/
-keyboard/zoom/forced-colors/print testing, real-data audits and usability
-tests.
+`pa11y` 9.1.1 `WCAG2AA` both pass v2; axe-core reports 0 violations and 0
+incomplete on v2 and `/actueel`. Manual AT/keyboard/zoom/forced-colors/print
+testing, real-data audits and usability tests remain.
 
 ## 3. Proposed check suite
 
@@ -88,9 +92,9 @@ Triggers:
 
 Implementation notes:
 
-- Use Node 22 LTS in CI; pin tool versions and add `engines`/`.nvmrc`. Current
-  local Node 20.9 is too old for some current tools (axe CLI, pa11y 10,
-  html-validate 11).
+- Use Node 22 LTS in CI; pin tool versions and add `engines`/`.nvmrc`.
+  Local Node 20.9 is too old for some current tools; use Node 22.24.0 for
+  builds and `npm run check:a11y`.
 - Build once, upload `dist` as an artifact, then run a11y/links/Lighthouse against
   it or a preview server. For realistic headers/CDN behavior, use a preview URL.
 - Least-privilege `permissions: contents: read`; pin third-party actions; do not
