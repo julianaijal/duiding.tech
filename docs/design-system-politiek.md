@@ -305,8 +305,9 @@ Gecontroleerd in deze pass:
 - `npm run check:links` passes: 3 internal and 20 external links.
 - v3: `check:ui` passes; axe reports 0 violations and 0 incomplete on both
   built pages (26 and 21 passes); no horizontal overflow at 320, 390, 768 or
-  1440px; dialog opens at 352px on a 390px viewport and Escape returns focus
-  to the trigger button.
+  1440px, including 320px with 200% root font; the search input is 288px at
+  320px/200%; dialog opens at 352px on a 390px viewport and Escape returns
+  focus to the trigger button.
 
 The older v2 checks above remain historical.
 
