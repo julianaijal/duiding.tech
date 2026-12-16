@@ -294,55 +294,64 @@ Gecontroleerd in deze pass:
 - `npm run check:a11y` (axe-core 4.14.1 via `puppeteer-core`) reports 0
   violations and 0 incomplete on the v3 prototype, `/actueel/index.html` and
   the real-data `/overzicht/index.html`; 26 and 21 passes respectively.
-- `/actueel` search works live: `2026Z28783` shows 1 of 20, a nonsense query
-  shows 0 of 20, clearing returns 20 of 20.
+- `/actueel` search works live: `2026Z28783` shows 1 of 250, a nonsense query
+  shows 0 of 250, clearing returns 250 of 250.
 - Fixed a filter-state bug: with no query parameters, the page no longer
   unchecks all Type/Status checkboxes while still showing all items. Deep
   links now apply only the filters present in the URL.
-- `npm run check:data` passes: 20 items, 67.130 total Moties, all URLs and
-  document IDs consistent. `npm run check:ui` passes: `/actueel` search
-  (1/20, 0/20, 20/20) and `/overzicht` filters/reset/search
-  (20 → 1 → 0 → 1 → 1 → 20).
-- `npm run check:links` passes: 2 internal and 21 external links.
+- `npm run check:data` passes: 250 items, 67.130 total Moties, all URLs and
+  document IDs consistent, and every stemming summary has matching vote counts.
+  `npm run check:ui` passes: `/actueel` search (1/250, 0/250, 250/250) and
+  `/overzicht` filters/reset/search (250 → 1 → 0 → 1 → 1 → 250), including the
+  stemming filter (162 with / 88 without) and a vote dialog.
+- `check:links` passes: 4 internal and 251 external links (250 item links
+  plus the ODATA source link).
 - v3 prototype: `check:ui` passes; axe reports 0 violations and 0 incomplete;
   no horizontal overflow at 320, 390, 768 or 1440px, including 320px with
   200% root font; the search input is 288px at 320px/200%; dialog opens at
   352px on a 390px viewport and Escape returns focus to the trigger button.
 
-### 10.1 Real-data overview (2026-12-16)
+### 10.1 Real-data overview (250 items, 2026-12-16)
 
-`src/pages/overzicht.astro` now renders the 20 most recent real motions from
+`src/pages/overzicht.astro` now renders the 250 most recent real motions from
 `src/data/recent-moties.json` in the A-opzet. The old fictional `/overzicht`
 copy was replaced; `/overzicht.html` redirects to `/overzicht/`. The page uses
 only fields present in the snapshot: number, document number, title/subject,
 date, parliamentary year, document status, cabinet appreciation, withdrawn
-flag and the TK link. It explicitly says that treatment, votes, next steps and
-owners are not in this snapshot; it does not invent them.
+flag, aggregated stemming summaries and the TK link. It explicitly says that
+treatment and next steps are not in this snapshot; it does not invent them.
+The page filters and counts 250 Moties, distinguishes 162 items with at least
+one aggregated stemming decision from 88 without, and opens a dialog with one
+row per decision/agenda point. A vote belongs to that decision/agenda point,
+not automatically to one motion; the copy says this.
 
 Gecontroleerd:
 
-- `check:data`: 20 items, 67.130 total Moties; `status`,
-  `kabinetsappreciatie`, `afgedaan` and `vergaderjaar` are present.
-- `check:ui`: 20/20 initially; Afgedaan “Ja” gives 1/20; adding
-  “Niet beschikbaar” gives 0/20; reverting gives 1/20; the dialog opens for
-  `2026Z28783`, shows “Niet beschikbaar in deze snapshot”, links to the TK
-  document, and Escape returns focus to the trigger. Search `2026Z28783`
-  gives 1/20, `zzzz` gives 0/20, clear gives 20/20 and an empty URL. Default
-  filters no longer write the four default query parameters.
+- `check:data`: 250 items, 67.130 total Moties; `status`,
+  `kabinetsappreciatie`, `afgedaan`, `vergaderjaar` and every stemming summary
+  are present and internally consistent (3,515 decisions, 59,755 votes).
+- `check:ui`: 250/250 initially; Afgedaan “Ja” gives 164/250; stemming
+  “Met stemming” gives 162/250 and “Zonder stemming” 88/250; the dialog opens
+  for a motion with votes, renders 10 decision rows for `2026Z28567`, shows
+  “Voor/Tegen/Niet deelgenomen” totals, and Escape returns focus. Search
+  `2026Z28783` gives 1/250, `zzzz` gives 0/250, clear gives 250/250 and an
+  empty URL. Default filters no longer write the default query parameters.
 - `check:a11y` (axe): 0 violations, 0 incomplete on `/actueel` and
-  `/overzicht`; 26 passes on the overview.
+  `/overzicht`.
 - `pa11y` WCAG2AA: no issues on `/overzicht`.
-- `check:links`: 2 internal, 21 external; the 20 item links dedupe with the
-  `/actueel` URLs.
+- `check:links`: 4 internal, 251 external; the 250 item links dedupe with the
+  `/actueel` URLs plus the ODATA source link.
 - `check-static.sh` includes the new page in html-validate and pa11y.
 - Live: `/`, `/overzicht` and `/overzicht/` serve the real-data page
   (200; earlier deployments used 302/308 redirects), with
-  “20 van 20 moties”; `/overzicht.html` redirects there.
+  “250 van 250 moties”; `/overzicht.html` redirects there.
   At 320px with 200% root font there is no overflow; the dialog is 352px on a
   390px viewport and focus returns after Escape.
-- Data reality: all 20 are Moties, all have document status “Vrijgegeven”,
-  one is withdrawn, and cabinet appreciation is mostly “Nog niet bekend”.
-  The page states this scope; it is not a full dossier or vote dataset.
+- Data reality: all 250 are Moties, all have document status “Vrijgegeven”,
+  one is withdrawn, cabinet appreciation is mostly “Nog niet bekend”, 164 are
+  marked afgedaan, and 162 have aggregated stemming decisions. The page states
+  this scope; it is not a full dossier, a vote-by-vote dataset or a complete
+  history.
 
 Not done: manual screen-reader/keyboard/forced-colors/print audit, 200/400% zoom
 and landscape matrices, real-data audits, or usability testing. Those remain the

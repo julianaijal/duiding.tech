@@ -54,6 +54,7 @@ Doel: een bruikbare basis voor moties, amendementen, documenten, stemmingen en z
 - **Versiegeschiedenis is zwak.** De API toont vaak alleen de huidige versie; niet aannemen dat alle oude bestanden downloadbaar zijn. Modelleer wijziging/amendement daarom ook als vervangende Zaken met links.
 - **Stemming is geen eenvoudige teller.** Een rij is één stem van één acteur op één besluit. Persoons- en fractierijnen zijn twee weergaven; alleen fractierijnen zijn in de gemeten data het grootste deel (963.593 vs 82.056 persoonsrijen). Ontbreekt een rij, dan is dat "niet geregistreerd", niet "tegen".
 - **Besluit is niet automatisch een stemming.** Veel besluiten zijn procedureel of registrerend; filter op besluittype/stemmethode en toon meerdere besluiten waar nodig.
+- **Huidige public snapshot:** 250 meest recente Moties. Stemming is hier samengevat per `Besluit`, niet per stem of stemgever; de counts zijn Voor, Tegen, Niet deelgenomen en Overig. Eén agendapuntbesluit kan voor meerdere moties gelden, dus een stemming hoort bij het besluit/agendapunt, niet automatisch bij één motie. Behandeling en uitvoering staan niet in de snapshot.
 - **Persoonsstemmen schaars.** Toon fractie-uitslag en zeg expliciet dat persoonsstemmen niet beschikbaar zijn, in plaats van nul of afwezigheid te interpreteren.
 - **Kabinetsappreciatie** is vóór 2019-04-01 niet beschikbaar; null betekent dan "niet beschikbaar", niet "nee".
 - **`Afgedaan` en `Vergissing`** hebben niet volledig gedefinieerde semantiek; review ze en vertaal niet automatisch naar "ingetrokken" of "negeer deze rij".
