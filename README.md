@@ -17,3 +17,7 @@ De meest recente moties zijn live op
 https://politiek-duiding.pages.dev/actueel. Die pagina gebruikt een snapshot van
 de Tweede Kamer OData (67.130 moties in de bron; 20 meest recente getoond).
 Het is een build-time snapshot, geen live feed.
+
+Herhaal de snapshot met `npm --prefix apps/politiek run data:fetch`, daarna
+`npm --prefix apps/politiek run build` en push. De script zet de 20 meest
+recente moties en het totale aantal opnieuw op.
