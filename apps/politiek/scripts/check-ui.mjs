@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import puppeteer from "puppeteer-core";
@@ -10,6 +11,57 @@ const chromePath =
 const appPath = "file://" + path.resolve(here, "../dist/actueel/index.html");
 const rootPath = "file://" + path.resolve(here, "../dist/index.html");
 const designPath = "file://" + path.resolve(here, "../dist/overzicht/index.html");
+const snapshot = JSON.parse(
+  fs.readFileSync(path.resolve(here, "../src/data/recent-moties.json"), "utf8"),
+);
+const totalItems = snapshot.items.length;
+
+const countFor = ({
+  afgedaan = [],
+  cabinets = [],
+  stemmings = [],
+  query = ""
+} = {}) =>
+  snapshot.items.filter((item) => {
+    if (afgedaan.length && !afgedaan.includes(item.afgedaan ? "yes" : "no")) return false;
+    if (cabinets.length) {
+      const cabinet =
+        item.kabinetsappreciatie === "Nog niet bekend"
+          ? "unknown"
+          : "not-available";
+      if (!cabinets.includes(cabinet)) return false;
+    }
+    if (stemmings.length) {
+      const hasStemingen = (item.stemmingen || []).length > 0;
+      const value = hasStemingen ? "yes" : "no";
+      if (!stemmings.includes(value)) return false;
+    }
+    if (query) {
+      const search = [
+        item.nummer,
+        item.titel,
+        item.onderwerp,
+        item.citeertitel,
+        item.status,
+        item.kabinetsappreciatie,
+        item.document?.DocumentNummer
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      if (!search.includes(query)) return false;
+    }
+    return true;
+  }).length;
+
+const expectedFor = (filters = {}) => {
+  const visible = countFor(filters);
+  return {
+    count: `${visible} van ${totalItems} moties`,
+    visible,
+    hidden: totalItems - visible
+  };
+};
 
 const failures = [];
 
@@ -104,28 +156,28 @@ async function main() {
       await expectState(
         "/actueel initial",
         await readState(page, "#filter-count", "#moties .item"),
-        { count: "20 van 20 moties", visible: 20, hidden: 0 }
+        expectedFor()
       );
 
       await setSearch(page, "#motie-search", "2026Z28783");
       await expectState(
         "/actueel match",
         await readState(page, "#filter-count", "#moties .item"),
-        { count: "1 van 20 moties", visible: 1, hidden: 19 }
+        expectedFor({ query: "2026z28783" })
       );
 
       await setSearch(page, "#motie-search", "zzzz");
       await expectState(
         "/actueel no match",
         await readState(page, "#filter-count", "#moties .item"),
-        { count: "0 van 20 moties", visible: 0, hidden: 20 }
+        { count: `0 van ${totalItems} moties`, visible: 0, hidden: totalItems }
       );
 
       await setSearch(page, "#motie-search", "");
       await expectState(
         "/actueel cleared",
         await readState(page, "#filter-count", "#moties .item"),
-        { count: "20 van 20 moties", visible: 20, hidden: 0 }
+        expectedFor()
       );
     } finally {
       await browser.close();
@@ -138,7 +190,7 @@ async function main() {
       await expectState(
         "/overzicht initial",
         await readState(page, "#count", "#list .item"),
-        { count: "20 van 20 moties", visible: 20, hidden: 0 }
+        expectedFor()
       );
 
       const initialSearch = await page.evaluate(() => location.search);
@@ -173,7 +225,7 @@ async function main() {
       await expectState(
         "/overzicht afgedaan Ja",
         await readState(page, "#count", "#list .item"),
-        { count: "1 van 20 moties", visible: 1, hidden: 19 }
+        expectedFor({ afgedaan: ["yes"] })
       );
 
       await setChecked(page, 'input[data-filter="cabinet"][value="unknown"]', false);
@@ -181,7 +233,7 @@ async function main() {
       await expectState(
         "/overzicht afgedaan Ja + kabinet niet beschikbaar",
         await readState(page, "#count", "#list .item"),
-        { count: "0 van 20 moties", visible: 0, hidden: 20 }
+        expectedFor({ afgedaan: ["yes"], cabinets: ["not-available"] })
       );
 
       await setChecked(page, 'input[data-filter="cabinet"][value="unknown"]', true);
@@ -189,28 +241,45 @@ async function main() {
       await expectState(
         "/overzicht afgedaan Ja + kabinet nog niet bekend",
         await readState(page, "#count", "#list .item"),
-        { count: "1 van 20 moties", visible: 1, hidden: 19 }
+        expectedFor({ afgedaan: ["yes"], cabinets: ["unknown"] })
       );
 
       await setChecked(page, 'input[data-filter="cabinet"][value="unknown"]', false);
       await expectState(
         "/overzicht afgedaan Ja zonder kabinetfilter",
         await readState(page, "#count", "#list .item"),
-        { count: "1 van 20 moties", visible: 1, hidden: 19 }
+        expectedFor({ afgedaan: ["yes"] })
       );
 
       await page.click("#clear");
       await expectState(
         "/overzicht reset",
         await readState(page, "#count", "#list .item"),
-        { count: "20 van 20 moties", visible: 20, hidden: 0 }
+        expectedFor()
       );
+
+      await setChecked(page, 'input[data-filter="stemming"][value="no"]', false);
+      await expectState(
+        "/overzicht stemming met",
+        await readState(page, "#count", "#list .item"),
+        expectedFor({ stemmings: ["yes"] })
+      );
+
+      await setChecked(page, 'input[data-filter="stemming"][value="yes"]', false);
+      await setChecked(page, 'input[data-filter="stemming"][value="no"]', true);
+      await expectState(
+        "/overzicht stemming zonder",
+        await readState(page, "#count", "#list .item"),
+        expectedFor({ stemmings: ["no"] })
+      );
+
+      await page.click("#clear");
 
       await setChecked(page, 'input[data-filter="cabinet"][value="unknown"]', false);
       await expectState(
         "/overzicht kabinet niet beschikbaar",
         await readState(page, "#count", "#list .item"),
-        { count: "1 van 20 moties", visible: 1, hidden: 19 }
+        expectedFor({ cabinets: ["not-available"] })
       );
 
       await page.click("#clear");
@@ -219,7 +288,7 @@ async function main() {
       await expectState(
         "/overzicht search",
         await readState(page, "#count", "#list .item"),
-        { count: "1 van 20 moties", visible: 1, hidden: 19 }
+        expectedFor({ query: "2026z28783" })
       );
 
       await setSearch(page, "#search", "zzzz");
@@ -227,18 +296,50 @@ async function main() {
       await expectState(
         "/overzicht no match",
         await readState(page, "#count", "#list .item"),
-        { count: "0 van 20 moties", visible: 0, hidden: 20 }
+        { count: `0 van ${totalItems} moties`, visible: 0, hidden: totalItems }
       );
 
       await page.click("#clear");
       await expectState(
         "/overzicht cleared",
         await readState(page, "#count", "#list .item"),
-        { count: "20 van 20 moties", visible: 20, hidden: 0 }
+        expectedFor()
       );
       const clearedSearch = await page.evaluate(() => location.search);
       if (clearedSearch) {
         failures.push(`/overzicht cleared: unexpected query string ${JSON.stringify(clearedSearch)}`);
+      }
+
+      const voteId = await page.evaluate(() =>
+        document.querySelector('#list .item[data-stemming="yes"]')?.dataset.id || ""
+      );
+      if (!voteId) {
+        failures.push("/overzicht dialog: no item with stemming found");
+      } else {
+        await page.evaluate((id) => {
+          document.querySelector(`#list .item[data-id="${id}"] .open-btn`).click();
+        }, voteId);
+        await page.waitForFunction(() => document.querySelector("#detail")?.open);
+        const voteDetail = await page.evaluate(() => ({
+          rows: document.querySelectorAll("#detail-stemming .stemming-row").length,
+          text: document.querySelector("#detail-stemming")?.textContent || "",
+          meta: document.querySelector("#detail-meta")?.textContent || ""
+        }));
+        if (voteDetail.rows === 0) {
+          failures.push("/overzicht dialog: no stemming rows rendered");
+        }
+        if (!voteDetail.text.includes("Voor") || !voteDetail.text.includes("Tegen")) {
+          failures.push("/overzicht dialog: missing vote counts");
+        }
+        if (!voteDetail.meta.includes("stemmingbesluit")) {
+          failures.push("/overzicht dialog: missing stemming count in meta");
+        }
+        await page.keyboard.press("Escape");
+        await new Promise((resolve) => setTimeout(resolve, 150));
+        const voteFocus = await page.evaluate(() => document.activeElement?.className || "");
+        if (!voteFocus.includes("open-btn")) {
+          failures.push(`/overzicht dialog: focus did not return, got ${JSON.stringify(voteFocus)}`);
+        }
       }
     } finally {
       await browser.close();
@@ -252,7 +353,7 @@ async function main() {
   }
 
   console.log(
-    "UI check passed: / explanation links, /actueel search and /overzicht filters/reset/search."
+    "UI check passed: / explanation links, /actueel search, /overzicht 250-item filters, stemming filter and vote dialog."
   );
 }
 

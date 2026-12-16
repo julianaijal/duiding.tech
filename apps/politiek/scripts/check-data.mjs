@@ -10,7 +10,10 @@ const errors = [];
 const items = Array.isArray(data.items) ? data.items : [];
 
 if (!Array.isArray(data.items)) errors.push("items is not an array");
-if (items.length !== 20) errors.push(`expected 20 items, found ${items.length}`);
+const EXPECTED_ITEMS = 250;
+if (items.length !== EXPECTED_ITEMS) {
+  errors.push(`expected ${EXPECTED_ITEMS} items, found ${items.length}`);
+}
 if (typeof data.count !== "number" || data.count < items.length) {
   errors.push(`count must be a number >= ${items.length}, found ${data.count}`);
 }
@@ -41,6 +44,26 @@ for (const [index, item] of items.entries()) {
   }
   if (typeof item.afgedaan !== "boolean") {
     errors.push(`${label}: afgedaan must be a boolean`);
+  }
+  if (!Array.isArray(item.stemmingen)) {
+    errors.push(`${label}: stemmingen must be an array`);
+  } else {
+    item.stemmingen.forEach((stemming, index) => {
+      const stemLabel = `${label}.stemmingen[${index}]`;
+      if (typeof stemming.agendapunt !== "string") {
+        errors.push(`${stemLabel}: agendapunt must be a string`);
+      }
+      if (!/^Stemmen/i.test(stemming.besluitSoort || "")) {
+        errors.push(`${stemLabel}: besluitSoort must be a vote decision`);
+      }
+      const parts = [stemming.voor, stemming.tegen, stemming.nietDeelgenomen, stemming.overig];
+      if (parts.some((part) => !Number.isInteger(part) || part < 0)) {
+        errors.push(`${stemLabel}: counts must be non-negative integers`);
+      }
+      if (stemming.total !== parts.reduce((sum, part) => sum + part, 0)) {
+        errors.push(`${stemLabel}: total does not match the vote counts`);
+      }
+    });
   }
   if (!item.vergaderjaar) {
     errors.push(`${label}: missing vergaderjaar`);
