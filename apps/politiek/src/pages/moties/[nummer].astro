@@ -2,6 +2,7 @@
 import data from "../../data/recent-moties.json";
 import detailCss from "../../styles/detail.css?raw";
 import StructuredData from "../../components/StructuredData.astro";
+import { getMotionTitle } from "../../lib/motion-title.mjs";
 
 export const prerender = true;
 
@@ -50,8 +51,8 @@ const formatBytes = (bytes) => {
   return `${value.toLocaleString("nl-NL", { maximumFractionDigits: 1 })} ${units[index]}`;
 };
 
-const title = item.onderwerp?.trim() || item.titel || item.citeertitel || item.nummer;
-const shortTitle = item.titel || item.citeertitel || "";
+const title = getMotionTitle(item);
+const headTitle = title.length > 70 ? `${title.slice(0, 67).trimEnd()}…` : title;
 const document = item.document;
 const documentNumber = document?.DocumentNummer || "Documentnummer onbekend";
 const documentTitle = document?.Titel || "";
@@ -130,7 +131,7 @@ const creativeWorkData = {
     <meta property="og:url" content={`https://politiek.duiding.tech/moties/${item.nummer}/`}>
     <meta name="twitter:card" content="summary">
     <meta name="theme-color" content="#f6f3ec">
-    <title>Motie {item.nummer} — duiding.tech</title>
+    <title>Motie {item.nummer} — {headTitle}</title>
     <StructuredData data={breadcrumbData} />
     <StructuredData data={creativeWorkData} />
     <style set:html={detailCss}></style>
@@ -162,7 +163,6 @@ const creativeWorkData = {
           Motie{item.vergaderjaar ? ` · ${item.vergaderjaar}` : " · vergaderjaar onbekend"}
         </p>
         <h1>{title}</h1>
-        {shortTitle && shortTitle !== title ? <p class="short-title">{shortTitle}</p> : null}
         <div class="meta-row">
           <span class={`status ${statusClass}`}>{status}</span>
           <span>Gestart: {startedLabel}</span>

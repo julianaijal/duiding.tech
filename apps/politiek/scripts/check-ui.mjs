@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import puppeteer from "puppeteer-core";
+import { getMotionTitle } from "../src/lib/motion-title.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const chromePath =
@@ -16,10 +17,10 @@ const snapshot = JSON.parse(
 );
 const totalItems = snapshot.items.length;
 const firstItem = snapshot.items[0];
+
 const voteItem =
   snapshot.items.find((item) => (item.stemmingen || []).length > 0) || firstItem;
-const itemLabel = (item) =>
-  (item.onderwerp || item.titel || item.citeertitel || item.nummer || "").trim();
+const itemLabel = (item) => getMotionTitle(item);
 const searchNumber = firstItem.nummer;
 const detailPath = `file://${path.resolve(here, `../dist/moties/${firstItem.nummer}/index.html`)}`;
 const voteDetailPath = `file://${path.resolve(here, `../dist/moties/${voteItem.nummer}/index.html`)}`;
