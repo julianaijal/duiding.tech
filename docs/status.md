@@ -1,6 +1,6 @@
 # Status
 
-Gegenereerd door npm run check:docs op 17 december 2026 om 21:16:37 CET.
+Gegenereerd door npm run check:docs op 17 december 2026 om 21:40:07 CET.
 
 **Algemeen: PASS**
 
@@ -18,4 +18,5 @@ Gegenereerd door npm run check:docs op 17 december 2026 om 21:16:37 CET.
 | pass | build output | 254 HTML pages |
 | pass | indexability and canonicals | 254 pages indexable with canonical |
 | pass | sitemap and robots | 254 sitemap URLs |
+| pass | structured data | 250 details with BreadcrumbList + CreativeWork |
 | pass | detail with a vote | checked 2026Z28567 |
