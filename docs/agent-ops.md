@@ -28,19 +28,18 @@ De uitvoerige versie, onderzoek en triggers staan in `docs/agent-swarm.md`. Nieu
 
 ## Automatische processen
 
-De eerste workflow is `agent-review` (read-only, deterministisch) en
-`docs-status` (schedule/manual). De rest is nog voorgesteld.
+De actieve workflows zijn `agent-review`, `docs-status`, `data-refresh` en `site-qa`. De rest is nog voorgesteld.
 
 1. **PR-gate met data- en UI-controle.**
    - Trigger: `pull_request` op `main`, plus `workflow_dispatch`.
    - Stappen: `npm ci`, `npm run build`, `check:data`, `check:ui`, `check:links`, `check:a11y` waar mogelijk en `check:docs`.
      - Output: jobstatus en een korte review op de PR (blokkerend/niet-blokkerend) met de generated status.
-   - Guardrails: `permissions: contents: read`, timeout, concurrency, geen secrets in logs; bij een data-PR extra check op 250/67.150/138/112 en 2.346 fractieregels plus het manifest-checksum.
+   - Guardrails: `permissions: contents: read`, timeout, concurrency, geen secrets in logs; bij een data-PR extra check op 250/67151/137/113 en 2329 fractieregels plus het manifest-checksum.
    - Doel: een reviewer hoeft niet alles opnieuw te doen, maar moet de samenvatting en de rode/groene checks zien.
 
 2. **Data-refresh-PR-validatie.**
    - Bestaande `data-refresh` maakt dagelijks een PR `data/latest`.
-   - Extra workflow op dat PR: check data en UI; samenvat `fetchedAt`, `top`, `count`, aantal items, items met/zonder stemming, aantal besluiten en stemmen, en of de 250/67.150/138/112/138/2.346-cijfers en het manifest-checksum nog kloppen.
+   - Extra workflow op dat PR: check data en UI; samenvat `fetchedAt`, `top`, `count`, aantal items, items met/zonder stemming, aantal besluiten en stemmen, en of de 250/67151/137/113/2329-cijfers en het manifest-checksum nog kloppen.
    - Bij afwijking: PR-label `data-review`, comment met wat er veranderd is en waarom het mogelijk een gebroken live-pagina is; geen merge.
    - Dit is de plek waar een agent het verschil tussen "nieuwe data" en "kapotte presentatie" maakt.
 
@@ -81,10 +80,10 @@ De eerste workflow is `agent-review` (read-only, deterministisch) en
 
 ## Concrete eerste stappen (status 17-12-2026)
 
-1. **Klaar: 250 moties en directe stemmingen live en gecontroleerd.** `build`, `check:data` (250 items, 67.150 in de bron, 138 met één besluit, 112 zonder, 2.346 fractieregels, manifest-checksum), `check:ui` (zoeken, filters, reset, stemmingdialog, focusreturn, detailpagina's en de 17-regelstabel per besluit), `check:links` (256 interne, 251 externe en 254 self-references op het eigen domein die worden geïgnoreerd; 429/5xx wordt geretried en blijft een waarschuwing) en `check:a11y` (0 violations/incomplete op `/`, `/actueel`, `/overzicht`, `/privacy` en twee detailpagina's) slaan aan. Alle pagina's hebben `robots: index,follow`, een canonieke URL, Open Graph/Twitter-tags en sitemap/robots.
+1. **Klaar: 250 moties en directe stemmingen live en gecontroleerd.** `build`, `check:data` (250 items, 67151 in de bron, 137 met één besluit, 113 zonder, 2329 fractieregels, manifest-checksum), `check:ui` (zoeken, filters, reset, stemmingdialog, focusreturn, detailpagina's en de 17-regelstabel per besluit), `check:links` (256 interne, 251 externe en 254 self-references op het eigen domein die worden geïgnoreerd; 429/5xx wordt geretried en blijft een waarschuwing) en `check:a11y` (0 violations/incomplete op `/`, `/actueel`, `/overzicht`, `/privacy` en twee detailpagina's) slaan aan. Alle pagina's hebben `robots: index,follow`, een canonieke URL, Open Graph/Twitter-tags en sitemap/robots.
    - Astro 7.5.2 heeft minimaal Node 22.23.4 nodig. Op deze machine werkt Node 26.12.1; gebruik voor lokale builds een Node 22.24.0 of hoger.
 2. **Open: custom domein.** `politiek.duiding.tech` is nog niet via Transip naar Cloudflare Pages gezet; de publieke snapshot staat op `https://politiek-duiding.pages.dev`. Nodig: CNAME/A-record bij Transip, custom domein in Cloudflare, certificaat/redirecten. Dit is geen bewijs dat het custom domein live is.
-3. **Open: `data-refresh`-PR valideren met een aparte check en een korte samenvatting.** De check moet `fetchedAt`, `top`, `count`, aantal items, items met/zonder stemming, aantal besluiten en stemmen, en de 250/67.150/138/112/2.346-cijfers plus manifest-checksum vergelijken. Bij afwijking: label `data-review`, comment, geen merge.
+3. **Open: `data-refresh`-PR valideren met een aparte check en een korte samenvatting.** De check moet `fetchedAt`, `top`, `count`, aantal items, items met/zonder stemming, aantal besluiten en stemmen, en de 250/67151/137/113/2329-cijfers plus manifest-checksum vergelijken. Bij afwijking: label `data-review`, comment, geen merge.
 4. **Open: wekelijkse live-QA toevoegen**, met 429/403 als waarschuwing en een issue bij echte failures. Controleer `/`, `/overzicht`, `/actueel`, detailpagina's, redirecten, links, de 250/250-marker en headers. Geen directe hotfix.
 5. **Open: `web-vitals`-smoke toevoegen** (echte browser, niet alleen build). Pas daarna GA4/GTM/consent bespreken; zonder IDs, consent en privacyafweging geen tracking.
 6. **Open: één usability-test met 5–8 mensen** op `/`, `/overzicht`, `/actueel` en een detailpagina. Eerst een echte opdracht (vind een motie, open details, ga naar de TK-bron), daarna pas een nieuw verhaal of feature bouwen.

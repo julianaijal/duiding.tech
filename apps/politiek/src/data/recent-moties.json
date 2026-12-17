@@ -1,11 +1,11 @@
 {
-  "fetchedAt": "2026-12-17T16:05:13.751Z",
+  "fetchedAt": "2026-12-17T18:16:07.884Z",
   "source": "https://gegevensmagazijn.tweedekamer.nl/OData/v4/2.0/Zaak",
   "filter": "Soort eq 'Motie'",
   "orderby": "GestartOp desc",
   "top": 250,
   "scope": "250 most recent Moties; direct Besluit/Stemming",
-  "count": 67150,
+  "count": 67151,
   "items": [
     {
       "id": "31848b5d-e352-4c68-884a-087e196e7c80",
@@ -148,8 +148,8 @@
       "behandelstatus": null,
       "vergaderjaar": "2026-2027",
       "gestartOp": "2026-12-17T00:00:00+01:00",
-      "gewijzigdOp": "2026-12-17T16:41:32.93+01:00",
-      "afgedaan": false,
+      "gewijzigdOp": "2026-12-17T18:20:18.837+01:00",
+      "afgedaan": true,
       "kabinetsappreciatie": "Nog niet bekend",
       "stemmingen": [],
       "document": {
@@ -214,6 +214,32 @@
         "ContentLength": 255614
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28973&did=2026D67457"
+    },
+    {
+      "id": "77d31a98-a4e4-43f6-b0e9-6e646b957e37",
+      "nummer": "2026Z29073",
+      "soort": "Motie",
+      "titel": "Wijziging van de Omgevingswet (spoedwet vervangen omgevingswaarden stikstofdepositie door omgevingswaarden stikstofemissie)",
+      "citeertitel": null,
+      "onderwerp": "Gewijzigde motie van het lid Van der Plas over bedrijfsnormen baseren op de resterende landelijke reductieopgave (t.v.v. 37052-38)",
+      "status": "Vrijgegeven",
+      "behandelstatus": null,
+      "vergaderjaar": "2026-2027",
+      "gestartOp": "2026-12-17T00:00:00+01:00",
+      "gewijzigdOp": "2026-12-17T18:22:24.647+01:00",
+      "afgedaan": false,
+      "kabinetsappreciatie": "Niet beschikbaar bij gewijzigde moties en/of amendementen",
+      "stemmingen": [],
+      "document": {
+        "Id": "85285513-f0ef-40a3-a816-a9b192447304",
+        "Soort": "Motie (gewijzigd/nader)",
+        "DocumentNummer": "2026D67828",
+        "Titel": "Wijziging van de Omgevingswet (spoedwet vervangen omgevingswaarden stikstofdepositie door omgevingswaarden stikstofemissie)",
+        "Datum": "2026-12-17T00:00:00+01:00",
+        "ContentType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "ContentLength": 18631
+      },
+      "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z29073&did=2026D67828"
     },
     {
       "id": "f9dc1fbe-b483-4644-9f4e-80f070883165",
@@ -27989,189 +28015,6 @@
         "ContentLength": 20539
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27700&did=2026D64197"
-    },
-    {
-      "id": "63ddac32-830e-4b24-bc3a-5b7a749cf942",
-      "nummer": "2026Z27587",
-      "soort": "Motie",
-      "titel": "Nederlandse diplomatie",
-      "citeertitel": null,
-      "onderwerp": "Motie van het lid Piri over het harmonicamodel voor het Nederlands postennet onderzoeken",
-      "status": "Vrijgegeven",
-      "behandelstatus": null,
-      "vergaderjaar": "2026-2027",
-      "gestartOp": "2026-12-07T00:00:00+01:00",
-      "gewijzigdOp": "2026-12-15T16:25:00.043+01:00",
-      "afgedaan": true,
-      "kabinetsappreciatie": "Oordeel Kamer",
-      "stemmingen": [
-        {
-          "besluitId": "9054d6e6-163a-4fe9-ba24-4c84cd2d5443",
-          "agendapuntId": "43e27a46-8500-48b9-b0bb-9a8bc65c7643",
-          "besluitSoort": "Stemmen - aangenomen",
-          "stemmingSoort": "Met handopsteken",
-          "besluitTekst": "Aangenomen.",
-          "opmerking": "",
-          "status": "Besluit",
-          "voor": 14,
-          "tegen": 3,
-          "nietDeelgenomen": 0,
-          "overig": 0,
-          "total": 17,
-          "zetelsVoor": 123,
-          "zetelsTegen": 27,
-          "zetelsNietDeelgenomen": 0,
-          "zetelsOverig": 0,
-          "fracties": [
-            {
-              "id": "4e9f6f5b-2544-4667-8134-6b85c4ebb4e0",
-              "naam": "D66",
-              "zetels": 26,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "7476e97a-3243-4122-9df6-ba7d82a5279b",
-              "naam": "VVD",
-              "zetels": 22,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "d60f373a-5bb2-477f-9979-a8f3a0514e6b",
-              "naam": "PRO",
-              "zetels": 20,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "65129918-f256-4975-9da4-488da34d6695",
-              "naam": "PVV",
-              "zetels": 19,
-              "stem": "Tegen",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "62c1a13c-85ff-40ed-90f7-a9546d61f869",
-              "naam": "CDA",
-              "zetels": 18,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "fab6e7e1-9d63-446a-a6e1-e1c74e3f679e",
-              "naam": "JA21",
-              "zetels": 9,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "e0b7b638-de3c-47cc-85bd-341dd65ea33d",
-              "naam": "FVD",
-              "zetels": 7,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "848c3fca-8931-4236-8fe9-33b6a598fa4d",
-              "naam": "Groep Markuszower",
-              "zetels": 7,
-              "stem": "Tegen",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "626555ac-e836-44e3-9978-a6a7f0abc3ce",
-              "naam": "BBB",
-              "zetels": 3,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "d720f5af-0516-408a-b830-0b6ffb8a581c",
-              "naam": "ChristenUnie",
-              "zetels": 3,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "deb74bb5-63a9-4ffc-98ed-af577167452e",
-              "naam": "DENK",
-              "zetels": 3,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "d3b4d880-ef37-4ce6-99ec-4940266ac466",
-              "naam": "PvdD",
-              "zetels": 3,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "77f9b6f1-b1a9-4d1b-a05e-9936e79d8fa5",
-              "naam": "SGP",
-              "zetels": 3,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "a3689bb6-3914-4d5c-a6a8-42e24582e299",
-              "naam": "SP",
-              "zetels": 3,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "a34bf6c8-834e-4dba-b4d2-f2f1b3957bd2",
-              "naam": "50PLUS",
-              "zetels": 2,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "65b21c25-91e8-4844-a67c-bc5866e457b5",
-              "naam": "Keijzer",
-              "zetels": 1,
-              "stem": "Tegen",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "ae48391e-ce4d-47e0-86e3-ee310282f66f",
-              "naam": "Volt",
-              "zetels": 1,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            }
-          ]
-        }
-      ],
-      "document": {
-        "Id": "acc16f34-9b36-4967-8c92-dd65925999e4",
-        "Soort": "Motie",
-        "DocumentNummer": "2026D63903",
-        "Titel": "Nederlandse diplomatie",
-        "Datum": "2026-12-07T00:00:00+01:00",
-        "ContentType": "application/pdf",
-        "ContentLength": 20309
-      },
-      "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27587&did=2026D63903"
     }
   ]
 }
