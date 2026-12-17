@@ -12,6 +12,12 @@ van B) en `/actueel/` (eenvoudiger lijst).
 `/overzicht-v2.html` redirecten daarnaar. `https://politiek-duiding.pages.dev`
 is een 301-alias naar het custom domein, inclusief pad en querystring.
 
+## Licentie
+
+Code: MIT. Origineel schrijfwerk en site-text: CC BY 4.0. Tweede Kamer-data
+en de snapshot: CC0 1.0. De scopes en attribution-voorbeelden staan in
+`LICENSING.md`. Dit is geen link naar de repo.
+
 ## Agents
 
 Lees eerst `AGENTS.md`, `docs/agent-swarm.md` en `docs/agent-ops.md`. Die
