@@ -78,6 +78,34 @@ jobs:
           CHROME_PATH: ${{ steps.setup-chrome.outputs.chrome-path }}
         run: npm --prefix apps/politiek run check:a11y
 
+  perf:
+    needs: static
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/politiek/package-lock.json
+
+      - name: Setup Chrome
+        uses: browser-actions/setup-chrome@v1
+        id: setup-chrome
+
+      - name: Install app dependencies
+        run: npm --prefix apps/politiek ci
+
+      - name: Build
+        run: npm --prefix apps/politiek run build
+
+      - name: Web vitals smoke
+        env:
+          CHROME_PATH: ${{ steps.setup-chrome.outputs.chrome-path }}
+        run: npm --prefix apps/politiek run check:web-vitals
+
   live:
     if: vars.SITE_URL != ''
     runs-on: ubuntu-latest
