@@ -179,7 +179,7 @@ of een brainstorm op elke push.
 - Nooit een agent laten zijn eigen instructions of triggerregels aanpassen zonder
   een menselijke diff.
 
-Voor dit project horen deze invarianten in de check: 250 items, 67157 moties in de bron, 131 met één direct stemmingbesluit, 119 zonder, 2227 fractieregels, 254 pagina's, geen `noindex`, sitemap/robots en het
+Voor dit project horen deze invarianten in de check: 250 items, 67166 moties in de bron, 123 met één direct stemmingbesluit, 127 zonder, 2091 fractieregels, 254 pagina's, geen `noindex`, sitemap/robots en het
 manifest-checksum. De check leest deze waarden uit de data/manifest waar
 mogelijk; geen harde waarden in prompts die verouderen.
 
