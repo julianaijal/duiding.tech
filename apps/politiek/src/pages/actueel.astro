@@ -40,7 +40,13 @@ const fetchedLabel = new Intl.DateTimeFormat("nl-NL", {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="De meest recente moties uit de Tweede Kamer, gebaseerd op open data van de Tweede Kamer.">
-  <meta name="robots" content="noindex">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://politiek.duiding.tech/actueel/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Meest recente moties — duiding.tech">
+  <meta property="og:description" content="De meest recente Tweede Kamer-moties in een eenvoudige lijst, gebaseerd op open data.">
+  <meta property="og:url" content="https://politiek.duiding.tech/actueel/">
+  <meta name="twitter:card" content="summary">
   <meta name="theme-color" content="#f6f3ec">
   <title>Meest recente moties — duiding.tech</title>
   <style>
@@ -410,7 +416,10 @@ const fetchedLabel = new Intl.DateTimeFormat("nl-NL", {
               {item.status || "Onbekend"}
             </span>
             {item.url
-              ? <a class="item-link" href={item.url} target="_blank" rel="noopener">Bekijk Kamerstuk</a>
+              ? <>
+                  <a class="item-link" href={`/moties/${item.nummer}/`}>Open detail</a>
+                  <a class="item-link" href={item.url} target="_blank" rel="noopener">Bekijk Kamerstuk</a>
+                </>
               : <span class="muted">Bronrecord niet beschikbaar</span>}
           </div>
         </li>
@@ -421,8 +430,11 @@ const fetchedLabel = new Intl.DateTimeFormat("nl-NL", {
       <p>
         Bron: Tweede Kamer open data, OData v4/2.0 (Zaak, met Document).
         Filter: Soort eq 'Motie'; sortering: GestartOp descending. Dit is een
-        build-time snapshot, geen live feed. De pagina is `noindex`; de v2-design
+        build-time snapshot, geen live feed. De pagina is indexeerbaar; de v2-design
         staat op <a href="/overzicht">/overzicht</a>.
+      </p>
+      <p>
+        <a href="/privacy/">Privacy en cookies</a>
       </p>
     </footer>
   </main>

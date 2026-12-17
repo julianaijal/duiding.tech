@@ -10,13 +10,23 @@ const chromePath =
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 
 const cliUrls = process.argv.slice(2);
-const urls = cliUrls.length
-  ? cliUrls
-  : [
-      "file://" + path.resolve(here, "../dist/index.html"),
-      "file://" + path.resolve(here, "../dist/actueel/index.html"),
-      "file://" + path.resolve(here, "../dist/overzicht/index.html")
-    ];
+const snapshot = JSON.parse(
+  fs.readFileSync(path.resolve(here, "../src/data/recent-moties.json"), "utf8"),
+);
+const voteItem = snapshot.items.find((item) => (item.stemmingen || []).length > 0);
+const defaultUrls = [
+  "file://" + path.resolve(here, "../dist/index.html"),
+  "file://" + path.resolve(here, "../dist/actueel/index.html"),
+  "file://" + path.resolve(here, "../dist/overzicht/index.html"),
+  "file://" + path.resolve(here, "../dist/privacy/index.html"),
+  "file://" + path.resolve(here, `../dist/moties/${snapshot.items[0].nummer}/index.html`),
+];
+if (voteItem) {
+  defaultUrls.push(
+    "file://" + path.resolve(here, `../dist/moties/${voteItem.nummer}/index.html`),
+  );
+}
+const urls = cliUrls.length ? cliUrls : defaultUrls;
 
 if (!fs.existsSync(axePath)) {
   console.error(`axe-core not found at ${axePath}. Run npm install first.`);

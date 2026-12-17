@@ -11,6 +11,14 @@
     "check:data": "node scripts/check-data.mjs",
     "check:ui": "node scripts/check-ui.mjs",
     "check:links": "node scripts/check-links.mjs",
+    "check:syncfeed": "node scripts/check-syncfeed.mjs",
+    "check:docs": "node scripts/check-docs-state.mjs",
+    "syncfeed:dry-run": "node scripts/fetch-syncfeed.mjs",
+    "syncfeed:checkpoint": "node scripts/fetch-syncfeed.mjs --commit",
+    "syncfeed:resume": "node scripts/fetch-syncfeed.mjs --resume",
+    "syncfeed:db:dry-run": "node scripts/sync-feed-db.mjs",
+    "syncfeed:db:commit": "node scripts/sync-feed-db.mjs --commit",
+    "syncfeed:db:resume": "node scripts/sync-feed-db.mjs --resume --commit",
     "data:fetch": "node scripts/fetch-recent-moties.mjs"
   },
   "dependencies": {

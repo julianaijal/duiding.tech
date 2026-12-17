@@ -463,6 +463,9 @@
     .open-btn.document-link {
       text-decoration: none;
     }
+    .open-btn.detail-link {
+      text-decoration: none;
+    }
     .open-btn:focus-visible {
       outline: 3px solid var(--focus);
       outline-offset: 2px;
