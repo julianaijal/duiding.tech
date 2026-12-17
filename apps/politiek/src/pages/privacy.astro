@@ -1,0 +1,228 @@
+---
+const updated = "17 december 2026";
+---
+
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta
+      name="description"
+      content="Privacy- en cookieverklaring van duiding.tech: een statische website over Tweede Kamer-moties zonder accounts, tracking of advertenties."
+    >
+    <meta name="robots" content="index,follow">
+    <link rel="canonical" href="https://politiek.duiding.tech/privacy/">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Privacy en cookies — duiding.tech">
+    <meta
+      property="og:description"
+      content="Hoe duiding.tech met gegevens omgaat: geen accounts, geen tracking, alleen technische hosting en een snapshot van Tweede Kamer open data."
+    >
+    <meta property="og:url" content="https://politiek.duiding.tech/privacy/">
+    <meta name="twitter:card" content="summary">
+    <meta name="theme-color" content="#f6f3ec">
+    <title>Privacy en cookies — duiding.tech</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --paper: #f6f3ec;
+        --surface: #fffdf8;
+        --ink: #171512;
+        --muted: #5f594f;
+        --line: #d8d0c2;
+        --accent: #1f4e79;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        line-height: 1.65;
+      }
+
+      a { color: var(--accent); }
+
+      .wrap {
+        width: min(100% - 2rem, 54rem);
+        margin-inline: auto;
+      }
+
+      .topbar {
+        border-bottom: 1px solid var(--line);
+        padding-block: 1rem;
+      }
+
+      .topbar-inner {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        align-items: baseline;
+        justify-content: space-between;
+      }
+
+      .brand {
+        font-family: Georgia, "Palatino Linotype", serif;
+        font-size: 1.2rem;
+        font-weight: 700;
+        text-decoration: none;
+        color: var(--ink);
+      }
+
+      main {
+        padding-block: 2rem 4rem;
+      }
+
+      article {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        padding: clamp(1.25rem, 4vw, 2.5rem);
+      }
+
+      h1 {
+        font-family: Georgia, "Palatino Linotype", serif;
+        font-size: clamp(1.9rem, 5vw, 3rem);
+        line-height: 1.1;
+        margin: 0 0 0.5rem;
+      }
+
+      h2 {
+        font-size: 1.25rem;
+        margin: 2rem 0 0.5rem;
+      }
+
+      p,
+      li { max-width: 68ch; }
+
+      .meta {
+        color: var(--muted);
+        margin-top: 0;
+      }
+
+      .rule {
+        border: 0;
+        border-top: 1px solid var(--line);
+        margin: 2rem 0;
+      }
+
+      footer {
+        border-top: 1px solid var(--line);
+        padding-block: 1.5rem 3rem;
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+
+      footer p {
+        margin: 0.25rem 0;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <a class="brand" href="/">Duiding</a>
+        <p>politiek / privacy</p>
+      </div>
+    </header>
+
+    <main id="main" class="wrap">
+      <article>
+        <h1>Privacy en cookies</h1>
+        <p class="meta">Laatste update: {updated}.</p>
+
+        <p>
+          Duiding is een onafhankelijke, statische website over Tweede Kamer-moties.
+          De officiële bron is de Tweede Kamer. Deze pagina legt uit welke
+          gegevens er mogelijk worden verwerkt en welke niet.
+        </p>
+
+        <h2>Wat deze site niet is</h2>
+        <ul>
+          <li>Geen officieel parlementair registratiesysteem.</li>
+          <li>Geen accounts, inloggen of gebruikersprofielen.</li>
+          <li>Geen contactformulier en geen nieuwsbrief.</li>
+          <li>Geen advertenties of tracking voor doelgerichte marketing.</li>
+        </ul>
+
+        <h2>Welke gegevens er mogelijk zijn</h2>
+        <p>
+          De website is statisch: de inhoud wordt bij het bouwen uit open data van
+          de Tweede Kamer gegenereerd. Er worden geen gegevens van bezoekers in
+          een accountdatabase opgeslagen.
+        </p>
+        <p>
+          Je hoster, Cloudflare, kan technische servergegevens zien zoals je
+          IP-adres, browser- en apparaatgegevens (user-agent), de gevraagde URL,
+          de tijd en de responsstatus. Die gegevens zijn bedoeld voor security,
+          betrouwbaarheid, debuggen en het bewaken van de dienst. Ze worden niet
+          door Duiding voor profilering of advertenties gebruikt. Het exacte
+          bewaartermijnbeleid van die logs staat in het beleid van Cloudflare.
+        </p>
+
+        <h2>Cookies</h2>
+        <p>
+          Duiding zelf plaatst geen trackingcookies, marketingcookies of
+          cookies voor profilering. Cloudflare kan technische cookies of
+          vergelijkbare mechanismen gebruiken voor security en botdetectie.
+          Die zijn noodzakelijk voor de werking en bescherming van de dienst en
+          worden niet voor advertentie gebruikt.
+        </p>
+        <p>
+          Als je cookies blokkeert, moet de site nog steeds werken. Sommige
+          security- of botpreventiefunctionaliteiten kunnen dan minder goed
+          fonctioneren.
+        </p>
+
+        <h2>Externe links</h2>
+        <p>
+          Links naar de Tweede Kamer, documenten of andere externe sites hebben
+          hun eigen privacybeleid. Wij controleren niet welke gegevens daar
+          worden verwerkt.
+        </p>
+
+        <h2>Data en bewaartermijn</h2>
+        <p>
+          De site toont een build-time snapshot van de Tweede Kamer-odata; de
+          exacte datum en telling staan op de betreffende pagina. De snapshot
+          en de bijbehorende manifest blijven in de repository en het build-
+          artefact. Geen gegevens van bezoekers worden daarnaast bewaard.
+        </p>
+
+        <h2>Je rechten</h2>
+        <p>
+          Wij hebben geen accountdatabase en verzamelen geen doelgerichte
+          gegevens van bezoekers. Als je via een externe dienst persoonsgegevens
+          hebt verstrekt, geldt de privacyverklaring van die dienst. Voor vragen
+          over deze verklaring kun je de contactkanalen van Duiding.tech gebruiken.
+        </p>
+
+        <h2>Wijzigingen</h2>
+        <p>
+          Deze verklaring kan wijzigen wanneer de site of de hoster verandert.
+          De datum bovenaan aangeeft wanneer de laatste versie is gepubliceerd.
+        </p>
+
+        <hr class="rule">
+        <p>
+          <a href="/">Home</a> ·
+          <a href="/overzicht/">Overzicht</a> ·
+          <a href="/actueel/">Recente moties</a>
+        </p>
+      </article>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <p>Duiding.tech · een onafhankelijke laag ernaast.</p>
+        <p>
+          <a href="/privacy/">Privacy en cookies</a> ·
+          <a href="/overzicht/">Overzicht</a> ·
+          <a href="/actueel/">Recente moties</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -51,8 +51,26 @@ function resolveInternal(value) {
   return null;
 }
 
-const external = [...links].filter((value) => /^https?:\/\//i.test(value));
+const SITE_HOSTS = new Set([
+  "politiek.duiding.tech",
+  "politiek-duiding.pages.dev"
+]);
+
+const isSiteUrl = (value) => {
+  try {
+    return SITE_HOSTS.has(new URL(value).hostname);
+  } catch {
+    return false;
+  }
+};
+
+const external = [...links].filter(
+  (value) => /^https?:\/\//i.test(value) && !isSiteUrl(value),
+);
 const internal = [...links].filter((value) => !/^https?:\/\//i.test(value));
+const ignored = [...links].filter(
+  (value) => /^https?:\/\//i.test(value) && isSiteUrl(value),
+);
 const failures = [];
 const warnings = [];
 
@@ -60,29 +78,52 @@ for (const value of internal) {
   if (!resolveInternal(value)) failures.push(`internal link not found: ${value}`);
 }
 
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
 async function checkExternal(url) {
-  try {
-    let response = await fetch(url, {
-      method: "HEAD",
-      redirect: "follow",
-      signal: AbortSignal.timeout(20_000)
-    });
-    if (response.status === 405 || response.status === 501 || response.status === 403) {
-      response = await fetch(url, {
-        method: "GET",
+  const maxAttempts = 3;
+  let lastError;
+
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+    try {
+      let response = await fetch(url, {
+        method: "HEAD",
         redirect: "follow",
-        headers: { Range: "bytes=0-0" },
         signal: AbortSignal.timeout(20_000)
       });
-    }
-    if (response.status === 429 || response.status === 403) {
-      warnings.push(`external ${response.status} (allowed warning): ${url}`);
+      if (response.status === 405 || response.status === 501 || response.status === 403) {
+        response = await fetch(url, {
+          method: "GET",
+          redirect: "follow",
+          headers: { Range: "bytes=0-0" },
+          signal: AbortSignal.timeout(20_000)
+        });
+      }
+
+      if (response.status === 429 || response.status >= 500) {
+        if (attempt < maxAttempts - 1) {
+          await sleep(1_000 * (attempt + 1));
+          continue;
+        }
+        warnings.push(`external ${response.status} after retries (allowed warning): ${url}`);
+        return;
+      }
+
+      if (response.status === 429 || response.status === 403) {
+        warnings.push(`external ${response.status} (allowed warning): ${url}`);
+        return;
+      }
+      if (!response.ok) failures.push(`external ${response.status}: ${url}`);
       return;
+    } catch (error) {
+      lastError = error;
+      if (attempt < maxAttempts - 1) {
+        await sleep(1_000 * (attempt + 1));
+      }
     }
-    if (!response.ok) failures.push(`external ${response.status}: ${url}`);
-  } catch (error) {
-    failures.push(`external request failed: ${url} (${error.message})`);
   }
+
+  failures.push(`external request failed after retries: ${url} (${lastError?.message || "unknown error"})`);
 }
 
 let index = 0;
@@ -106,4 +147,6 @@ if (failures.length > 0) {
   process.exit(1);
 }
 
-console.log(`Link check passed: ${internal.length} internal, ${external.length} external links.`);
+console.log(
+  `Link check passed: ${internal.length} internal, ${external.length} external, ${ignored.length} self-references ignored.`,
+);

@@ -28,6 +28,16 @@ const totalStemVotes = data.items.reduce(
     ),
   0,
 );
+const fetchedLabel = new Intl.DateTimeFormat("nl-NL", {
+  dateStyle: "long",
+  timeStyle: "short"
+}).format(new Date(data.fetchedAt));
+const fetchedShort = new Intl.DateTimeFormat("nl-NL", {
+  dateStyle: "short",
+  timeStyle: "short"
+}).format(new Date(data.fetchedAt));
+const sourceCount = data.count.toLocaleString("nl-NL");
+const itemCount = data.items.length;
 
 const esc = (value) =>
   String(value ?? "").replace(/[&<>"']/g, (char) =>
@@ -137,6 +147,7 @@ const itemMarkup = items
             <p class="item-vote">Stemming: ${esc(item.stemmingCount > 0 ? `${item.stemmingCount} stemmingbesluit(en)` : "Geen stemming gevonden")}</p>
             <div class="next-step"><span>Volgende stap</span><strong>Niet beschikbaar in deze snapshot</strong><small>Kabinet: ${esc(item.cabinetLabel)}</small></div>
             <button class="open-btn" type="button" data-id="${esc(item.id)}" aria-haspopup="dialog">Details openen</button>
+            <a class="open-btn detail-link" href="/moties/${item.number}/">Detailpagina</a>
             <a class="open-btn document-link" href="${esc(item.url)}" target="_blank" rel="noopener">TK-document</a>
           </div>
         </li>`,
@@ -150,8 +161,14 @@ const itemMarkup = items
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="De 250 recentste Tweede Kamer-moties uit een snapshot van de TK-odata, met zoeken, filters en waar mogelijk stemmingensummen.">
+    <meta name="robots" content="index,follow">
+    <link rel="canonical" href="https://politiek.duiding.tech/overzicht/">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Recente moties — duiding.tech">
+    <meta property="og:description" content="De 250 recentste Tweede Kamer-moties, met zoeken, filters en stemmingensummen.">
+    <meta property="og:url" content="https://politiek.duiding.tech/overzicht/">
+    <meta name="twitter:card" content="summary">
     <title>Recente moties — duiding.tech</title>
-    <meta name="robots" content="noindex">
     <style set:html={overzichtCss}></style>
   </head>
   <body>
@@ -178,7 +195,7 @@ const itemMarkup = items
         </p>
         <p class="prototype-note">
           <strong>Bron en scope.</strong> Snapshot
-          16 december 2026 om 21:22; 250 van 67.130 moties. Alle items zijn moties;
+          {fetchedLabel}; {itemCount} van {sourceCount} moties. Alle items zijn moties;
           {afgedaanCount} zijn afgedaan. De kabinetappreciatie is meestal “Nog niet bekend”.
           {withStemingen} moties hebben minstens één stemming; {withoutStemingen}
           hebben geen stemming gevonden. Samen
@@ -240,7 +257,7 @@ const itemMarkup = items
         <div class="results-head">
           <div>
             <h2 id="results-title">Recente moties</h2>
-            <p class="results-meta">Snapshot 16-12-2026 · 250 van 67.130 moties · documenten en stemmingen</p>
+            <p class="results-meta">Snapshot {fetchedShort} · {itemCount} van {sourceCount} moties · documenten en stemmingen</p>
           </div>
           <p id="count" role="status" aria-live="polite">250 van 250 moties</p>
         </div>
@@ -284,9 +301,12 @@ const itemMarkup = items
     <footer>
       <p>
         Bron: <a href="https://gegevensmagazijn.tweedekamer.nl/OData/v4/2.0/Zaak" rel="noopener">Tweede Kamer ODATA</a>,
-        snapshot 16 december 2026. 67.130 moties in de bron; deze pagina toont de
+        snapshot {fetchedLabel}. {sourceCount} moties in de bron; deze pagina toont de
         250 meest recente. Dit is geen officieel parlementair registratiesysteem en
         geen marktvalidatie.
+      </p>
+      <p>
+        <a href="/privacy/">Privacy en cookies</a>
       </p>
     </footer>
 
@@ -478,22 +498,32 @@ const itemMarkup = items
               const decision = document.createElement("strong");
               decision.textContent = stemming.besluitSoort || "Stemming";
               const agenda = document.createElement("span");
-              agenda.textContent = `Agendapunt ${stemming.agendapunt || "onbekend"}${
-                stemming.agendapuntOnderwerp
-                  ? ` · ${stemming.agendapuntOnderwerp}`
-                  : ""
-              }${stemming.stemmingSoort ? ` · ${stemming.stemmingSoort}` : ""}`;
+              agenda.textContent = [
+                stemming.stemmingSoort,
+                stemming.besluitTekst
+              ]
+                .filter(Boolean)
+                .join(" · ");
               title.append(decision, agenda);
+
+              const fracties = Array.isArray(stemming.fracties)
+                ? stemming.fracties.length
+                : stemming.total;
+              const zetels =
+                (stemming.zetelsVoor || 0) +
+                (stemming.zetelsTegen || 0) +
+                (stemming.zetelsNietDeelgenomen || 0) +
+                (stemming.zetelsOverig || 0);
 
               const counts = document.createElement("p");
               counts.className = "stemming-counts";
-              counts.textContent = `Voor ${stemming.voor} · Tegen ${stemming.tegen} · Niet deelgenomen ${stemming.nietDeelgenomen}${
-                stemming.overig ? ` · Overig ${stemming.overig}` : ""
+              counts.textContent = `${fracties} fracties · Voor ${stemming.zetelsVoor || 0} · Tegen ${stemming.zetelsTegen || 0} · Niet deelgenomen ${stemming.zetelsNietDeelgenomen || 0}${
+                stemming.zetelsOverig ? ` · Overig ${stemming.zetelsOverig}` : ""
               }`;
 
               const total = document.createElement("p");
               total.className = "stemming-total";
-              total.textContent = `${stemming.total} stemmen`;
+              total.textContent = `${stemming.total} stemregels · ${zetels} zetels`;
 
               row.append(title, counts, total);
               list.append(row);
