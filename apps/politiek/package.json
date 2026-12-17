@@ -19,6 +19,7 @@
     "syncfeed:db:dry-run": "node scripts/sync-feed-db.mjs",
     "syncfeed:db:commit": "node scripts/sync-feed-db.mjs --commit",
     "syncfeed:db:resume": "node scripts/sync-feed-db.mjs --resume --commit",
+    "update:data-counts": "node scripts/update-data-counts.mjs",
     "data:fetch": "node scripts/fetch-recent-moties.mjs"
   },
   "dependencies": {

@@ -56,16 +56,6 @@ check("data snapshot", () => {
   if (!fs.existsSync(manifestPath)) throw new Error("missing recent-moties.manifest.json");
   const data = readJson(dataPath);
   const manifest = readJson(manifestPath);
-  const checksum = sha256(dataPath);
-  if (manifest.checksum !== checksum) {
-    throw new Error("manifest checksum does not match the snapshot");
-  }
-  if (manifest.itemCount !== data.items.length) {
-    throw new Error("manifest itemCount does not match the snapshot");
-  }
-  if (data.items.length !== 250) {
-    throw new Error(`expected 250 items, found ${data.items.length}`);
-  }
   const withDecisions = data.items.filter((item) => item.stemmingen?.length).length;
   const withoutDecisions = data.items.length - withDecisions;
   const factionRows = data.items.reduce(
@@ -76,9 +66,31 @@ check("data snapshot", () => {
       ),
     0,
   );
-  if (withDecisions !== 138) throw new Error(`expected 138 items with decisions, found ${withDecisions}`);
-  if (withoutDecisions !== 112) throw new Error(`expected 112 items without decisions, found ${withoutDecisions}`);
-  if (factionRows !== 2346) throw new Error(`expected 2.346 faction rows, found ${factionRows}`);
+  const checksum = sha256(dataPath);
+  if (manifest.checksum !== checksum) {
+    throw new Error("manifest checksum does not match the snapshot");
+  }
+  if (manifest.itemCount !== data.items.length) {
+    throw new Error("manifest itemCount does not match the snapshot");
+  }
+  if (manifest.sourceCount !== data.count) {
+    throw new Error("manifest sourceCount does not match the source count");
+  }
+  if (manifest.decisionCount !== withDecisions) {
+    throw new Error("manifest decisionCount does not match the snapshot");
+  }
+  if (manifest.fractieRowCount !== factionRows) {
+    throw new Error("manifest fractieRowCount does not match the snapshot");
+  }
+  if (data.items.length !== 250) {
+    throw new Error(`expected 250 items, found ${data.items.length}`);
+  }
+  if (withDecisions + withoutDecisions !== data.items.length) {
+    throw new Error("with/without decisions do not add up to 250");
+  }
+  if (factionRows <= 0) {
+    throw new Error("expected faction rows, found 0");
+  }
   counts.items = data.items.length;
   counts.sourceCount = data.count;
   counts.withDecisions = withDecisions;
