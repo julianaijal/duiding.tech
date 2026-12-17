@@ -1,17 +1,17 @@
 {
   "version": 1,
   "generatedBy": "scripts/fetch-recent-moties.mjs",
-  "fetchedAt": "2026-12-17T19:32:02.925Z",
+  "fetchedAt": "2026-12-17T19:36:50.737Z",
   "source": "https://gegevensmagazijn.tweedekamer.nl/OData/v4/2.0/Zaak",
   "filter": "Soort eq 'Motie'",
   "orderby": "GestartOp desc",
   "top": 250,
   "scope": "250 most recent Moties; direct Besluit/Stemming",
-  "sourceCount": 67166,
+  "sourceCount": 67169,
   "itemCount": 250,
-  "decisionCount": 123,
-  "fractieRowCount": 2091,
-  "checksum": "b32165f1c7ceeaae3446c821fabf61410e4eeccce3119064537428a16811fe53",
+  "decisionCount": 120,
+  "fractieRowCount": 2040,
+  "checksum": "6cdea983907dcdc5aac55f06d3ff877d0e6781246b35a08ff70139f35e75c650",
   "checksumAlgorithm": "sha256",
   "checksumTarget": "src/data/recent-moties.json"
 }

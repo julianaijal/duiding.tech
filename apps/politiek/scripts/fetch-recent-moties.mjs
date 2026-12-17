@@ -194,6 +194,23 @@ for (let attempt = 1; attempt <= 3; attempt += 1) {
   if (missing.length === 0) break;
   if (attempt < 3) await sleep(attempt * 1000);
 }
+
+for (const item of items.filter((candidate) => !candidate.document?.DocumentNummer || !candidate.url)) {
+  const detailUrl = `${base}?${new URLSearchParams({
+    $filter: `Id eq '${item.id}'`,
+    $top: "1",
+    $select: "Id,Document",
+    $expand: "Document($select=Id,DocumentNummer,Soort,Titel,Datum,ContentType,ContentLength)"
+  }).toString()}`;
+  const detail = await fetchJson(detailUrl);
+  const document = detail.value?.[0]?.Document?.[0];
+  if (document?.DocumentNummer) {
+    item.document = document;
+    item.url = `https://www.tweedekamer.nl/kamerstukken/moties/detail?id=${item.nummer}&did=${document.DocumentNummer}`;
+  }
+}
+
+missing = items.filter((item) => !item.document?.DocumentNummer || !item.url);
 if (missing?.length) {
   const labels = missing.slice(0, 5).map((item) => item.nummer).join(", ");
   throw new Error(`snapshot still has ${missing.length} items missing document/url: ${labels}`);
