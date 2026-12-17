@@ -159,9 +159,9 @@ function check(label, metrics, failures) {
 }
 
 const server = spawn(
-  "npm",
-  ["--prefix", appRoot, "run", "preview", "--", "--port", String(port), "--host", "127.0.0.1"],
-  { stdio: ["ignore", "pipe", "pipe"] },
+  path.join(appRoot, "node_modules/.bin/astro"),
+  ["preview", "--port", String(port), "--host", "127.0.0.1"],
+  { cwd: appRoot, stdio: ["ignore", "pipe", "pipe"] },
 );
 let serverOutput = "";
 server.stdout.on("data", (chunk) => {
@@ -185,6 +185,8 @@ try {
   for (const item of urls) {
     const url = `${base}${item.path}`;
     const page = await browser.newPage();
+    page.setDefaultTimeout(30000);
+    page.setDefaultNavigationTimeout(45000);
     try {
       const metrics = await measure(page, url);
       rows.push({ label: item.label, url, ...metrics });
@@ -213,3 +215,4 @@ if (failures.length > 0) {
 console.log(
   `Web vitals passed: LCP/FCP/CLS/TTFB/INP thresholds for ${rows.length} pages.`,
 );
+process.exit(0);
