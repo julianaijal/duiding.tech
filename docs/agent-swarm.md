@@ -80,7 +80,7 @@ Voorbeeld: “moet optimaal zijn voor SEO”.
 - Scope: `apps/politiek/src/pages`, `dist`, sitemap/robots, headers.
 - Acceptatie: geen `noindex`, canonical/Open Graph/sitemap/robots goed, build
   en checks groen, geen regression op detailpagina's.
-- Commandos: build, `check:ui`, `check:links`, `check:a11y`, plus een gerichte
+- Commandos: build, `check:ui`, `check:links`, `check:a11y`, `check:web-vitals`, plus een gerichte
   SEO-check.
 - Budget: max 20 toolcalls of 30 minuten; stop bij bewijs.
 - Output: bevindingen met bestand/regel of URL, voorgestelde diff, wat niet
@@ -190,6 +190,9 @@ mogelijk; geen harde waarden in prompts die verouderen.
 - `scripts/check-docs-state.mjs` plus `npm run check:docs`: controleert data,
   manifest, build, robots/sitemap/canonical/indexeerbaarheid en schrijft
   `docs/status.json`/`.md`.
+- `scripts/check-web-vitals.mjs` plus `npm run check:web-vitals`: echte Chrome
+  smoke op `/`, `/actueel/`, `/overzicht/` en twee detailpagina's, met
+  LCP/FCP/CLS/TTFB en INP waar beschikbaar; CI in `site-qa` en `agent-review`.
 - `.github/workflows/agent-review.yml`: read-only PR/push-review met build en
   checks, plus een PR-comment waar een PR bestaat. Geen LLM en geen schrijftoegang
   tot code.
