@@ -40,12 +40,12 @@ const replacements = [
   ],
   [
     "docs/roadmap.md",
-    /13[78] met één directe stemmingbesluit en 11[23] zonder/,
+    /1\d\d met één directe stemmingbesluit en 1\d\d zonder/,
     `${withDecisions} met één directe stemmingbesluit en ${withoutDecisions} zonder`,
   ],
   [
     "docs/roadmap.md",
-    /13[78] moties met één direct stemmingbesluit en 11[23] zonder/,
+    /1\d\d moties met één direct stemmingbesluit en 1\d\d zonder/,
     `${withDecisions} moties met één direct stemmingbesluit en ${withoutDecisions} zonder`,
   ],
   [
@@ -60,27 +60,27 @@ const replacements = [
   ],
   [
     "docs/agent-ops.md",
-    /250\/67\d+\/13[78]\/11[23] en 2\d+ fractieregels/,
+    /250\/67\d+\/1\d\d\/1\d\d en 2\d+ fractieregels/,
     `250/${data.count}/${withDecisions}/${withoutDecisions} en ${factionRows} fractieregels`,
   ],
   [
     "docs/agent-ops.md",
-    /250\/67\d+\/13[78]\/11[23]\/13[78]\/2\d+/,
+    /250\/67\d+\/1\d\d\/1\d\d\/1\d\d\/2\d+/,
     `250/${data.count}/${withDecisions}/${withoutDecisions}/${factionRows}`,
   ],
   [
     "docs/agent-ops.md",
-    /250\/67\d+\/13[78]\/11[23]\/2\d+-cijfers/,
+    /250\/67\d+\/1\d\d\/1\d\d\/2\d+-cijfers/,
     `250/${data.count}/${withDecisions}/${withoutDecisions}/${factionRows}-cijfers`,
   ],
   [
     "docs/agent-ops.md",
-    /250 items, 67\d+ in de bron, 13[78] met één besluit, 11[23] zonder, 2\d+ fractieregels/,
+    /250 items, 67\d+ in de bron, 1\d\d met één besluit, 1\d\d zonder, 2\d+ fractieregels/,
     `250 items, ${data.count} in de bron, ${withDecisions} met één besluit, ${withoutDecisions} zonder, ${factionRows} fractieregels`,
   ],
   [
     "docs/agent-swarm.md",
-    /250 items, 67\d+ moties\s+in de bron, 13[78] met één direct stemmingbesluit, 11[23] zonder, 2\d+\s+fractieregels/,
+    /250 items, 67\d+ moties\s+in de bron, 1\d\d met één direct stemmingbesluit, 1\d\d zonder, 2\d+\s+fractieregels/,
     `250 items, ${data.count} moties in de bron, ${withDecisions} met één direct stemmingbesluit, ${withoutDecisions} zonder, ${factionRows} fractieregels`,
   ],
   [
