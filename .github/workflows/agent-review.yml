@@ -65,6 +65,11 @@ jobs:
           CHROME_PATH: ${{ steps.setup-chrome.outputs.chrome-path }}
         run: npm --prefix apps/politiek run check:a11y
 
+      - name: Web vitals smoke
+        env:
+          CHROME_PATH: ${{ steps.setup-chrome.outputs.chrome-path }}
+        run: npm --prefix apps/politiek run check:web-vitals
+
       - name: Docs state check
         run: npm --prefix apps/politiek run check:docs
 
