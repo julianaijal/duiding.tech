@@ -23,12 +23,13 @@ Wat op deze datum gecheckt is:
 - `check:ui`: zoeken, filters, reset, stemmingfilter en stemmingdialog werken; de focus komt na het sluiten terug op de knop.
 - `check:links`: 256 interne en 251 externe links; 254 self-references op het eigen domein worden geïgnoreerd. 429/5xx wordt geretried, blijvende 429/403/5xx is een waarschuwing en een echte 4xx/5xx blijft een failure.
 - `check:a11y` (axe): 0 violations en 0 incomplete op `/`, `/actueel`, `/overzicht`, `/privacy` en twee detailpaginas (met en zonder stemming).
+- `check:web-vitals`: 5 pagina's in echte Chrome, met LCP/FCP/CLS/TTFB en INP waar beschikbaar; drempels LCP 2500 ms, FCP 1800 ms, CLS 0,1, TTFB 800 ms en INP 500 ms.
+- `check:docs`: 6/6 passend, inclusief 250 detailpaginas met BreadcrumbList + CreativeWork en de home met WebSite/Organization.
 
 Wat nog niet klaar is:
 
 - Deploy-review en monitoring na elke deployment: live-versie met de build vergelijken en een rollbackpad noteren.
-- `data:fetch` schrijft snapshot en manifest; `update:data-counts` past de docs aan en `check:docs` valideert ze.
-- Data-refresh werkt tot PR-creation; de repo moet Actions PR-creation toestaan of een `DATA_REFRESH_TOKEN` hebben. Anders blijft de branch `data/latest` zichtbaar maar wordt er geen PR gemaakt.
+- Data-refresh werkt tot PR-creation: `data:fetch` -> `update:data-counts` -> `check:data` -> build -> `check:docs` -> PR. Merge blijft menselijk. De repo moet Actions PR-creation toestaan of een `DATA_REFRESH_TOKEN` hebben. Anders blijft de branch `data/latest` zichtbaar maar wordt er geen PR gemaakt.
 - SyncFeed-prototype: `fetch-syncfeed.mjs` is dry-run met checkpoint en resume; `sync-feed-db.mjs` is een lokale SQLite-spiegel met seed, idempotentie en transactie. Geen publicatie/monitoring. Eerst categorieën/filters en checkpoint/versie-logica verifiëren; bepaal daarna het doel: metadata/stemmingen binnen 5 minuten, documenten/OCR binnen uren-dagen.
 - Geen SyncFeed-pilot voor bijna realtime entries; zie `docs/near-real-time-ingestion.md`.
 - Geen Pagefind-zoekindex, geen accounts/alerts; de privacy-/cookie-pagina staat er, maar heeft nog geen juridische review.
@@ -72,10 +73,10 @@ Nog niet: partijlogo's. Die zijn merken en hebben een eigen licentie-/toestemmin
 
 Nog:
 
-- Pipeline in CI: `data:fetch` -> `check:data` (inclusief manifest-checksum) -> `build`. Dagelijkse refresh-PR met samenvatting, zonder auto-merge of auto-deploy. Geen handmatige bestandswisseling.
+- Dagelijkse refresh-PR: `data:fetch` -> `update:data-counts` -> `check:data` -> build -> `check:docs` -> PR. De checks slaan aan; merge en deploy blijven menselijk. Geen auto-merge of auto-deploy.
 - SyncFeed-prototype: read-only `check:syncfeed` voor categorieën/skiptokens; daarna checkpoint/client en idempotente merge. Bepaal eerst het doel: metadata/stemmingen binnen 5 minuten, documenten/OCR binnen uren-dagen.
 - Agentdocumentatie: `AGENTS.md`, `docs/agent-swarm.md`, `check:docs`, `docs/status.json`/`.md` en read-only workflows staan er; LLM-review, auto-PR en continue alerting blijven open.
-- Pagefind-zoekindex; daarna juridische review van de privacy-/cookie-pagina, analytics en cookie-context. Sitemap/robots zijn al toegevoegd.
+- Pagefind-zoekindex; daarna juridische review van de privacy-/cookie-pagina, analytics en cookie-context. Sitemap/robots, structured data en de web-vitals-smoke staan er.
 - Usability-test met 5–8 mensen op `/`, `/overzicht` en `/actueel` voordat nieuwe features worden gebouwd.
 - Daarna, als de tests het rechtvaardigen: alerts als concierge/digest, niet als directe productbeslissing.
 
@@ -125,9 +126,9 @@ Deze fase hangt af van betrouwbare versie- en besluitdata. Die zijn in de API ni
 
 1. **SyncFeed-pilot.** Bouw de client, checkpoint en logging voor `Zaak`; geen publicatie nog. Test nieuwe entries, updates met nieuwe GUID, verwijderde placeholders, 250-grens, `resume`, 429 en herrun.
 2. **Gebruikerstesten.** 5–8 mensen testen `/`, `/overzicht` en `/actueel` met een echte opdracht: vind een motie, open details, ga naar de TK-bron. Meet of ze de beperkingen begrijpen. Geen nieuwe features vooraf.
-3. **Data.** Maak de snapshot reproduceerbaar: fetch, valideer, schrijf een manifest met telling/datum/bron/checksum en bouw uit die snapshot. Laat een dagelijkse refresh-PR een samenvatting maken, maar voeg niet automatisch samen of deploy.
-4. **Verdieping.** Pagefind, sitemap/robots en de juridische/privacy-pagina's. De detailpagina's bestaan nu; test ze met gebruikers en vereenvoudig eventueel de modal. Dit pas na de usability-test, tenzij de test een concreet probleem laat zien.
-5. **Domein en monitoring.** Het custom domein werkt via Cloudflare; voeg deploy-review en monitoring toe na elke deployment, met een rollbackpad. Dit blijft menselijk goedgekeurd.
+3. **Data.** De dagelijkse refresh-PR werkt; houd `check:data` en `check:docs` groen, lees de samenvatting en merg bewust. Voeg daarna eventueel een aparte bron-versie-check toe als de refresh vaak draaien.
+4. **Verdieping.** Pagefind en de juridische/privacy-pagina's; sitemap/robots en structured data staan er. De detailpagina's bestaan nu; test ze met gebruikers en vereenvoudig eventueel de modal. Dit pas na de usability-test, tenzij de test een concreet probleem laat zien.
+5. **Domein en monitoring.** Het custom domein `politiek.duiding.tech` is nog niet actief; de publieke snapshot staat op `politiek-duiding.pages.dev`. Zet daarna deploy-review en monitoring na elke deployment, met een rollbackpad. Dit blijft menselijk goedgekeurd.
 6. **Validatie.** Start R1-interviews volgens `docs/validation-plan-r1-r2.md` zodra er gerecruteerd kan worden. Mix organisaties en inclusief 2–4 negatieve/non-adopter gevallen; niet alleen eigen volgers.
 7. **Alerts.** Eerst een concierge-pilot of digest voor een klein groepje, met afgesproken criteria voor doorgaan/stoppen. Pas daarna een productbeslissing.
 
