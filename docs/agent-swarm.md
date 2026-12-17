@@ -188,8 +188,8 @@ mogelijk; geen harde waarden in prompts die verouderen.
 - `AGENTS.md` met de kernregels voor agents.
 - `docs/agent-swarm.md` met dit ontwerp.
 - `scripts/check-docs-state.mjs` plus `npm run check:docs`: controleert data,
-  manifest, build, robots/sitemap/canonical/indexeerbaarheid en schrijft
-  `docs/status.json`/`.md`.
+  manifest, build, robots/sitemap/canonical/indexeerbaarheid, structured data
+  op alle 250 detailpagina's en schrijft `docs/status.json`/`.md`.
 - `scripts/check-web-vitals.mjs` plus `npm run check:web-vitals`: echte Chrome
   smoke op `/`, `/actueel/`, `/overzicht/` en twee detailpagina's, met
   LCP/FCP/CLS/TTFB en INP waar beschikbaar; CI in `site-qa` en `agent-review`.

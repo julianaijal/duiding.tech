@@ -1,6 +1,7 @@
 ---
 import data from "../data/recent-moties.json";
 import overzichtCss from "../styles/overzicht.css?raw";
+import { getMotionTitle } from "../lib/motion-title.mjs";
 
 const formatter = new Intl.DateTimeFormat("nl-NL", {
   day: "numeric",
@@ -60,8 +61,8 @@ const items = data.items.map((item) => {
   const afgedaan = Boolean(item.afgedaan);
   const documentNumber = item.document?.DocumentNummer || "Documentnummer onbekend";
   const year = item.vergaderjaar || "Vergaderjaar onbekend";
-  const title = item.onderwerp || item.titel || item.citeertitel || item.nummer;
-  const summary = item.titel || title;
+  const title = getMotionTitle(item);
+  const summary = title;
   const status = item.status || "Status onbekend";
   const changed = item.gewijzigdOp ? new Date(item.gewijzigdOp) : null;
   const changedLabel =

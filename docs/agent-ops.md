@@ -69,7 +69,7 @@ De actieve workflows zijn `agent-review`, `docs-status`, `data-refresh` en `site
    - Elke triage heeft één volgende actie en een eigenaar of een expliciete "geen actie-nu" reden. Geen stille afknijpen.
 
 7. **Docs-status en docs-sync.**
-   - `npm run check:docs` valideert data/manifest, 254 buildpagina's, indexerbaarheid/canonicals, sitemap/robots en een detailpagina met stemming. Het schrijft `docs/status.json` en `docs/status.md`.
+   - `npm run check:docs` valideert data/manifest, 254 buildpagina's, indexerbaarheid/canonicals, sitemap/robots, structured data op alle 250 detailpagina's en een detailpagina met stemming. Het schrijft `docs/status.json` en `docs/status.md`.
    - `agent-review` draait die checks op PR/push en commenteert deterministisch; geen LLM en geen merge.
    - `docs-status` schedule/manual faalt bij drift. Er is nog geen auto-PR/auto-merge; een docs-sync agent stelt minimale diffs voor, een mens merged.
    - Guardrails/workflows/`AGENTS.md` blijven beschermd; geen agent past zijn eigen regels automatisch aan.
@@ -84,7 +84,7 @@ De actieve workflows zijn `agent-review`, `docs-status`, `data-refresh` en `site
 
 ## Concrete eerste stappen (status 17-12-2026)
 
-1. **Klaar: 250 moties en directe stemmingen live en gecontroleerd.** `build`, `check:data` (250 items, 67170 in de bron, 119 met één besluit, 131 zonder, 2023 fractieregels, manifest-checksum), `check:ui` (zoeken, filters, reset, stemmingdialog, focusreturn, detailpagina's en de 17-regelstabel per besluit), `check:web-vitals` (5 pagina's in echte Chrome), `check:links` (256 interne, 251 externe en 254 self-references op het eigen domein die worden geïgnoreerd; 429/5xx wordt geretried en blijft een waarschuwing) en `check:a11y` (0 violations/incomplete op `/`, `/actueel`, `/overzicht`, `/privacy` en twee detailpagina's) slaan aan. Alle pagina's hebben `robots: index,follow`, een canonieke URL, Open Graph/Twitter-tags en sitemap/robots.
+1. **Klaar: 250 moties en directe stemmingen live en gecontroleerd.** `build`, `check:data` (250 items, 67170 in de bron, 119 met één besluit, 131 zonder, 2023 fractieregels, manifest-checksum), `check:ui` (zoeken, filters, reset, stemmingdialog, focusreturn, detailpagina's en de 17-regelstabel per besluit), `check:web-vitals` (5 pagina's in echte Chrome), `check:links` (256 interne, 251 externe en 254 self-references op het eigen domein die worden geïgnoreerd; 429/5xx wordt geretried en blijft een waarschuwing) en `check:a11y` (0 violations/incomplete op `/`, `/actueel`, `/overzicht`, `/privacy` en twee detailpagina's) slaan aan. Alle pagina's hebben `robots: index,follow`, een canonieke URL, Open Graph/Twitter-tags, structured data (WebSite/Organization op home, BreadcrumbList/CreativeWork op detail) en sitemap/robots.
    - Astro 7.5.2 heeft minimaal Node 22.23.4 nodig. Op deze machine werkt Node 26.12.1; gebruik voor lokale builds een Node 22.24.0 of hoger.
 2. **Open: custom domein.** `politiek.duiding.tech` is nog niet via Transip naar Cloudflare Pages gezet; de publieke snapshot staat op `https://politiek-duiding.pages.dev`. Nodig: CNAME/A-record bij Transip, custom domein in Cloudflare, certificaat/redirecten. Dit is geen bewijs dat het custom domein live is.
 3. **Open: `data-refresh`-PR valideren met een aparte check en een korte samenvatting.** De check moet `fetchedAt`, `top`, `count`, aantal items, items met/zonder stemming, aantal besluiten en stemmen, en de 250/67170/119/131/2023-cijfers plus manifest-checksum vergelijken. Bij afwijking: label `data-review`, comment, geen merge.
