@@ -4,13 +4,13 @@ Omgeving voor meerdere onderwerpen. Dit project begint met politieke informatie;
 
 ## Live
 
-De Cloudflare Pages-site is live op https://politiek-duiding.pages.dev.
-De hoofd-URL `/` is een korte uitlegpagina met de pagina's die nu beschikbaar
-zijn. De 250 meest recente echte moties staan op `/overzicht/` (A-opzet,
-nuchter/editorial, met de rust van B) en `/actueel/` (eenvoudiger lijst).
+De hoofd-URL is https://politiek.duiding.tech. Die pagina is een korte
+uitlegpagina met de pagina's die nu beschikbaar zijn. De 250 meest recente
+echte moties staan op `/overzicht/` (A-opzet, nuchter/editorial, met de rust
+van B) en `/actueel/` (eenvoudiger lijst).
 `/overzicht.html` redirect naar `/overzicht/`; `/overzicht-v2` en
-`/overzicht-v2.html` redirecten daarnaar. Het custom domein
-`politiek.duiding.tech` is nog niet actief.
+`/overzicht-v2.html` redirecten daarnaar. `https://politiek-duiding.pages.dev`
+is een 301-alias naar het custom domein, inclusief pad en querystring.
 
 ## Agents
 
@@ -23,7 +23,7 @@ de belangrijkste invariants bij en schrijft gegenereerde status naar
 ## Echte data
 
 De 250 meest recente moties staan op `/overzicht` (de hoofdpagina) en op
-https://politiek-duiding.pages.dev/actueel. Beide gebruiken een snapshot van
+https://politiek.duiding.tech/actueel. Beide gebruiken een snapshot van
 de Tweede Kamer OData (67170 moties in de bron; 250 meest recente getoond).
 `/overzicht` heeft filters, zoeken, stemmingensummen en een detaildialoog;
 `/actueel` is de eenvoudigere datapagina met zoeken. Het is een build-time

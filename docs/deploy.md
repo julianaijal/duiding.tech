@@ -2,56 +2,30 @@
 
 Doel: de statische app in `apps/politiek` publiceren op `politiek.duiding.tech`.
 Dit document beschrijft beide routes: DNS bij Transip (snel) of DNS bij Cloudflare
-(meer Cloudflare-features). Kies op basis van je e-mailopstelling.
+(meer Cloudflare-features). Voor dit domein is route B (Cloudflare-DNS) gebruikt;
+route A blijft ter referentie en bij eventueel terugzetten.
 
 ## Huidige status (2026-12-17)
 
-De publieke snapshot staat op `https://politiek-duiding.pages.dev` (HTTP 200).
-Het custom domein `politiek.duiding.tech` is nog niet geactiveerd: er is geen
-bekende CNAME/A-record naar de Pages-project en de Cloudflare-domeininstelling
-is niet geverifieerd. De DNS van `duiding.tech` zit nog bij Transip
-(`ns1.transip.nl`, `ns2.transip.eu`); MX `10 duiding.tech` en SPF
-`v=spf1 ~all` staan er. Voeg daar een `politiek`-record toe en configureer het
-domein in Cloudflare Pages; certificaat en redirecten zijn dan nog niet
-bewezen.
+De canonical live-URL is `https://politiek.duiding.tech` (HTTP 200, Cloudflare).
+`https://politiek-duiding.pages.dev` serveert met 301 naar het custom domein,
+inclusief pad en querystring. Die redirect zit in
+`apps/politiek/functions/_middleware.js`; hij is lokaal met `wrangler pages
+dev` getest en live op root en detailpagina gecontroleerd.
 
-De 250-motie snapshot is van 16 december 2026 (67170 moties in de bron). Elke
-motie heeft een detailpagina op `/moties/[nummer]/` in de build. De
-Pages-API via de MCP geeft 403; via de Wrangler-oauth-token kan het project
-lezen en een deployment opnieuw geprobeerd worden. Deployment `871ad79a` is
-de laatste bekende buildvolgorde; daarna volgden de v3 en de root-redirect.
+De DNS van `duiding.tech` zit bij Cloudflare (`alice.ns.cloudflare.com`,
+`konnor.ns.cloudflare.com`); Transip blijft registrar. MX `10 duiding.tech`
+en SPF `v=spf1 ~all` staan er. De 250-motie snapshot is van 16 december 2026
+(67170 moties in de bron). Elke motie heeft een detailpagina op
+`/moties/[nummer]/` in de build. De Pages-API via de MCP geeft 403; via de
+Wrangler-oauth-token kan het project lezen en een deployment opnieuw
+geprobeerd worden.
 
-Na de recente merges is de Pages-preview gecontroleerd: de home heeft
+Na de recente merges is de live site gecontroleerd: de home heeft
 WebSite/Organization structured data, de detailpagina `2026Z29096` heeft de
 volledige titel plus CreativeWork/BreadcrumbList, de sitemap heeft 254 URLs
 en robots wijst naar de sitemap. De `site-qa`-live-check controleert dit nu
 automatisch zodra `SITE_URL` is ingesteld.
-
-Het custom domein blijft de openstaande publiceerstap: geen CNAME/A-record
-naar de Pages-project is bekend en de Cloudflare-domeininstelling is niet
-geverifieerd. De DNS van `duiding.tech` zit nog bij Transip
-(`ns1.transip.nl`, `ns2.transip.eu`); MX `10 duiding.tech` en SPF
-`v=spf1 ~all` staan er.
-
-## Vervolgacties voor het custom domein (menselijk)
-
-1. Cloudflare: Pages → `politiek-duiding` → Custom domains → Add a domain →
-   `politiek.duiding.tech`. Cloudflare toont de benodigde CNAME-target.
-2. Transip: DNS → voeg een CNAME `politiek` toe naar die target. Verwijder
-   eventuele bestaande A/AAAA/CNAME voor `politiek` die met dit doel conflteren.
-   TTL 300 seconden.
-3. Wachten tot Cloudflare het domein en certificaat verifieert. Dit kan
-   enkele minuten tot een paar uur duren; forceer niet.
-4. Test: `curl -I https://politiek.duiding.tech/`, een detailpagina en
-   `/sitemap.xml`. Verwacht HTTP 200 en de gestructureerde data/sitemap uit
-   de live-check.
-5. Blijf de custom domain in Cloudflare zetten als het niet direct werkt;
-   verwijder hem niet voordat e-mail en andere subdomeinen gecontroleerd zijn.
-
-Let op: met DNS buiten Cloudflare krijg je Pages-hosting, maar niet
-automatisch Cloudflare's WAF/rate-limiting/proxy voor dat subdomein. De
-security headers in `public/_headers` werken wel; Cloudflare-edge beleid
-geldt pas als de DNS in Cloudflare zit (route B).
 
 ### Status per 16-12 (historisch)
 
