@@ -1,6 +1,30 @@
 ---
 import data from "../data/recent-moties.json";
 import landingCss from "../styles/landing.css?raw";
+import StructuredData from "../components/StructuredData.astro";
+
+const baseUrl = "https://politiek.duiding.tech";
+const websiteData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${baseUrl}/#organization`,
+      name: "Duiding.tech",
+      url: `${baseUrl}/`,
+      description: "Politieke informatie over Tweede Kamer-moties, duidelijk en zonder veel ruis."
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${baseUrl}/#website`,
+      url: `${baseUrl}/`,
+      name: "Duiding.tech",
+      inLanguage: "nl-NL",
+      description: "Tweede Kamer-moties: een overzicht en een eenvoudige lijst van de 250 meest recente moties uit een snapshot.",
+      publisher: { "@id": `${baseUrl}/#organization` }
+    }
+  ]
+};
 
 const fetchedLabel = new Intl.DateTimeFormat("nl-NL", {
   dateStyle: "long",
@@ -24,6 +48,7 @@ const itemCount = data.items.length;
     <meta property="og:url" content="https://politiek.duiding.tech/">
     <meta name="twitter:card" content="summary">
     <title>Duiding.tech — politieke informatie, duidelijk</title>
+    <StructuredData data={websiteData} />
     <style set:html={landingCss}></style>
   </head>
   <body>

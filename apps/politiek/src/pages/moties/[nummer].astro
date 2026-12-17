@@ -1,6 +1,7 @@
 ---
 import data from "../../data/recent-moties.json";
 import detailCss from "../../styles/detail.css?raw";
+import StructuredData from "../../components/StructuredData.astro";
 
 export const prerender = true;
 
@@ -72,6 +73,44 @@ const fetchedLabel = new Intl.DateTimeFormat("nl-NL", {
   dateStyle: "long",
   timeStyle: "short"
 }).format(new Date(data.fetchedAt));
+
+const canonicalUrl = `https://politiek.duiding.tech/moties/${item.nummer}/`;
+const breadcrumbData = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    {
+      "@type": "ListItem",
+      position: 1,
+      name: "Alle moties",
+      item: "https://politiek.duiding.tech/actueel/"
+    },
+    {
+      "@type": "ListItem",
+      position: 2,
+      name: "Overzicht",
+      item: "https://politiek.duiding.tech/overzicht/"
+    },
+    {
+      "@type": "ListItem",
+      position: 3,
+      name: `Motie ${item.nummer}`,
+      item: canonicalUrl
+    }
+  ]
+};
+const creativeWorkData = {
+  "@context": "https://schema.org",
+  "@type": "CreativeWork",
+  "@id": `${canonicalUrl}#motie`,
+  name: `Motie ${item.nummer}`,
+  headline: title,
+  description: `Motie ${item.nummer}: ${title}`,
+  url: canonicalUrl,
+  inLanguage: "nl-NL",
+  isPartOf: { "@type": "WebSite", "@id": "https://politiek.duiding.tech/#website" },
+  ...(item.gestartOp ? { dateCreated: item.gestartOp } : {})
+};
 ---
 
 <!doctype html>
@@ -92,6 +131,8 @@ const fetchedLabel = new Intl.DateTimeFormat("nl-NL", {
     <meta name="twitter:card" content="summary">
     <meta name="theme-color" content="#f6f3ec">
     <title>Motie {item.nummer} — duiding.tech</title>
+    <StructuredData data={breadcrumbData} />
+    <StructuredData data={creativeWorkData} />
     <style set:html={detailCss}></style>
   </head>
   <body>
