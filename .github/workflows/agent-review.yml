@@ -29,6 +29,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
+      - name: Clear stale docs status
+        run: rm -f docs/status.json docs/status.md
+
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
@@ -64,6 +67,13 @@ jobs:
 
       - name: Docs state check
         run: npm --prefix apps/politiek run check:docs
+
+      - name: Ensure docs status
+        if: always()
+        run: |
+          if [ ! -f docs/status.json ]; then
+            printf '{"generatedAt":"%s","overall":"fail","counts":{},"checks":[{"name":"docs status","status":"fail","detail":"docs status was not generated"}]}\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > docs/status.json
+          fi
 
       - name: Job summary
         if: always()
