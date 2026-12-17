@@ -24,7 +24,7 @@ de belangrijkste invariants bij en schrijft gegenereerde status naar
 
 De 250 meest recente moties staan op `/overzicht` (de hoofdpagina) en op
 https://politiek-duiding.pages.dev/actueel. Beide gebruiken een snapshot van
-de Tweede Kamer OData (67157 moties in de bron; 250 meest recente getoond).
+de Tweede Kamer OData (67166 moties in de bron; 250 meest recente getoond).
 `/overzicht` heeft filters, zoeken, stemmingensummen en een detaildialoog;
 `/actueel` is de eenvoudigere datapagina met zoeken. Het is een build-time
 snapshot, geen live feed.
