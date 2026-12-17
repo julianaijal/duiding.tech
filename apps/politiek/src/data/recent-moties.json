@@ -1,11 +1,11 @@
 {
-  "fetchedAt": "2026-12-17T18:23:02.304Z",
+  "fetchedAt": "2026-12-17T19:21:21.412Z",
   "source": "https://gegevensmagazijn.tweedekamer.nl/OData/v4/2.0/Zaak",
   "filter": "Soort eq 'Motie'",
   "orderby": "GestartOp desc",
   "top": 250,
   "scope": "250 most recent Moties; direct Besluit/Stemming",
-  "count": 67151,
+  "count": 67157,
   "items": [
     {
       "id": "31848b5d-e352-4c68-884a-087e196e7c80",
@@ -44,8 +44,8 @@
       "behandelstatus": null,
       "vergaderjaar": "2026-2027",
       "gestartOp": "2026-12-17T00:00:00+01:00",
-      "gewijzigdOp": "2026-12-17T15:52:25.943+01:00",
-      "afgedaan": false,
+      "gewijzigdOp": "2026-12-17T19:53:14.943+01:00",
+      "afgedaan": true,
       "kabinetsappreciatie": "Nog niet bekend",
       "stemmingen": [],
       "document": {
@@ -96,9 +96,9 @@
       "behandelstatus": null,
       "vergaderjaar": "2026-2027",
       "gestartOp": "2026-12-17T00:00:00+01:00",
-      "gewijzigdOp": "2026-12-17T14:40:59.05+01:00",
+      "gewijzigdOp": "2026-12-17T19:51:14.67+01:00",
       "afgedaan": false,
-      "kabinetsappreciatie": "Niet beschikbaar bij gewijzigde moties en/of amendementen",
+      "kabinetsappreciatie": "Ontijdig",
       "stemmingen": [],
       "document": {
         "Id": "4d000195-dd0e-485a-bf38-8e765456728d",
@@ -110,6 +110,58 @@
         "ContentLength": 18735
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28934&did=2026D67357"
+    },
+    {
+      "id": "d87d8520-dd1a-4a2a-a221-395308addb05",
+      "nummer": "2026Z29081",
+      "soort": "Motie",
+      "titel": "Voorzienings- en leveringszekerheid energie",
+      "citeertitel": null,
+      "onderwerp": "Motie van het lid Jimmy Dijk",
+      "status": "Vrijgegeven",
+      "behandelstatus": null,
+      "vergaderjaar": "2026-2027",
+      "gestartOp": "2026-12-17T00:00:00+01:00",
+      "gewijzigdOp": "2026-12-17T20:17:53.513+01:00",
+      "afgedaan": false,
+      "kabinetsappreciatie": "Nog niet bekend",
+      "stemmingen": [],
+      "document": {
+        "Id": "6640f482-8b05-4d78-bedf-0b2f932fdef0",
+        "Soort": "Motie",
+        "DocumentNummer": "2026D67849",
+        "Titel": "Voorzienings- en leveringszekerheid energie",
+        "Datum": "2026-12-17T00:00:00+01:00",
+        "ContentType": "application/pdf",
+        "ContentLength": 288408
+      },
+      "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z29081&did=2026D67849"
+    },
+    {
+      "id": "3bedacd2-5fcb-41cb-af91-3fe7db218d78",
+      "nummer": "2026Z29079",
+      "soort": "Motie",
+      "titel": "Wijziging van de Omgevingswet (spoedwet vervangen omgevingswaarden stikstofdepositie door omgevingswaarden stikstofemissie)",
+      "citeertitel": null,
+      "onderwerp": "Gewijzigde motie van de leden Bromet en Dassen over een verplicht groeiend aandeel biologische producten in de afzet van ketenpartijen (t.v.v. 37052-31)",
+      "status": "Vrijgegeven",
+      "behandelstatus": null,
+      "vergaderjaar": "2026-2027",
+      "gestartOp": "2026-12-17T00:00:00+01:00",
+      "gewijzigdOp": "2026-12-17T19:56:04.32+01:00",
+      "afgedaan": false,
+      "kabinetsappreciatie": "Niet beschikbaar bij gewijzigde moties en/of amendementen",
+      "stemmingen": [],
+      "document": {
+        "Id": "36bd5bdc-1098-4bda-89a3-cce835e777bb",
+        "Soort": "Motie (gewijzigd/nader)",
+        "DocumentNummer": "2026D67847",
+        "Titel": "Wijziging van de Omgevingswet (spoedwet vervangen omgevingswaarden stikstofdepositie door omgevingswaarden stikstofemissie)",
+        "Datum": "2026-12-17T00:00:00+01:00",
+        "ContentType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "ContentLength": 18969
+      },
+      "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z29079&did=2026D67847"
     },
     {
       "id": "144670ef-30f7-431a-9520-4d53f1da278c",
@@ -266,6 +318,32 @@
         "ContentLength": 1445628
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28988&did=2026D67477"
+    },
+    {
+      "id": "ff232cb7-62da-4cae-945e-8b685eab1ddd",
+      "nummer": "2026Z29083",
+      "soort": "Motie",
+      "titel": "Voorzienings- en leveringszekerheid energie",
+      "citeertitel": null,
+      "onderwerp": "Motie van het lid Jimmy Dijk",
+      "status": "Vrijgegeven",
+      "behandelstatus": null,
+      "vergaderjaar": "2026-2027",
+      "gestartOp": "2026-12-17T00:00:00+01:00",
+      "gewijzigdOp": "2026-12-17T20:18:28.957+01:00",
+      "afgedaan": false,
+      "kabinetsappreciatie": "Nog niet bekend",
+      "stemmingen": [],
+      "document": {
+        "Id": "a1a21ae2-a077-4e91-b31a-73fbe7c9c96d",
+        "Soort": "Motie",
+        "DocumentNummer": "2026D67852",
+        "Titel": "Voorzienings- en leveringszekerheid energie",
+        "Datum": "2026-12-17T00:00:00+01:00",
+        "ContentType": "application/pdf",
+        "ContentLength": 257080
+      },
+      "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z29083&did=2026D67852"
     },
     {
       "id": "ae14dd91-a060-4118-a0f2-8caa7ad2c166",
@@ -528,6 +606,58 @@
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z29060&did=2026D67747"
     },
     {
+      "id": "6bbc4e81-90c5-4982-abf8-de881e8b5bef",
+      "nummer": "2026Z29085",
+      "soort": "Motie",
+      "titel": "Voorzienings- en leveringszekerheid energie",
+      "citeertitel": null,
+      "onderwerp": "Motie van het lid Mathijsen",
+      "status": "Vrijgegeven",
+      "behandelstatus": null,
+      "vergaderjaar": "2026-2027",
+      "gestartOp": "2026-12-17T00:00:00+01:00",
+      "gewijzigdOp": "2026-12-17T20:20:36.447+01:00",
+      "afgedaan": false,
+      "kabinetsappreciatie": "Nog niet bekend",
+      "stemmingen": [],
+      "document": {
+        "Id": "142db551-255e-45e6-a439-8d0004a1161f",
+        "Soort": "Motie",
+        "DocumentNummer": "2026D67854",
+        "Titel": "Voorzienings- en leveringszekerheid energie",
+        "Datum": "2026-12-17T00:00:00+01:00",
+        "ContentType": "application/pdf",
+        "ContentLength": 236582
+      },
+      "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z29085&did=2026D67854"
+    },
+    {
+      "id": "af148628-65c7-454a-a9a8-ea3f6126fff9",
+      "nummer": "2026Z29084",
+      "soort": "Motie",
+      "titel": "Voorzienings- en leveringszekerheid energie",
+      "citeertitel": null,
+      "onderwerp": "Motie van het lid Vermeer c.s.",
+      "status": "Vrijgegeven",
+      "behandelstatus": null,
+      "vergaderjaar": "2026-2027",
+      "gestartOp": "2026-12-17T00:00:00+01:00",
+      "gewijzigdOp": "2026-12-17T20:19:19.463+01:00",
+      "afgedaan": false,
+      "kabinetsappreciatie": "Nog niet bekend",
+      "stemmingen": [],
+      "document": {
+        "Id": "0d9074fb-df83-4b02-a929-f75d815705bc",
+        "Soort": "Motie",
+        "DocumentNummer": "2026D67853",
+        "Titel": "Voorzienings- en leveringszekerheid energie",
+        "Datum": "2026-12-17T00:00:00+01:00",
+        "ContentType": "application/pdf",
+        "ContentLength": 356416
+      },
+      "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z29084&did=2026D67853"
+    },
+    {
       "id": "64d3fef2-48d2-46a7-9e81-fb8b199c361c",
       "nummer": "2026Z28998",
       "soort": "Motie",
@@ -552,6 +682,32 @@
         "ContentLength": 1314718
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28998&did=2026D67503"
+    },
+    {
+      "id": "e76d4a5e-4b13-4e9a-af53-ff242cac065a",
+      "nummer": "2026Z29080",
+      "soort": "Motie",
+      "titel": "Voorzienings- en leveringszekerheid energie",
+      "citeertitel": null,
+      "onderwerp": "Motie van het lid Jimmy Dijk c.s.",
+      "status": "Vrijgegeven",
+      "behandelstatus": null,
+      "vergaderjaar": "2026-2027",
+      "gestartOp": "2026-12-17T00:00:00+01:00",
+      "gewijzigdOp": "2026-12-17T20:17:11.59+01:00",
+      "afgedaan": false,
+      "kabinetsappreciatie": "Nog niet bekend",
+      "stemmingen": [],
+      "document": {
+        "Id": "3d42223a-8a19-4bf7-8c23-b2dad06f1cc0",
+        "Soort": "Motie",
+        "DocumentNummer": "2026D67848",
+        "Titel": "Voorzienings- en leveringszekerheid energie",
+        "Datum": "2026-12-17T00:00:00+01:00",
+        "ContentType": "application/pdf",
+        "ContentLength": 514263
+      },
+      "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z29080&did=2026D67848"
     },
     {
       "id": "796e6681-aa16-415e-81ff-02222af4803c",
@@ -1110,7 +1266,7 @@
       "behandelstatus": null,
       "vergaderjaar": "2026-2027",
       "gestartOp": "2026-12-16T00:00:00+01:00",
-      "gewijzigdOp": "2026-12-17T14:56:16.29+01:00",
+      "gewijzigdOp": "2026-12-17T20:07:35.46+01:00",
       "afgedaan": false,
       "kabinetsappreciatie": "Ontraden",
       "stemmingen": [],
@@ -26917,1104 +27073,6 @@
         "ContentLength": 20412
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27707&did=2026D64211"
-    },
-    {
-      "id": "678c8404-5085-4dec-9e7a-33ac2b264257",
-      "nummer": "2026Z27706",
-      "soort": "Motie",
-      "titel": "Vaststelling van de begrotingsstaat van het Mobiliteitsfonds voor het jaar 2027",
-      "citeertitel": null,
-      "onderwerp": "Motie van het lid Boelsma-Hoekstra c.s. over waarderingskengetallen uitwerken en valideren",
-      "status": "Vrijgegeven",
-      "behandelstatus": null,
-      "vergaderjaar": "2026-2027",
-      "gestartOp": "2026-12-07T00:00:00+01:00",
-      "gewijzigdOp": "2026-12-15T16:25:05.127+01:00",
-      "afgedaan": true,
-      "kabinetsappreciatie": "Oordeel Kamer",
-      "stemmingen": [
-        {
-          "besluitId": "c126dc24-e3de-4d53-8c6b-4117ec1228af",
-          "agendapuntId": "4224d33f-f409-4a27-8b16-c88b415016b3",
-          "besluitSoort": "Stemmen - aangenomen",
-          "stemmingSoort": "Met handopsteken",
-          "besluitTekst": "Aangenomen.",
-          "opmerking": "",
-          "status": "Besluit",
-          "voor": 16,
-          "tegen": 1,
-          "nietDeelgenomen": 0,
-          "overig": 0,
-          "total": 17,
-          "zetelsVoor": 131,
-          "zetelsTegen": 19,
-          "zetelsNietDeelgenomen": 0,
-          "zetelsOverig": 0,
-          "fracties": [
-            {
-              "id": "4e9f6f5b-2544-4667-8134-6b85c4ebb4e0",
-              "naam": "D66",
-              "zetels": 26,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "7476e97a-3243-4122-9df6-ba7d82a5279b",
-              "naam": "VVD",
-              "zetels": 22,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "d60f373a-5bb2-477f-9979-a8f3a0514e6b",
-              "naam": "PRO",
-              "zetels": 20,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "65129918-f256-4975-9da4-488da34d6695",
-              "naam": "PVV",
-              "zetels": 19,
-              "stem": "Tegen",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "62c1a13c-85ff-40ed-90f7-a9546d61f869",
-              "naam": "CDA",
-              "zetels": 18,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "fab6e7e1-9d63-446a-a6e1-e1c74e3f679e",
-              "naam": "JA21",
-              "zetels": 9,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "e0b7b638-de3c-47cc-85bd-341dd65ea33d",
-              "naam": "FVD",
-              "zetels": 7,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "848c3fca-8931-4236-8fe9-33b6a598fa4d",
-              "naam": "Groep Markuszower",
-              "zetels": 7,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "626555ac-e836-44e3-9978-a6a7f0abc3ce",
-              "naam": "BBB",
-              "zetels": 3,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "d720f5af-0516-408a-b830-0b6ffb8a581c",
-              "naam": "ChristenUnie",
-              "zetels": 3,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "deb74bb5-63a9-4ffc-98ed-af577167452e",
-              "naam": "DENK",
-              "zetels": 3,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "d3b4d880-ef37-4ce6-99ec-4940266ac466",
-              "naam": "PvdD",
-              "zetels": 3,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "77f9b6f1-b1a9-4d1b-a05e-9936e79d8fa5",
-              "naam": "SGP",
-              "zetels": 3,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "a3689bb6-3914-4d5c-a6a8-42e24582e299",
-              "naam": "SP",
-              "zetels": 3,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "a34bf6c8-834e-4dba-b4d2-f2f1b3957bd2",
-              "naam": "50PLUS",
-              "zetels": 2,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "65b21c25-91e8-4844-a67c-bc5866e457b5",
-              "naam": "Keijzer",
-              "zetels": 1,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "ae48391e-ce4d-47e0-86e3-ee310282f66f",
-              "naam": "Volt",
-              "zetels": 1,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            }
-          ]
-        }
-      ],
-      "document": {
-        "Id": "1a3dce1e-d4ed-4ad0-a35e-ddf89d71dc40",
-        "Soort": "Motie",
-        "DocumentNummer": "2026D64210",
-        "Titel": "Vaststelling van de begrotingsstaat van het Mobiliteitsfonds voor het jaar 2027",
-        "Datum": "2026-12-07T00:00:00+01:00",
-        "ContentType": "application/pdf",
-        "ContentLength": 22301
-      },
-      "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27706&did=2026D64210"
-    },
-    {
-      "id": "f07a4da9-3437-4200-9da7-43e7b82fd550",
-      "nummer": "2026Z27712",
-      "soort": "Motie",
-      "titel": "Vaststelling van de begrotingsstaat van het Mobiliteitsfonds voor het jaar 2027",
-      "citeertitel": null,
-      "onderwerp": "Motie van het lid Van der Plas over de strengere voorwaarden voor regionale maatregelen uit het Mobiliteitsfonds pas toepassen zodra er een andere financieringsmogelijkheid is ",
-      "status": "Vrijgegeven",
-      "behandelstatus": null,
-      "vergaderjaar": "2026-2027",
-      "gestartOp": "2026-12-07T00:00:00+01:00",
-      "gewijzigdOp": "2026-12-15T16:26:29.603+01:00",
-      "afgedaan": true,
-      "kabinetsappreciatie": "Ontraden",
-      "stemmingen": [
-        {
-          "besluitId": "91865594-b548-4b17-ad32-e1e25df80869",
-          "agendapuntId": "4224d33f-f409-4a27-8b16-c88b415016b3",
-          "besluitSoort": "Stemmen - verworpen",
-          "stemmingSoort": "Met handopsteken",
-          "besluitTekst": "Verworpen.",
-          "opmerking": "",
-          "status": "Besluit",
-          "voor": 9,
-          "tegen": 8,
-          "nietDeelgenomen": 0,
-          "overig": 0,
-          "total": 17,
-          "zetelsVoor": 49,
-          "zetelsTegen": 101,
-          "zetelsNietDeelgenomen": 0,
-          "zetelsOverig": 0,
-          "fracties": [
-            {
-              "id": "4e9f6f5b-2544-4667-8134-6b85c4ebb4e0",
-              "naam": "D66",
-              "zetels": 26,
-              "stem": "Tegen",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "7476e97a-3243-4122-9df6-ba7d82a5279b",
-              "naam": "VVD",
-              "zetels": 22,
-              "stem": "Tegen",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "d60f373a-5bb2-477f-9979-a8f3a0514e6b",
-              "naam": "PRO",
-              "zetels": 20,
-              "stem": "Tegen",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "65129918-f256-4975-9da4-488da34d6695",
-              "naam": "PVV",
-              "zetels": 19,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "62c1a13c-85ff-40ed-90f7-a9546d61f869",
-              "naam": "CDA",
-              "zetels": 18,
-              "stem": "Tegen",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "fab6e7e1-9d63-446a-a6e1-e1c74e3f679e",
-              "naam": "JA21",
-              "zetels": 9,
-              "stem": "Tegen",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "e0b7b638-de3c-47cc-85bd-341dd65ea33d",
-              "naam": "FVD",
-              "zetels": 7,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "848c3fca-8931-4236-8fe9-33b6a598fa4d",
-              "naam": "Groep Markuszower",
-              "zetels": 7,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "626555ac-e836-44e3-9978-a6a7f0abc3ce",
-              "naam": "BBB",
-              "zetels": 3,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "d720f5af-0516-408a-b830-0b6ffb8a581c",
-              "naam": "ChristenUnie",
-              "zetels": 3,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "deb74bb5-63a9-4ffc-98ed-af577167452e",
-              "naam": "DENK",
-              "zetels": 3,
-              "stem": "Tegen",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "d3b4d880-ef37-4ce6-99ec-4940266ac466",
-              "naam": "PvdD",
-              "zetels": 3,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "77f9b6f1-b1a9-4d1b-a05e-9936e79d8fa5",
-              "naam": "SGP",
-              "zetels": 3,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "a3689bb6-3914-4d5c-a6a8-42e24582e299",
-              "naam": "SP",
-              "zetels": 3,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "a34bf6c8-834e-4dba-b4d2-f2f1b3957bd2",
-              "naam": "50PLUS",
-              "zetels": 2,
-              "stem": "Tegen",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "65b21c25-91e8-4844-a67c-bc5866e457b5",
-              "naam": "Keijzer",
-              "zetels": 1,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "ae48391e-ce4d-47e0-86e3-ee310282f66f",
-              "naam": "Volt",
-              "zetels": 1,
-              "stem": "Tegen",
-              "vergissing": false,
-              "persoons": false
-            }
-          ]
-        }
-      ],
-      "document": {
-        "Id": "b3c5e753-634b-4532-b42c-ced16d2f0da2",
-        "Soort": "Motie",
-        "DocumentNummer": "2026D64217",
-        "Titel": "Vaststelling van de begrotingsstaat van het Mobiliteitsfonds voor het jaar 2027",
-        "Datum": "2026-12-07T00:00:00+01:00",
-        "ContentType": "application/pdf",
-        "ContentLength": 20466
-      },
-      "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27712&did=2026D64217"
-    },
-    {
-      "id": "48292c96-b823-46e0-9237-4404b7b90e02",
-      "nummer": "2026Z27591",
-      "soort": "Motie",
-      "titel": "Nederlandse diplomatie",
-      "citeertitel": null,
-      "onderwerp": "Motie van het lid Hoogeveen over structurele versterking van de economische diplomatie ",
-      "status": "Vrijgegeven",
-      "behandelstatus": null,
-      "vergaderjaar": "2026-2027",
-      "gestartOp": "2026-12-07T00:00:00+01:00",
-      "gewijzigdOp": "2026-12-15T16:26:29.59+01:00",
-      "afgedaan": true,
-      "kabinetsappreciatie": "Ontraden",
-      "stemmingen": [
-        {
-          "besluitId": "3184c3e9-61ae-408e-96d5-d6ed729e06d4",
-          "agendapuntId": "43e27a46-8500-48b9-b0bb-9a8bc65c7643",
-          "besluitSoort": "Stemmen - verworpen",
-          "stemmingSoort": "Met handopsteken",
-          "besluitTekst": "Verworpen.",
-          "opmerking": "",
-          "status": "Besluit",
-          "voor": 8,
-          "tegen": 9,
-          "nietDeelgenomen": 0,
-          "overig": 0,
-          "total": 17,
-          "zetelsVoor": 51,
-          "zetelsTegen": 99,
-          "zetelsNietDeelgenomen": 0,
-          "zetelsOverig": 0,
-          "fracties": [
-            {
-              "id": "4e9f6f5b-2544-4667-8134-6b85c4ebb4e0",
-              "naam": "D66",
-              "zetels": 26,
-              "stem": "Tegen",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "7476e97a-3243-4122-9df6-ba7d82a5279b",
-              "naam": "VVD",
-              "zetels": 22,
-              "stem": "Tegen",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "d60f373a-5bb2-477f-9979-a8f3a0514e6b",
-              "naam": "PRO",
-              "zetels": 20,
-              "stem": "Tegen",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "65129918-f256-4975-9da4-488da34d6695",
-              "naam": "PVV",
-              "zetels": 19,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "62c1a13c-85ff-40ed-90f7-a9546d61f869",
-              "naam": "CDA",
-              "zetels": 18,
-              "stem": "Tegen",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "fab6e7e1-9d63-446a-a6e1-e1c74e3f679e",
-              "naam": "JA21",
-              "zetels": 9,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "e0b7b638-de3c-47cc-85bd-341dd65ea33d",
-              "naam": "FVD",
-              "zetels": 7,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "848c3fca-8931-4236-8fe9-33b6a598fa4d",
-              "naam": "Groep Markuszower",
-              "zetels": 7,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "626555ac-e836-44e3-9978-a6a7f0abc3ce",
-              "naam": "BBB",
-              "zetels": 3,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "d720f5af-0516-408a-b830-0b6ffb8a581c",
-              "naam": "ChristenUnie",
-              "zetels": 3,
-              "stem": "Tegen",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "deb74bb5-63a9-4ffc-98ed-af577167452e",
-              "naam": "DENK",
-              "zetels": 3,
-              "stem": "Tegen",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "d3b4d880-ef37-4ce6-99ec-4940266ac466",
-              "naam": "PvdD",
-              "zetels": 3,
-              "stem": "Tegen",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "77f9b6f1-b1a9-4d1b-a05e-9936e79d8fa5",
-              "naam": "SGP",
-              "zetels": 3,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "a3689bb6-3914-4d5c-a6a8-42e24582e299",
-              "naam": "SP",
-              "zetels": 3,
-              "stem": "Tegen",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "a34bf6c8-834e-4dba-b4d2-f2f1b3957bd2",
-              "naam": "50PLUS",
-              "zetels": 2,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "65b21c25-91e8-4844-a67c-bc5866e457b5",
-              "naam": "Keijzer",
-              "zetels": 1,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "ae48391e-ce4d-47e0-86e3-ee310282f66f",
-              "naam": "Volt",
-              "zetels": 1,
-              "stem": "Tegen",
-              "vergissing": false,
-              "persoons": false
-            }
-          ]
-        }
-      ],
-      "document": {
-        "Id": "c90225ab-dd87-40aa-9ca0-43123433fb72",
-        "Soort": "Motie",
-        "DocumentNummer": "2026D63909",
-        "Titel": "Nederlandse diplomatie",
-        "Datum": "2026-12-07T00:00:00+01:00",
-        "ContentType": "application/pdf",
-        "ContentLength": 19898
-      },
-      "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27591&did=2026D63909"
-    },
-    {
-      "id": "04a313df-0b30-4871-8875-51038368d27a",
-      "nummer": "2026Z27593",
-      "soort": "Motie",
-      "titel": "Nederlandse diplomatie",
-      "citeertitel": null,
-      "onderwerp": "Motie van het lid Van Lanschot over het defensieattachénetwerk herijken ",
-      "status": "Vrijgegeven",
-      "behandelstatus": null,
-      "vergaderjaar": "2026-2027",
-      "gestartOp": "2026-12-07T00:00:00+01:00",
-      "gewijzigdOp": "2026-12-15T16:25:00.05+01:00",
-      "afgedaan": true,
-      "kabinetsappreciatie": "Oordeel Kamer",
-      "stemmingen": [
-        {
-          "besluitId": "5efb75d7-b970-45fa-a756-eb416da1215d",
-          "agendapuntId": "43e27a46-8500-48b9-b0bb-9a8bc65c7643",
-          "besluitSoort": "Stemmen - aangenomen",
-          "stemmingSoort": "Met handopsteken",
-          "besluitTekst": "Aangenomen.",
-          "opmerking": "",
-          "status": "Besluit",
-          "voor": 12,
-          "tegen": 5,
-          "nietDeelgenomen": 0,
-          "overig": 0,
-          "total": 17,
-          "zetelsVoor": 133,
-          "zetelsTegen": 17,
-          "zetelsNietDeelgenomen": 0,
-          "zetelsOverig": 0,
-          "fracties": [
-            {
-              "id": "4e9f6f5b-2544-4667-8134-6b85c4ebb4e0",
-              "naam": "D66",
-              "zetels": 26,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "7476e97a-3243-4122-9df6-ba7d82a5279b",
-              "naam": "VVD",
-              "zetels": 22,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "d60f373a-5bb2-477f-9979-a8f3a0514e6b",
-              "naam": "PRO",
-              "zetels": 20,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "65129918-f256-4975-9da4-488da34d6695",
-              "naam": "PVV",
-              "zetels": 19,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "62c1a13c-85ff-40ed-90f7-a9546d61f869",
-              "naam": "CDA",
-              "zetels": 18,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "fab6e7e1-9d63-446a-a6e1-e1c74e3f679e",
-              "naam": "JA21",
-              "zetels": 9,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "e0b7b638-de3c-47cc-85bd-341dd65ea33d",
-              "naam": "FVD",
-              "zetels": 7,
-              "stem": "Tegen",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "848c3fca-8931-4236-8fe9-33b6a598fa4d",
-              "naam": "Groep Markuszower",
-              "zetels": 7,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "626555ac-e836-44e3-9978-a6a7f0abc3ce",
-              "naam": "BBB",
-              "zetels": 3,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "d720f5af-0516-408a-b830-0b6ffb8a581c",
-              "naam": "ChristenUnie",
-              "zetels": 3,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "deb74bb5-63a9-4ffc-98ed-af577167452e",
-              "naam": "DENK",
-              "zetels": 3,
-              "stem": "Tegen",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "d3b4d880-ef37-4ce6-99ec-4940266ac466",
-              "naam": "PvdD",
-              "zetels": 3,
-              "stem": "Tegen",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "77f9b6f1-b1a9-4d1b-a05e-9936e79d8fa5",
-              "naam": "SGP",
-              "zetels": 3,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "a3689bb6-3914-4d5c-a6a8-42e24582e299",
-              "naam": "SP",
-              "zetels": 3,
-              "stem": "Tegen",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "a34bf6c8-834e-4dba-b4d2-f2f1b3957bd2",
-              "naam": "50PLUS",
-              "zetels": 2,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "65b21c25-91e8-4844-a67c-bc5866e457b5",
-              "naam": "Keijzer",
-              "zetels": 1,
-              "stem": "Tegen",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "ae48391e-ce4d-47e0-86e3-ee310282f66f",
-              "naam": "Volt",
-              "zetels": 1,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            }
-          ]
-        }
-      ],
-      "document": {
-        "Id": "f1853fe4-e9c5-4293-8689-683c621cf2e4",
-        "Soort": "Motie",
-        "DocumentNummer": "2026D63915",
-        "Titel": "Nederlandse diplomatie",
-        "Datum": "2026-12-07T00:00:00+01:00",
-        "ContentType": "application/pdf",
-        "ContentLength": 20721
-      },
-      "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27593&did=2026D63915"
-    },
-    {
-      "id": "0100ec98-0225-4f03-8b5d-56a3d7e545e0",
-      "nummer": "2026Z27695",
-      "soort": "Motie",
-      "titel": "Vaststelling van de begrotingsstaat van het Mobiliteitsfonds voor het jaar 2027",
-      "citeertitel": null,
-      "onderwerp": "Motie van het lid De Hoop c.s. over aanleg en financiering van grote infraprojecten een plek geven in de herziening van de MIRT-systematiek ",
-      "status": "Vrijgegeven",
-      "behandelstatus": null,
-      "vergaderjaar": "2026-2027",
-      "gestartOp": "2026-12-07T00:00:00+01:00",
-      "gewijzigdOp": "2026-12-15T16:25:00.067+01:00",
-      "afgedaan": true,
-      "kabinetsappreciatie": "Oordeel Kamer",
-      "stemmingen": [
-        {
-          "besluitId": "4ecdd5ab-084b-4484-b0fa-e6d853e253d4",
-          "agendapuntId": "4224d33f-f409-4a27-8b16-c88b415016b3",
-          "besluitSoort": "Stemmen - aangenomen",
-          "stemmingSoort": "Met handopsteken",
-          "besluitTekst": "Aangenomen.",
-          "opmerking": "",
-          "status": "Besluit",
-          "voor": 15,
-          "tegen": 2,
-          "nietDeelgenomen": 0,
-          "overig": 0,
-          "total": 17,
-          "zetelsVoor": 128,
-          "zetelsTegen": 22,
-          "zetelsNietDeelgenomen": 0,
-          "zetelsOverig": 0,
-          "fracties": [
-            {
-              "id": "4e9f6f5b-2544-4667-8134-6b85c4ebb4e0",
-              "naam": "D66",
-              "zetels": 26,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "7476e97a-3243-4122-9df6-ba7d82a5279b",
-              "naam": "VVD",
-              "zetels": 22,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "d60f373a-5bb2-477f-9979-a8f3a0514e6b",
-              "naam": "PRO",
-              "zetels": 20,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "65129918-f256-4975-9da4-488da34d6695",
-              "naam": "PVV",
-              "zetels": 19,
-              "stem": "Tegen",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "62c1a13c-85ff-40ed-90f7-a9546d61f869",
-              "naam": "CDA",
-              "zetels": 18,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "fab6e7e1-9d63-446a-a6e1-e1c74e3f679e",
-              "naam": "JA21",
-              "zetels": 9,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "e0b7b638-de3c-47cc-85bd-341dd65ea33d",
-              "naam": "FVD",
-              "zetels": 7,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "848c3fca-8931-4236-8fe9-33b6a598fa4d",
-              "naam": "Groep Markuszower",
-              "zetels": 7,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "626555ac-e836-44e3-9978-a6a7f0abc3ce",
-              "naam": "BBB",
-              "zetels": 3,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "d720f5af-0516-408a-b830-0b6ffb8a581c",
-              "naam": "ChristenUnie",
-              "zetels": 3,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "deb74bb5-63a9-4ffc-98ed-af577167452e",
-              "naam": "DENK",
-              "zetels": 3,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "d3b4d880-ef37-4ce6-99ec-4940266ac466",
-              "naam": "PvdD",
-              "zetels": 3,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "77f9b6f1-b1a9-4d1b-a05e-9936e79d8fa5",
-              "naam": "SGP",
-              "zetels": 3,
-              "stem": "Tegen",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "a3689bb6-3914-4d5c-a6a8-42e24582e299",
-              "naam": "SP",
-              "zetels": 3,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "a34bf6c8-834e-4dba-b4d2-f2f1b3957bd2",
-              "naam": "50PLUS",
-              "zetels": 2,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "65b21c25-91e8-4844-a67c-bc5866e457b5",
-              "naam": "Keijzer",
-              "zetels": 1,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "ae48391e-ce4d-47e0-86e3-ee310282f66f",
-              "naam": "Volt",
-              "zetels": 1,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            }
-          ]
-        }
-      ],
-      "document": {
-        "Id": "a93d8253-9ecb-470c-83bb-6765f3c6adc3",
-        "Soort": "Motie",
-        "DocumentNummer": "2026D64190",
-        "Titel": "Vaststelling van de begrotingsstaat van het Mobiliteitsfonds voor het jaar 2027",
-        "Datum": "2026-12-07T00:00:00+01:00",
-        "ContentType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        "ContentLength": 18619
-      },
-      "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27695&did=2026D64190"
-    },
-    {
-      "id": "2aaf4174-1177-4c70-8495-5b53368d0146",
-      "nummer": "2026Z27700",
-      "soort": "Motie",
-      "titel": "Vaststelling van de begrotingsstaat van het Mobiliteitsfonds voor het jaar 2027",
-      "citeertitel": null,
-      "onderwerp": "Motie van de leden Bikkers en Boelsma-Hoekstra over een samenhangende visie op de Nederlandse infrastructuur richting 2050",
-      "status": "Vrijgegeven",
-      "behandelstatus": null,
-      "vergaderjaar": "2026-2027",
-      "gestartOp": "2026-12-07T00:00:00+01:00",
-      "gewijzigdOp": "2026-12-15T16:25:00.09+01:00",
-      "afgedaan": true,
-      "kabinetsappreciatie": "Oordeel Kamer",
-      "stemmingen": [
-        {
-          "besluitId": "0e84234f-99e2-46f2-beae-7b35fac3ca09",
-          "agendapuntId": "4224d33f-f409-4a27-8b16-c88b415016b3",
-          "besluitSoort": "Stemmen - aangenomen",
-          "stemmingSoort": "Met handopsteken",
-          "besluitTekst": "Aangenomen.",
-          "opmerking": "",
-          "status": "Besluit",
-          "voor": 16,
-          "tegen": 1,
-          "nietDeelgenomen": 0,
-          "overig": 0,
-          "total": 17,
-          "zetelsVoor": 147,
-          "zetelsTegen": 3,
-          "zetelsNietDeelgenomen": 0,
-          "zetelsOverig": 0,
-          "fracties": [
-            {
-              "id": "4e9f6f5b-2544-4667-8134-6b85c4ebb4e0",
-              "naam": "D66",
-              "zetels": 26,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "7476e97a-3243-4122-9df6-ba7d82a5279b",
-              "naam": "VVD",
-              "zetels": 22,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "d60f373a-5bb2-477f-9979-a8f3a0514e6b",
-              "naam": "PRO",
-              "zetels": 20,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "65129918-f256-4975-9da4-488da34d6695",
-              "naam": "PVV",
-              "zetels": 19,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "62c1a13c-85ff-40ed-90f7-a9546d61f869",
-              "naam": "CDA",
-              "zetels": 18,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "fab6e7e1-9d63-446a-a6e1-e1c74e3f679e",
-              "naam": "JA21",
-              "zetels": 9,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "e0b7b638-de3c-47cc-85bd-341dd65ea33d",
-              "naam": "FVD",
-              "zetels": 7,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "848c3fca-8931-4236-8fe9-33b6a598fa4d",
-              "naam": "Groep Markuszower",
-              "zetels": 7,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "626555ac-e836-44e3-9978-a6a7f0abc3ce",
-              "naam": "BBB",
-              "zetels": 3,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "d720f5af-0516-408a-b830-0b6ffb8a581c",
-              "naam": "ChristenUnie",
-              "zetels": 3,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "deb74bb5-63a9-4ffc-98ed-af577167452e",
-              "naam": "DENK",
-              "zetels": 3,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "d3b4d880-ef37-4ce6-99ec-4940266ac466",
-              "naam": "PvdD",
-              "zetels": 3,
-              "stem": "Tegen",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "77f9b6f1-b1a9-4d1b-a05e-9936e79d8fa5",
-              "naam": "SGP",
-              "zetels": 3,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "a3689bb6-3914-4d5c-a6a8-42e24582e299",
-              "naam": "SP",
-              "zetels": 3,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "a34bf6c8-834e-4dba-b4d2-f2f1b3957bd2",
-              "naam": "50PLUS",
-              "zetels": 2,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "65b21c25-91e8-4844-a67c-bc5866e457b5",
-              "naam": "Keijzer",
-              "zetels": 1,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "ae48391e-ce4d-47e0-86e3-ee310282f66f",
-              "naam": "Volt",
-              "zetels": 1,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            }
-          ]
-        }
-      ],
-      "document": {
-        "Id": "0bcf7046-5735-4b53-a98d-5adabfcdcf3f",
-        "Soort": "Motie",
-        "DocumentNummer": "2026D64197",
-        "Titel": "Vaststelling van de begrotingsstaat van het Mobiliteitsfonds voor het jaar 2027",
-        "Datum": "2026-12-07T00:00:00+01:00",
-        "ContentType": "application/pdf",
-        "ContentLength": 20539
-      },
-      "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27700&did=2026D64197"
     }
   ]
 }
