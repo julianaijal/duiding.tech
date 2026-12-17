@@ -67,6 +67,12 @@ jobs:
           CHROME_PATH: ${{ steps.setup-chrome.outputs.chrome-path }}
         run: npm --prefix apps/politiek run check:ui
 
+      - name: Link check
+        run: npm --prefix apps/politiek run check:links
+
+      - name: Docs state check
+        run: npm --prefix apps/politiek run check:docs
+
       - name: Axe accessibility check
         env:
           CHROME_PATH: ${{ steps.setup-chrome.outputs.chrome-path }}

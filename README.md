@@ -12,11 +12,19 @@ nuchter/editorial, met de rust van B) en `/actueel/` (eenvoudiger lijst).
 `/overzicht-v2.html` redirecten daarnaar. Het custom domein
 `politiek.duiding.tech` is nog niet actief.
 
+## Agents
+
+Lees eerst `AGENTS.md`, `docs/agent-swarm.md` en `docs/agent-ops.md`. Die
+definieeren de rosters, triggers, read-only standaard, loopguards en wat een
+mens nog moet goedkeuren. `npm --prefix apps/politiek run check:docs` houdt
+de belangrijkste invariants bij en schrijft gegenereerde status naar
+`docs/status.json`/`.md`.
+
 ## Echte data
 
 De 250 meest recente moties staan op `/overzicht` (de hoofdpagina) en op
 https://politiek-duiding.pages.dev/actueel. Beide gebruiken een snapshot van
-de Tweede Kamer OData (67.130 moties in de bron; 250 meest recente getoond).
+de Tweede Kamer OData (67.150 moties in de bron; 250 meest recente getoond).
 `/overzicht` heeft filters, zoeken, stemmingensummen en een detaildialoog;
 `/actueel` is de eenvoudigere datapagina met zoeken. Het is een build-time
 snapshot, geen live feed.

@@ -1,0 +1,201 @@
+import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const appRoot = path.resolve(here, "..");
+const repoRoot = path.resolve(here, "../../..");
+const dataPath = path.join(appRoot, "src/data/recent-moties.json");
+const manifestPath = path.join(appRoot, "src/data/recent-moties.manifest.json");
+const distPath = path.join(appRoot, "dist");
+const statusJsonPath = path.join(repoRoot, "docs/status.json");
+const statusMdPath = path.join(repoRoot, "docs/status.md");
+
+const args = Object.fromEntries(
+  process.argv.slice(2).map((arg) => {
+    const [key, value = "true"] = arg.replace(/^--/, "").split("=");
+    return [key, value];
+  }),
+);
+const write = args.write !== "false";
+
+const checks = [];
+const counts = {};
+
+function check(name, fn) {
+  try {
+    const detail = fn();
+    checks.push({ name, status: "pass", detail: detail ?? "ok" });
+  } catch (error) {
+    checks.push({ name, status: "fail", detail: error.message });
+  }
+}
+
+function readJson(file) {
+  return JSON.parse(fs.readFileSync(file, "utf8"));
+}
+
+function sha256(file) {
+  return crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
+}
+
+function walkHtml(dir) {
+  if (!fs.existsSync(dir)) return [];
+  const result = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) result.push(...walkHtml(full));
+    else if (entry.name.endsWith(".html")) result.push(full);
+  }
+  return result;
+}
+
+check("data snapshot", () => {
+  if (!fs.existsSync(dataPath)) throw new Error("missing recent-moties.json");
+  if (!fs.existsSync(manifestPath)) throw new Error("missing recent-moties.manifest.json");
+  const data = readJson(dataPath);
+  const manifest = readJson(manifestPath);
+  const checksum = sha256(dataPath);
+  if (manifest.checksum !== checksum) {
+    throw new Error("manifest checksum does not match the snapshot");
+  }
+  if (manifest.itemCount !== data.items.length) {
+    throw new Error("manifest itemCount does not match the snapshot");
+  }
+  if (data.items.length !== 250) {
+    throw new Error(`expected 250 items, found ${data.items.length}`);
+  }
+  const withDecisions = data.items.filter((item) => item.stemmingen?.length).length;
+  const withoutDecisions = data.items.length - withDecisions;
+  const factionRows = data.items.reduce(
+    (sum, item) =>
+      sum + (item.stemmingen || []).reduce(
+        (rows, decision) => rows + (decision.fracties || []).length,
+        0,
+      ),
+    0,
+  );
+  if (withDecisions !== 138) throw new Error(`expected 138 items with decisions, found ${withDecisions}`);
+  if (withoutDecisions !== 112) throw new Error(`expected 112 items without decisions, found ${withoutDecisions}`);
+  if (factionRows !== 2346) throw new Error(`expected 2.346 faction rows, found ${factionRows}`);
+  counts.items = data.items.length;
+  counts.sourceCount = data.count;
+  counts.withDecisions = withDecisions;
+  counts.withoutDecisions = withoutDecisions;
+  counts.factionRows = factionRows;
+  counts.checksum = checksum;
+  return `250 items, ${withDecisions}/${withoutDecisions} decisions, ${factionRows} faction rows`;
+});
+
+check("build output", () => {
+  if (!fs.existsSync(distPath)) throw new Error("dist/ missing; run npm run build first");
+  const pages = walkHtml(distPath);
+  if (pages.length !== 254) throw new Error(`expected 254 HTML pages, found ${pages.length}`);
+  for (const required of ["index.html", "actueel/index.html", "overzicht/index.html", "privacy/index.html"]) {
+    if (!fs.existsSync(path.join(distPath, required))) {
+      throw new Error(`missing dist/${required}`);
+    }
+  }
+  counts.pages = pages.length;
+  return `${pages.length} HTML pages`;
+});
+
+check("indexability and canonicals", () => {
+  const pages = walkHtml(distPath);
+  const problems = [];
+  for (const file of pages) {
+    const html = fs.readFileSync(file, "utf8");
+    if (/name=["']robots["'][^>]*noindex/i.test(html)) {
+      problems.push(path.relative(distPath, file));
+    }
+    const robots = html.match(/<meta[^>]+name=["']robots["'][^>]+content=["']([^"']*)["']/i);
+    if (!robots || !robots[1].includes("index,follow")) {
+      problems.push(`${path.relative(distPath, file)} robots=${robots?.[1] ?? "(none)"}`);
+    }
+    if (!/rel=["']canonical["']/i.test(html)) {
+      problems.push(`${path.relative(distPath, file)} missing canonical`);
+    }
+  }
+  if (problems.length) throw new Error(`${problems.length} page(s) failed: ${problems.slice(0, 5).join("; ")}`);
+  return `${pages.length} pages indexable with canonical`;
+});
+
+check("sitemap and robots", () => {
+  const sitemapPath = path.join(distPath, "sitemap.xml");
+  const robotsPath = path.join(distPath, "robots.txt");
+  if (!fs.existsSync(sitemapPath)) throw new Error("missing dist/sitemap.xml");
+  if (!fs.existsSync(robotsPath)) throw new Error("missing dist/robots.txt");
+  const sitemap = fs.readFileSync(sitemapPath, "utf8");
+  const urls = (sitemap.match(/<url>/g) || []).length;
+  if (urls !== 254) throw new Error(`expected 254 sitemap URLs, found ${urls}`);
+  const robots = fs.readFileSync(robotsPath, "utf8");
+  if (!/Sitemap:\s*https:\/\/politiek\.duiding\.tech\/sitemap\.xml/i.test(robots)) {
+    throw new Error("robots.txt does not point to the sitemap");
+  }
+  counts.sitemapUrls = urls;
+  return `${urls} sitemap URLs`;
+});
+
+check("detail with a vote", () => {
+  const data = readJson(dataPath);
+  const item = data.items.find((entry) => entry.stemmingen?.length);
+  if (!item) throw new Error("no item with a direct decision");
+  const file = path.join(distPath, "moties", item.nummer, "index.html");
+  if (!fs.existsSync(file)) throw new Error(`missing dist/moties/${item.nummer}/index.html`);
+  const html = fs.readFileSync(file, "utf8");
+  if (!html.includes("Fractie / persoon")) throw new Error("detail page lacks the faction table");
+  if (!html.includes("150")) throw new Error("detail page lacks the 150-seat context");
+  counts.detailVote = item.nummer;
+  return `checked ${item.nummer}`;
+});
+
+const failed = checks.filter((entry) => entry.status === "fail");
+const status = {
+  generatedAt: new Date().toISOString(),
+  overall: failed.length ? "fail" : "pass",
+  counts,
+  checks,
+};
+
+const number = new Intl.NumberFormat("nl-NL");
+const generatedLabel = new Intl.DateTimeFormat("nl-NL", {
+  dateStyle: "long",
+  timeStyle: "long",
+  timeZone: "Europe/Amsterdam",
+}).format(new Date(status.generatedAt));
+
+if (write) {
+  fs.mkdirSync(path.dirname(statusJsonPath), { recursive: true });
+  fs.writeFileSync(statusJsonPath, `${JSON.stringify(status, null, 2)}\n`, "utf8");
+  const rows = checks
+    .map((entry) => `| ${entry.status === "pass" ? "pass" : "FAIL"} | ${entry.name} | ${entry.detail} |`)
+    .join("\n");
+  const markdown = `# Status
+
+Gegenereerd door npm run check:docs op ${generatedLabel}.
+
+**Algemeen: ${status.overall.toUpperCase()}**
+
+- Items: ${number.format(counts.items ?? 0)}
+- Bron: ${number.format(counts.sourceCount ?? 0)} moties
+- Met/zonder stemming: ${counts.withDecisions ?? "-"}/${counts.withoutDecisions ?? "-"}
+- Fractieregels: ${number.format(counts.factionRows ?? 0)}
+- HTML-pagina's: ${number.format(counts.pages ?? 0)}
+- Sitemap-URLs: ${number.format(counts.sitemapUrls ?? 0)}
+- Detail met stemming: ${counts.detailVote ?? "-"}
+
+| Status | Controle | Detail |
+|---|---|---|
+${rows}
+`;
+
+  fs.writeFileSync(statusMdPath, markdown, "utf8");
+}
+
+for (const entry of checks) {
+  console.log(`${entry.status === "pass" ? "pass" : "FAIL"} ${entry.name}: ${entry.detail}`);
+}
+console.log(`Overall: ${status.overall}`);
+console.log(`Status: ${path.relative(repoRoot, statusJsonPath)}`);
+if (failed.length) process.exit(1);

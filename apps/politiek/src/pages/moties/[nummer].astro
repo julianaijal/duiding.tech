@@ -1,0 +1,319 @@
+---
+import data from "../../data/recent-moties.json";
+import detailCss from "../../styles/detail.css?raw";
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  return data.items.map((item) => ({
+    params: { nummer: item.nummer },
+    props: { item }
+  }));
+}
+
+const { item } = Astro.props;
+
+const formatter = new Intl.DateTimeFormat("nl-NL", {
+  day: "numeric",
+  month: "long",
+  year: "numeric"
+});
+
+const shortFormatter = new Intl.DateTimeFormat("nl-NL", {
+  day: "numeric",
+  month: "short",
+  year: "numeric"
+});
+
+const dateOnly = (value) => {
+  if (!value) return null;
+  const date = new Date(value.includes("T") ? value : `${value}T00:00:00`);
+  return Number.isNaN(date.getTime()) ? null : date;
+};
+
+const formatDate = (value, withShort = false) => {
+  const date = dateOnly(value);
+  if (!date) return "onbekend";
+  return (withShort ? shortFormatter : formatter).format(date);
+};
+
+const formatBytes = (bytes) => {
+  if (!Number.isFinite(bytes)) return "";
+  const units = ["B", "KB", "MB", "GB"];
+  let value = bytes;
+  let index = 0;
+  while (value >= 1024 && index < units.length - 1) {
+    value /= 1024;
+    index += 1;
+  }
+  return `${value.toLocaleString("nl-NL", { maximumFractionDigits: 1 })} ${units[index]}`;
+};
+
+const title = item.onderwerp?.trim() || item.titel || item.citeertitel || item.nummer;
+const shortTitle = item.titel || item.citeertitel || "";
+const document = item.document;
+const documentNumber = document?.DocumentNummer || "Documentnummer onbekend";
+const documentTitle = document?.Titel || "";
+const status = item.status || "Status onbekend";
+const statusClass =
+  status === "Vrijgegeven"
+    ? "vrijgegeven"
+    : status === "Nog niet bekend"
+      ? "unknown"
+      : "other";
+const cabinet = item.kabinetsappreciatie || "Niet beschikbaar";
+const stemmingen = item.stemmingen || [];
+const startedLabel = formatDate(item.gestartOp);
+const changedLabel = formatDate(item.gewijzigdOp);
+const documentDateLabel = formatDate(document?.Datum);
+const documentType = document?.ContentType || "onbekend";
+const documentSize = formatBytes(document?.ContentLength);
+const fetchedLabel = new Intl.DateTimeFormat("nl-NL", {
+  dateStyle: "long",
+  timeStyle: "short"
+}).format(new Date(data.fetchedAt));
+---
+
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta
+      name="description"
+      content={`Motie ${item.nummer}: ${title}`}
+    >
+    <meta name="robots" content="index,follow">
+    <link rel="canonical" href={`https://politiek.duiding.tech/moties/${item.nummer}/`}>
+    <meta property="og:type" content="article">
+    <meta property="og:title" content={`Motie ${item.nummer} — ${title}`}>
+    <meta property="og:description" content={`Stemming en details van motie ${item.nummer} uit een snapshot van de Tweede Kamer open data.`}>
+    <meta property="og:url" content={`https://politiek.duiding.tech/moties/${item.nummer}/`}>
+    <meta name="twitter:card" content="summary">
+    <meta name="theme-color" content="#f6f3ec">
+    <title>Motie {item.nummer} — duiding.tech</title>
+    <style set:html={detailCss}></style>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Ga naar de motie</a>
+
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <div class="brand">
+          <strong>Duiding</strong>
+          <span>politiek / echte data</span>
+        </div>
+        <div class="badge">Motie {item.nummer}</div>
+      </div>
+    </header>
+
+    <main id="main" class="wrap">
+      <nav class="breadcrumb" aria-label="Kruimelpad">
+        <a href="/actueel/">Alle moties</a>
+        <span aria-hidden="true">/</span>
+        <a href="/overzicht/">Overzicht</a>
+        <span aria-hidden="true">/</span>
+        <span>Motie {item.nummer}</span>
+      </nav>
+
+      <section class="detail-hero">
+        <p class="eyebrow">
+          Motie{item.vergaderjaar ? ` · ${item.vergaderjaar}` : " · vergaderjaar onbekend"}
+        </p>
+        <h1>{title}</h1>
+        {shortTitle && shortTitle !== title ? <p class="short-title">{shortTitle}</p> : null}
+        <div class="meta-row">
+          <span class={`status ${statusClass}`}>{status}</span>
+          <span>Gestart: {startedLabel}</span>
+          {item.gewijzigdOp ? <span>Laatst gewijzigd: {changedLabel}</span> : null}
+        </div>
+      </section>
+
+      <dl class="meta-grid" aria-label="Motiegegevens">
+        <div class="meta-card">
+          <dt>Afgedaan</dt>
+          <dd>{item.afgedaan ? "Ja" : "Nee"}</dd>
+        </div>
+        <div class="meta-card">
+          <dt>Kabinetappreciatie</dt>
+          <dd>{cabinet}</dd>
+        </div>
+        <div class="meta-card">
+          <dt>Documentnummer</dt>
+          <dd>{documentNumber}</dd>
+        </div>
+        <div class="meta-card">
+          <dt>Vergaderjaar</dt>
+          <dd>{item.vergaderjaar || "Onbekend"}</dd>
+        </div>
+        <div class="meta-card">
+          <dt>Gestoart</dt>
+          <dd>{startedLabel}</dd>
+        </div>
+        <div class="meta-card">
+          <dt>Laatst gewijzigd</dt>
+          <dd>{item.gewijzigdOp ? changedLabel : "Niet bekend"}</dd>
+        </div>
+        <div class="meta-card">
+          <dt>Behandeling</dt>
+          <dd>{item.behandelstatus || "Niet beschikbaar in deze snapshot"}</dd>
+        </div>
+        <div class="meta-card">
+          <dt>Bron</dt>
+          <dd>Tweede Kamer ODATA</dd>
+        </div>
+      </dl>
+
+      <section class="section" aria-labelledby="document-title">
+        <div class="section-head">
+          <h2 id="document-title">Document</h2>
+          <p class="section-note">Kamerstukpagina in de officiële bron</p>
+        </div>
+        <div class="document-panel">
+          <div>
+            <h2>{documentTitle || title}</h2>
+            <p class="section-note">
+              Documentnummer {documentNumber} · {documentDateLabel}
+            </p>
+            <dl class="document-meta">
+              <div><dt>Type</dt><dd>{documentType}</dd></div>
+              <div><dt>Omvang</dt><dd>{documentSize || "Onbekend"}</dd></div>
+              <div><dt>Soort</dt><dd>{document?.Soort || "Motie"}</dd></div>
+              <div><dt>Datum</dt><dd>{documentDateLabel}</dd></div>
+            </dl>
+          </div>
+          <div>
+            {item.url
+              ? <a class="button" href={item.url} target="_blank" rel="noopener">Open TK-document</a>
+              : <p class="empty-note">Het documentlinkje is niet beschikbaar in deze snapshot.</p>}
+          </div>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="stemmingen-title">
+        <div class="section-head">
+          <h2 id="stemmingen-title">Stemming</h2>
+          <p class="section-note">
+            {stemmingen.length > 0
+              ? `${stemmingen.length} stemmingbesluit(en) met een directe stemming`
+              : "Geen directe stemming gevonden in deze snapshot"}
+          </p>
+        </div>
+
+        {stemmingen.length > 0
+          ? <div class="stemming-list">
+              {stemmingen.map((stemming) => {
+                const fracties = Array.isArray(stemming.fracties)
+                  ? stemming.fracties
+                  : [];
+                const zetels =
+                  (stemming.zetelsVoor || 0) +
+                  (stemming.zetelsTegen || 0) +
+                  (stemming.zetelsNietDeelgenomen || 0) +
+                  (stemming.zetelsOverig || 0);
+                const vergissingen = fracties.filter((fractie) => fractie.vergissing);
+                const vergissingTekst =
+                  vergissingen.length > 0
+                    ? ` Regels met vergissing: ${vergissingen.map((fractie) => fractie.naam).join(", ")}. Die staan niet als definitieve uitslag in.`
+                    : "";
+
+                return (
+                  <article class="stemming-card">
+                    <div class="stemming-card-head">
+                      <div>
+                        <h3>{stemming.besluitSoort || "Stemming"}</h3>
+                        <p class="stemming-meta">
+                          {stemming.stemmingSoort || "Stemming"}
+                          {stemming.besluitTekst ? ` · ${stemming.besluitTekst}` : ""}
+                        </p>
+                      </div>
+                      <p class="stemming-summary">
+                        {stemming.zetelsVoor || 0} van {zetels} zetels voor ·{" "}
+                        {stemming.zetelsTegen || 0} tegen ·{" "}
+                        {stemming.zetelsNietDeelgenomen || 0} niet deelgenomen
+                      </p>
+                    </div>
+
+                    <div class="table-wrap stemming-table-wrap">
+                      <table class="stemming-table">
+                        <caption class="sr-only">
+                          Stemgeving per fractie of persoon bij {stemming.besluitSoort}
+                        </caption>
+                        <thead>
+                          <tr>
+                            <th scope="col">Fractie / persoon</th>
+                            <th scope="col">Zetels</th>
+                            <th scope="col">Stem</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {fracties.map((fractie) => (
+                            <tr>
+                              <th scope="row">{fractie.naam}</th>
+                              <td>{fractie.zetels}</td>
+                              <td>{fractie.stem}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+
+                    <p class="stemming-note">
+                      {fracties.some((fractie) => fractie.persoons)
+                        ? "Persoonsstemming. Zetels = één per lid."
+                        : "Fractieuitslag, geen persoonsstemmen. Bij een hand opsteken is de stem per lid niet bekend."}{" "}
+                      Zetels = zetels van de fractie of persoon op dat moment. Bij twijfel
+                      is de Kamer leidend.
+                      {vergissingTekst}
+                      {" "}
+                      Bron: Tweede Kamer open data, snapshot {fetchedLabel}.
+                    </p>
+                  </article>
+                );
+              })}
+            </div>
+          : <p class="empty-note">
+              Er staat geen directe stemming in deze snapshot. Dat betekent niet dat de
+              motie is verworpen of afgewezen; het veldt is gewoon niet gevonden.
+            </p>}
+      </section>
+
+      <section class="section" aria-labelledby="scope-title">
+        <h2 id="scope-title">Wat er niet in zit</h2>
+        <p>
+          Dit is een motierecord uit een build-time snapshot, geen volledig dossiersysteem.
+          Behandeling, uitvoering, de officiële beslisversie en eerdere versies staan niet
+          in deze snapshot. De kabinetsappreciatie kan "Nog niet bekend" zijn; dat is geen
+          nee. Een ontbrekende stemming of een onbekende status is ook geen oordeel over de
+          uitkomst.
+        </p>
+      </section>
+
+      <div class="actions">
+        <a class="button-secondary-link" href="/actueel/">← Alle moties</a>
+        <a class="button-secondary-link" href="/overzicht/">Overzicht met filters</a>
+        {item.url
+          ? <a class="button" href={item.url} target="_blank" rel="noopener">Bekijk in de TK</a>
+          : null}
+      </div>
+
+      <p class="provenance">
+        <strong>Bron en scope:</strong> Tweede Kamer open data, OData v4/2.0 (Zaak,
+        met Document), snapshot {fetchedLabel}. Filter: Soort eq 'Motie';
+        sortering: GestartOp descending. Dit is een build-time snapshot; de bron
+        kan later zijn aangepast. De pagina is indexeerbaar; bron en scope blijven
+        zichtbaar.
+      </p>
+    </main>
+
+    <footer>
+      <p>
+        Duiding is een onafhankelijke laag ernaast. De officiële bron is de
+        Tweede Kamer; deze pagina voegt geen uitspraak toe over behandeling of uitvoering.
+      </p>
+      <p>
+        <a href="/privacy/">Privacy en cookies</a>
+      </p>
+    </footer>
+  </body>
+</html>

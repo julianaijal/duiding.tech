@@ -15,6 +15,14 @@ const snapshot = JSON.parse(
   fs.readFileSync(path.resolve(here, "../src/data/recent-moties.json"), "utf8"),
 );
 const totalItems = snapshot.items.length;
+const firstItem = snapshot.items[0];
+const voteItem =
+  snapshot.items.find((item) => (item.stemmingen || []).length > 0) || firstItem;
+const itemLabel = (item) =>
+  (item.onderwerp || item.titel || item.citeertitel || item.nummer || "").trim();
+const searchNumber = firstItem.nummer;
+const detailPath = `file://${path.resolve(here, `../dist/moties/${firstItem.nummer}/index.html`)}`;
+const voteDetailPath = `file://${path.resolve(here, `../dist/moties/${voteItem.nummer}/index.html`)}`;
 
 const countFor = ({
   afgedaan = [],
@@ -153,17 +161,30 @@ async function main() {
   {
     const { browser, page } = await open(appPath);
     try {
+      const robots = await page.evaluate(
+        () => document.querySelector('meta[name="robots"]')?.content || "",
+      );
+      if (robots !== "index,follow") {
+        failures.push(`/actueel: robots is ${JSON.stringify(robots)}, expected index,follow`);
+      }
       await expectState(
         "/actueel initial",
         await readState(page, "#filter-count", "#moties .item"),
         expectedFor()
       );
 
-      await setSearch(page, "#motie-search", "2026Z28783");
+      const detailHref = await page.evaluate(() =>
+        document.querySelector("#moties .item a[href^='/moties/']")?.getAttribute("href") || ""
+      );
+      if (!detailHref.startsWith("/moties/")) {
+        failures.push(`/actueel: missing motion detail link, got ${JSON.stringify(detailHref)}`);
+      }
+
+      await setSearch(page, "#motie-search", searchNumber);
       await expectState(
         "/actueel match",
         await readState(page, "#filter-count", "#moties .item"),
-        expectedFor({ query: "2026z28783" })
+        expectedFor({ query: searchNumber.toLowerCase() })
       );
 
       await setSearch(page, "#motie-search", "zzzz");
@@ -187,11 +208,24 @@ async function main() {
   {
     const { browser, page } = await open(designPath);
     try {
+      const robots = await page.evaluate(
+        () => document.querySelector('meta[name="robots"]')?.content || "",
+      );
+      if (robots !== "index,follow") {
+        failures.push(`/overzicht: robots is ${JSON.stringify(robots)}, expected index,follow`);
+      }
       await expectState(
         "/overzicht initial",
         await readState(page, "#count", "#list .item"),
         expectedFor()
       );
+
+      const detailHref = await page.evaluate(() =>
+        document.querySelector("#list .item a.detail-link")?.getAttribute("href") || ""
+      );
+      if (!detailHref.startsWith("/moties/")) {
+        failures.push(`/overzicht: missing motion detail link, got ${JSON.stringify(detailHref)}`);
+      }
 
       const initialSearch = await page.evaluate(() => location.search);
       if (initialSearch) {
@@ -205,13 +239,17 @@ async function main() {
         meta: document.querySelector("#detail-meta")?.textContent || "",
         href: document.querySelector("#detail-link")?.href || ""
       }));
-      if (!detail.title.includes("Tijs van den Brink")) {
+      const expectedItem = snapshot.items[0];
+      if (!detail.title.includes(itemLabel(expectedItem))) {
         failures.push(`/overzicht dialog: unexpected title ${JSON.stringify(detail.title)}`);
       }
       if (!detail.meta.includes("Niet beschikbaar in deze snapshot")) {
         failures.push("/overzicht dialog: missing honest 'not available' state");
       }
-      if (!detail.href.includes("2026Z28783")) {
+      if (
+        !detail.href.includes(expectedItem.nummer) ||
+        !detail.href.includes(expectedItem.document?.DocumentNummer || "")
+      ) {
         failures.push(`/overzicht dialog: unexpected document link ${detail.href}`);
       }
       await page.keyboard.press("Escape");
@@ -283,16 +321,16 @@ async function main() {
       );
 
       await page.click("#clear");
-      await setSearch(page, "#search", "2026Z28783");
-      await new Promise((resolve) => setTimeout(resolve, 300));
+      await setSearch(page, "#search", searchNumber);
+      await new Promise((resolve) => setTimeout(resolve, 600));
       await expectState(
         "/overzicht search",
         await readState(page, "#count", "#list .item"),
-        expectedFor({ query: "2026z28783" })
+        expectedFor({ query: searchNumber.toLowerCase() })
       );
 
       await setSearch(page, "#search", "zzzz");
-      await new Promise((resolve) => setTimeout(resolve, 300));
+      await new Promise((resolve) => setTimeout(resolve, 600));
       await expectState(
         "/overzicht no match",
         await readState(page, "#count", "#list .item"),
@@ -328,6 +366,9 @@ async function main() {
         if (voteDetail.rows === 0) {
           failures.push("/overzicht dialog: no stemming rows rendered");
         }
+        if (!voteDetail.text.includes("fracties") || !voteDetail.text.includes("zetels")) {
+          failures.push("/overzicht dialog: missing faction/seat counts");
+        }
         if (!voteDetail.text.includes("Voor") || !voteDetail.text.includes("Tegen")) {
           failures.push("/overzicht dialog: missing vote counts");
         }
@@ -346,6 +387,63 @@ async function main() {
     }
   }
 
+  {
+    const { browser, page } = await open(detailPath);
+    try {
+      const detail = await page.evaluate(() => ({
+        title: document.title,
+        h1: document.querySelector("h1")?.textContent || "",
+        meta: document.querySelector(".meta-grid")?.textContent || "",
+        document: document.querySelector(".document-panel")?.textContent || "",
+        robots: document.querySelector('meta[name="robots"]')?.content || "",
+        detailLinks: [...document.querySelectorAll(".actions a[href]")].map((link) =>
+          link.getAttribute("href"),
+        ),
+      }));
+      if (!detail.title.includes(firstItem.nummer)) {
+        failures.push(`detail: unexpected title ${JSON.stringify(detail.title)}`);
+      }
+      if (!detail.h1.includes(itemLabel(firstItem))) {
+        failures.push(`detail: unexpected title ${JSON.stringify(detail.h1)}`);
+      }
+      if (!detail.meta.includes(firstItem.document?.DocumentNummer || "")) {
+        failures.push("detail: missing document number in meta grid");
+      }
+      if (!detail.document.includes(firstItem.document?.DocumentNummer || "")) {
+        failures.push("detail: missing TK document number in document panel");
+      }
+      if (detail.robots !== "index,follow") {
+        failures.push("detail: robots is niet index,follow");
+      }
+      if (!detail.detailLinks.includes("/actueel/")) {
+        failures.push("detail: missing back link to /actueel/");
+      }
+    } finally {
+      await browser.close();
+    }
+  }
+
+  if (voteItem.nummer !== firstItem.nummer) {
+    const { browser, page } = await open(voteDetailPath);
+    try {
+      const voteDetail = await page.evaluate(() => ({
+        rows: document.querySelectorAll(".stemming-table tbody tr").length,
+        text: document.querySelector(".stemming-list")?.textContent || "",
+      }));
+      if (voteDetail.rows !== 17) {
+        failures.push(`detail vote: expected 17 faction rows, found ${voteDetail.rows}`);
+      }
+      if (!voteDetail.text.includes("Fractie / persoon") || !voteDetail.text.includes("Zetels")) {
+        failures.push("detail vote: missing fractie/zetels table headers");
+      }
+      if (!voteDetail.text.includes("Voor") || !voteDetail.text.includes("Tegen")) {
+        failures.push("detail vote: missing vote counts");
+      }
+    } finally {
+      await browser.close();
+    }
+  }
+
   if (failures.length > 0) {
     console.error("UI check failed:");
     for (const failure of failures) console.error(`- ${failure}`);
@@ -353,8 +451,8 @@ async function main() {
   }
 
   console.log(
-    "UI check passed: / explanation links, /actueel search, /overzicht 250-item filters, stemming filter and vote dialog."
-  );
+      "UI check passed: / explanation links, /actueel search, /overzicht 250-item filters, stemming filter, vote dialog, motion detail pages and stemming table.",
+    );
 }
 
 await main();

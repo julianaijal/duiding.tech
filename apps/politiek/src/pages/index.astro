@@ -1,5 +1,13 @@
 ---
+import data from "../data/recent-moties.json";
 import landingCss from "../styles/landing.css?raw";
+
+const fetchedLabel = new Intl.DateTimeFormat("nl-NL", {
+  dateStyle: "long",
+  timeStyle: "short"
+}).format(new Date(data.fetchedAt));
+const sourceCount = data.count.toLocaleString("nl-NL");
+const itemCount = data.items.length;
 ---
 
 <!doctype html>
@@ -8,6 +16,13 @@ import landingCss from "../styles/landing.css?raw";
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Duiding.tech is een eerste versie over Tweede Kamer-moties. Bekijk nu de 250 meest recente moties in een overzicht of een eenvoudiger lijst.">
+    <meta name="robots" content="index,follow">
+    <link rel="canonical" href="https://politiek.duiding.tech/">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Duiding.tech — politieke informatie, duidelijk">
+    <meta property="og:description" content="Tweede Kamer-moties: een overzicht en een eenvoudige lijst van de 250 meest recente moties uit een snapshot.">
+    <meta property="og:url" content="https://politiek.duiding.tech/">
+    <meta name="twitter:card" content="summary">
     <title>Duiding.tech — politieke informatie, duidelijk</title>
     <style set:html={landingCss}></style>
   </head>
@@ -84,7 +99,7 @@ import landingCss from "../styles/landing.css?raw";
           <div class="scope-col">
             <h3>Nu beschikbaar</h3>
             <ul>
-              <li>250 van de 67.130 moties in de bron</li>
+              <li>{itemCount} van de {sourceCount} moties in de bron</li>
               <li>Zoeken op nummer, titel, onderwerp, documentnummer of status</li>
               <li>Filters voor “afgedaan”, “kabinetappreciatie” en stemming</li>
               <li>Stemmensummen waar beschikbaar</li>
@@ -94,7 +109,7 @@ import landingCss from "../styles/landing.css?raw";
           <div class="scope-col">
             <h3>Nog niet</h3>
             <ul>
-              <li>Het volledige archief: nu 250 moties, niet 67.130</li>
+              <li>Het volledige archief: nu {itemCount} moties, niet {sourceCount}</li>
               <li>Behandeling, volgende stappen en eigenaar</li>
               <li>Amendementen en toezeggingen</li>
               <li>Eerste Kamer, accounts, e-mailalerten en persoonlijke lijsten</li>
@@ -112,8 +127,8 @@ import landingCss from "../styles/landing.css?raw";
         <h2 id="source-title">Bron en datamoment</h2>
         <p>
           Bron: <a href="https://gegevensmagazijn.tweedekamer.nl/OData/v4/2.0/Zaak" rel="noopener">Tweede Kamer ODATA</a>.
-          Snapshot: 16 december 2026 om 21:22. Daarin staan 67.130 moties;
-          deze pagina toont 250.
+          Snapshot: {fetchedLabel}. Daarin staan {sourceCount} moties;
+          deze pagina toont {itemCount}.
         </p>
         <p>
           Dit is een eerste versie, geen officieel parlementair registra systeem
@@ -130,7 +145,8 @@ import landingCss from "../styles/landing.css?raw";
         </p>
         <p>
           <a href="/overzicht/">Overzicht</a> ·
-          <a href="/actueel/">Recente moties</a>
+          <a href="/actueel/">Recente moties</a> ·
+          <a href="/privacy/">Privacy en cookies</a>
         </p>
       </div>
     </footer>

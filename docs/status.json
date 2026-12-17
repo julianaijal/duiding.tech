@@ -1,0 +1,42 @@
+{
+  "generatedAt": "2026-12-17T17:29:39.989Z",
+  "overall": "pass",
+  "counts": {
+    "items": 250,
+    "sourceCount": 67150,
+    "withDecisions": 138,
+    "withoutDecisions": 112,
+    "factionRows": 2346,
+    "checksum": "66ff18e89f5518ce86de3ef3988b33b279989ebbf8965763f46d9068b0a7d45e",
+    "pages": 254,
+    "sitemapUrls": 254,
+    "detailVote": "2026Z28567"
+  },
+  "checks": [
+    {
+      "name": "data snapshot",
+      "status": "pass",
+      "detail": "250 items, 138/112 decisions, 2346 faction rows"
+    },
+    {
+      "name": "build output",
+      "status": "pass",
+      "detail": "254 HTML pages"
+    },
+    {
+      "name": "indexability and canonicals",
+      "status": "pass",
+      "detail": "254 pages indexable with canonical"
+    },
+    {
+      "name": "sitemap and robots",
+      "status": "pass",
+      "detail": "254 sitemap URLs"
+    },
+    {
+      "name": "detail with a vote",
+      "status": "pass",
+      "detail": "checked 2026Z28567"
+    }
+  ]
+}

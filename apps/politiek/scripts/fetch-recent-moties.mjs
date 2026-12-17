@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -5,6 +6,7 @@ import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "../../..");
 const outputPath = path.join(repoRoot, "apps/politiek/src/data/recent-moties.json");
+const manifestPath = path.join(repoRoot, "apps/politiek/src/data/recent-moties.manifest.json");
 const base = "https://gegevensmagazijn.tweedekamer.nl/OData/v4/2.0/Zaak";
 
 const params = new URLSearchParams({
@@ -27,10 +29,13 @@ const params = new URLSearchParams({
     "Afgedaan",
     "Kabinetsappreciatie"
   ].join(","),
-  $expand: "Document($select=Id,DocumentNummer,Soort,Titel,Datum,ContentType,ContentLength),Agendapunt($select=Id,Nummer,Onderwerp,Status;$expand=Besluit($select=Id,BesluitSoort,StemmingsSoort,BesluitTekst,Status;$expand=Stemming($select=Id,Soort,ActorNaam,ActorFractie,Vergissing,Verwijderd)))"
+  $expand:
+    "Document($select=Id,DocumentNummer,Soort,Titel,Datum,ContentType,ContentLength)," +
+    "Besluit($select=Id,BesluitSoort,StemmingsSoort,BesluitTekst,Opmerking,Status,Agendapunt_Id;$expand=Stemming($select=Id,Soort,ActorNaam,ActorFractie,FractieGrootte,Fractie_Id,Vergissing,Verwijderd,Persoon_Id,SidActorLid))"
 });
 
 const url = `${base}?${params.toString()}`;
+const data = await fetchJson(url);
 
 async function fetchJson(url, attempts = 3) {
   let lastError;
@@ -52,50 +57,101 @@ async function fetchJson(url, attempts = 3) {
   throw lastError;
 }
 
-const data = await fetchJson(url);
-
 const summarizeStemingen = (zaak) => {
   const stemmingen = [];
 
-  for (const agendapunt of zaak.Agendapunt || []) {
-    for (const besluit of agendapunt.Besluit || []) {
-      const votes = (besluit.Stemming || []).filter(
-        (stemming) => stemming.Verwijderd !== true,
-      );
+  for (const besluit of zaak.Besluit || []) {
+    if (!/^Stemmen/i.test(besluit.BesluitSoort || "")) continue;
 
-      if (votes.length === 0) continue;
-      if (!/^Stemmen/i.test(besluit.BesluitSoort || "")) continue;
+    const votes = (besluit.Stemming || []).filter(
+      (stemming) => stemming.Verwijderd !== true,
+    );
 
-      const counts = {
-        Voor: 0,
-        Tegen: 0,
-        "Niet deelgenomen": 0,
-        Overig: 0
-      };
+    if (votes.length === 0) continue;
 
-      for (const vote of votes) {
-        const type = vote.Soort || "Overig";
-        if (type in counts) counts[type] += 1;
-        else counts.Overig += 1;
+    const isPersoonsstemming = votes.some(
+      (stemming) => stemming.Persoon_Id && !stemming.ActorFractie,
+    );
+
+    const groups = new Map();
+
+    for (const vote of votes) {
+      const key = isPersoonsstemming
+        ? vote.SidActorLid || vote.Persoon_Id || vote.Id
+        : vote.Fractie_Id || vote.ActorFractie || vote.Id;
+
+      let group = groups.get(key);
+
+      if (!group) {
+        group = {
+          id: vote.Fractie_Id || vote.Persoon_Id || vote.Id || "",
+          naam: isPersoonsstemming
+            ? vote.ActorNaam || vote.ActorFractie || "Onbekend"
+            : vote.ActorFractie || vote.ActorNaam || "Onbekend",
+          zetels: isPersoonsstemming ? 1 : vote.FractieGrootte || 0,
+          stem: vote.Soort || "Overig",
+          vergissing: vote.Vergissing === true,
+          persoons: isPersoonsstemming
+        };
+        groups.set(key, group);
+      } else {
+        if (group.stem !== (vote.Soort || "Overig")) group.stem = "Meerdere";
+        group.vergissing = group.vergissing || vote.Vergissing === true;
+        group.persoons = group.persoons || isPersoonsstemming;
       }
-
-      stemmingen.push({
-        agendapunt: agendapunt.Nummer || "",
-        agendapuntOnderwerp: agendapunt.Onderwerp || "",
-        besluitSoort: besluit.BesluitSoort || "",
-        stemmingSoort: besluit.StemmingsSoort || "",
-        voor: counts.Voor,
-        tegen: counts.Tegen,
-        nietDeelgenomen: counts["Niet deelgenomen"],
-        overig: counts.Overig,
-        total: votes.length
-      });
     }
+
+    const fracties = [...groups.values()].sort(
+      (a, b) => b.zetels - a.zetels || a.naam.localeCompare(b.naam, "nl-NL"),
+    );
+
+    const counts = {
+      Voor: 0,
+      Tegen: 0,
+      "Niet deelgenomen": 0,
+      Overig: 0
+    };
+    const zetels = {
+      Voor: 0,
+      Tegen: 0,
+      "Niet deelgenomen": 0,
+      Overig: 0
+    };
+
+    for (const vote of votes) {
+      const type = vote.Soort || "Overig";
+      counts[type] = (counts[type] || 0) + 1;
+    }
+
+    for (const fractie of fracties) {
+      zetels[fractie.stem] =
+        (zetels[fractie.stem] || 0) + (fractie.persoons ? 1 : fractie.zetels);
+    }
+
+    stemmingen.push({
+      besluitId: besluit.Id || "",
+      agendapuntId: besluit.Agendapunt_Id || "",
+      besluitSoort: besluit.BesluitSoort || "",
+      stemmingSoort: besluit.StemmingsSoort || "",
+      besluitTekst: besluit.BesluitTekst || "",
+      opmerking: besluit.Opmerking || "",
+      status: besluit.Status || "",
+      voor: counts.Voor,
+      tegen: counts.Tegen,
+      nietDeelgenomen: counts["Niet deelgenomen"],
+      overig: counts.Overig,
+      total: votes.length,
+      zetelsVoor: zetels.Voor,
+      zetelsTegen: zetels.Tegen,
+      zetelsNietDeelgenomen: zetels["Niet deelgenomen"],
+      zetelsOverig: zetels.Overig,
+      fracties
+    });
   }
 
   stemmingen.sort((a, b) =>
-    a.agendapunt.localeCompare(b.agendapunt) ||
-    a.besluitSoort.localeCompare(b.besluitSoort),
+    a.besluitSoort.localeCompare(b.besluitSoort, "nl-NL") ||
+    a.besluitId.localeCompare(b.besluitId),
   );
 
   return stemmingen;
@@ -133,11 +189,48 @@ const snapshot = {
   filter: "Soort eq 'Motie'",
   orderby: "GestartOp desc",
   top: 250,
-  scope: "250 most recent Moties; Agendapunt/Besluit/Stemming summarized",
+  scope: "250 most recent Moties; direct Besluit/Stemming",
   count: data["@odata.count"] || null,
   items
 };
 
-fs.writeFileSync(outputPath, `${JSON.stringify(snapshot, null, 2)}\n`, "utf8");
+const json = `${JSON.stringify(snapshot, null, 2)}\n`;
+const checksum = crypto.createHash("sha256").update(json).digest("hex");
+const decisionCount = items.reduce((sum, item) => sum + item.stemmingen.length, 0);
+const fractieRowCount = items.reduce(
+  (sum, item) =>
+    sum + item.stemmingen.reduce((rows, decision) => rows + decision.fracties.length, 0),
+  0,
+);
+
+fs.writeFileSync(outputPath, json, "utf8");
+
+const manifest = {
+  version: 1,
+  generatedBy: "scripts/fetch-recent-moties.mjs",
+  fetchedAt: snapshot.fetchedAt,
+  source: snapshot.source,
+  filter: snapshot.filter,
+  orderby: snapshot.orderby,
+  top: snapshot.top,
+  scope: snapshot.scope,
+  sourceCount: snapshot.count,
+  itemCount: items.length,
+  decisionCount,
+  fractieRowCount,
+  checksum,
+  checksumAlgorithm: "sha256",
+  checksumTarget: "src/data/recent-moties.json"
+};
+
+fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
+
 console.log(`Wrote ${items.length} items to ${path.relative(repoRoot, outputPath)}`);
+console.log(`Wrote manifest to ${path.relative(repoRoot, manifestPath)}`);
 console.log(`Total Moties in source: ${snapshot.count ?? "unknown"}`);
+console.log(
+  `Items with decisions: ${items.filter((item) => item.stemmingen.length > 0).length}`,
+);
+console.log(`Decisions: ${decisionCount}`);
+console.log(`Fractie/vote rows: ${fractieRowCount}`);
+console.log(`Snapshot checksum (sha256): ${checksum}`);

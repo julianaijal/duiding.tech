@@ -4,7 +4,24 @@ Doel: de statische app in `apps/politiek` publiceren op `politiek.duiding.tech`.
 Dit document beschrijft beide routes: DNS bij Transip (snel) of DNS bij Cloudflare
 (meer Cloudflare-features). Kies op basis van je e-mailopstelling.
 
-## Huidige status (2026-12-16)
+## Huidige status (2026-12-17)
+
+De publieke snapshot staat op `https://politiek-duiding.pages.dev` (HTTP 200).
+Het custom domein `politiek.duiding.tech` is nog niet geactiveerd: er is geen
+bekende CNAME/A-record naar de Pages-project en de Cloudflare-domeininstelling
+is niet geverifieerd. De DNS van `duiding.tech` zit nog bij Transip
+(`ns1.transip.nl`, `ns2.transip.eu`); MX `10 duiding.tech` en SPF
+`v=spf1 ~all` staan er. Voeg daar een `politiek`-record toe en configureer het
+domein in Cloudflare Pages; certificaat en redirecten zijn dan nog niet
+bewezen.
+
+De 250-motie snapshot is van 16 december 2026 (67.150 moties in de bron). Elke
+motie heeft een detailpagina op `/moties/[nummer]/` in de build. De
+Pages-API via de MCP geeft 403; via de Wrangler-oauth-token kan het project
+lezen en een deployment opnieuw geprobeerd worden. Deployment `871ad79a` is
+de laatste bekende buildvolgorde; daarna volgden de v3 en de root-redirect.
+
+### Status per 16-12 (historisch)
 
 Er is al een Cloudflare Pages-project `politiek-duiding`:
 https://politiek-duiding.pages.dev geeft HTTP 200 en is nu een korte
@@ -12,12 +29,11 @@ uitlegpagina op `/`. De 250 meest recente echte moties staan op `/overzicht/`
 (A-opzet, nuchter/editorial, met de rust van B) en `/actueel/` (eenvoudiger
 lijst). `/overzicht.html` redirect naar `/overzicht/`, en `/overzicht-v2` en
 `/overzicht-v2.html` redirecten daarnaar. De echte datapagina staat op
-https://politiek-duiding.pages.dev/actueel. De real-data versie is live na
-commit `90601b1`; de laatste deployment bevat daarna nog deze docs.
-(250 moties, snapshot 16-12-2026, 67.130 in de bron). Het custom domein
-`politiek.duiding.tech` lost nog niet op; DNS is nog niet ingesteld. De Pages-API via de MCP geeft 403; via de Wrangler-oauth-token kan ik het
-project wel lezen en een deployment opnieuw proberen. Na de Node-fix is
-deployment `871ad79a` geslaagd; daarna volgden de v3 en de root-redirect.
+https://politiek-duiding.pages.dev/actueel. De 250-motie- en
+stemmingversie is live na commit `0f5df61`; deployment `8fe4a9c3` bevat die
+versie. De real-data versie was eerder live na commit `90601b1`.
+(250 moties, snapshot 16-12-2026, 67.150 in de bron). Op die datum
+`politiek.duiding.tech` loste nog niet op; DNS was nog niet ingesteld.
 
 ## Deploy-fix (2026-12-16)
 
@@ -112,9 +128,9 @@ de originele MX/records eerst te verifiëren.
 
 ## Veilige uitrol
 
-- Eerst een preview-deployment op een niet-productiebranch of
-- `noindex` op de placeholderpagina; pas na inhoud en juridische
-  teksten (privacy, cookie/beleid) indexeren.
+- Eerst een preview-deployment op een niet-productiebranch;
+- daarna de live pagina's indexeren zodra inhoud en juridische teksten
+  (privacy, cookie/beleid) klaar zijn. Geen `noindex` op productiepagina's.
 - `_headers` bevat CSP in report-only; start daarna met een strakke
   CSP na testen. Pas HSTS pas in als alle subdomeinen HTTPS kennen.
 - Houd de rollback mogelijk: verwijder de custom domain/CNAME of
