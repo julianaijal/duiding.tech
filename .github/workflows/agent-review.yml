@@ -1,0 +1,105 @@
+name: agent-review
+
+on:
+  pull_request:
+    paths:
+      - "apps/politiek/**"
+      - "docs/**"
+      - "AGENTS.md"
+      - ".github/workflows/agent-review.yml"
+  push:
+    branches: [main]
+    paths:
+      - "apps/politiek/**"
+      - "docs/**"
+      - "AGENTS.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: agent-review-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/politiek/package-lock.json
+
+      - uses: browser-actions/setup-chrome@v1
+        id: setup-chrome
+
+      - name: Install app dependencies
+        run: npm --prefix apps/politiek ci
+
+      - name: Build
+        run: npm --prefix apps/politiek run build
+
+      - name: Data check
+        run: npm --prefix apps/politiek run check:data
+
+      - name: UI check
+        env:
+          CHROME_PATH: ${{ steps.setup-chrome.outputs.chrome-path }}
+        run: npm --prefix apps/politiek run check:ui
+
+      - name: Link check
+        run: npm --prefix apps/politiek run check:links
+
+      - name: Axe accessibility check
+        env:
+          CHROME_PATH: ${{ steps.setup-chrome.outputs.chrome-path }}
+        run: npm --prefix apps/politiek run check:a11y
+
+      - name: Docs state check
+        run: npm --prefix apps/politiek run check:docs
+
+      - name: Job summary
+        if: always()
+        run: |
+          node - <<'NODE'
+          const fs = require('fs');
+          const status = JSON.parse(fs.readFileSync('docs/status.json', 'utf8'));
+          const lines = status.checks.map((c) => `- ${c.status}: ${c.name} — ${c.detail}`);
+          fs.appendFileSync(
+            process.env.GITHUB_STEP_SUMMARY,
+            `## Agent review: ${status.overall}\n\n${lines.join('\n')}\n`,
+          );
+          NODE
+
+      - name: Comment on PR
+        if: github.event_name == 'pull_request' && always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const marker = '<!-- agent-review -->';
+            const status = JSON.parse(fs.readFileSync('docs/status.json', 'utf8'));
+            const lines = status.checks.map((c) => `- ${c.status}: ${c.name} — ${c.detail}`);
+            const body = `${marker}\n## Agent review: ${status.overall}\n\n${lines.join('\n')}\n\nDit is een deterministische review. Geen LLM, geen merge, geen deploy.`;
+            const { owner, repo } = context.repo;
+            const issue_number = context.payload.pull_request.number;
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner, repo, issue_number, per_page: 100,
+            });
+            const existing = comments.find((c) => c.body?.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner, repo, comment_id: existing.id, body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner, repo, issue_number, body,
+              });
+            }

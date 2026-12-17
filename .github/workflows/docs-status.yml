@@ -1,0 +1,48 @@
+name: docs-status
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-status
+  cancel-in-progress: true
+
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/politiek/package-lock.json
+
+      - name: Install app dependencies
+        run: npm --prefix apps/politiek ci
+
+      - name: Build
+        run: npm --prefix apps/politiek run build
+
+      - name: Docs state check
+        run: npm --prefix apps/politiek run check:docs
+
+      - name: Job summary
+        if: always()
+        run: |
+          node - <<'NODE'
+          const fs = require('fs');
+          const status = JSON.parse(fs.readFileSync('docs/status.json', 'utf8'));
+          const lines = status.checks.map((c) => `- ${c.status}: ${c.name} — ${c.detail}`);
+          fs.appendFileSync(
+            process.env.GITHUB_STEP_SUMMARY,
+            `## Docs status: ${status.overall}\n\n${lines.join('\n')}\n`,
+          );
+          NODE
