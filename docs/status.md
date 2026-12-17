@@ -1,6 +1,6 @@
 # Status
 
-Gegenereerd door npm run check:docs op 17 december 2026 om 20:41:00 CET.
+Gegenereerd door npm run check:docs op 17 december 2026 om 20:42:03 CET.
 
 **Algemeen: PASS**
 
