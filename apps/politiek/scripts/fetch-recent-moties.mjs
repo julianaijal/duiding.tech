@@ -35,7 +35,6 @@ const params = new URLSearchParams({
 });
 
 const url = `${base}?${params.toString()}`;
-const data = await fetchJson(url);
 
 async function fetchJson(url, attempts = 3) {
   let lastError;
@@ -157,7 +156,9 @@ const summarizeStemingen = (zaak) => {
   return stemmingen;
 };
 
-const items = (data.value || []).map((zaak) => {
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const buildItems = (zaakData) => (zaakData.value || []).map((zaak) => {
   const document = zaak.Document?.[0] || {};
   const nummer = zaak.Nummer || "";
   const did = document.DocumentNummer || "";
@@ -182,6 +183,21 @@ const items = (data.value || []).map((zaak) => {
       : ""
   };
 });
+
+let data;
+let items;
+let missing;
+for (let attempt = 1; attempt <= 3; attempt += 1) {
+  data = await fetchJson(url);
+  items = buildItems(data);
+  missing = items.filter((item) => !item.document?.DocumentNummer || !item.url);
+  if (missing.length === 0) break;
+  if (attempt < 3) await sleep(attempt * 1000);
+}
+if (missing?.length) {
+  const labels = missing.slice(0, 5).map((item) => item.nummer).join(", ");
+  throw new Error(`snapshot still has ${missing.length} items missing document/url: ${labels}`);
+}
 
 const snapshot = {
   fetchedAt: new Date().toISOString(),

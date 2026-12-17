@@ -15,7 +15,7 @@ is niet geverifieerd. De DNS van `duiding.tech` zit nog bij Transip
 domein in Cloudflare Pages; certificaat en redirecten zijn dan nog niet
 bewezen.
 
-De 250-motie snapshot is van 16 december 2026 (67151 moties in de bron). Elke
+De 250-motie snapshot is van 16 december 2026 (67157 moties in de bron). Elke
 motie heeft een detailpagina op `/moties/[nummer]/` in de build. De
 Pages-API via de MCP geeft 403; via de Wrangler-oauth-token kan het project
 lezen en een deployment opnieuw geprobeerd worden. Deployment `871ad79a` is
@@ -32,7 +32,7 @@ lijst). `/overzicht.html` redirect naar `/overzicht/`, en `/overzicht-v2` en
 https://politiek-duiding.pages.dev/actueel. De 250-motie- en
 stemmingversie is live na commit `0f5df61`; deployment `8fe4a9c3` bevat die
 versie. De real-data versie was eerder live na commit `90601b1`.
-(250 moties, snapshot 16-12-2026, 67151 in de bron). Op die datum
+(250 moties, snapshot 16-12-2026, 67157 in de bron). Op die datum
 `politiek.duiding.tech` loste nog niet op; DNS was nog niet ingesteld.
 
 ## Deploy-fix (2026-12-16)

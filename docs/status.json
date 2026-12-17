@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-17T18:27:35.968Z",
+  "generatedAt": "2026-12-17T19:27:38.051Z",
   "overall": "pass",
   "counts": {
     "items": 250,
-    "sourceCount": 67151,
-    "withDecisions": 137,
-    "withoutDecisions": 113,
-    "factionRows": 2329,
-    "checksum": "dac00ee86ad024906a6c3a2345a55a9671361f03d4cf71cf2eb8830dd75bc17a",
+    "sourceCount": 67157,
+    "withDecisions": 131,
+    "withoutDecisions": 119,
+    "factionRows": 2227,
+    "checksum": "d7dfc2d9600f1a9a431bf847bb8531fc40514f5d4344255f4b402fff8ccf99fa",
     "pages": 254,
     "sitemapUrls": 254,
     "detailVote": "2026Z28567"
@@ -16,7 +16,7 @@
     {
       "name": "data snapshot",
       "status": "pass",
-      "detail": "250 items, 137/113 decisions, 2329 faction rows"
+      "detail": "250 items, 131/119 decisions, 2227 faction rows"
     },
     {
       "name": "build output",
