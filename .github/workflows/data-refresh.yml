@@ -32,6 +32,9 @@ jobs:
       - name: Refresh snapshot
         run: npm --prefix apps/politiek run data:fetch
 
+      - name: Sync docs counts
+        run: npm --prefix apps/politiek run update:data-counts
+
       - name: Check snapshot manifest
         run: npm --prefix apps/politiek run check:data
 
@@ -46,7 +49,14 @@ jobs:
         run: |
           if git diff --quiet -- \
             apps/politiek/src/data/recent-moties.json \
-            apps/politiek/src/data/recent-moties.manifest.json; then
+            apps/politiek/src/data/recent-moties.manifest.json \
+            docs/status.json \
+            docs/status.md \
+            README.md \
+            docs/roadmap.md \
+            docs/agent-ops.md \
+            docs/agent-swarm.md \
+            docs/deploy.md; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
@@ -63,7 +73,14 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B "$BRANCH"
           git add apps/politiek/src/data/recent-moties.json \
-            apps/politiek/src/data/recent-moties.manifest.json
+            apps/politiek/src/data/recent-moties.manifest.json \
+            docs/status.json \
+            docs/status.md \
+            README.md \
+            docs/roadmap.md \
+            docs/agent-ops.md \
+            docs/agent-swarm.md \
+            docs/deploy.md
           git commit -m "data: refresh recent TK moties snapshot"
           git push --force origin "$BRANCH"
           if gh pr view "$BRANCH" >/dev/null 2>&1; then
