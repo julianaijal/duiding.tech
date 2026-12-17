@@ -149,6 +149,48 @@ check("sitemap and robots", () => {
   return `${urls} sitemap URLs`;
 });
 
+check("structured data", () => {
+  const scripts = (html) =>
+    [...html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/g)]
+      .map((match) => {
+        try {
+          return JSON.parse(match[1]);
+        } catch {
+          return null;
+        }
+      })
+      .filter(Boolean);
+  const hasType = (node, type) =>
+    node?.["@type"] === type ||
+    (Array.isArray(node?.["@graph"]) && node["@graph"].some((entry) => entry?.["@type"] === type));
+
+  const home = fs.readFileSync(path.join(distPath, "index.html"), "utf8");
+  const homeScripts = scripts(home);
+  if (!homeScripts.some((node) => hasType(node, "WebSite"))) {
+    throw new Error("homepage lacks WebSite structured data");
+  }
+  if (!homeScripts.some((node) => hasType(node, "Organization"))) {
+    throw new Error("homepage lacks Organization structured data");
+  }
+
+  const detailPages = walkHtml(distPath).filter((file) => file.includes(`${path.sep}moties${path.sep}`));
+  const problems = [];
+  for (const file of detailPages) {
+    const nodes = scripts(fs.readFileSync(file, "utf8"));
+    if (!nodes.some((node) => node?.["@type"] === "BreadcrumbList")) {
+      problems.push(`${path.relative(distPath, file)} lacks BreadcrumbList`);
+    }
+    if (!nodes.some((node) => node?.["@type"] === "CreativeWork")) {
+      problems.push(`${path.relative(distPath, file)} lacks CreativeWork`);
+    }
+  }
+  if (problems.length) {
+    throw new Error(`${problems.length} detail page(s) failed: ${problems.slice(0, 5).join("; ")}`);
+  }
+  counts.structuredDetailPages = detailPages.length;
+  return `${detailPages.length} details with BreadcrumbList + CreativeWork`;
+});
+
 check("detail with a vote", () => {
   const data = readJson(dataPath);
   const item = data.items.find((entry) => entry.stemmingen?.length);

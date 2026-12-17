@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T20:16:37.499Z",
+  "generatedAt": "2026-12-17T20:32:48.978Z",
   "overall": "pass",
   "counts": {
     "items": 250,
@@ -10,6 +10,7 @@
     "checksum": "785cf3237cadd91b483a645828360fb61b36008e4cfa523d0a86ea640a4339f5",
     "pages": 254,
     "sitemapUrls": 254,
+    "structuredDetailPages": 250,
     "detailVote": "2026Z28567"
   },
   "checks": [
@@ -32,6 +33,11 @@
       "name": "sitemap and robots",
       "status": "pass",
       "detail": "254 sitemap URLs"
+    },
+    {
+      "name": "structured data",
+      "status": "pass",
+      "detail": "250 details with BreadcrumbList + CreativeWork"
     },
     {
       "name": "detail with a vote",
