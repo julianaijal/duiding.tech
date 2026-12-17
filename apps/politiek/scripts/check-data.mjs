@@ -1,10 +1,13 @@
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const dataPath = path.resolve(here, "../src/data/recent-moties.json");
+const manifestPath = path.resolve(here, "../src/data/recent-moties.manifest.json");
 const data = JSON.parse(fs.readFileSync(dataPath, "utf8"));
+const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
 
 const errors = [];
 const items = Array.isArray(data.items) ? data.items : [];
@@ -50,11 +53,18 @@ for (const [index, item] of items.entries()) {
   } else {
     item.stemmingen.forEach((stemming, index) => {
       const stemLabel = `${label}.stemmingen[${index}]`;
-      if (typeof stemming.agendapunt !== "string") {
-        errors.push(`${stemLabel}: agendapunt must be a string`);
-      }
-      if (!/^Stemmen/i.test(stemming.besluitSoort || "")) {
+      if (typeof stemming.besluitSoort !== "string" || !/^Stemmen/i.test(stemming.besluitSoort)) {
         errors.push(`${stemLabel}: besluitSoort must be a vote decision`);
+      }
+      if (!Array.isArray(stemming.fracties) || stemming.fracties.length === 0) {
+        errors.push(`${stemLabel}: fracties must be a non-empty array`);
+        return;
+      }
+      if (stemming.total !== stemming.fracties.length) {
+        errors.push(`${stemLabel}: total must equal the number of vote rows`);
+      }
+      if (!Number.isInteger(stemming.total) || stemming.total < 1) {
+        errors.push(`${stemLabel}: total must be a positive integer`);
       }
       const parts = [stemming.voor, stemming.tegen, stemming.nietDeelgenomen, stemming.overig];
       if (parts.some((part) => !Number.isInteger(part) || part < 0)) {
@@ -63,11 +73,100 @@ for (const [index, item] of items.entries()) {
       if (stemming.total !== parts.reduce((sum, part) => sum + part, 0)) {
         errors.push(`${stemLabel}: total does not match the vote counts`);
       }
+      if (stemming.fracties.length < 13) {
+        errors.push(`${stemLabel}: expected at least 13 factions, found ${stemming.fracties.length}`);
+      }
+
+      const seen = new Set();
+      const zetelSum = stemming.fracties.reduce((sum, fractie) => {
+        if (typeof fractie.naam !== "string" || !fractie.naam) {
+          errors.push(`${stemLabel}: every fractie needs a naam`);
+        }
+        if (!Number.isInteger(fractie.zetels) || fractie.zetels < 1) {
+          errors.push(`${stemLabel}: fractie zetels must be a positive integer`);
+        }
+        if (!["Voor", "Tegen", "Niet deelgenomen", "Overig"].includes(fractie.stem)) {
+          errors.push(`${stemLabel}: unexpected fractie.stem ${JSON.stringify(fractie.stem)}`);
+        }
+        if (typeof fractie.vergissing !== "boolean") {
+          errors.push(`${stemLabel}: fractie.vergissing must be a boolean`);
+        }
+        if (typeof fractie.id !== "string" || !fractie.id) {
+          errors.push(`${stemLabel}: every fractie needs an id`);
+        } else if (seen.has(fractie.id)) {
+          errors.push(`${stemLabel}: duplicate fractie id ${fractie.id}`);
+        } else {
+          seen.add(fractie.id);
+        }
+        return sum + fractie.zetels;
+      }, 0);
+
+      if (zetelSum !== 150) {
+        errors.push(`${stemLabel}: fractie zetels sum to ${zetelSum}, expected 150`);
+      }
+      const seatParts = [
+        stemming.zetelsVoor,
+        stemming.zetelsTegen,
+        stemming.zetelsNietDeelgenomen,
+        stemming.zetelsOverig
+      ];
+      if (seatParts.some((part) => !Number.isInteger(part) || part < 0)) {
+        errors.push(`${stemLabel}: seat counts must be non-negative integers`);
+      }
+      if (seatParts.reduce((sum, part) => sum + part, 0) !== zetelSum) {
+        errors.push(`${stemLabel}: seat counts do not match the fractie zetels`);
+      }
+      const stemCounts = stemming.fracties.reduce(
+        (counts, fractie) => {
+          counts[fractie.stem] = (counts[fractie.stem] || 0) + 1;
+          return counts;
+        },
+        { Voor: 0, Tegen: 0, "Niet deelgenomen": 0, Overig: 0 },
+      );
+      if (stemCounts.Voor !== stemming.voor || stemCounts.Tegen !== stemming.tegen || stemCounts["Niet deelgenomen"] !== stemming.nietDeelgenomen) {
+        errors.push(`${stemLabel}: counts do not match the fractie stems`);
+      }
     });
   }
   if (!item.vergaderjaar) {
     errors.push(`${label}: missing vergaderjaar`);
   }
+}
+
+const withDecisions = items.filter((item) => (item.stemmingen || []).length > 0).length;
+
+const decisionCount = items.reduce((sum, item) => sum + item.stemmingen.length, 0);
+const fractieRowCount = items.reduce(
+  (sum, item) =>
+    sum + item.stemmingen.reduce((rows, decision) => rows + decision.fracties.length, 0),
+  0,
+);
+
+if (manifest.version !== 1) {
+  errors.push(`manifest version must be 1, found ${manifest.version}`);
+}
+if (manifest.itemCount !== items.length) {
+  errors.push(`manifest itemCount ${manifest.itemCount} != ${items.length}`);
+}
+if (manifest.decisionCount !== decisionCount) {
+  errors.push(`manifest decisionCount ${manifest.decisionCount} != ${decisionCount}`);
+}
+if (manifest.fractieRowCount !== fractieRowCount) {
+  errors.push(`manifest fractieRowCount ${manifest.fractieRowCount} != ${fractieRowCount}`);
+}
+if (manifest.sourceCount !== data.count) {
+  errors.push(`manifest sourceCount ${manifest.sourceCount} != ${data.count}`);
+}
+if (manifest.fetchedAt !== data.fetchedAt) {
+  errors.push("manifest fetchedAt does not match snapshot fetchedAt");
+}
+if (manifest.checksumTarget !== "src/data/recent-moties.json") {
+  errors.push("manifest checksumTarget is not src/data/recent-moties.json");
+}
+const json = fs.readFileSync(dataPath, "utf8");
+const checksum = crypto.createHash("sha256").update(json).digest("hex");
+if (manifest.checksum !== checksum) {
+  errors.push(`manifest checksum ${manifest.checksum} != snapshot checksum ${checksum}`);
 }
 
 if (errors.length > 0) {
@@ -77,3 +176,5 @@ if (errors.length > 0) {
 }
 
 console.log(`Data check passed: ${items.length} items, ${data.count} total Moties in source.`);
+console.log(`With direct decisions: ${withDecisions}; without: ${items.length - withDecisions}.`);
+console.log(`Manifest checksum (sha256): ${manifest.checksum}`);
