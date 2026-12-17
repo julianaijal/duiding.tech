@@ -138,3 +138,20 @@ jobs:
           curl -fsSL --retry 3 --retry-delay 2 "${SITE_URL}/robots.txt" -o /tmp/robots.txt
           grep -q 'Sitemap: https://politiek.duiding.tech/sitemap.xml' /tmp/robots.txt
           echo "Live smoke passed for $SITE_URL"
+
+  legacy-redirect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check pages.dev redirect
+        run: |
+          set -euo pipefail
+          check_redirect() {
+            local url="$1"
+            local expected="$2"
+            local headers
+            headers="$(curl -fsSI --max-time 20 "$url")"
+            printf '%s\n' "$headers" | tr -d '\r' | grep -qi "^location: ${expected}$"
+          }
+          check_redirect https://politiek-duiding.pages.dev/ https://politiek.duiding.tech/
+          check_redirect https://politiek-duiding.pages.dev/moties/2026Z29096/ https://politiek.duiding.tech/moties/2026Z29096/
