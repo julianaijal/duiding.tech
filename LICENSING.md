@@ -3,6 +3,11 @@
 This repository uses multiple licenses. The applicable license depends on the
 component. When in doubt, ask before reusing.
 
+The MIT text in `LICENSE` is used for code, scripts, templates, functions and
+configuration. Where its reference to "documentation files" would conflict with
+the prose licenses below, this file controls: original written text remains
+CC BY 4.0.
+
 | Component | License | Notes |
 | --- | --- | --- |
 | Source code, build scripts, templates, functions, configuration and developer tooling under `apps/politiek` | MIT 2026 Julian Aijal | Full text in `LICENSE`. This applies to code, not to prose, data, images or third-party material. |
