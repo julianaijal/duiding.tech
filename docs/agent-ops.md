@@ -41,6 +41,7 @@ De actieve workflows zijn `agent-review`, `docs-status`, `data-refresh` en `site
    - Bestaande `data-refresh` maakt dagelijks een PR `data/latest`.
    - Extra workflow op dat PR: check data en UI; samenvat `fetchedAt`, `top`, `count`, aantal items, items met/zonder stemming, aantal besluiten en stemmen, en of de 250/67151/137/113/2329-cijfers en het manifest-checksum nog kloppen.
    - Bij afwijking: PR-label `data-review`, comment met wat er veranderd is en waarom het mogelijk een gebroken live-pagina is; geen merge.
+  - Voorwaarde: de repo-setting "Allow GitHub Actions to create and approve pull requests" aan hebben, of een `DATA_REFRESH_TOKEN` secret met PR-/contents-write. Zonder dat pusst de workflow `data/latest`, maar faalt hij bij PR-creation. Dit is zichtbaar in de run, niet stil.
    - Dit is de plek waar een agent het verschil tussen "nieuwe data" en "kapotte presentatie" maakt.
 
 3. **Wekelijkse live-QA.**

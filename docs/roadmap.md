@@ -27,7 +27,8 @@ Wat op deze datum gecheckt is:
 Wat nog niet klaar is:
 
 - Deploy-review en monitoring na elke deployment: live-versie met de build vergelijken en een rollbackpad noteren.
-- Geen volledige ingestiepijplijn: `data:fetch` schrijft nu snapshot en manifest met datum, tellingen en sha256; de refresh-PR werkt, maar de documentatie moet mee bijwerken via `npm run update:data-counts`.
+- `data:fetch` schrijft snapshot en manifest; `update:data-counts` past de docs aan en `check:docs` valideert ze.
+- Data-refresh werkt tot PR-creation; de repo moet Actions PR-creation toestaan of een `DATA_REFRESH_TOKEN` hebben. Anders blijft de branch `data/latest` zichtbaar maar wordt er geen PR gemaakt.
 - SyncFeed-prototype: `fetch-syncfeed.mjs` is dry-run met checkpoint en resume; `sync-feed-db.mjs` is een lokale SQLite-spiegel met seed, idempotentie en transactie. Geen publicatie/monitoring. Eerst categorieën/filters en checkpoint/versie-logica verifiëren; bepaal daarna het doel: metadata/stemmingen binnen 5 minuten, documenten/OCR binnen uren-dagen.
 - Geen SyncFeed-pilot voor bijna realtime entries; zie `docs/near-real-time-ingestion.md`.
 - Geen Pagefind-zoekindex, geen accounts/alerts; de privacy-/cookie-pagina staat er, maar heeft nog geen juridische review.
