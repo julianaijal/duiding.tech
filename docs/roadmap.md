@@ -2,38 +2,117 @@
 
 Doel: betrouwbare publieke tools over politieke en maatschappelijke onderwerpen, beginnend met Tweede Kamer moties.
 
-Huidige fase: 0 — fundament.
+Huidige fase: 1 — MVP politiek (in uitvoering). Het fundament is grotendeels klaar; de MVP heeft een werkende datapagina maar is nog geen product.
 
-## Fase 0 — Fundament (nu)
+## Huidige status — 17 december 2026
 
-- ADR's en docs opstellen (dit repository).
-- Repo-structuur: `apps/`, `packages/`, `docs/`.
-- Cloudflare: apex en eerste app; DNS voor het subdomein; HTTPS.
-- Keuzes vastleggen: statisch-first, data in repo/database, zoekindex.
-- Succes: de eerste app bouwt en deployt via CI; het subdomein werkt.
+Wat er live staat:
 
-## Fase 1 — MVP politiek
+- Cloudflare Pages-project `politiek-duiding` op https://politiek-duiding.pages.dev (HTTP 200).
+- `/` legt uit welke pagina's er zijn.
+- `/overzicht/` toont 250 recente moties uit een snapshot van 17 december 2026 om 17:05, met zoeken, filters op afgedaan/kabinetappreciatie/stemming, stemmingensummen per stemmingbesluit en een link naar het TK-document.
+- `/actueel/` is een eenvoudiger lijst met dezelfde 250 items.
+- `/privacy/` legt uit dat de site geen accounts, tracking of advertenties gebruikt; Cloudflare kan technische security-logs/cookies hebben.
+- Detailpagina's laten per directe stemming zien welke fractie voor, tegen of niet deelnam; de uitslag is fractie-niveau, niet persoonsniveau.
+- Bron: Tweede Kamer ODATA. De bron bevat 67.150 moties; deze pagina toont de 250 meest recente. Behandeling, uitvoering en volledige versiegeschiedenis staan niet in deze snapshot.
 
-- Inhoud: Tweede Kamer data via OData v5/SyncFeed; normaliseren naar een intern model; documenten en verslagen downloaden waar nodig.
-- Frontend: lijst met zoeken en filteren (datum, indieners/partij, type, status), detailpagina met tekst/PDF, bronlink, "laatst bijgewerkt", en duidelijke beperkingen.
-- Statisch uitgepakt, zoekindex bij de build (begin Pagefind), toegankelijk en mobiel.
-- Laat: accounts, e-mailalerts, tijdlijn en vergelijken (Fase 2/3).
-- Succes: een bezoeker vindt een motie en kan naar de officiële bron; data staat met datum en bron.
-- Let op: de TK API levert metadata en bestanden, geen full-text zoeken; 250 records per request; geen Eerste Kamer; stemgegevens op persoonsniveau zijn beperkt.
+Wat op deze datum gecheckt is:
 
-## Fase 2 — Diepere laag
+- `npm run build` slaat aan (Astro 7.5.2, Node 22.24.0).
+- `check:data`: 250 items, 138 met één directe stemmingbesluit en 112 zonder; per besluit 17 fracties, 150 zetels en consistente voor/tegen/niet-deelgenomen-tellingen; 67.150 moties staan in de bron. Het manifest `recent-moties.manifest.json` wordt op sha256 tegen de snapshot gecontroleerd.
+- `check:ui`: zoeken, filters, reset, stemmingfilter en stemmingdialog werken; de focus komt na het sluiten terug op de knop.
+- `check:links`: 256 interne en 251 externe links; 254 self-references op het eigen domein worden geïgnoreerd. 429/5xx wordt geretried, blijvende 429/403/5xx is een waarschuwing en een echte 4xx/5xx blijft een failure.
+- `check:a11y` (axe): 0 violations en 0 incomplete op `/`, `/actueel`, `/overzicht`, `/privacy` en twee detailpaginas (met en zonder stemming).
 
-- Tijdlijn per motie waar de data dat ondersteunt (ingediend, amendement, debat, stemming, eventueel volgbevel).
+Wat nog niet klaar is:
+
+- Deploy-review en monitoring na elke deployment: live-versie met de build vergelijken en een rollbackpad noteren.
+- Geen volledige ingestiepijplijn: `data:fetch` schrijft nu snapshot en manifest met datum, tellingen en sha256, maar er is nog geen dagelijkse refresh-PR met samenvatting of CI-validatie.
+- SyncFeed-prototype: `fetch-syncfeed.mjs` is dry-run met checkpoint en resume; `sync-feed-db.mjs` is een lokale SQLite-spiegel met seed, idempotentie en transactie. Geen publicatie/monitoring. Eerst categorieën/filters en checkpoint/versie-logica verifiëren; bepaal daarna het doel: metadata/stemmingen binnen 5 minuten, documenten/OCR binnen uren-dagen.
+- Geen SyncFeed-pilot voor bijna realtime entries; zie `docs/near-real-time-ingestion.md`.
+- Geen Pagefind-zoekindex, geen accounts/alerts; de privacy-/cookie-pagina staat er, maar heeft nog geen juridische review.
+- Geen LLM-review via API of auto-PR/auto-merge; alleen deterministische checks en read-only comments. De swarmdocumentatie staat in `docs/agent-swarm.md`.
+- Geen gebruikersonderzoek. De marktanalyse is desk-based; dat is geen validatie van vraag of willingness to pay.
+
+## Fase 0 — Fundament (grotendeels klaar)
+
+Klaar:
+
+- Repo-structuur met `apps/`, `packages/` en `docs/`, plus ADR's en architectuurdocs.
+- Astro-app in `apps/politiek`, statische build en Cloudflare Pages-deployment.
+- Build, datacheck, UI-check, linkcheck en axe in het werkproces.
+- Security headers in `public/_headers`; CSP staat nog in report-only modus.
+
+Nog:
+
+- Custom domein en HTTPS voor `politiek.duiding.tech` zijn nog niet geactiveerd; de publieke snapshot staat op `politiek-duiding.pages.dev`. Transip-DNS en Cloudflare-domeinconfiguratie moeten eerst worden ingesteld.
+
+Succes: het subdomein werkt op het eigen domein, een nieuwe build deployt via CI en een deploy-review kan de live versie met de build vergelijken.
+
+## Fase 1 — MVP politiek (in uitvoering)
+
+Kern: een bezoeker moet een motie vinden, zien wat er bekend is en naar de officiële bron gaan. Geen accounts, alerts of full-text in deze fase.
+
+Nu:
+
+- 250-item snapshot met motie-nummer, datum, vergaderjaar, documentnummer, status, afgedaan-vlag, kabinetappreciatie en eventuele stemmingen.
+- Lijst met zoeken en filters; sober "niet beschikbaar" in plaats van aannemen dat iets niet gebeurde.
+- Dialog met de velden en stemmingensummen; directe link naar het TK-document.
+- Detailpagina voor elke motie op `/moties/[nummer]/`, met de volledige velden, het document en per stemming de fractie-uitslag; vanaf `/actueel` en `/overzicht` zijn die pagina's bereikbaar.
+- Duidelijke bron- en scope-bijschrift: snapshotdatum, 250 van 67.150, wat er niet in zit.
+
+### Partijuitslag
+
+De fetcher haalt nu de directe `Besluit`/`Stemming`-records per motie, niet de stemmingen van het hele agendapunt. Daardoor zijn er 138 moties met één direct stemmingbesluit en 112 zonder. Elk besluit heeft 17 fractieregels en 150 zetels; de tellingen voor/tegen/niet deelgenomen kloppen. Dat zijn 2.346 fractieregels in totaal. De exacte tellingen staan in `recent-moties.manifest.json` met een sha256 van de snapshot; een dagelijkse refresh mag daaraf afwijken, maar dan moet het manifest en de check mee veranderen.
+
+Deze stemmen zijn allemaal hand opsteken. Daarom is de uitslag per fractie bekend, maar niet per lid. Per-liddata bestaat alleen voor hoofdelijke stemmingen; die horen bij wetten en amendementen, niet bij deze moties. De UI zegt dat expliciet en toont geen logo's of individuele leden.
+
+Nog niet: partijlogo's. Die zijn merken en hebben een eigen licentie-/toestemmingsspoor. Start daarna met tekst plus kleur of een kleine, toegestane logo-map; test eerst of de fractie-uitslag meer waard is dan de totalen.
+
+Nog:
+
+- Pipeline in CI: `data:fetch` -> `check:data` (inclusief manifest-checksum) -> `build`. Dagelijkse refresh-PR met samenvatting, zonder auto-merge of auto-deploy. Geen handmatige bestandswisseling.
+- SyncFeed-prototype: read-only `check:syncfeed` voor categorieën/skiptokens; daarna checkpoint/client en idempotente merge. Bepaal eerst het doel: metadata/stemmingen binnen 5 minuten, documenten/OCR binnen uren-dagen.
+- Agentdocumentatie: `AGENTS.md`, `docs/agent-swarm.md`, `check:docs`, `docs/status.json`/`.md` en read-only workflows staan er; LLM-review, auto-PR en continue alerting blijven open.
+- Pagefind-zoekindex; daarna juridische review van de privacy-/cookie-pagina, analytics en cookie-context. Sitemap/robots zijn al toegevoegd.
+- Usability-test met 5–8 mensen op `/`, `/overzicht` en `/actueel` voordat nieuwe features worden gebouwd.
+- Daarna, als de tests het rechtvaardigen: alerts als concierge/digest, niet als directe productbeslissing.
+
+Succes: een bezoeker vindt een motie, ziet datum, bron en status, en kan naar de officiële bron. De data staat met datum en bron en de beperkingen zijn zichtbaar.
+
+Let op: de TK-odata levert metadata en bestanden, geen full-text zoeken; 250 records per request; geen Eerste Kamer. Voor deze snapshot zijn alle stemmen hand opsteken: per fractie bekend, per lid niet. Per-liddata bestaat alleen voor hoofdelijke stemmingen, niet voor deze moties. Een "geen stemming gevonden" is niet hetzelfde als "verworpen".
+
+### Nieuwe entries bijna zo snel als de API
+
+Dit is een aparte, gefaseerde route onder de MVP, niet een belofte van realtime:
+
+- SyncFeed 2.0 is de incrementale route: Atom/XML, 250 entiteiten per pagina, `<link rel="next">` en `<link rel="resume">`. De feed ververst niet automatisch; je moet regelmatig opnieuw de laatste verwerkte positie bevragen.
+- Begin met een OData-bootstrap en start daarna SyncFeed vanaf een positie vóór de bootstrap, zodat er geen gat ontstaat tussen snapshot en feed.
+- Verwerk idempotent op entiteit + GUID/versie + `tk:bijgewerkt`. Sla raw XML op vóór de write; werk de checkpoint pas vooruit als de write gelukt is. Verwijderde entiteiten blijven als placeholder staan en moeten expliciet als verwijderd worden gemeld.
+- Download `enclosure`-bestanden apart en trek tekst eruit pas daarna. Metadata publicatie vooraf; documentextractie/OCR later en label dat verschil.
+- Poll 1–5 minuten (tkconv doet 60 seconden), maar er is geen SLA. Reken op minuten end-to-end, niet op seconden. Gebruik een altijd-aan worker of queue; Cloudflare Pages is geen goede plek voor zware ingestie.
+- Meet lag (`nu - max(updated)`), entries per run, 429/403/5xx, download-/OCR-fouten en herhaalbaarheid. Waarschuw bij lag boven het doel of bij twee opeenvolgende falen.
+- Start met `Zaak`/moties en besluiten. Documenten en stemmingen komen later; eerst metadata, dan links, dan tekst.
+- Lees het volledige onderzoek in `docs/near-real-time-ingestion.md`, inclusief precedents (OpenTK/tkconv, nl-parliament-warehouse, tweedekamer-monitor) en testgevallen.
+
+Succes voor deze onderfase: een nieuwe motie die in de TK-feed verschijnt, wordt binnen je afgesproken minuten op de site zichtbaar zonder handmatige stap, en een herrun of een gecrashte run verliest geen wijzigingen.
+
+## Fase 2 — Diepere laag (na de MVP)
+
+- Tijdlijn per motie waar de data dat ondersteunt: ingediend, amendement, debat, stemming, eventueel volgbevel.
 - Versies en amendementen, plus wat aangenomen/verworpen is, met bron.
 - Full-text zoeken in documenten en verslagen (OCR waar nodig), met snippets.
 - Succes: de gebruiker ziet wat er is gebeurd, niet alleen "ingediend".
 
-## Fase 3 — Alerts
+Deze fase hangt af van betrouwbare versie- en besluitdata. Die zijn in de API niet altijd eenduidig; eerst de datakwaliteit en de semantiek van "afgedaan" en "vergissing" uitzoeken.
+
+## Fase 3 — Alerts (na validatie)
 
 - Abonneren op curated topics of gebruikerszoekopdrachten; digest dagelijks of wekelijks.
 - E-mail via een transactional provider; aanmelden en uitchecken via een edge-function; abonnees in een kleine database.
 - Privacy: toestemming, doel, bewaartermijn en eenvoudige uitcheck; geen meer data dan nodig.
 - Succes: gebruikers krijgen updates zonder account; uitchecken werkt direct.
+- Start pas na R1/R2 en een kleine concierge-pilot. Meet activation, retentie, false alarms en uitchecken; een firehose van alle moties is niet bruikbaar.
 
 ## Fase 4 — Uitbreiding
 
@@ -41,10 +120,25 @@ Huidige fase: 0 — fundament.
 - Eventueel eigen merk of domein als het publiek daar om vraagt.
 - Succes: tweede app zelfstandig, met eigen bronnen en onderhoud.
 
-## Openstaand
+## Volgende stappen (voorlopige volgorde)
 
-- Welke andere onderwerpen en doelgroepen?
-- Taal: alleen Nederlands of ook Engels, met de Nederlandse original als autoriteit?
-- Wie beheert topics en terminologie?
-- Licenties voor code en content; e-mailprovider en Cloudflare-plan.
-- Hoeveel gewicht aan uitkomsten en follow-up versus alleen "wat is ingediend"?
+1. **SyncFeed-pilot.** Bouw de client, checkpoint en logging voor `Zaak`; geen publicatie nog. Test nieuwe entries, updates met nieuwe GUID, verwijderde placeholders, 250-grens, `resume`, 429 en herrun.
+2. **Gebruikerstesten.** 5–8 mensen testen `/`, `/overzicht` en `/actueel` met een echte opdracht: vind een motie, open details, ga naar de TK-bron. Meet of ze de beperkingen begrijpen. Geen nieuwe features vooraf.
+3. **Data.** Maak de snapshot reproduceerbaar: fetch, valideer, schrijf een manifest met telling/datum/bron/checksum en bouw uit die snapshot. Laat een dagelijkse refresh-PR een samenvatting maken, maar voeg niet automatisch samen of deploy.
+4. **Verdieping.** Pagefind, sitemap/robots en de juridische/privacy-pagina's. De detailpagina's bestaan nu; test ze met gebruikers en vereenvoudig eventueel de modal. Dit pas na de usability-test, tenzij de test een concreet probleem laat zien.
+5. **Domein en monitoring.** Het custom domein werkt via Cloudflare; voeg deploy-review en monitoring toe na elke deployment, met een rollbackpad. Dit blijft menselijk goedgekeurd.
+6. **Validatie.** Start R1-interviews volgens `docs/validation-plan-r1-r2.md` zodra er gerecruteerd kan worden. Mix organisaties en inclusief 2–4 negatieve/non-adopter gevallen; niet alleen eigen volgers.
+7. **Alerts.** Eerst een concierge-pilot of digest voor een klein groepje, met afgesproken criteria voor doorgaan/stoppen. Pas daarna een productbeslissing.
+
+## Openstaande beslissingen
+
+- Wie recruitt interviewees en betaalt ze? (jij, ik of een budget)
+- Analytics: geen, privacy-vriendelijk, of GA4/GTM met consent?
+- Wie voert de Cloudflare-deployment en de Transip-DNS uit, en welk token heeft welke rechten?
+- Wanneer start je echte interviews, en met welke 5–8 organisaties?
+- Waar en hoe draai je de SyncFeed-worker: VPS, Cloudflare Queues/D1/R2 of een eigen runner?
+- Eerste Kamer, full-text of lifecycle later of nu? Aanbevolen: eerst MVP en validatie, dan deze vragen.
+
+## Wat deze roadmap niet bewijst
+
+Dit is een bouw- en validatieplan, geen marktvalidatie. Er zijn nog geen gebruikers geïnterviewd, er is geen betaalde piloot en er zijn geen retention- of conversiecijfers. De 250 moties zijn een snapshot, niet een volledig dossiersysteem. De SyncFeed-pilot is een ontwerp en testplan, nog geen beweerde latentie.
