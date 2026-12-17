@@ -43,6 +43,8 @@ De actieve workflows zijn `agent-review`, `docs-status`, `data-refresh` en `site
    - Bij afwijking: PR-label `data-review`, comment met wat er veranderd is en waarom het mogelijk een gebroken live-pagina is; geen merge.
   - Voorwaarde: de repo-setting "Allow GitHub Actions to create and approve pull requests" aan hebben, of een `DATA_REFRESH_TOKEN` secret met PR-/contents-write. Zonder dat pusst de workflow `data/latest`, maar faalt hij bij PR-creation. Dit is zichtbaar in de run, niet stil.
    - Dit is de plek waar een agent het verschil tussen "nieuwe data" en "kapotte presentatie" maakt.
+   - Let op: PR's die de workflow met `GITHUB_TOKEN` aanmaakt, triggeren geen `agent-review` of `site-qa`. PR #8 had alleen Cloudflare Pages. Voer daarom handmatig `check:data`, build, `check:ui`, `check:a11y`, `check:links` en `check:docs` op de branch, of gebruik een PAT/App voor volledige CI.
+   - Ingesteld: de repo-setting "Allow GitHub Actions to create and approve pull requests" staat aan (`can_approve_pull_request_reviews: true`). Voor volledige CI op data-PR's is een PAT/App nodig.
 
 3. **Wekelijkse live-QA.**
    - Trigger: cron (bijv. maandagochtend) en `workflow_dispatch`.
