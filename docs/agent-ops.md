@@ -76,7 +76,8 @@ De actieve workflows zijn `agent-review`, `docs-status`, `data-refresh` en `site
 
 ## Wat nog niet automatisch mag
 
-- DNS wijzigen; custom domain en certificaten: mens/account.
+- Toekomstige DNS-wijzigingen, nieuwe domeinen en certificaatveranderingen
+  blijven menselijk; het huidige custom domein is actief.
 - Cloudflare Pages schrijftoegang via MCP is 403; gebruik voorlopig een write-capable token of dashboard. CI mag niet blind met een half token deployen.
 - Google/GA4/GTM: geen MCP/account aankoppelen zonder expliciete toestemming en IDs; consent en privacy eerst.
 - Echte interviews of gebruikersonderzoek: nog niet; alleen desk-based validatie tot er mensen beschikbaar zijn.
@@ -86,7 +87,12 @@ De actieve workflows zijn `agent-review`, `docs-status`, `data-refresh` en `site
 
 1. **Klaar: 250 moties en directe stemmingen live en gecontroleerd.** `build`, `check:data` (250 items, 67170 in de bron, 119 met één besluit, 131 zonder, 2023 fractieregels, manifest-checksum), `check:ui` (zoeken, filters, reset, stemmingdialog, focusreturn, detailpagina's en de 17-regelstabel per besluit), `check:web-vitals` (5 pagina's in echte Chrome), `check:links` (256 interne, 251 externe en 254 self-references op het eigen domein die worden geïgnoreerd; 429/5xx wordt geretried en blijft een waarschuwing) en `check:a11y` (0 violations/incomplete op `/`, `/actueel`, `/overzicht`, `/privacy` en twee detailpagina's) slaan aan. Alle pagina's hebben `robots: index,follow`, een canonieke URL, Open Graph/Twitter-tags, structured data (WebSite/Organization op home, BreadcrumbList/CreativeWork op detail) en sitemap/robots.
    - Astro 7.5.2 heeft minimaal Node 22.23.4 nodig. Op deze machine werkt Node 26.12.1; gebruik voor lokale builds een Node 22.24.0 of hoger.
-2. **Open: custom domein.** `politiek.duiding.tech` is nog niet via Transip naar Cloudflare Pages gezet; de publieke snapshot staat op `https://politiek-duiding.pages.dev`. Nodig: CNAME/A-record bij Transip, custom domein in Cloudflare, certificaat/redirecten. Dit is geen bewijs dat het custom domein live is.
+2. **Klaar: custom domein en redirect.** `politiek.duiding.tech` is actief op
+   Cloudflare; `politiek-duiding.pages.dev` redirect met 301 naar het custom
+   domein, inclusief pad en querystring. De middleware zit in
+   `apps/politiek/functions/_middleware.js`. Toekomstige DNS-wijzigingen en
+   certificaatveranderingen blijven menselijk. Dit is geen bewijs dat een
+   nieuw domein of een nieuwe DNS-instelling live is.
 3. **Open: `data-refresh`-PR valideren met een aparte check en een korte samenvatting.** De check moet `fetchedAt`, `top`, `count`, aantal items, items met/zonder stemming, aantal besluiten en stemmen, en de 250/67170/119/131/2023-cijfers plus manifest-checksum vergelijken. Bij afwijking: label `data-review`, comment, geen merge.
 4. **Open: wekelijkse live-QA toevoegen**, met 429/403 als waarschuwing en een issue bij echte failures. Controleer `/`, `/overzicht`, `/actueel`, detailpagina's, redirecten, links, de 250/250-marker en headers. Geen directe hotfix.
 5. **Klaar: `web-vitals`-smoke.** `npm run check:web-vitals` start `astro preview`, meet in echte Chrome LCP/FCP/CLS/TTFB en INP waar beschikbaar, met drempels LCP 2500 ms, FCP 1800 ms, CLS 0,1, TTFB 800 ms en INP 500 ms. `site-qa` heeft een `perf`-job; `agent-review` voert de smoke uit. GA4/GTM/consent blijft achterwege zonder IDs, consent en privacyafweging.

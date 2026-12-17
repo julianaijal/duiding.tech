@@ -8,7 +8,9 @@ Huidige fase: 1 — MVP politiek (in uitvoering). Het fundament is grotendeels k
 
 Wat er live staat:
 
-- Cloudflare Pages-project `politiek-duiding` op https://politiek-duiding.pages.dev (HTTP 200).
+- Cloudflare Pages-project `politiek-duiding`; de canonical live-URL is
+  `https://politiek.duiding.tech` (HTTP 200). `politiek-duiding.pages.dev`
+  redirect met 301 naar het custom domein, inclusief pad en querystring.
 - `/` legt uit welke pagina's er zijn.
 - `/overzicht/` toont 250 recente moties uit een snapshot van 17 december 2026 om 17:05, met zoeken, filters op afgedaan/kabinetappreciatie/stemming, stemmingensummen per stemmingbesluit en een link naar het TK-document.
 - `/actueel/` is een eenvoudiger lijst met dezelfde 250 items.
@@ -47,7 +49,9 @@ Klaar:
 
 Nog:
 
-- Custom domein en HTTPS voor `politiek.duiding.tech` zijn nog niet geactiveerd; de publieke snapshot staat op `politiek-duiding.pages.dev`. Transip-DNS en Cloudflare-domeinconfiguratie moeten eerst worden ingesteld.
+- Custom domein en HTTPS voor `politiek.duiding.tech` zijn actief; de Pages-URL
+  is een 301-alias. De DNS zit nu bij Cloudflare; Transip-register blijft
+  de registrar.
 
 Succes: het subdomein werkt op het eigen domein, een nieuwe build deployt via CI en een deploy-review kan de live versie met de build vergelijken.
 
@@ -128,7 +132,10 @@ Deze fase hangt af van betrouwbare versie- en besluitdata. Die zijn in de API ni
 2. **Gebruikerstesten.** 5–8 mensen testen `/`, `/overzicht` en `/actueel` met een echte opdracht: vind een motie, open details, ga naar de TK-bron. Meet of ze de beperkingen begrijpen. Geen nieuwe features vooraf.
 3. **Data.** De dagelijkse refresh-PR werkt; houd `check:data` en `check:docs` groen, lees de samenvatting en merg bewust. Voeg daarna eventueel een aparte bron-versie-check toe als de refresh vaak draaien.
 4. **Verdieping.** Pagefind en de juridische/privacy-pagina's; sitemap/robots en structured data staan er. De detailpagina's bestaan nu; test ze met gebruikers en vereenvoudig eventueel de modal. Dit pas na de usability-test, tenzij de test een concreet probleem laat zien.
-5. **Domein en monitoring.** Het custom domein `politiek.duiding.tech` is nog niet actief; de publieke snapshot staat op `politiek-duiding.pages.dev`. Zet daarna deploy-review en monitoring na elke deployment, met een rollbackpad. Dit blijft menselijk goedgekeurd.
+5. **Domein en monitoring.** Het custom domein `politiek.duiding.tech` is actief
+   en `politiek-duiding.pages.dev` redirect 301 naar het. Voeg deploy-review
+   en monitoring na elke deployment toe, met een rollbackpad. Dit blijft
+   menselijk goedgekeurd.
 6. **Validatie.** Start R1-interviews volgens `docs/validation-plan-r1-r2.md` zodra er gerecruteerd kan worden. Mix organisaties en inclusief 2–4 negatieve/non-adopter gevallen; niet alleen eigen volgers.
 7. **Alerts.** Eerst een concierge-pilot of digest voor een klein groepje, met afgesproken criteria voor doorgaan/stoppen. Pas daarna een productbeslissing.
 
