@@ -17,6 +17,10 @@ jobs:
   refresh:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      # Zonder DATA_REFRESH_TOKEN mag de GITHUB_TOKEN in deze repo geen PR
+      # aanmaken. Zet dan de repo-setting aan of voeg een write-capable PAT toe.
+      GH_TOKEN: ${{ secrets.DATA_REFRESH_TOKEN || github.token }}
     steps:
       - uses: actions/checkout@v4
 
