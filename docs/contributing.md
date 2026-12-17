@@ -50,7 +50,9 @@ gesplitst, is history-rewrite/force-push alleen met expliciete goedkeuring.
 
 - Formatteren, linten en tests worden ingesteld bij de eerste app; dit document is de conventie tot dan.
 - Secrets via GitHub Actions of Cloudflare; nooit committen.
-- Licentie: nog te bepalen. Beslis vóór een publieke repo voor zowel code als content.
+- Licentie: zie `LICENSING.md`. Code MIT; origineel schrijfwerk CC BY 4.0;
+  Tweede Kamer-data en snapshot CC0 1.0. Wijzig de scope alleen bewust en
+  met een aparte commit.
 
 ## Taal
 
