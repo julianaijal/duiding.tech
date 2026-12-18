@@ -316,7 +316,9 @@ async function main() {
       const detail = await page.evaluate(() => ({
         title: document.querySelector("#detail-title")?.textContent || "",
         meta: document.querySelector("#detail-meta")?.textContent || "",
-        href: document.querySelector("#detail-link")?.href || ""
+        href: document.querySelector("#detail-link")?.href || "",
+        pageHref: document.querySelector("#detail-page-link")?.href || "",
+        summary: document.querySelector("#detail-summary")?.textContent || ""
       }));
       const expectedItem = snapshot.items[0];
       if (!detail.title.includes(itemLabel(expectedItem))) {
@@ -324,6 +326,12 @@ async function main() {
       }
       if (!detail.meta.includes("Niet beschikbaar in deze snapshot")) {
         failures.push("/overzicht dialog: missing honest 'not available' state");
+      }
+      if (!detail.pageHref.includes(`/moties/${expectedItem.nummer}/`)) {
+        failures.push(`/overzicht dialog: missing detail page link, got ${JSON.stringify(detail.pageHref)}`);
+      }
+      if (!detail.summary.includes("vlag uit de bron")) {
+        failures.push("/overzicht dialog: missing 'afgedaan' explanation");
       }
       if (
         !detail.href.includes(expectedItem.nummer) ||
