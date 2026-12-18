@@ -13,7 +13,9 @@ Wat er live staat:
   redirect met 301 naar het custom domein, inclusief pad en querystring.
 - `/` legt uit welke pagina's er zijn.
 - `/overzicht/` toont 250 recente moties uit een snapshot van 17 december 2026 om 17:05, met zoeken, filters op afgedaan/kabinetappreciatie/stemming, stemmingensummen per stemmingbesluit en een link naar het TK-document.
-- `/actueel/` is een eenvoudiger lijst met dezelfde 250 items.
+- `/actueel/` heeft twee lijsten van 250 moties: de meest gestarte en de
+  laatste gewijzigde. De 250 deelpagines horen bij de gestarte set; moties
+  buiten die set krijgen geen detaillink en gaan via het Kamerstuk naar de bron.
 - `/privacy/` legt uit dat de site geen accounts, tracking of advertenties gebruikt; Cloudflare kan technische security-logs/cookies hebben.
 - Detailpagina's laten per directe stemming zien welke fractie voor, tegen of niet deelnam; de uitslag is fractie-niveau, niet persoonsniveau.
 - Bron: Tweede Kamer ODATA. De bron bevat 67170 moties; deze pagina toont de 250 meest recente. Behandeling, uitvoering en volledige versiegeschiedenis staan niet in deze snapshot.
@@ -23,7 +25,7 @@ Wat op deze datum gecheckt is:
 - `npm run build` slaat aan (Astro 7.5.2, Node 22.24.0).
 - `check:data`: 250 items, 119 met één directe stemmingbesluit en 131 zonder; per besluit 17 fracties, 150 zetels en consistente voor/tegen/niet-deelgenomen-tellingen; 67170 moties staan in de bron. Het manifest `recent-moties.manifest.json` wordt op sha256 tegen de snapshot gecontroleerd.
 - `check:ui`: zoeken, filters, reset, stemmingfilter en stemmingdialog werken; de focus komt na het sluiten terug op de knop.
-- `check:links`: 256 interne en 251 externe links; 254 self-references op het eigen domein worden geïgnoreerd. 429/5xx wordt geretried, blijvende 429/403/5xx is een waarschuwing en een echte 4xx/5xx blijft een failure.
+- `check:links`: 256 interne en 303 externe links; 254 self-references op het eigen domein worden geïgnoreerd. 429/5xx wordt geretried, blijvende 429/403/5xx is een waarschuwing en een echte 4xx/5xx blijft een failure.
 - `check:a11y` (axe): 0 violations en 0 incomplete op `/`, `/actueel`, `/overzicht`, `/privacy` en twee detailpaginas (met en zonder stemming).
 - `check:web-vitals`: 5 pagina's in echte Chrome, met LCP/FCP/CLS/TTFB en INP waar beschikbaar; drempels LCP 2500 ms, FCP 1800 ms, CLS 0,1, TTFB 800 ms en INP 500 ms.
 - `check:docs`: 6/6 passend, inclusief 250 detailpaginas met BreadcrumbList + CreativeWork en de home met WebSite/Organization.
