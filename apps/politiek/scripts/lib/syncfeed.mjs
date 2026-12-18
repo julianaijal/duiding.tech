@@ -7,6 +7,10 @@ export function parseAttributes(tag) {
 }
 
 export function parsePage(xml) {
+  if (!/<feed[\s>]/i.test(xml)) {
+    throw new Error("Feed is not an Atom feed (missing <feed> root)");
+  }
+
   const entryBlocks = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map(
     (match) => match[1],
   );
@@ -14,6 +18,9 @@ export function parsePage(xml) {
   const entries = entryBlocks.map((block) => {
     const text = (tag) =>
       block.match(new RegExp(`<${tag}>([^<]*)</${tag}>`))?.[1] ?? "";
+    if (!text("id") || !text("updated")) {
+      throw new Error("Atom entry is missing <id> or <updated>");
+    }
     const content = block.match(/<content\b[^>]*>([\s\S]*?)<\/content>/)?.[1] ?? "";
     const enclosure = block.match(
       /<link\b[^>]*\brel="enclosure"[^>]*\bhref="([^"]*)"/,
@@ -50,13 +57,15 @@ export function parsePage(xml) {
 }
 
 export async function fetchPage(url) {
+  const timeoutMs = Number(process.env.SYNC_FEED_TIMEOUT_MS || 30_000);
+  const attempts = Number(process.env.SYNC_FEED_RETRIES || 3);
   let lastError;
 
-  for (let attempt = 0; attempt < 3; attempt += 1) {
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
     try {
       const response = await fetch(url, {
         headers: { accept: "application/xml" },
-        signal: AbortSignal.timeout(30_000),
+        signal: AbortSignal.timeout(timeoutMs),
       });
 
       if (response.ok) return response.text();

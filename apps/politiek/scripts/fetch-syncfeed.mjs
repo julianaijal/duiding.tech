@@ -6,9 +6,11 @@ import { collectFeed } from "./lib/syncfeed.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "../..");
-const outDir = path.join(root, "syncfeed");
-const lastRunPath = path.join(outDir, "last-run.json");
-const checkpointPath = path.join(outDir, "checkpoint.json");
+const syncDir = process.env.SYNC_DIR
+  ? path.resolve(process.env.SYNC_DIR)
+  : path.join(root, "syncfeed");
+const lastRunPath = path.join(syncDir, "last-run.json");
+const checkpointPath = path.join(syncDir, "checkpoint.json");
 
 const args = Object.fromEntries(
   process.argv.slice(2).map((arg) => {
@@ -75,7 +77,7 @@ const run = {
   dryRun: !commit,
 };
 
-fs.mkdirSync(outDir, { recursive: true });
+fs.mkdirSync(syncDir, { recursive: true });
 fs.writeFileSync(lastRunPath, `${JSON.stringify(run, null, 2)}\n`, "utf8");
 
 if (commit) {

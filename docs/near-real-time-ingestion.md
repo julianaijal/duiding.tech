@@ -193,6 +193,24 @@ zijn op 17-12-2026 nog van 2019-04-01; gebruik daarom eerst `--category` en
 verifiëren. Dit is een prototype, niet een bewijs dat de standaardfeed nu
 alle recente wijzigingen bevat.
 
+## Teststatus (18 december 2026)
+
+`npm run test:syncfeed` is groen (9 tests, Node 22+ omdat de client `node:sqlite`
+gebruikt). De tests dekken:
+
+- nieuwe entry; een herrun verandert 0/0/N en maakt geen dubbelen;
+- verwijderde placeholder: zelfde entiteit wordt op `deleted` gezet, geen nieuwe row;
+- nieuwe GUID: nieuwe version row, oude raw blijft bewaard;
+- 250-grens: stopt met `next`, resume voltooit de pagina zonder duplicaten;
+- 429: transient wordt geretried, persistent faalt zonder checkpoint of rows;
+- timeout: faalt zonder checkpoint;
+- malformed XML: faalt in plaats van als leeg/compleet feed te worden behandeld;
+- `fetch-syncfeed`: schrijft een checkpoint alleen met `--commit` en resumeert daarvan.
+
+De client ondersteunt nu `SYNC_DIR`, `SYNC_FEED_TIMEOUT_MS` en
+`SYNC_FEED_RETRIES`; `sync-feed-db` heeft `--no-seed` voor tests. Dit is nog
+geen publicatie of monitoring.
+
 ## Prototype: lokale SQLite
 
 `scripts/sync-feed-db.mjs` is een eerste lokale spiegel. Hij leest de feed

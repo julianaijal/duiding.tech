@@ -4,7 +4,7 @@ Doel: betrouwbare publieke tools over politieke en maatschappelijke onderwerpen,
 
 Huidige fase: 1 — MVP politiek (in uitvoering). Het fundament is grotendeels klaar; de MVP heeft een werkende datapagina maar is nog geen product.
 
-## Huidige status — 17 december 2026
+## Huidige status — 18 december 2026
 
 Wat er live staat:
 
@@ -32,7 +32,7 @@ Wat nog niet klaar is:
 
 - Deploy-review en monitoring na elke deployment: live-versie met de build vergelijken en een rollbackpad noteren.
 - Data-refresh werkt tot PR-creation: `data:fetch` -> `update:data-counts` -> `check:data` -> build -> `check:docs` -> PR. Merge blijft menselijk. De repo moet Actions PR-creation toestaan of een `DATA_REFRESH_TOKEN` hebben. Anders blijft de branch `data/latest` zichtbaar maar wordt er geen PR gemaakt.
-- SyncFeed-prototype: `fetch-syncfeed.mjs` is dry-run met checkpoint en resume; `sync-feed-db.mjs` is een lokale SQLite-spiegel met seed, idempotentie en transactie. Geen publicatie/monitoring. Eerst categorieën/filters en checkpoint/versie-logica verifiëren; bepaal daarna het doel: metadata/stemmingen binnen 5 minuten, documenten/OCR binnen uren-dagen.
+- SyncFeed-prototype: `fetch-syncfeed.mjs` is dry-run met checkpoint en resume; `sync-feed-db.mjs` is een lokale SQLite-spiegel met seed, idempotentie en transactie. `npm run test:syncfeed` is groen (9 tests) voor nieuwe entries, herrun, verwijderde placeholders, nieuwe GUIDs, de 250-grens met resume, 429 (transient en persistent), timeout en malformed XML. Geen publicatie/monitoring. Eerst categorieën/filters en checkpoint/versie-logica verifiëren; bepaal daarna het doel: metadata/stemmingen binnen 5 minuten, documenten/OCR binnen uren-dagen.
 - Geen SyncFeed-pilot voor bijna realtime entries; zie `docs/near-real-time-ingestion.md`.
 - Geen Pagefind-zoekindex, geen accounts/alerts; de privacy-/cookie-pagina staat er, maar heeft nog geen juridische review.
 - Geen LLM-review via API of auto-PR/auto-merge; alleen deterministische checks en read-only comments. De swarmdocumentatie staat in `docs/agent-swarm.md`.
@@ -128,7 +128,7 @@ Deze fase hangt af van betrouwbare versie- en besluitdata. Die zijn in de API ni
 
 ## Volgende stappen (voorlopige volgorde)
 
-1. **SyncFeed-pilot.** Bouw de client, checkpoint en logging voor `Zaak`; geen publicatie nog. Test nieuwe entries, updates met nieuwe GUID, verwijderde placeholders, 250-grens, `resume`, 429 en herrun.
+1. **SyncFeed-pilot.** De client, checkpoint en logging bestaan; `npm run test:syncfeed` is groen (9 tests). Nog geen publicatie of monitoring: eerst categorieën/filters, daarna de OData-bootstrap en idempotent merge, pas daarna "nieuwe moties" op `/actueel`. Test nog een feed met exact 250 en zonder `next`, een `resume` zonder `next`, en een feed die halverwege faalt.
 2. **Gebruikerstesten.** 5–8 mensen testen `/`, `/overzicht` en `/actueel` met een echte opdracht: vind een motie, open details, ga naar de TK-bron. Meet of ze de beperkingen begrijpen. Geen nieuwe features vooraf.
 3. **Data.** De dagelijkse refresh-PR werkt; houd `check:data` en `check:docs` groen, lees de samenvatting en merg bewust. Voeg daarna eventueel een aparte bron-versie-check toe als de refresh vaak draaien.
 4. **Verdieping.** Pagefind en de juridische/privacy-pagina's; sitemap/robots en structured data staan er. De detailpagina's bestaan nu; test ze met gebruikers en vereenvoudig eventueel de modal. Dit pas na de usability-test, tenzij de test een concreet probleem laat zien.

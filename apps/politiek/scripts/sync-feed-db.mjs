@@ -8,7 +8,9 @@ import { collectFeed } from "./lib/syncfeed.mjs";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const appRoot = path.resolve(here, "..");
 const repoRoot = path.resolve(here, "../../..");
-const syncDir = path.join(repoRoot, "syncfeed");
+const syncDir = process.env.SYNC_DIR
+  ? path.resolve(process.env.SYNC_DIR)
+  : path.join(repoRoot, "syncfeed");
 const checkpointPath = path.join(syncDir, "checkpoint.json");
 const statusPath = path.join(syncDir, "status.json");
 const dbPath = path.join(syncDir, "syncfeed.sqlite");
@@ -25,6 +27,7 @@ const commit = args.commit === "true" || args.commit === "";
 const useCheckpoint = args.resume === "true" || args.resume === "";
 const maxPages = Number(args["max-pages"] || 1);
 const maxEntries = Number(args["max-entries"] || 250);
+const doSeed = args["no-seed"] !== "true";
 
 const baseUrl =
   process.env.SYNCFEED_URL ||
@@ -174,7 +177,7 @@ const incomingEnclosures = entries.filter((entry) => entry.enclosure).length;
 db.exec("BEGIN");
 
 try {
-  const seeded = seedMotions();
+  const seeded = doSeed ? seedMotions() : 0;
 
   let inserted = 0;
   let updated = 0;
