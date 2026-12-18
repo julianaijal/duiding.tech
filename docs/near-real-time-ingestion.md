@@ -47,8 +47,13 @@ na de officiële bron, zonder te doen alsof de API realtime is.
   recente moties (250 Moties, 119 stemmingen/besluiten, 17 fracties).
   `--commit` schrijft die met `GewijzigdOp` als versie; een herhaalde run is
   0/0/N en een nieuwere versie in de database wordt niet overschreven.
-  `npm run test:odata-bootstrap` is groen (4 tests). De `motions`-convenienzetabel
+  `npm run test:odata-bootstrap` is groen (5 tests). De `motions`-convenienzetabel
   blijft via `sync-feed-db` gevuld; de bootstrap schrijft de entiteitstabel.
+- Continue: `npm run odata-sync` haalt de 250 meest gewijzigde moties
+  (`GewijzigdOp desc`) en merged ze idempotent. Live check: 250 items -> 474
+  entiteiten, herhaling 0/0/474. `afgedaan` wordt op de Motie soft-deleted;
+  de bijbehorende stemmingen/fracties blijven actief. Dit zit in
+  `scripts/odata-sync.mjs` + `odata-bootstrap.mjs`.
 
 ## Wat "nieuw" moet betekenen
 
@@ -221,7 +226,9 @@ gebruikt). De tests dekken:
 - resume zonder `next`: herhaalt vanaf de start maar maakt geen duplicaten;
 - faal halverwege: geen checkpoint en geen rows;
 - OData-bootstrap: 250 moties -> 386 entiteiten; herhaalde run 0/0/N; een
-  nieuwere DB-versie wordt niet overschreven (4 tests);
+  nieuwere DB-versie wordt niet overschreven (5 tests, inclusief `afgedaan`);
+- continue OData-sync: 250 meest gewijzigde moties -> 474 entiteiten,
+  herhaling 0/0/474; `afgedaan` markeert de Motie soft-deleted;
 - 429: transient wordt geretried, persistent faalt zonder checkpoint of rows;
 - timeout: faalt zonder checkpoint;
 - malformed XML: faalt in plaats van als leeg/compleet feed te worden behandeld;

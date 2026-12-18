@@ -15,7 +15,7 @@ function runBootstrap(args) {
 
 function readEntities(dbPath) {
   const db = new DatabaseSync(dbPath);
-  const rows = db.prepare("SELECT id, version, raw FROM entities ORDER BY id").all();
+  const rows = db.prepare("SELECT id, version, raw, deleted FROM entities ORDER BY id").all();
   db.close();
   return rows;
 }
@@ -87,6 +87,38 @@ test("a newer snapshot updates newer entities and leaves older ones alone", (t) 
   const updatedRow = rows.find((row) => row.id === snapshot.items[0].id);
   assert.ok(updatedRow);
   assert.match(updatedRow.raw, /2027-01-01/);
+});
+
+test("an afgedaan motion is marked deleted while its decisions stay active", (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "odata-bootstrap-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+
+  bootstrap(dir);
+
+  const snapshot = JSON.parse(fs.readFileSync(input, "utf8"));
+  const target = snapshot.items.find((item) => item.stemmingen?.length);
+  assert.ok(target, "expected a motion with decisions");
+  target.afgedaan = true;
+  target.gewijzigdOp = "2027-01-01T00:00:00Z";
+
+  const updatedPath = path.join(dir, "updated.json");
+  fs.writeFileSync(updatedPath, JSON.stringify(snapshot));
+
+  const result = bootstrap(dir, ["--input=" + updatedPath]);
+  assert.equal(result.summary.inserted, 0);
+  assert.ok(result.summary.updated > 0);
+
+  const rows = readEntities(result.dbPath);
+  const motion = rows.find((row) => row.id === target.id);
+  assert.equal(motion.deleted, 1);
+  for (const stemming of target.stemmingen) {
+    const decision = rows.find((row) => row.id === stemming.besluitId);
+    assert.equal(decision.deleted, 0);
+  }
+
+  const second = bootstrap(dir, ["--input=" + updatedPath]);
+  assert.equal(second.summary.updated, 0);
+  assert.equal(second.summary.unchanged, result.summary.entities);
 });
 
 test("a newer version in the database is not overwritten by an older snapshot", (t) => {

@@ -88,7 +88,7 @@ function buildEntities(snapshot) {
       source_updated: version,
       updated: version,
       category: "Motie",
-      deleted: 0,
+      deleted: item.afgedaan ? 1 : 0,
       soort: item.soort || null,
       status: item.status || null,
       enclosure: null,

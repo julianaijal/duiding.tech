@@ -5,14 +5,26 @@ import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "../../..");
-const outputPath = path.join(repoRoot, "apps/politiek/src/data/recent-moties.json");
-const manifestPath = path.join(repoRoot, "apps/politiek/src/data/recent-moties.manifest.json");
+const args = Object.fromEntries(
+  process.argv.slice(2).map((arg) => {
+    const [key, value = "true"] = arg.replace(/^--/, "").split("=");
+    return [key, value];
+  }),
+);
+const orderby = args.orderby || "GestartOp desc";
+const top = Number(args.top || 250);
+const outputPath = path.resolve(
+  args.output || path.join(repoRoot, "apps/politiek/src/data/recent-moties.json"),
+);
+const manifestPath = path.resolve(
+  args.manifest || path.join(repoRoot, "apps/politiek/src/data/recent-moties.manifest.json"),
+);
 const base = "https://gegevensmagazijn.tweedekamer.nl/OData/v4/2.0/Zaak";
 
 const params = new URLSearchParams({
   $filter: "Soort eq 'Motie'",
-  $orderby: "GestartOp desc",
-  $top: "250",
+  $orderby: orderby,
+  $top: String(top),
   $count: "true",
   $select: [
     "Id",
@@ -220,9 +232,11 @@ const snapshot = {
   fetchedAt: new Date().toISOString(),
   source: base,
   filter: "Soort eq 'Motie'",
-  orderby: "GestartOp desc",
-  top: 250,
-  scope: "250 most recent Moties; direct Besluit/Stemming",
+  orderby,
+  top,
+  scope: args.orderby || args.top
+    ? `${top} Moties ordered by ${orderby}; direct Besluit/Stemming`
+    : "250 most recent Moties; direct Besluit/Stemming",
   count: data["@odata.count"] || null,
   items
 };
