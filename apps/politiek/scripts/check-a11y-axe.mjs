@@ -18,7 +18,6 @@ const defaultUrls = [
   "file://" + path.resolve(here, "../dist/index.html"),
   "file://" + path.resolve(here, "../dist/actueel/index.html"),
   "file://" + path.resolve(here, "../dist/overzicht/index.html"),
-  "file://" + path.resolve(here, "../distindex.html"),
   "file://" + path.resolve(here, "../dist/privacy/index.html"),
   "file://" + path.resolve(here, `../dist/moties/${snapshot.items[0].nummer}/index.html`),
 ];
