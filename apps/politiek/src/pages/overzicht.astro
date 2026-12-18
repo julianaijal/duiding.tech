@@ -202,7 +202,8 @@ const itemMarkup = items
           hebben geen stemming gevonden. Samen
           {totalStemBesluiten.toLocaleString("nl-NL")} stemmingbesluiten en
           {totalStemVotes.toLocaleString("nl-NL")} stemmen. Dit is geen volledig
-          dossiersysteem.
+          dossiersysteem. “Geen stemming gevonden” betekent niet dat een motie
+          is verworpen; de stemming staat simpelweg niet in deze snapshot.
         </p>
       </section>
 
@@ -288,11 +289,11 @@ const itemMarkup = items
         <p id="detail-summary"></p>
         <div id="detail-stemming" class="stemming" role="group" aria-label="Stemming"></div>
         <p class="provenance">
-          <strong>Bron:</strong> Tweede Kamer ODATA, snapshot 16 december 2026 om
-          21:22. Dit is een motierecord; stemmingensummen staan mee waar
+          <strong>Bron:</strong> Tweede Kamer ODATA, snapshot {fetchedLabel}. Dit is een motierecord; stemmingensummen staan mee waar
           beschikbaar, behandeling en uitvoering staan niet in deze snapshot.
         </p>
         <div class="dialog-actions">
+          <a class="button secondary" id="detail-page-link" href="#">Naar de detailpagina</a>
           <a class="button" id="detail-link" href="#" target="_blank" rel="noopener">Open TK-document</a>
           <button class="button secondary" id="detail-close2" type="button">Sluiten</button>
         </div>
@@ -328,6 +329,7 @@ const itemMarkup = items
         const detailStemingen = document.getElementById("detail-stemming");
         const detailSummary = document.getElementById("detail-summary");
         const detailLink = document.getElementById("detail-link");
+        const detailPageLink = document.getElementById("detail-page-link");
         let lastTrigger = null;
         let searchTimer = null;
 
@@ -533,8 +535,10 @@ const itemMarkup = items
             detailStemingen.append(list);
           }
 
-          detailSummary.textContent = item.dataset.summary;
+          detailSummary.textContent = `${item.dataset.summary} “Afgedaan” is een vlag uit de bron; het zegt niet of de motie is aangenomen of verworpen.`;
           detailLink.href = item.dataset.url;
+          detailPageLink.href = `/moties/${item.dataset.number}/`;
+          detailPageLink.hidden = false;
           dialog.showModal();
         }
 
