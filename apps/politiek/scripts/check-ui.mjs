@@ -285,6 +285,56 @@ async function main() {
   }
 
   {
+    const { browser, page } = await open(appPath);
+    try {
+      await page.focus('[data-dataset="changes"]');
+      await page.keyboard.press("Enter");
+      await expectState(
+        "/actueel keyboard changes",
+        await readList(page, "changes-list", "#filter-count"),
+        { count: `250 van ${totalChanges} moties`, hidden: false, visible: 250, total: 250 }
+      );
+
+      await page.focus('[data-dataset="started"]');
+      await page.keyboard.press("Enter");
+      await expectState(
+        "/actueel keyboard started",
+        await readList(page, "started-list", "#filter-count"),
+        { count: `250 van ${totalItems} moties`, hidden: false, visible: 250, total: 250 }
+      );
+    } finally {
+      await browser.close();
+    }
+  }
+
+  {
+    const { browser, page } = await open(designPath);
+    try {
+      await page.focus("#list .open-btn");
+      await page.keyboard.press("Enter");
+      await page.waitForFunction(() => document.querySelector("#detail")?.open);
+      await page.keyboard.press("Tab");
+      await page.keyboard.press("Tab");
+      const focused = await page.evaluate(() => document.activeElement?.id || "");
+      if (focused !== "detail-page-link") {
+        failures.push(`/overzicht keyboard: expected detail-page-link, got ${JSON.stringify(focused)}`);
+      }
+      await page.keyboard.press("Enter");
+      await page.waitForFunction(
+        (nummer) => location.pathname.startsWith(`/moties/${nummer}/`),
+        {},
+        firstItem.nummer
+      );
+      const h1 = await page.evaluate(() => document.querySelector("h1")?.innerText || "");
+      if (!h1.includes(itemLabel(firstItem))) {
+        failures.push(`/overzicht keyboard: unexpected detail title ${JSON.stringify(h1.slice(0, 120))}`);
+      }
+    } finally {
+      await browser.close();
+    }
+  }
+
+  {
     const { browser, page } = await open(designPath);
     try {
       const robots = await page.evaluate(
