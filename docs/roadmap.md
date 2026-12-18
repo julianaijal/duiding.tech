@@ -131,7 +131,11 @@ Deze fase hangt af van betrouwbare versie- en besluitdata. Die zijn in de API ni
 ## Volgende stappen (voorlopige volgorde)
 
 1. **SyncFeed-pilot.** De client, checkpoint en logging bestaan; `npm run test:syncfeed` is groen (12 tests). Live check toont een feed die rond 2021/2022 eindigt, dus geen "nieuwe wijzigingen" voor 2026; OData is daarentegen actueel (laatste Motie `2026Z27442`, 2026-12-18T09:37). Monitoring is geimplementeerd: een dagelijkse GitHub-Actions-run bootstrapt/mergt/sync en `check:odata-sync` controleert versheid, counts, checksum en database; het manifest en de database worden als artifact geuploaded. De publicatie van "nieuwe moties" is geimplementeerd: `/actueel/` heeft een schakel naar de 250 meest gewijzigde moties (datum, bron, laatste extract), en de dagelijkse refresh haalt en controleert beide snapshots. Nog alleen de usability tests; categorieën/filters op de SyncFeed-feed zijn gecheckt en eindigen rond 2021/2022. Test nog een feed met exact 250 en zonder `next`, een `resume` zonder `next`, en een feed die halverwege faalt — die tests staan nu erbij (12/12).
-2. **Gebruikerstesten.** 5–8 mensen testen `/`, `/overzicht` en `/actueel` met een echte opdracht: vind een motie, open details, ga naar de TK-bron. Meet of ze de beperkingen begrijpen. Geen nieuwe features vooraf.
+2. **Gebruikerstesten.** 5–8 mensen testen `/`, `/overzicht` en `/actueel` met
+   een echte opdracht: vind een motie, open details, ga naar de TK-bron. Het
+   protocol staat in `docs/usability-test.md`; deploy eerst de `/actueel`-fix,
+   anders trappen de deellinks in. Meet of ze de beperkingen begrijpen. Geen
+   nieuwe features vooraf.
 3. **Data.** De dagelijkse refresh-PR werkt; houd `check:data` en `check:docs` groen, lees de samenvatting en merg bewust. Voeg daarna eventueel een aparte bron-versie-check toe als de refresh vaak draaien.
 4. **Verdieping.** Pagefind en de juridische/privacy-pagina's; sitemap/robots en structured data staan er. De detailpagina's bestaan nu; test ze met gebruikers en vereenvoudig eventueel de modal. Dit pas na de usability-test, tenzij de test een concreet probleem laat zien.
 5. **Domein en monitoring.** Het custom domein `politiek.duiding.tech` is actief
