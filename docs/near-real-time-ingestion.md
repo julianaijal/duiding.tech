@@ -35,6 +35,20 @@ na de officiële bron, zonder te doen alsof de API realtime is.
   en een nieuwe versie); SyncFeed is voor deze synchronisatie de stabiele route.
   Pin de versie die de TK op dat moment als current vermeldt.
 
+### Live check op 18-12-2026
+
+- OData, `$filter=Soort eq 'Motie'&$orderby=GewijzigdOp desc&$top=3`: de
+  nieuwste moties zijn `2026Z27442` (09:37), `2026Z29016` (09:36) en
+  `2026Z21827` (09:36). De bron is dus actueel voor 2026.
+- SyncFeed met `skiptoken=9.999.000` en `10.000.000` eindigt op `2021-03-04`
+  (standaard); met `category=Zaak` tot `2022-02-16`. `skiptoken=100.000.000`
+  is leeg. De feed is geen recente-wijzigingenbron voor 2026.
+- Bootstrap: gebruik de 250 recente Moties uit de OData-snapshot als start.
+  De GUID's uit OData (`Zaak.Id`, `Besluit.Id`, `Stemming.Id`) zijn de
+  kandidaten voor de SyncFeed-entiteiten. Nog niet geimplementeerd: een adapter
+  die die met `GewijzigdOp` in de spiegel schrijft, plus een idempotente test
+  dat een herhaalde bootstrap 0/0/N geeft.
+
 ## Wat "nieuw" moet betekenen
 
 - Motie (Zaak met `Soort` = Motie), amendement, stemming/besluit, document of
