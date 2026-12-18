@@ -43,11 +43,12 @@ na de officiële bron, zonder te doen alsof de API realtime is.
 - SyncFeed met `skiptoken=9.999.000` en `10.000.000` eindigt op `2021-03-04`
   (standaard); met `category=Zaak` tot `2022-02-16`. `skiptoken=100.000.000`
   is leeg. De feed is geen recente-wijzigingenbron voor 2026.
-- Bootstrap: gebruik de 250 recente Moties uit de OData-snapshot als start.
-  De GUID's uit OData (`Zaak.Id`, `Besluit.Id`, `Stemming.Id`) zijn de
-  kandidaten voor de SyncFeed-entiteiten. Nog niet geimplementeerd: een adapter
-  die die met `GewijzigdOp` in de spiegel schrijft, plus een idempotente test
-  dat een herhaalde bootstrap 0/0/N geeft.
+- Bootstrap: `scripts/odata-bootstrap.mjs` maakt 386 entiteiten uit de 250
+  recente moties (250 Moties, 119 stemmingen/besluiten, 17 fracties).
+  `--commit` schrijft die met `GewijzigdOp` als versie; een herhaalde run is
+  0/0/N en een nieuwere versie in de database wordt niet overschreven.
+  `npm run test:odata-bootstrap` is groen (4 tests). De `motions`-convenienzetabel
+  blijft via `sync-feed-db` gevuld; de bootstrap schrijft de entiteitstabel.
 
 ## Wat "nieuw" moet betekenen
 
@@ -219,6 +220,8 @@ gebruikt). De tests dekken:
 - exact 250 zonder `next`: wordt compleet;
 - resume zonder `next`: herhaalt vanaf de start maar maakt geen duplicaten;
 - faal halverwege: geen checkpoint en geen rows;
+- OData-bootstrap: 250 moties -> 386 entiteiten; herhaalde run 0/0/N; een
+  nieuwere DB-versie wordt niet overschreven (4 tests);
 - 429: transient wordt geretried, persistent faalt zonder checkpoint of rows;
 - timeout: faalt zonder checkpoint;
 - malformed XML: faalt in plaats van als leeg/compleet feed te worden behandeld;

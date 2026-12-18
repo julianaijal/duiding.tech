@@ -14,6 +14,7 @@
     "check:links": "node scripts/check-links.mjs",
     "check:syncfeed": "node scripts/check-syncfeed.mjs",
     "test:syncfeed": "node --test scripts/test-syncfeed.mjs",
+  "test:odata-bootstrap": "node --test scripts/test-odata-bootstrap.mjs",
     "check:docs": "node scripts/check-docs-state.mjs",
     "syncfeed:dry-run": "node scripts/fetch-syncfeed.mjs",
     "syncfeed:checkpoint": "node scripts/fetch-syncfeed.mjs --commit",
