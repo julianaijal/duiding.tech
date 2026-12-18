@@ -3,15 +3,17 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import puppeteer from "puppeteer-core";
 import { getMotionTitle } from "../src/lib/motion-title.mjs";
+import { startDistServer } from "./dist-server.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const chromePath =
   process.env.CHROME_PATH ||
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 
-const appPath = "file://" + path.resolve(here, "../dist/actueel/index.html");
-const rootPath = "file://" + path.resolve(here, "../dist/index.html");
-const designPath = "file://" + path.resolve(here, "../dist/overzicht/index.html");
+const server = await startDistServer();
+const appPath = `${server.base}/actueel/`;
+const rootPath = `${server.base}/`;
+const designPath = `${server.base}/overzicht/`;
 const snapshot = JSON.parse(
   fs.readFileSync(path.resolve(here, "../src/data/recent-moties.json"), "utf8"),
 );
@@ -27,8 +29,8 @@ const voteItem =
   snapshot.items.find((item) => (item.stemmingen || []).length > 0) || firstItem;
 const itemLabel = (item) => getMotionTitle(item);
 const searchNumber = firstItem.nummer;
-const detailPath = `file://${path.resolve(here, `../dist/moties/${firstItem.nummer}/index.html`)}`;
-const voteDetailPath = `file://${path.resolve(here, `../dist/moties/${voteItem.nummer}/index.html`)}`;
+const detailPath = `${server.base}/moties/${firstItem.nummer}/`;
+const voteDetailPath = `${server.base}/moties/${voteItem.nummer}/`;
 
 const countFor = ({
   afgedaan = [],
@@ -526,4 +528,8 @@ async function main() {
     );
 }
 
-await main();
+try {
+  await main();
+} finally {
+  await server.close();
+}
