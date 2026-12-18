@@ -1,6 +1,8 @@
 # Usabilitytest: de huidige politiek-sites
 
-Status: protocol klaar; nog geen sessies uitgevoerd (18 december 2026).
+Status: protocol klaar; zelf-test/pilot gedaan (n=1, niet representatief);
+nog geen sessies met echte gebruikers (18 december 2026). Zie
+`docs/usability-results-self.md`.
 
 ## Wat dit testet (en wat niet)
 
