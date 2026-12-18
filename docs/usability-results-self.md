@@ -17,6 +17,16 @@ je vroeg. De echte test met 5–8 mensen blijft voor later.
 | 4. /actueel: zet op “laatst gewijzigd”, vind een motie, leg uit waarom soms geen “Open detail”. | Schakel werkte. Eerste item had een deelpagina; motie 2026Z26856 had alleen “Bekijk Kamerstuk”. De notice was zichtbaar en legde de scope uit. | Tijd niet betrouwbaar. | Ja, na de notice. | Dit gedrag is correct: de 250 deelpagines horen bij de gestarte set. Een echte gebruiker kan de notice missen; dat is de grootste resterende risico. Test dit met mensen. |
 | 5. Leg in eigen woorden uit wat de snapshot is en wat niet. | Na de fix: 250 van 67.170, datum, fractieniveau, geen behandeling/uitvoering. Voor de fix: verouderde datums op home/overzicht. | Tijd niet betrouwbaar. | Ja, na fix. | De detailpagina en de dialog noemden vóór de fix 16 december 2026 21:22, de hoofdpagina 17 december 20:40. Gefixeerd door dezelfde dynamic label te gebruiken. |
 
+## Mobiel (390 px breed)
+
+- `/overzicht` en `/actueel` (schakel “laatst gewijzigd” aan): geen
+  horizontale overflow; de kernregels en controls blijven binnen het scherm.
+- De dialog op /overzicht is 350 px breed (x=20–370) en de acties 290 px;
+  de dialog is hoog en wordt gescrold, wat op een telefoon normaal is.
+- De /actueel-notice is op mobiel zichtbaar.
+- Visionanalyse was niet beschikbaar (tekencrediten), dus dit is een
+  DOM-meting, geen visuele review door een mens.
+
 ## Wat ik niet heb getest
 
 - Echte eerste gebruikers, mobiel, screen readers (axe is apart 0 violations)
