@@ -211,6 +211,17 @@ De client ondersteunt nu `SYNC_DIR`, `SYNC_FEED_TIMEOUT_MS` en
 `SYNC_FEED_RETRIES`; `sync-feed-db` heeft `--no-seed` voor tests. Dit is nog
 geen publicatie of monitoring.
 
+## Live check (18 december 2026)
+
+`check:syncfeed` met `SKIPTOKEN=1000000` geeft 250 entries, alle
+`2019-06-29`, met `next` op `skiptoken=1000368`. De categorie-filter
+`category=Zaak&content=external` geeft 250 entries met de nieuwste
+`2020-05-26`; zonder `content=external` zijn alle 250 verwijderde
+placeholders. De feed lijkt op een offset te zijn gesorteerd, niet op datum.
+Gebruik hem dus nog niet als "nieuwste feed": eerst de
+ordening/scope en de juiste startpositie uitzoeken, en voor de recente
+bootstrap OData gebruiken met SyncFeed vanaf een bekende positie.
+
 ## Prototype: lokale SQLite
 
 `scripts/sync-feed-db.mjs` is een eerste lokale spiegel. Hij leest de feed

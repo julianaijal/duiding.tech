@@ -128,7 +128,7 @@ Deze fase hangt af van betrouwbare versie- en besluitdata. Die zijn in de API ni
 
 ## Volgende stappen (voorlopige volgorde)
 
-1. **SyncFeed-pilot.** De client, checkpoint en logging bestaan; `npm run test:syncfeed` is groen (9 tests). Nog geen publicatie of monitoring: eerst categorieën/filters, daarna de OData-bootstrap en idempotent merge, pas daarna "nieuwe moties" op `/actueel`. Test nog een feed met exact 250 en zonder `next`, een `resume` zonder `next`, en een feed die halverwege faalt.
+1. **SyncFeed-pilot.** De client, checkpoint en logging bestaan; `npm run test:syncfeed` is groen (9 tests). Nog geen publicatie of monitoring: eerst categorieën/filters, daarna de OData-bootstrap en idempotent merge, pas daarna "nieuwe moties" op `/actueel`. Test nog een feed met exact 250 en zonder `next`, een `resume` zonder `next`, en een feed die halverwege faalt. Live check op 18-12 toont een offset-gesorteerde feed (2019), dus eerst ordening/scope uitzoeken en OData gebruiken voor de recente bootstrap.
 2. **Gebruikerstesten.** 5–8 mensen testen `/`, `/overzicht` en `/actueel` met een echte opdracht: vind een motie, open details, ga naar de TK-bron. Meet of ze de beperkingen begrijpen. Geen nieuwe features vooraf.
 3. **Data.** De dagelijkse refresh-PR werkt; houd `check:data` en `check:docs` groen, lees de samenvatting en merg bewust. Voeg daarna eventueel een aparte bron-versie-check toe als de refresh vaak draaien.
 4. **Verdieping.** Pagefind en de juridische/privacy-pagina's; sitemap/robots en structured data staan er. De detailpagina's bestaan nu; test ze met gebruikers en vereenvoudig eventueel de modal. Dit pas na de usability-test, tenzij de test een concreet probleem laat zien.
