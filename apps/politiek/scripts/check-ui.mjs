@@ -15,8 +15,13 @@ const designPath = "file://" + path.resolve(here, "../dist/overzicht/index.html"
 const snapshot = JSON.parse(
   fs.readFileSync(path.resolve(here, "../src/data/recent-moties.json"), "utf8"),
 );
+const changes = JSON.parse(
+  fs.readFileSync(path.resolve(here, "../src/data/recent-changes.json"), "utf8"),
+);
 const totalItems = snapshot.items.length;
+const totalChanges = changes.items.length;
 const firstItem = snapshot.items[0];
+const firstChange = changes.items[0];
 
 const voteItem =
   snapshot.items.find((item) => (item.stemmingen || []).length > 0) || firstItem;
@@ -130,6 +135,22 @@ async function expectState(label, actual, expected) {
   }
 }
 
+async function readList(page, listId, countSelector) {
+  return page.evaluate(
+    ({ listId, countSelector }) => {
+      const list = document.getElementById(listId);
+      const items = [...list.querySelectorAll(".item")];
+      return {
+        count: document.querySelector(countSelector)?.textContent?.trim() || "",
+        hidden: list.hidden,
+        visible: items.filter((item) => !item.hidden && item.offsetParent !== null).length,
+        total: items.length
+      };
+    },
+    { listId, countSelector }
+  );
+}
+
 async function main() {
   {
     const { browser, page } = await open(rootPath);
@@ -170,12 +191,12 @@ async function main() {
       }
       await expectState(
         "/actueel initial",
-        await readState(page, "#filter-count", "#moties .item"),
+        await readState(page, "#filter-count", "#started-list .item"),
         expectedFor()
       );
 
       const detailHref = await page.evaluate(() =>
-        document.querySelector("#moties .item a[href^='/moties/']")?.getAttribute("href") || ""
+        document.querySelector("#started-list .item a[href^='/moties/']")?.getAttribute("href") || ""
       );
       if (!detailHref.startsWith("/moties/")) {
         failures.push(`/actueel: missing motion detail link, got ${JSON.stringify(detailHref)}`);
@@ -184,22 +205,71 @@ async function main() {
       await setSearch(page, "#motie-search", searchNumber);
       await expectState(
         "/actueel match",
-        await readState(page, "#filter-count", "#moties .item"),
+        await readState(page, "#filter-count", "#started-list .item"),
         expectedFor({ query: searchNumber.toLowerCase() })
       );
 
       await setSearch(page, "#motie-search", "zzzz");
       await expectState(
         "/actueel no match",
-        await readState(page, "#filter-count", "#moties .item"),
+        await readState(page, "#filter-count", "#started-list .item"),
         { count: `0 van ${totalItems} moties`, visible: 0, hidden: totalItems }
       );
 
       await setSearch(page, "#motie-search", "");
       await expectState(
         "/actueel cleared",
-        await readState(page, "#filter-count", "#moties .item"),
+        await readState(page, "#filter-count", "#started-list .item"),
         expectedFor()
+      );
+
+      await page.evaluate(() =>
+        document.querySelector('[data-dataset="changes"]').click()
+      );
+      await expectState(
+        "/actueel changes initial",
+        await readState(page, "#filter-count", "#changes-list .item"),
+        { count: `250 van ${totalChanges} moties`, visible: 250, hidden: 0 }
+      );
+      await expectState(
+        "/actueel changes hides started",
+        await readList(page, "started-list", "#filter-count"),
+        { count: `250 van ${totalChanges} moties`, hidden: true, visible: 0, total: 250 }
+      );
+
+      const changeDetailHref = await page.evaluate(() =>
+        document.querySelector("#changes-list .item a[href^='/moties/']")?.getAttribute("href") || ""
+      );
+      if (!changeDetailHref.startsWith("/moties/")) {
+        failures.push(`/actueel: missing changes detail link, got ${JSON.stringify(changeDetailHref)}`);
+      }
+
+      await setSearch(page, "#motie-search", firstChange.nummer);
+      await expectState(
+        "/actueel changes match",
+        await readState(page, "#filter-count", "#changes-list .item"),
+        { count: `1 van ${totalChanges} moties`, visible: 1, hidden: totalChanges - 1 }
+      );
+
+      await setSearch(page, "#motie-search", "");
+      await expectState(
+        "/actueel changes cleared",
+        await readState(page, "#filter-count", "#changes-list .item"),
+        { count: `250 van ${totalChanges} moties`, visible: 250, hidden: 0 }
+      );
+
+      await page.evaluate(() =>
+        document.querySelector('[data-dataset="started"]').click()
+      );
+      await expectState(
+        "/actueel back to started",
+        await readList(page, "started-list", "#filter-count"),
+        { count: `250 van ${totalItems} moties`, hidden: false, visible: 250, total: 250 }
+      );
+      await expectState(
+        "/actueel started hides changes",
+        await readList(page, "changes-list", "#filter-count"),
+        { count: `250 van ${totalChanges} moties`, hidden: true, visible: 0, total: 250 }
       );
     } finally {
       await browser.close();
