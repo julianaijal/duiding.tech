@@ -32,10 +32,20 @@ function pageXml({ entries, next = null, self }) {
 </feed>`;
 }
 
+function bulkEntries(count, prefix = "bulk") {
+  return Array.from({ length: count }, (_, index) =>
+    entry({
+      id: `${prefix}-${index}`,
+      updated: new Date(Date.UTC(2026, 11, 18, 0, 0, index)).toISOString(),
+    }),
+  );
+}
+
 async function withFeed(options, fn) {
   const state = {
     pages: options.pages,
     failFirst: options.failFirst || 0,
+    failStatus: options.failStatus || {},
     hits: 0,
     delay: options.delay || 0,
     malformed: options.malformed || false,
@@ -54,6 +64,12 @@ async function withFeed(options, fn) {
     }
 
     if (state.delay) await new Promise((resolve) => setTimeout(resolve, state.delay));
+
+    if (state.failStatus[page]) {
+      res.writeHead(state.failStatus[page]);
+      res.end();
+      return;
+    }
 
     if (state.malformed) {
       res.writeHead(200, { "content-type": "text/html" });
@@ -339,7 +355,105 @@ test("stops at 250 entries, writes the next page, and resume continues without d
   );
 });
 
-test("retries a transient 429 and still inserts the page", async () => {
+test("exact 250 entries without next is complete", async () => {
+    await withFeed(
+      {
+        pages: async (base) => ({
+          1: pageXml({ self: `${base}?page=1`, entries: bulkEntries(250) }),
+        }),
+      },
+      async (base) => {
+        const dir = await tempSyncDir();
+        const result = await runScript(dbScript, ["--commit", "--no-seed"], {
+          SYNCFEED_URL: base,
+          SYNC_DIR: dir,
+          SYNC_FEED_TIMEOUT_MS: "5000",
+        });
+        assert.equal(result.code, 0, result.stderr);
+        assert.match(result.stdout, /Incoming entries: 250/);
+        assert.match(result.stdout, /Complete: true/);
+
+        const cp = await checkpoint(dir);
+        assert.equal(cp.complete, true);
+        assert.equal(cp.next, null);
+
+        const counts = await dbCounts(path.join(dir, "syncfeed.sqlite"));
+        assert.equal(counts.entities, 250);
+        assert.equal(counts.versions, 250);
+        await rm(dir, { recursive: true, force: true });
+      },
+    );
+  });
+
+  test("resume without next replays from the start and stays idempotent", async () => {
+    await withFeed(
+      {
+        pages: async (base) => ({
+          1: pageXml({ self: `${base}?page=1`, entries: bulkEntries(250) }),
+        }),
+      },
+      async (base) => {
+        const dir = await tempSyncDir();
+        const env = {
+          SYNCFEED_URL: base,
+          SYNC_DIR: dir,
+          SYNC_FEED_TIMEOUT_MS: "5000",
+        };
+
+        const first = await runScript(dbScript, ["--commit", "--no-seed"], env);
+        assert.equal(first.code, 0, first.stderr);
+        assert.match(first.stdout, /Complete: true/);
+
+        const second = await runScript(dbScript, ["--resume", "--commit", "--no-seed"], env);
+        assert.equal(second.code, 0, second.stderr);
+        assert.match(second.stdout, /inserted\/updated\/unchanged: 0\/0\/250/);
+
+        const counts = await dbCounts(path.join(dir, "syncfeed.sqlite"));
+        assert.equal(counts.entities, 250);
+        assert.equal(counts.versions, 250);
+        await rm(dir, { recursive: true, force: true });
+      },
+    );
+  });
+
+  test("a failure halfway writes no checkpoint and no entities", async () => {
+    await withFeed(
+      {
+        failStatus: { 2: 500 },
+        pages: async (base) => ({
+          1: pageXml({
+            self: `${base}?page=1`,
+            next: `${base}?page=2`,
+            entries: bulkEntries(250),
+          }),
+          2: pageXml({
+            self: `${base}?page=2`,
+            entries: [entry({ id: "late", updated: "2026-12-18T02:00:00Z" })],
+          }),
+        }),
+      },
+      async (base) => {
+        const dir = await tempSyncDir();
+        const result = await runScript(
+          dbScript,
+          ["--commit", "--no-seed", "--max-pages=2", "--max-entries=1000"],
+          {
+            SYNCFEED_URL: base,
+            SYNC_DIR: dir,
+            SYNC_FEED_TIMEOUT_MS: "5000",
+            SYNC_FEED_RETRIES: "1",
+          },
+        );
+        assert.notEqual(result.code, 0);
+        await assert.rejects(readFile(path.join(dir, "checkpoint.json")));
+        const counts = await dbCounts(path.join(dir, "syncfeed.sqlite"));
+        assert.equal(counts.entities, 0);
+        await rm(dir, { recursive: true, force: true });
+      },
+    );
+  });
+
+  test("retries a transient 429 and still inserts the page", async () => {
   await withFeed(
     {
       failFirst: 1,

@@ -195,13 +195,16 @@ alle recente wijzigingen bevat.
 
 ## Teststatus (18 december 2026)
 
-`npm run test:syncfeed` is groen (9 tests, Node 22+ omdat de client `node:sqlite`
+`npm run test:syncfeed` is groen (12 tests, Node 22+ omdat de client `node:sqlite`
 gebruikt). De tests dekken:
 
 - nieuwe entry; een herrun verandert 0/0/N en maakt geen dubbelen;
 - verwijderde placeholder: zelfde entiteit wordt op `deleted` gezet, geen nieuwe row;
 - nieuwe GUID: nieuwe version row, oude raw blijft bewaard;
-- 250-grens: stopt met `next`, resume voltooit de pagina zonder duplicaten;
+- 250-grens met `next`: stopt met `next`, resume voltooit zonder duplicaten;
+- exact 250 zonder `next`: wordt compleet;
+- resume zonder `next`: herhaalt vanaf de start maar maakt geen duplicaten;
+- faal halverwege: geen checkpoint en geen rows;
 - 429: transient wordt geretried, persistent faalt zonder checkpoint of rows;
 - timeout: faalt zonder checkpoint;
 - malformed XML: faalt in plaats van als leeg/compleet feed te worden behandeld;
@@ -217,8 +220,10 @@ geen publicatie of monitoring.
 `2019-06-29`, met `next` op `skiptoken=1000368`. De categorie-filter
 `category=Zaak&content=external` geeft 250 entries met de nieuwste
 `2020-05-26`; zonder `content=external` zijn alle 250 verwijderde
-placeholders. De feed lijkt op een offset te zijn gesorteerd, niet op datum.
-Gebruik hem dus nog niet als "nieuwste feed": eerst de
+placeholders. Verdergereken: `skiptoken=9.999.000` en `10.000.000` geven nog
+`2021-03-04` (standaard), terwijl `category=Zaak` tot `2022-02-16` loopt;
+`skiptoken=100.000.000` is leeg. De feed lijkt dus te eindigen rond 2022, niet
+op 2026. Gebruik hem dus nog niet als "nieuwste feed": eerst de
 ordening/scope en de juiste startpositie uitzoeken, en voor de recente
 bootstrap OData gebruiken met SyncFeed vanaf een bekende positie.
 
