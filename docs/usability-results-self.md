@@ -27,6 +27,15 @@ je vroeg. De echte test met 5–8 mensen blijft voor later.
 - Visionanalyse was niet beschikbaar (tekencrediten), dus dit is een
   DOM-meting, geen visuele review door een mens.
 
+## Toetsenbord (Puppeteer, vertrouwde key events)
+
+- `/actueel`: Enter op “Laatst gewijzigd” laat de changes-list zien en
+  verbergt de started-list; Enter op “Meest gestart” switcht terug.
+- `/overzicht`: Enter op de eerste “Details openen”-knop opent de dialog;
+  twee Tabstappen brengen focus naar “Naar de detailpagina”; Enter navigeert
+  naar de detailpagina van het eerste item. De dialog heeft voor
+  2026Z28567 17 stemregels (uit de vorige pass).
+
 ## Wat ik niet heb getest
 
 - Echte eerste gebruikers, mobiel, screen readers (axe is apart 0 violations)
