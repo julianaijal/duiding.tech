@@ -13,6 +13,7 @@ const args = Object.fromEntries(
 );
 const orderby = args.orderby || "GestartOp desc";
 const top = Number(args.top || 250);
+const checksumTarget = args["checksum-target"] || "src/data/recent-moties.json";
 const outputPath = path.resolve(
   args.output || path.join(repoRoot, "apps/politiek/src/data/recent-moties.json"),
 );
@@ -267,7 +268,7 @@ const manifest = {
   fractieRowCount,
   checksum,
   checksumAlgorithm: "sha256",
-  checksumTarget: "src/data/recent-moties.json"
+  checksumTarget,
 };
 
 fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, "utf8");

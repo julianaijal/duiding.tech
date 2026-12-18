@@ -28,7 +28,9 @@
     "odata-bootstrap:commit": "node scripts/odata-bootstrap.mjs --commit",
     "check:odata-sync": "node scripts/check-odata-sync.mjs",
     "update:data-counts": "node scripts/update-data-counts.mjs",
-    "data:fetch": "node scripts/fetch-recent-moties.mjs"
+    "data:fetch": "node scripts/fetch-recent-moties.mjs",
+    "data:fetch:changes": "node scripts/fetch-recent-changes.mjs",
+    "check:recent-changes": "node scripts/check-recent-changes.mjs"
   },
   "dependencies": {
     "astro": "^7.5.2"

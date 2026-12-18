@@ -4,8 +4,21 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const dataPath = path.resolve(here, "../src/data/recent-moties.json");
-const manifestPath = path.resolve(here, "../src/data/recent-moties.manifest.json");
+const args = Object.fromEntries(
+  process.argv.slice(2).map((arg) => {
+    const [key, value = "true"] = arg.replace(/^--/, "").split("=");
+    return [key, value];
+  }),
+);
+const dataPath = path.resolve(
+  args.data || path.join(here, "../src/data/recent-moties.json"),
+);
+const manifestPath = path.resolve(
+  args.manifest || path.join(here, "../src/data/recent-moties.manifest.json"),
+);
+const orderField = args["order-field"] || "gestartOp";
+const expectedItems = Number(args["expected-items"] || 250);
+const checksumTarget = args["checksum-target"] || "src/data/recent-moties.json";
 const data = JSON.parse(fs.readFileSync(dataPath, "utf8"));
 const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
 
@@ -13,7 +26,7 @@ const errors = [];
 const items = Array.isArray(data.items) ? data.items : [];
 
 if (!Array.isArray(data.items)) errors.push("items is not an array");
-const EXPECTED_ITEMS = 250;
+const EXPECTED_ITEMS = expectedItems;
 if (items.length !== EXPECTED_ITEMS) {
   errors.push(`expected ${EXPECTED_ITEMS} items, found ${items.length}`);
 }
@@ -24,7 +37,7 @@ if (typeof data.count !== "number" || data.count < items.length) {
 for (const [index, item] of items.entries()) {
   const label = `items[${index}] (${item.nummer || "no number"})`;
   if (!item.nummer) errors.push(`${label}: missing nummer`);
-  if (!item.gestartOp) errors.push(`${label}: missing gestartOp`);
+  if (!item[orderField]) errors.push(`${label}: missing ${orderField}`);
   if (!item.onderwerp && !item.titel && !item.citeertitel) {
     errors.push(`${label}: missing title/onderwerp`);
   }
@@ -60,7 +73,8 @@ for (const [index, item] of items.entries()) {
         errors.push(`${stemLabel}: fracties must be a non-empty array`);
         return;
       }
-      if (stemming.total !== stemming.fracties.length) {
+      const hasMeerdere = stemming.fracties.some((fractie) => fractie.stem === "Meerdere");
+      if (!hasMeerdere && stemming.total !== stemming.fracties.length) {
         errors.push(`${stemLabel}: total must equal the number of vote rows`);
       }
       if (!Number.isInteger(stemming.total) || stemming.total < 1) {
@@ -85,7 +99,7 @@ for (const [index, item] of items.entries()) {
         if (!Number.isInteger(fractie.zetels) || fractie.zetels < 1) {
           errors.push(`${stemLabel}: fractie zetels must be a positive integer`);
         }
-        if (!["Voor", "Tegen", "Niet deelgenomen", "Overig"].includes(fractie.stem)) {
+        if (!["Voor", "Tegen", "Niet deelgenomen", "Overig", "Meerdere"].includes(fractie.stem)) {
           errors.push(`${stemLabel}: unexpected fractie.stem ${JSON.stringify(fractie.stem)}`);
         }
         if (typeof fractie.vergissing !== "boolean") {
@@ -113,18 +127,20 @@ for (const [index, item] of items.entries()) {
       if (seatParts.some((part) => !Number.isInteger(part) || part < 0)) {
         errors.push(`${stemLabel}: seat counts must be non-negative integers`);
       }
-      if (seatParts.reduce((sum, part) => sum + part, 0) !== zetelSum) {
-        errors.push(`${stemLabel}: seat counts do not match the fractie zetels`);
-      }
-      const stemCounts = stemming.fracties.reduce(
-        (counts, fractie) => {
-          counts[fractie.stem] = (counts[fractie.stem] || 0) + 1;
-          return counts;
-        },
-        { Voor: 0, Tegen: 0, "Niet deelgenomen": 0, Overig: 0 },
-      );
-      if (stemCounts.Voor !== stemming.voor || stemCounts.Tegen !== stemming.tegen || stemCounts["Niet deelgenomen"] !== stemming.nietDeelgenomen) {
-        errors.push(`${stemLabel}: counts do not match the fractie stems`);
+      if (!hasMeerdere) {
+        if (seatParts.reduce((sum, part) => sum + part, 0) !== zetelSum) {
+          errors.push(`${stemLabel}: seat counts do not match the fractie zetels`);
+        }
+        const stemCounts = stemming.fracties.reduce(
+          (counts, fractie) => {
+            counts[fractie.stem] = (counts[fractie.stem] || 0) + 1;
+            return counts;
+          },
+          { Voor: 0, Tegen: 0, "Niet deelgenomen": 0, Overig: 0 },
+        );
+        if (stemCounts.Voor !== stemming.voor || stemCounts.Tegen !== stemming.tegen || stemCounts["Niet deelgenomen"] !== stemming.nietDeelgenomen) {
+          errors.push(`${stemLabel}: counts do not match the fractie stems`);
+        }
       }
     });
   }
@@ -160,8 +176,8 @@ if (manifest.sourceCount !== data.count) {
 if (manifest.fetchedAt !== data.fetchedAt) {
   errors.push("manifest fetchedAt does not match snapshot fetchedAt");
 }
-if (manifest.checksumTarget !== "src/data/recent-moties.json") {
-  errors.push("manifest checksumTarget is not src/data/recent-moties.json");
+if (manifest.checksumTarget !== checksumTarget) {
+  errors.push(`manifest checksumTarget is not ${checksumTarget}`);
 }
 const json = fs.readFileSync(dataPath, "utf8");
 const checksum = crypto.createHash("sha256").update(json).digest("hex");

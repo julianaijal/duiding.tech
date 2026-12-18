@@ -1,5 +1,6 @@
 ---
 import data from "../data/recent-moties.json";
+import changes from "../data/recent-changes.json";
 
 export const prerender = true;
 
@@ -28,10 +29,33 @@ const items = data.items.map((item) => {
   };
 });
 
+const changeItems = changes.items.map((item) => {
+  const date = item.gewijzigdOp ? new Date(item.gewijzigdOp) : null;
+  return {
+    ...item,
+    displayTitle: item.onderwerp || item.titel || item.citeertitel || item.nummer,
+    dateLabel: date && !Number.isNaN(date.getTime())
+      ? formatter.format(date)
+      : "datum onbekend",
+    documentNumber: item.document?.DocumentNummer || "",
+    search: [
+      item.nummer,
+      item.displayTitle,
+      item.soort,
+      item.status,
+      item.kabinetsappreciatie
+    ].filter(Boolean).join(" ").toLowerCase()
+  };
+});
+
 const fetchedLabel = new Intl.DateTimeFormat("nl-NL", {
   dateStyle: "long",
   timeStyle: "short"
 }).format(new Date(data.fetchedAt));
+const changesFetchedLabel = new Intl.DateTimeFormat("nl-NL", {
+  dateStyle: "long",
+  timeStyle: "short"
+}).format(new Date(changes.fetchedAt));
 ---
 
 <!doctype html>
@@ -198,6 +222,28 @@ const fetchedLabel = new Intl.DateTimeFormat("nl-NL", {
       color: var(--muted);
       font-size: 0.88rem;
     }
+    .dataset-switch {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+    .dataset-switch button {
+      min-height: 42px;
+      border: 1px solid var(--line-strong);
+      border-radius: 9px;
+      padding: 9px 13px;
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .dataset-switch button[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
 
     .list {
       list-style: none;
@@ -355,7 +401,7 @@ const fetchedLabel = new Intl.DateTimeFormat("nl-NL", {
   </style>
 </head>
 <body>
-  <a class="skip-link" href="#moties">Ga naar de moties</a>
+  <a class="skip-link" href="#started-list">Ga naar de moties</a>
 
   <header class="topbar">
     <div class="wrap topbar-inner">
@@ -373,6 +419,7 @@ const fetchedLabel = new Intl.DateTimeFormat("nl-NL", {
       <h1>De meest recente moties</h1>
       <p class="dek">
         {items.length} moties uit de Tweede Kamer, gesorteerd op startdatum.
+        Via de schakel hierboven kun je ook de {changeItems.length} meest gewijzigde moties bekijken.
         Dit is een snapshot uit de open data; de bron kan later zijn aangepast.
       </p>
       <p class="notice">
@@ -381,10 +428,16 @@ const fetchedLabel = new Intl.DateTimeFormat("nl-NL", {
         het Kamerstuk voor de exacte stand.
       </p>
       <div class="meta-row">
-        <span>Laatste extract: {fetchedLabel}</span>
+        <span>Laatste extract (start): {fetchedLabel}</span>
+        <span>Laatste extract (wijziging): {changesFetchedLabel}</span>
         <span>Alle moties in de bron: {data.count ? data.count.toLocaleString("nl-NL") : "onbekend"}</span>
       </div>
     </section>
+
+    <div class="dataset-switch" role="group" aria-label="Kies welke lijst">
+      <button type="button" data-dataset="started" aria-pressed="true">Meest gestart</button>
+      <button type="button" data-dataset="changes" aria-pressed="false">Laatst gewijzigd</button>
+    </div>
 
     <section class="toolbar" aria-label="Moties filteren">
       <div class="field">
@@ -397,8 +450,37 @@ const fetchedLabel = new Intl.DateTimeFormat("nl-NL", {
       <p class="noscript">Zet JavaScript aan om moties te filteren; alle moties blijven anders zichtbaar.</p>
     </noscript>
 
-    <ul class="list" id="moties">
+    <ul class="list" id="started-list">
       {items.map((item) => (
+        <li class="item" data-search={item.search}>
+          <div class="item-date">
+            <strong>{item.dateLabel}</strong>
+            {item.vergadertjaar ? item.vergadertjaar : "—"}
+          </div>
+          <div class="item-body">
+            <h2>{item.displayTitle}</h2>
+            <p class="item-meta">
+              {item.nummer} · {item.soort || "Motie"} · {item.status || "status onbekend"}
+              {item.kabinetsappreciatie ? ` · appreciatie: ${item.kabinetsappreciatie}` : ""}
+            </p>
+          </div>
+          <div class="item-side">
+            <span class={`status ${item.status === "Vrijgegeven" ? "vrijgegeven" : "nog-niet-bekend"}`}>
+              {item.status || "Onbekend"}
+            </span>
+            {item.url
+              ? <>
+                  <a class="item-link" href={`/moties/${item.nummer}/`}>Open detail</a>
+                  <a class="item-link" href={item.url} target="_blank" rel="noopener">Bekijk Kamerstuk</a>
+                </>
+              : <span class="muted">Bronrecord niet beschikbaar</span>}
+          </div>
+        </li>
+      ))}
+    </ul>
+
+    <ul class="list" id="changes-list">
+      {changeItems.map((item) => (
         <li class="item" data-search={item.search}>
           <div class="item-date">
             <strong>{item.dateLabel}</strong>
@@ -429,9 +511,11 @@ const fetchedLabel = new Intl.DateTimeFormat("nl-NL", {
     <footer>
       <p>
         Bron: Tweede Kamer open data, OData v4/2.0 (Zaak, met Document).
-        Filter: Soort eq 'Motie'; sortering: GestartOp descending. Dit is een
-        build-time snapshot, geen live feed. De pagina is indexeerbaar; de v2-design
-        staat op <a href="/overzicht">/overzicht</a>.
+        Twee snapshots van 250 moties: gesorteerd op GestartOp (start) en
+        GewijzigdOp (wijziging). Dit is een build-time snapshot, geen live feed.
+        Laatste extract: start {fetchedLabel}; wijziging {changesFetchedLabel}.
+        De pagina is indexeerbaar; de v2-design staat op
+        <a href="/overzicht">/overzicht</a>.
       </p>
       <p>
         <a href="/privacy/">Privacy en cookies</a>
@@ -442,20 +526,42 @@ const fetchedLabel = new Intl.DateTimeFormat("nl-NL", {
   <script>
     const search = document.getElementById("motie-search");
     const count = document.getElementById("filter-count");
-    const items = [...document.querySelectorAll("#moties .item")];
+    const lists = {
+      started: [...document.querySelectorAll("#started-list .item")],
+      changes: [...document.querySelectorAll("#changes-list .item")]
+    };
+    const buttons = [...document.querySelectorAll("[data-dataset]")];
+    let active = "started";
 
-    if (search && count) {
-      const update = () => {
-        const query = search.value.trim().toLowerCase();
-        const visible = items.filter((item) => item.dataset.search.includes(query));
-        items.forEach((item) => {
-          item.hidden = !visible.includes(item);
-        });
-        count.textContent = `${visible.length} van ${items.length} moties`;
-      };
-      search.addEventListener("input", update);
-      update();
-    }
+    const applyFilter = () => {
+      const query = search?.value.trim().toLowerCase() || "";
+      for (const [name, items] of Object.entries(lists)) {
+        const activeList = name === active;
+        for (const item of items) {
+          item.hidden = !activeList || !item.dataset.search.includes(query);
+        }
+      }
+      if (count) {
+        const visible = lists[active].filter((item) => item.dataset.search.includes(query));
+        count.textContent = `${visible.length} van ${lists[active].length} moties`;
+      }
+    };
+
+    const activate = (name) => {
+      active = name;
+      document.getElementById("started-list").hidden = name !== "started";
+      document.getElementById("changes-list").hidden = name !== "changes";
+      buttons.forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset.dataset === name));
+      });
+      applyFilter();
+    };
+
+    buttons.forEach((button) => {
+      button.addEventListener("click", () => activate(button.dataset.dataset));
+    });
+    search?.addEventListener("input", applyFilter);
+    activate("started");
   </script>
 </body>
 </html>

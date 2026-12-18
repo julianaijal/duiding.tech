@@ -36,11 +36,17 @@ jobs:
       - name: Refresh snapshot
         run: npm --prefix apps/politiek run data:fetch
 
+      - name: Refresh changes snapshot
+        run: npm --prefix apps/politiek run data:fetch:changes
+
       - name: Sync docs counts
         run: npm --prefix apps/politiek run update:data-counts
 
       - name: Check snapshot manifest
         run: npm --prefix apps/politiek run check:data
+
+      - name: Check changes snapshot
+        run: npm --prefix apps/politiek run check:recent-changes
 
       - name: Build
         run: npm --prefix apps/politiek run build
@@ -54,6 +60,8 @@ jobs:
           if git diff --quiet -- \
             apps/politiek/src/data/recent-moties.json \
             apps/politiek/src/data/recent-moties.manifest.json \
+            apps/politiek/src/data/recent-changes.json \
+            apps/politiek/src/data/recent-changes.manifest.json \
             docs/status.json \
             docs/status.md \
             README.md \
@@ -78,6 +86,8 @@ jobs:
           git checkout -B "$BRANCH"
           git add apps/politiek/src/data/recent-moties.json \
             apps/politiek/src/data/recent-moties.manifest.json \
+            apps/politiek/src/data/recent-changes.json \
+            apps/politiek/src/data/recent-changes.manifest.json \
             docs/status.json \
             docs/status.md \
             README.md \
@@ -85,7 +95,7 @@ jobs:
             docs/agent-ops.md \
             docs/agent-swarm.md \
             docs/deploy.md
-          git commit -m "data: refresh recent TK moties snapshot"
+          git commit -m "data: refresh recent TK motie snapshots"
           git push --force origin "$BRANCH"
           if gh pr view "$BRANCH" >/dev/null 2>&1; then
             echo "Pull request already exists."
@@ -93,6 +103,6 @@ jobs:
             gh pr create \
               --base main \
               --head "$BRANCH" \
-              --title "data: refresh recent TK moties snapshot" \
-              --body "Automated refresh from the Tweede Kamer OData API. Review the snapshot and merge it to deploy."
+              --title "data: refresh recent TK motie snapshots" \
+              --body "Automated refresh from the Tweede Kamer OData API: the 250 most recently started and 250 most recently changed moties. Review the snapshots and merge them to deploy."
           fi
