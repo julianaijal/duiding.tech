@@ -233,6 +233,12 @@ async function main() {
         await readState(page, "#filter-count", "#changes-list .item"),
         { count: `250 van ${totalChanges} moties`, visible: 250, hidden: 0 }
       );
+      const changesNotice = await page.evaluate(
+        () => document.body.innerText.includes("vallen buiten die set")
+      );
+      if (!changesNotice) {
+        failures.push("/actueel: missing detail-scope notice for motions without a detail page");
+      }
       await expectState(
         "/actueel changes hides started",
         await readList(page, "started-list", "#filter-count"),
