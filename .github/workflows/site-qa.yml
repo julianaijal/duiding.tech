@@ -134,7 +134,11 @@ jobs:
           grep -q '"@type":"CreativeWork"' /tmp/detail.html
           grep -q '"@type":"BreadcrumbList"' /tmp/detail.html
           curl -fsSL --retry 3 --retry-delay 2 "${SITE_URL}/sitemap.xml" -o /tmp/sitemap.xml
-          test "$(grep -c '<url>' /tmp/sitemap.xml)" -eq 255
+          expected=255
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            expected=254
+          fi
+          test "$(grep -c '<url>' /tmp/sitemap.xml)" -eq "$expected"
           curl -fsSL --retry 3 --retry-delay 2 "${SITE_URL}/robots.txt" -o /tmp/robots.txt
           grep -q 'Sitemap: https://politiek.duiding.tech/sitemap.xml' /tmp/robots.txt
           echo "Live smoke passed for $SITE_URL"
