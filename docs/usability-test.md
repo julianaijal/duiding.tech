@@ -25,6 +25,30 @@ Status: protocol klaar; nog geen sessies uitgevoerd (18 december 2026).
 - Niet pitchen tijdens de test. Geen account nodig; de site gebruikt geen
   tracking of advertenties.
 
+## Uitnodiging en screening
+
+Stuur een korte, persoonlijke uitnodiging; geen verkoop of pitch.
+
+> Ik werk aan een publieke site over Tweede Kamer-moties (duiding.tech) en
+> wil 5–8 mensen laten testen of de site duidelijk is. Dit is een
+> gebruikerstest, geen verkoopgesprek: 30–40 minuten, online of in persoon.
+> Ik neem alleen nota's (en eventueel een schermopname met jouw toestemming);
+> je kunt op elk moment stoppen. Heb je zin? En als je niet veel Tweede
+> Kamer-informatie volgt, dat is ook interessant om te weten.
+
+Screening (3 vragen):
+
+1. Hoe volg je Tweede Kamer-informatie? (nooit / af en toe / wekelijks /
+   dagelijks; werk je ermee?)
+2. Waar zoek je nu moties of stemmingen? (officiële site, app, nieuws,
+   collega's, niets)
+3. Hoe comfortabel ben je met het lezen van data of tabellen? (wel / beetje /
+   minder)
+
+Zoek een mix: mensen die wekelijks met de data werken en mensen die zelden;
+neem één of twee kritische mensen mee. Vraag niet "zou je dit gebruiken?", maar
+wat ze nu doen.
+
 ## Voor je begint
 
 - Gebruik de live site nadat de fix voor `/actueel` is geactiveerd. Controleer
