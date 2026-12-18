@@ -1,0 +1,257 @@
+---
+const updated = "18 december 2026";
+---
+
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta
+      name="description"
+      content="Licentie en gebruik van duiding.tech: code MIT, origineel schrijfwerk CC BY 4.0 en Tweede Kamer-data CC0 1.0."
+    >
+    <meta name="robots" content="index,follow">
+    <link rel="canonical" href="https://politiek.duiding.tech/licentie/">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Licentie en gebruik — duiding.tech">
+    <meta
+      property="og:description"
+      content="Welke licentie geldt voor code, schrijfwerk, data en de snapshot van duiding.tech."
+    >
+    <meta property="og:url" content="https://politiek.duiding.tech/licentie/">
+    <meta name="twitter:card" content="summary">
+    <meta name="theme-color" content="#f6f3ec">
+    <title>Licentie en gebruik — duiding.tech</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --paper: #f6f3ec;
+        --surface: #fffdf8;
+        --ink: #171512;
+        --muted: #5f594f;
+        --line: #d8d0c2;
+        --accent: #1f4e79;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        line-height: 1.65;
+      }
+
+      a { color: var(--accent); }
+
+      .wrap {
+        width: min(100% - 2rem, 54rem);
+        margin-inline: auto;
+      }
+
+      .topbar {
+        border-bottom: 1px solid var(--line);
+        padding-block: 1rem;
+      }
+
+      .topbar-inner {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        align-items: baseline;
+        justify-content: space-between;
+      }
+
+      .brand {
+        font-family: Georgia, "Palatino Linotype", serif;
+        font-size: 1.2rem;
+        font-weight: 700;
+        text-decoration: none;
+        color: var(--ink);
+      }
+
+      main {
+        padding-block: 2rem 4rem;
+      }
+
+      article {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        padding: clamp(1.25rem, 4vw, 2.5rem);
+      }
+
+      h1 {
+        font-family: Georgia, "Palatino Linotype", serif;
+        font-size: clamp(1.9rem, 5vw, 3rem);
+        line-height: 1.1;
+        margin: 0 0 0.5rem;
+      }
+
+      h2 {
+        font-size: 1.25rem;
+        margin: 2rem 0 0.5rem;
+      }
+
+      p,
+      li { max-width: 68ch; }
+
+      .meta {
+        color: var(--muted);
+        margin-top: 0;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-block: 1rem 1.5rem;
+        font-size: 0.95rem;
+      }
+
+      th,
+      td {
+        border: 1px solid var(--line);
+        padding: 0.65rem;
+        text-align: left;
+        vertical-align: top;
+      }
+
+      th {
+        background: #f1ece1;
+        font-weight: 650;
+      }
+
+      code {
+        background: #f1ece1;
+        padding: 0.1rem 0.25rem;
+        border-radius: 0.2rem;
+      }
+
+      .rule {
+        border: 0;
+        border-top: 1px solid var(--line);
+        margin: 2rem 0;
+      }
+
+      footer {
+        border-top: 1px solid var(--line);
+        padding-block: 1.5rem 3rem;
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+
+      footer p {
+        margin: 0.25rem 0;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <a class="brand" href="/">Duiding</a>
+        <p>politiek / licentie</p>
+      </div>
+    </header>
+
+    <main id="main" class="wrap">
+      <article>
+        <h1>Licentie en gebruik</h1>
+        <p class="meta">Laatste update: {updated}.</p>
+
+        <p>
+          Deze website is een onafhankelijke verwerking van open data van de
+          Tweede Kamer. De licentie hangt af van het onderdeel: code, schrijfwerk,
+          data, de snapshot of derde materialen. Kijk dus niet naar één
+          “alles open”-claim.
+        </p>
+
+        <h2>Wat waaronder valt</h2>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Onderdeel</th>
+              <th scope="col">Licentie</th>
+              <th scope="col">Wat dat betekent</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Code, scripts, templates, functions en configuratie</td>
+              <td>MIT</td>
+              <td>Je mag code gebruiken, kopiëren, wijzigen, verspreiden en verkopen, met vermelding van de auteur en de licentie.</td>
+            </tr>
+            <tr>
+              <td>Origineel schrijfwerk, commentaar, site-text en documentatie</td>
+              <td>CC BY 4.0</td>
+              <td>Je mag het gebruikte en verkopen, met vermelding van de auteur, de bron en een link naar de licentie, en met vermelding van wijzigingen.</td>
+            </tr>
+            <tr>
+              <td>Tweede Kamer ODATA/SyncFeed-data</td>
+              <td>CC0 1.0</td>
+              <td>De data valt onder CC0 1.0 (public domain). Je mag ze vrij gebruiken, inclusief commercieel, zonder attributieverplichting. Citeren van bron en snapshotdatum is netjes maar niet verplicht.</td>
+            </tr>
+            <tr>
+              <td>Snapshot en afgeleide dataset</td>
+              <td>CC0 1.0</td>
+              <td>De dataset bevat Tweede Kamer-data en gekozen/afgeleide waarden. Origineel commentaar dat je erbovenop zet, valt onder CC BY 4.0.</td>
+            </tr>
+            <tr>
+              <td>Derde partijen: dependencies, fonts, afbeeldingen</td>
+              <td>Eigen licenties</td>
+              <td>Die vallen niet onder MIT of CC0. Kijk naar de eigen licentie van dat onderdeel.</td>
+            </tr>
+            <tr>
+              <td>Naam en logo “Duiding.tech”</td>
+              <td>Alle rechten voorbehouden</td>
+              <td>De naam en het logo vallen niet onder MIT of CC0. Merk- en naamrechten blijven behouden.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h2>Permissies en waarschuwingen</h2>
+        <ul>
+          <li>Je mag de code hergebruiken en wijzigen, mits de MIT-voorwaarden worden gehouden.</li>
+          <li>Je mag schrijfwerk hergebruiken en wijzigen, mits de CC BY 4.0-vermeldingen blijven staan.</li>
+          <li>Je mag Tweede Kamer-data gebruiken zonder toestemming, zolang je de eigen bronvoorwaarden respecteert.</li>
+          <li>Deze site is geen officieel parlementair registratiesysteem en suggereert geen goedkeuring door de Tweede Kamer of een partij.</li>
+          <li>De namen van politieke partijen en personen blijven hun eigen merken. Deze site is geen campagne of lespakket.</li>
+        </ul>
+
+        <h2>Attributie-voorbeelden</h2>
+        <ul>
+          <li>Code: “© 2026 Julian Aijal, MIT.”</li>
+          <li>Schrijfwerk: “Duiding.tech, ‘[titel]', [datum], CC BY 4.0, [link]; wijzigingen: [samenvatting].”</li>
+          <li>Data: “Bron: Tweede Kamer ODATA, snapshot [datum], CC0 1.0.”</li>
+        </ul>
+
+        <h2>Derde partijen</h2>
+        <p>
+          Derde partijen kunnen hun eigen licenties hebben. Bij afhankelijkheden
+          en andere hulpmiddelen gelden de voorwaarden van die bron. Deze pagina
+          vervangt die eigen licenties niet.
+        </p>
+
+        <hr class="rule">
+        <p>
+          <a href="/">Home</a> ·
+          <a href="/overzicht/">Overzicht</a> ·
+          <a href="/actueel/">Recente moties</a> ·
+          <a href="/privacy/">Privacy en cookies</a>
+        </p>
+      </article>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <p>Duiding.tech · een onafhankelijke laag ernaast.</p>
+        <p>
+          <a href="/licentie/">Licentie en gebruik</a> ·
+          <a href="/privacy/">Privacy en cookies</a> ·
+          <a href="/overzicht/">Overzicht</a> ·
+          <a href="/actueel/">Recente moties</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

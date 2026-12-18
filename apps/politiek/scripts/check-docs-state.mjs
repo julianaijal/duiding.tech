@@ -103,8 +103,12 @@ check("data snapshot", () => {
 check("build output", () => {
   if (!fs.existsSync(distPath)) throw new Error("dist/ missing; run npm run build first");
   const pages = walkHtml(distPath);
-  if (pages.length !== 254) throw new Error(`expected 254 HTML pages, found ${pages.length}`);
-  for (const required of ["index.html", "actueel/index.html", "overzicht/index.html", "privacy/index.html"]) {
+  if (pages.length !== 255) throw new Error(`expected 255 HTML pages, found ${pages.length}`);
+  for (const required of ["index.html",
+    "actueel/index.html",
+    "overzicht/index.html",
+    "licentie/index.html",
+    "privacy/index.html"]) {
     if (!fs.existsSync(path.join(distPath, required))) {
       throw new Error(`missing dist/${required}`);
     }
@@ -140,7 +144,7 @@ check("sitemap and robots", () => {
   if (!fs.existsSync(robotsPath)) throw new Error("missing dist/robots.txt");
   const sitemap = fs.readFileSync(sitemapPath, "utf8");
   const urls = (sitemap.match(/<url>/g) || []).length;
-  if (urls !== 254) throw new Error(`expected 254 sitemap URLs, found ${urls}`);
+  if (urls !== 255) throw new Error(`expected 255 sitemap URLs, found ${urls}`);
   const robots = fs.readFileSync(robotsPath, "utf8");
   if (!/Sitemap:\s*https:\/\/politiek\.duiding\.tech\/sitemap\.xml/i.test(robots)) {
     throw new Error("robots.txt does not point to the sitemap");
