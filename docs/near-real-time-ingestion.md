@@ -54,6 +54,11 @@ na de officiële bron, zonder te doen alsof de API realtime is.
   entiteiten, herhaling 0/0/474. `afgedaan` wordt op de Motie soft-deleted;
   de bijbehorende stemmingen/fracties blijven actief. Dit zit in
   `scripts/odata-sync.mjs` + `odata-bootstrap.mjs`.
+- Monitoring: `npm run check:odata-sync` controleert dat het manifest niet
+  te oud is, de counts opellen, een checksum heeft en de database minstens
+  zoveel entiteiten bevat. `.github/workflows/odata-sync.yml` draait dagelijks,
+  bootstrapt/merget/sync en uploadt het manifest en de database als artifact.
+  Een mislukte run is de melding.
 
 ## Wat "nieuw" moet betekenen
 
@@ -229,6 +234,7 @@ gebruikt). De tests dekken:
   nieuwere DB-versie wordt niet overschreven (5 tests, inclusief `afgedaan`);
 - continue OData-sync: 250 meest gewijzigde moties -> 474 entiteiten,
   herhaling 0/0/474; `afgedaan` markeert de Motie soft-deleted;
+- OData-sync-check: 5 tests voor versheid, counts, checksum en database;
 - 429: transient wordt geretried, persistent faalt zonder checkpoint of rows;
 - timeout: faalt zonder checkpoint;
 - malformed XML: faalt in plaats van als leeg/compleet feed te worden behandeld;
