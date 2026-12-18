@@ -27,6 +27,16 @@ je vroeg. De echte test met 5–8 mensen blijft voor later.
 - Visionanalyse was niet beschikbaar (tekencrediten), dus dit is een
   DOM-meting, geen visuele review door een mens.
 
+## Detailpagina (2026Z28567)
+
+- 17 regels in de stemmingtabel, kopjes “Fractie / persoon | Zetels | Stem”,
+  en de samenvatting 77 van 150 zetels voor · 73 tegen · 0 niet deelgenomen.
+- Documentpanel met documentnummer, type, omvang, datum en “Open TK-document”;
+  teruglinks naar /actueel/ zijn aanwezig.
+- “Afgedaan: Ja” stond er zonder uitleg; zelfde verwarring als in de dialog.
+  Toegevoegd: “Afgedaan is een vlag uit de bron; het zegt niet of de motie
+  aangenomen of verworpen.”
+
 ## Toetsenbord (Puppeteer, vertrouwde key events)
 
 - `/actueel`: Enter op “Laatst gewijzigd” laat de changes-list zien en
