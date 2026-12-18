@@ -31,7 +31,8 @@ ongeveer twee minuten vastloopt; dan vraag ik wat je ziet.”
 2. `/overzicht` — “Vind motie 2026Z28567. Wat zegt de stemming, en hoe kom je
    bij de 17 fracties en het TK-document?” Succes: vindt het item, opent de
    dialog, leest 77/73/0 (of de telling), gebruikt “Naar de detailpagina” (of
-   sluit en gebruikt “Detailpagina”) en opent het TK-document.
+   sluit en gebruikt “Detailpagina”), opent het TK-document, en op de
+   detailpagina begrijpt “afgedaan” als een vlag, niet als “aangenomen”.
 3. `/overzicht` — “Filter op moties zonder stemming en zoek ‘energie’. Hoeveel
    blijven over? Wat betekent ‘geen stemming’?” Succes: filtert en zoekt,
    leest het aantal, en zegt dat geen stemming niet “verworpen” betekent.
