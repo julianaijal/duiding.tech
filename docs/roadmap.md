@@ -32,7 +32,9 @@ Wat op deze datum gecheckt is:
 
 Wat nog niet klaar is:
 
-- Deploy-review en monitoring na elke deployment: live-versie met de build vergelijken en een rollbackpad noteren.
+- Deploy-review: `npm run check:deploy` na elke deploy vergelijkt live met de
+  build, controleert detaillinks, sitemap, redirects en headers en noteert het
+  rollbackpad. De deploy zelf blijft menselijk.
 - Data-refresh werkt tot PR-creation: `data:fetch` -> `update:data-counts` -> `check:data` -> build -> `check:docs` -> PR. Merge blijft menselijk. De repo moet Actions PR-creation toestaan of een `DATA_REFRESH_TOKEN` hebben. Anders blijft de branch `data/latest` zichtbaar maar wordt er geen PR gemaakt.
 - SyncFeed-prototype: `fetch-syncfeed.mjs` is dry-run met checkpoint en resume; `sync-feed-db.mjs` is een lokale SQLite-spiegel met seed, idempotentie en transactie. `npm run test:syncfeed` is groen (12 tests) voor nieuwe entries, herrun, verwijderde placeholders, nieuwe GUIDs, de 250-grens met en zonder `next`, resume zonder `next`, een falende halve feed, 429 (transient en persistent), timeout en malformed XML. Live check: de feed eindigt rond 2021/2022 (standaard 2021-03-04, `category=Zaak` 2022-02-16), niet op 2026. Geen publicatie/monitoring. OData is nodig voor de recente bootstrap; daarna eerst categorieën/filters en idempotent merge.
 - Geen SyncFeed-pilot voor bijna realtime entries; zie `docs/near-real-time-ingestion.md`.
@@ -139,8 +141,8 @@ Deze fase hangt af van betrouwbare versie- en besluitdata. Die zijn in de API ni
 3. **Data.** De dagelijkse refresh-PR werkt; houd `check:data` en `check:docs` groen, lees de samenvatting en merg bewust. Voeg daarna eventueel een aparte bron-versie-check toe als de refresh vaak draaien.
 4. **Verdieping.** Pagefind en de juridische/privacy-pagina's; sitemap/robots en structured data staan er. De detailpagina's bestaan nu; test ze met gebruikers en vereenvoudig eventueel de modal. Dit pas na de usability-test, tenzij de test een concreet probleem laat zien.
 5. **Domein en monitoring.** Het custom domein `politiek.duiding.tech` is actief
-   en `politiek-duiding.pages.dev` redirect 301 naar het. Voeg deploy-review
-   en monitoring na elke deployment toe, met een rollbackpad. Dit blijft
+   en `politiek-duiding.pages.dev` redirect 301 naar het. Voer na elke deploy
+   `npm run check:deploy` uit en controleer het rollbackpad. Dit blijft
    menselijk goedgekeurd.
 6. **Validatie.** Start R1-interviews volgens `docs/validation-plan-r1-r2.md` zodra er gerecruteerd kan worden. Mix organisaties en inclusief 2–4 negatieve/non-adopter gevallen; niet alleen eigen volgers.
 7. **Alerts.** Eerst een concierge-pilot of digest voor een klein groepje, met afgesproken criteria voor doorgaan/stoppen. Pas daarna een productbeslissing.
