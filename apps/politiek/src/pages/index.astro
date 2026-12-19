@@ -1,5 +1,6 @@
 ---
 import data from "../data/recent-moties.json";
+import changes from "../data/recent-changes.json";
 import landingCss from "../styles/landing.css?raw";
 import StructuredData from "../components/StructuredData.astro";
 
@@ -30,8 +31,13 @@ const fetchedLabel = new Intl.DateTimeFormat("nl-NL", {
   dateStyle: "long",
   timeStyle: "short"
 }).format(new Date(data.fetchedAt));
+const changesFetchedLabel = new Intl.DateTimeFormat("nl-NL", {
+  dateStyle: "long",
+  timeStyle: "short"
+}).format(new Date(changes.fetchedAt));
 const sourceCount = data.count.toLocaleString("nl-NL");
 const itemCount = data.items.length;
+const changesCount = changes.items.length;
 ---
 
 <!doctype html>
@@ -82,9 +88,12 @@ const itemCount = data.items.length;
       <section aria-labelledby="pages-title">
         <h2 id="pages-title">Wat je nu kunt openen</h2>
         <p class="section-intro">
-          Beide pagina's gebruiken dezelfde snapshot van 16 december 2026. Het
-          overzicht heeft filters en een detaildialoog; de lijst is bewust
-          eenvoudiger.
+          Het overzicht gebruikt de snapshot van {fetchedLabel}: {itemCount} van
+          de {sourceCount} moties. <code>/actueel/</code> heeft twee lijsten
+          van {itemCount} moties: de meest gestarte (dezelfde snapshot) en de
+          laatste gewijzigd ({changesCount} moties, {changesFetchedLabel}). Deze {itemCount} deelpagines horen bij de
+          gestarte set; bij “laatst gewijzigd” kan een motie geen deelpagina
+          hebben.
         </p>
 
         <ul class="page-list">
@@ -108,8 +117,9 @@ const itemCount = data.items.length;
               <span class="page-copy">
                 <span class="page-title">Recente moties in een eenvoudige lijst</span>
                 <span class="page-desc">
-                  Dezelfde 250 moties, met een zoekbalk en zonder de extra
-                  filters. Handig om gewoon even te scannen.
+                  Twee lijsten van {itemCount} moties: de meest gestarte en de
+                  laatste gewijzigd. Zoek en scan zonder de extra filters; bij
+                  “laatst gewijzigd” kan een motie geen deelpagina hebben.
                 </span>
               </span>
               <span class="page-arrow">Open</span>

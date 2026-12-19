@@ -144,6 +144,34 @@ de originele MX/records eerst te verifiëren.
 - Monitoring: build-status, uptime, HTTPS-fouten, en later e-mail-
   bounces/complaints.
 
+## Deploy-review na een deploy
+
+Na het deployen van een commit en na `npm run build` in `apps/politiek`:
+
+```bash
+npm --prefix apps/politiek run check:deploy
+```
+
+De check vergelijkt de live site met de lokale build:
+
+- HTTP 200 en de verwachte teksten op `/`, `/overzicht/`, `/actueel/`, `/privacy/`
+  en een detailpagina.
+- Alle `/moties/...`-links op `/overzicht/` en `/actueel/` bestaan als pagina.
+  Dit vangt de vorige regressie op: 52 links naar moties zonder deelpagina.
+- Sitemap- en robots-regels, de 301 van `politiek-duiding.pages.dev` naar het
+  custom domein, en de security-headers (CSP staat in report-only).
+- Exit 1 bij een probleem. Op een gewone lokale server vallen headers en de
+  pages.dev-redirect niet op; die zijn dan WARN en geen probleem.
+
+Vóór de deploy noteer je de deployment-ID of hoofdhash van de huidige live
+versie. Bij een FAIL: rollback via Cloudflare dashboard → Workers & Pages →
+politiek-duiding → Deployments → de vorige deployment → Restore deployment
+of Rollback. Draai daarna `check:deploy` opnieuw.
+
+Huidige status: de live site is nog de oude versie zonder de `/actueel`-fix.
+`check:deploy` meldt daarom 52 links naar moties zonder deelpagina. Na deploy
+van `028dfd1` moet de check op de productie groen zijn.
+
 ## Troubleshooting
 
 - **Cloudflare API 403 bij Pages:** de gekoppelde Cloudflare-token

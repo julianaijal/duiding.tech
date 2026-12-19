@@ -3,27 +3,34 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import puppeteer from "puppeteer-core";
 import { getMotionTitle } from "../src/lib/motion-title.mjs";
+import { startDistServer } from "./dist-server.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const chromePath =
   process.env.CHROME_PATH ||
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 
-const appPath = "file://" + path.resolve(here, "../dist/actueel/index.html");
-const rootPath = "file://" + path.resolve(here, "../dist/index.html");
-const designPath = "file://" + path.resolve(here, "../dist/overzicht/index.html");
+const server = await startDistServer();
+const appPath = `${server.base}/actueel/`;
+const rootPath = `${server.base}/`;
+const designPath = `${server.base}/overzicht/`;
 const snapshot = JSON.parse(
   fs.readFileSync(path.resolve(here, "../src/data/recent-moties.json"), "utf8"),
 );
+const changes = JSON.parse(
+  fs.readFileSync(path.resolve(here, "../src/data/recent-changes.json"), "utf8"),
+);
 const totalItems = snapshot.items.length;
+const totalChanges = changes.items.length;
 const firstItem = snapshot.items[0];
+const firstChange = changes.items[0];
 
 const voteItem =
   snapshot.items.find((item) => (item.stemmingen || []).length > 0) || firstItem;
 const itemLabel = (item) => getMotionTitle(item);
 const searchNumber = firstItem.nummer;
-const detailPath = `file://${path.resolve(here, `../dist/moties/${firstItem.nummer}/index.html`)}`;
-const voteDetailPath = `file://${path.resolve(here, `../dist/moties/${voteItem.nummer}/index.html`)}`;
+const detailPath = `${server.base}/moties/${firstItem.nummer}/`;
+const voteDetailPath = `${server.base}/moties/${voteItem.nummer}/`;
 
 const countFor = ({
   afgedaan = [],
@@ -130,6 +137,22 @@ async function expectState(label, actual, expected) {
   }
 }
 
+async function readList(page, listId, countSelector) {
+  return page.evaluate(
+    ({ listId, countSelector }) => {
+      const list = document.getElementById(listId);
+      const items = [...list.querySelectorAll(".item")];
+      return {
+        count: document.querySelector(countSelector)?.textContent?.trim() || "",
+        hidden: list.hidden,
+        visible: items.filter((item) => !item.hidden && item.offsetParent !== null).length,
+        total: items.length
+      };
+    },
+    { listId, countSelector }
+  );
+}
+
 async function main() {
   {
     const { browser, page } = await open(rootPath);
@@ -170,12 +193,12 @@ async function main() {
       }
       await expectState(
         "/actueel initial",
-        await readState(page, "#filter-count", "#moties .item"),
+        await readState(page, "#filter-count", "#started-list .item"),
         expectedFor()
       );
 
       const detailHref = await page.evaluate(() =>
-        document.querySelector("#moties .item a[href^='/moties/']")?.getAttribute("href") || ""
+        document.querySelector("#started-list .item a[href^='/moties/']")?.getAttribute("href") || ""
       );
       if (!detailHref.startsWith("/moties/")) {
         failures.push(`/actueel: missing motion detail link, got ${JSON.stringify(detailHref)}`);
@@ -184,23 +207,128 @@ async function main() {
       await setSearch(page, "#motie-search", searchNumber);
       await expectState(
         "/actueel match",
-        await readState(page, "#filter-count", "#moties .item"),
+        await readState(page, "#filter-count", "#started-list .item"),
         expectedFor({ query: searchNumber.toLowerCase() })
       );
 
       await setSearch(page, "#motie-search", "zzzz");
       await expectState(
         "/actueel no match",
-        await readState(page, "#filter-count", "#moties .item"),
+        await readState(page, "#filter-count", "#started-list .item"),
         { count: `0 van ${totalItems} moties`, visible: 0, hidden: totalItems }
       );
 
       await setSearch(page, "#motie-search", "");
       await expectState(
         "/actueel cleared",
-        await readState(page, "#filter-count", "#moties .item"),
+        await readState(page, "#filter-count", "#started-list .item"),
         expectedFor()
       );
+
+      await page.evaluate(() =>
+        document.querySelector('[data-dataset="changes"]').click()
+      );
+      await expectState(
+        "/actueel changes initial",
+        await readState(page, "#filter-count", "#changes-list .item"),
+        { count: `250 van ${totalChanges} moties`, visible: 250, hidden: 0 }
+      );
+      const changesNotice = await page.evaluate(
+        () => document.body.innerText.includes("vallen buiten die set")
+      );
+      if (!changesNotice) {
+        failures.push("/actueel: missing detail-scope notice for motions without a detail page");
+      }
+      await expectState(
+        "/actueel changes hides started",
+        await readList(page, "started-list", "#filter-count"),
+        { count: `250 van ${totalChanges} moties`, hidden: true, visible: 0, total: 250 }
+      );
+
+      const changeDetailHref = await page.evaluate(() =>
+        document.querySelector("#changes-list .item a[href^='/moties/']")?.getAttribute("href") || ""
+      );
+      if (!changeDetailHref.startsWith("/moties/")) {
+        failures.push(`/actueel: missing changes detail link, got ${JSON.stringify(changeDetailHref)}`);
+      }
+
+      await setSearch(page, "#motie-search", firstChange.nummer);
+      await expectState(
+        "/actueel changes match",
+        await readState(page, "#filter-count", "#changes-list .item"),
+        { count: `1 van ${totalChanges} moties`, visible: 1, hidden: totalChanges - 1 }
+      );
+
+      await setSearch(page, "#motie-search", "");
+      await expectState(
+        "/actueel changes cleared",
+        await readState(page, "#filter-count", "#changes-list .item"),
+        { count: `250 van ${totalChanges} moties`, visible: 250, hidden: 0 }
+      );
+
+      await page.evaluate(() =>
+        document.querySelector('[data-dataset="started"]').click()
+      );
+      await expectState(
+        "/actueel back to started",
+        await readList(page, "started-list", "#filter-count"),
+        { count: `250 van ${totalItems} moties`, hidden: false, visible: 250, total: 250 }
+      );
+      await expectState(
+        "/actueel started hides changes",
+        await readList(page, "changes-list", "#filter-count"),
+        { count: `250 van ${totalChanges} moties`, hidden: true, visible: 0, total: 250 }
+      );
+    } finally {
+      await browser.close();
+    }
+  }
+
+  {
+    const { browser, page } = await open(appPath);
+    try {
+      await page.focus('[data-dataset="changes"]');
+      await page.keyboard.press("Enter");
+      await expectState(
+        "/actueel keyboard changes",
+        await readList(page, "changes-list", "#filter-count"),
+        { count: `250 van ${totalChanges} moties`, hidden: false, visible: 250, total: 250 }
+      );
+
+      await page.focus('[data-dataset="started"]');
+      await page.keyboard.press("Enter");
+      await expectState(
+        "/actueel keyboard started",
+        await readList(page, "started-list", "#filter-count"),
+        { count: `250 van ${totalItems} moties`, hidden: false, visible: 250, total: 250 }
+      );
+    } finally {
+      await browser.close();
+    }
+  }
+
+  {
+    const { browser, page } = await open(designPath);
+    try {
+      await page.focus("#list .open-btn");
+      await page.keyboard.press("Enter");
+      await page.waitForFunction(() => document.querySelector("#detail")?.open);
+      await page.keyboard.press("Tab");
+      await page.keyboard.press("Tab");
+      const focused = await page.evaluate(() => document.activeElement?.id || "");
+      if (focused !== "detail-page-link") {
+        failures.push(`/overzicht keyboard: expected detail-page-link, got ${JSON.stringify(focused)}`);
+      }
+      await page.keyboard.press("Enter");
+      await page.waitForFunction(
+        (nummer) => location.pathname.startsWith(`/moties/${nummer}/`),
+        {},
+        firstItem.nummer
+      );
+      const h1 = await page.evaluate(() => document.querySelector("h1")?.innerText || "");
+      if (!h1.includes(itemLabel(firstItem))) {
+        failures.push(`/overzicht keyboard: unexpected detail title ${JSON.stringify(h1.slice(0, 120))}`);
+      }
     } finally {
       await browser.close();
     }
@@ -238,7 +366,9 @@ async function main() {
       const detail = await page.evaluate(() => ({
         title: document.querySelector("#detail-title")?.textContent || "",
         meta: document.querySelector("#detail-meta")?.textContent || "",
-        href: document.querySelector("#detail-link")?.href || ""
+        href: document.querySelector("#detail-link")?.href || "",
+        pageHref: document.querySelector("#detail-page-link")?.href || "",
+        summary: document.querySelector("#detail-summary")?.textContent || ""
       }));
       const expectedItem = snapshot.items[0];
       if (!detail.title.includes(itemLabel(expectedItem))) {
@@ -246,6 +376,12 @@ async function main() {
       }
       if (!detail.meta.includes("Niet beschikbaar in deze snapshot")) {
         failures.push("/overzicht dialog: missing honest 'not available' state");
+      }
+      if (!detail.pageHref.includes(`/moties/${expectedItem.nummer}/`)) {
+        failures.push(`/overzicht dialog: missing detail page link, got ${JSON.stringify(detail.pageHref)}`);
+      }
+      if (!detail.summary.includes("vlag uit de bron")) {
+        failures.push("/overzicht dialog: missing 'afgedaan' explanation");
       }
       if (
         !detail.href.includes(expectedItem.nummer) ||
@@ -456,4 +592,8 @@ async function main() {
     );
 }
 
-await main();
+try {
+  await main();
+} finally {
+  await server.close();
+}

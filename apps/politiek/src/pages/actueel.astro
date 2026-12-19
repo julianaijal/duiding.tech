@@ -56,6 +56,9 @@ const changesFetchedLabel = new Intl.DateTimeFormat("nl-NL", {
   dateStyle: "long",
   timeStyle: "short"
 }).format(new Date(changes.fetchedAt));
+
+const detailNumbers = new Set(data.items.map((item) => item.nummer));
+const changesWithoutDetail = changeItems.filter((item) => !detailNumbers.has(item.nummer));
 ---
 
 <!doctype html>
@@ -439,6 +442,14 @@ const changesFetchedLabel = new Intl.DateTimeFormat("nl-NL", {
       <button type="button" data-dataset="changes" aria-pressed="false">Laatst gewijzigd</button>
     </div>
 
+    {changesWithoutDetail.length > 0 && (
+      <p class="notice">
+        <strong>Deelpagina's.</strong> De {data.items.length} deelpagines horen bij de meest gestarte
+        moties. {changesWithoutDetail.length} van de {changeItems.length} moties in
+        "laatst gewijzigd" vallen buiten die set; open die moties via het Kamerstuk.
+      </p>
+    )}
+
     <section class="toolbar" aria-label="Moties filteren">
       <div class="field">
         <label for="motie-search">Zoeken</label>
@@ -499,7 +510,9 @@ const changesFetchedLabel = new Intl.DateTimeFormat("nl-NL", {
             </span>
             {item.url
               ? <>
-                  <a class="item-link" href={`/moties/${item.nummer}/`}>Open detail</a>
+                  {detailNumbers.has(item.nummer)
+                    ? <a class="item-link" href={`/moties/${item.nummer}/`}>Open detail</a>
+                    : null}
                   <a class="item-link" href={item.url} target="_blank" rel="noopener">Bekijk Kamerstuk</a>
                 </>
               : <span class="muted">Bronrecord niet beschikbaar</span>}
@@ -513,6 +526,8 @@ const changesFetchedLabel = new Intl.DateTimeFormat("nl-NL", {
         Bron: Tweede Kamer open data, OData v4/2.0 (Zaak, met Document).
         Twee snapshots van 250 moties: gesorteerd op GestartOp (start) en
         GewijzigdOp (wijziging). Dit is een build-time snapshot, geen live feed.
+        Deelpagines staan voor de 250 meest gestarte moties; in de lijst
+        "laatst gewijzigd" kan een motie buiten die set vallen.
         Laatste extract: start {fetchedLabel}; wijziging {changesFetchedLabel}.
         De pagina is indexeerbaar; de v2-design staat op
         <a href="/overzicht">/overzicht</a>.
