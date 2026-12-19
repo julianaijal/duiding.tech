@@ -34,12 +34,12 @@ De actieve workflows zijn `agent-review`, `docs-status`, `data-refresh` en `site
    - Trigger: `pull_request` op `main`, plus `workflow_dispatch`.
    - Stappen: `npm ci`, `npm run build`, `check:data`, `check:ui`, `check:links`, `check:a11y` waar mogelijk, `check:web-vitals` en `check:docs`.
      - Output: jobstatus en een korte review op de PR (blokkerend/niet-blokkerend) met de generated status.
-   - Guardrails: `permissions: contents: read`, timeout, concurrency, geen secrets in logs; bij een data-PR extra check op 250/67170/119/131 en 2023 fractieregels plus het manifest-checksum.
+   - Guardrails: `permissions: contents: read`, timeout, concurrency, geen secrets in logs; bij een data-PR extra check op 250/67170/227/23 en 3859 fractieregels plus het manifest-checksum.
    - Doel: een reviewer hoeft niet alles opnieuw te doen, maar moet de samenvatting en de rode/groene checks zien.
 
 2. **Data-refresh-PR-validatie.**
    - Bestaande `data-refresh` maakt dagelijks een PR `data/latest`.
-   - Extra workflow op dat PR: check data en UI; samenvat `fetchedAt`, `top`, `count`, aantal items, items met/zonder stemming, aantal besluiten en stemmen, en of de 250/67170/119/131/2023-cijfers en het manifest-checksum nog kloppen.
+   - Extra workflow op dat PR: check data en UI; samenvat `fetchedAt`, `top`, `count`, aantal items, items met/zonder stemming, aantal besluiten en stemmen, en of de 250/67170/227/23/3859-cijfers en het manifest-checksum nog kloppen.
    - Bij afwijking: PR-label `data-review`, comment met wat er veranderd is en waarom het mogelijk een gebroken live-pagina is; geen merge.
   - Voorwaarde: de repo-setting "Allow GitHub Actions to create and approve pull requests" aan hebben, of een `DATA_REFRESH_TOKEN` secret met PR-/contents-write. Zonder dat pusst de workflow `data/latest`, maar faalt hij bij PR-creation. Dit is zichtbaar in de run, niet stil.
    - Dit is de plek waar een agent het verschil tussen "nieuwe data" en "kapotte presentatie" maakt.
@@ -85,7 +85,7 @@ De actieve workflows zijn `agent-review`, `docs-status`, `data-refresh` en `site
 
 ## Concrete eerste stappen (status 17-12-2026)
 
-1. **Klaar: 250 moties en directe stemmingen live en gecontroleerd.** `build`, `check:data` (250 items, 67170 in de bron, 119 met één besluit, 131 zonder, 2023 fractieregels, manifest-checksum), `check:ui` (zoeken, filters, reset, stemmingdialog, focusreturn, detailpagina's en de 17-regelstabel per besluit), `check:web-vitals` (5 pagina's in echte Chrome), `check:links` (256 interne, 251 externe en 254 self-references op het eigen domein die worden geïgnoreerd; 429/5xx wordt geretried en blijft een waarschuwing) en `check:a11y` (0 violations/incomplete op `/`, `/actueel`, `/overzicht`, `/privacy` en twee detailpagina's) slaan aan. Alle pagina's hebben `robots: index,follow`, een canonieke URL, Open Graph/Twitter-tags, structured data (WebSite/Organization op home, BreadcrumbList/CreativeWork op detail) en sitemap/robots.
+1. **Klaar: 250 moties en directe stemmingen live en gecontroleerd.** `build`, `check:data` (250 items, 67170 in de bron, 227 met één besluit, 23 zonder, 3859 fractieregels, manifest-checksum), `check:ui` (zoeken, filters, reset, stemmingdialog, focusreturn, detailpagina's en de 17-regelstabel per besluit), `check:web-vitals` (5 pagina's in echte Chrome), `check:links` (256 interne, 251 externe en 254 self-references op het eigen domein die worden geïgnoreerd; 429/5xx wordt geretried en blijft een waarschuwing) en `check:a11y` (0 violations/incomplete op `/`, `/actueel`, `/overzicht`, `/privacy` en twee detailpagina's) slaan aan. Alle pagina's hebben `robots: index,follow`, een canonieke URL, Open Graph/Twitter-tags, structured data (WebSite/Organization op home, BreadcrumbList/CreativeWork op detail) en sitemap/robots.
    - Astro 7.5.2 heeft minimaal Node 22.23.4 nodig. Op deze machine werkt Node 26.12.1; gebruik voor lokale builds een Node 22.24.0 of hoger.
 2. **Klaar: custom domein en redirect.** `politiek.duiding.tech` is actief op
    Cloudflare; `politiek-duiding.pages.dev` redirect met 301 naar het custom
@@ -93,7 +93,7 @@ De actieve workflows zijn `agent-review`, `docs-status`, `data-refresh` en `site
    `apps/politiek/functions/_middleware.js`. Toekomstige DNS-wijzigingen en
    certificaatveranderingen blijven menselijk. Dit is geen bewijs dat een
    nieuw domein of een nieuwe DNS-instelling live is.
-3. **Open: `data-refresh`-PR valideren met een aparte check en een korte samenvatting.** De check moet `fetchedAt`, `top`, `count`, aantal items, items met/zonder stemming, aantal besluiten en stemmen, en de 250/67170/119/131/2023-cijfers plus manifest-checksum vergelijken. Bij afwijking: label `data-review`, comment, geen merge.
+3. **Open: `data-refresh`-PR valideren met een aparte check en een korte samenvatting.** De check moet `fetchedAt`, `top`, `count`, aantal items, items met/zonder stemming, aantal besluiten en stemmen, en de 250/67170/227/23/3859-cijfers plus manifest-checksum vergelijken. Bij afwijking: label `data-review`, comment, geen merge.
 4. **Open: wekelijkse live-QA toevoegen**, met 429/403 als waarschuwing en een issue bij echte failures. Controleer `/`, `/overzicht`, `/actueel`, detailpagina's, redirecten, links, de 250/250-marker en headers. Geen directe hotfix.
 5. **Klaar: `web-vitals`-smoke.** `npm run check:web-vitals` start `astro preview`, meet in echte Chrome LCP/FCP/CLS/TTFB en INP waar beschikbaar, met drempels LCP 2500 ms, FCP 1800 ms, CLS 0,1, TTFB 800 ms en INP 500 ms. `site-qa` heeft een `perf`-job; `agent-review` voert de smoke uit. GA4/GTM/consent blijft achterwege zonder IDs, consent en privacyafweging.
 6. **Open: één usability-test met 5–8 mensen** op `/`, `/overzicht`, `/actueel` en een detailpagina. Eerst een echte opdracht (vind een motie, open details, ga naar de TK-bron), daarna pas een nieuw verhaal of feature bouwen.
