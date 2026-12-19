@@ -29,10 +29,13 @@ const items = data.items.map((item) => {
   };
 });
 
+const mainNumbers = new Set(data.items.map((item) => item.nummer));
+
 const changeItems = changes.items.map((item) => {
   const date = item.gewijzigdOp ? new Date(item.gewijzigdOp) : null;
   return {
     ...item,
+    hasDetail: mainNumbers.has(item.nummer),
     displayTitle: item.onderwerp || item.titel || item.citeertitel || item.nummer,
     dateLabel: date && !Number.isNaN(date.getTime())
       ? formatter.format(date)
@@ -438,6 +441,11 @@ const changesFetchedLabel = new Intl.DateTimeFormat("nl-NL", {
       <button type="button" data-dataset="started" aria-pressed="true">Meest gestart</button>
       <button type="button" data-dataset="changes" aria-pressed="false">Laatst gewijzigd</button>
     </div>
+    <p class="notice">
+      <strong>Deelpagijnen:</strong> de 250 deelpagijnen horen bij de gestarte
+      set. Bij “laatst gewijzigd” kan een motie geen deelpagina hebben; gebruik
+      dan “Bekijk Kamerstuk”.
+    </p>
 
     <section class="toolbar" aria-label="Moties filteren">
       <div class="field">
@@ -499,7 +507,9 @@ const changesFetchedLabel = new Intl.DateTimeFormat("nl-NL", {
             </span>
             {item.url
               ? <>
-                  <a class="item-link" href={`/moties/${item.nummer}/`}>Open detail</a>
+                  {item.hasDetail
+                    ? <a class="item-link" href={`/moties/${item.nummer}/`}>Open detail</a>
+                    : <span class="muted">Geen deelpagina</span>}
                   <a class="item-link" href={item.url} target="_blank" rel="noopener">Bekijk Kamerstuk</a>
                 </>
               : <span class="muted">Bronrecord niet beschikbaar</span>}

@@ -1,23 +1,23 @@
 {
-  "generatedAt": "2026-12-18T08:28:55.044Z",
+  "generatedAt": "2026-12-18T10:37:30.512Z",
   "overall": "pass",
   "counts": {
     "items": 250,
     "sourceCount": 67170,
-    "withDecisions": 119,
-    "withoutDecisions": 131,
-    "factionRows": 2023,
-    "checksum": "785cf3237cadd91b483a645828360fb61b36008e4cfa523d0a86ea640a4339f5",
+    "withDecisions": 227,
+    "withoutDecisions": 23,
+    "factionRows": 3859,
+    "checksum": "aeccbcf0bbccf73178a03f493e8d083e9186ed2a403ad1e1a16bea8afd5ae44a",
     "pages": 254,
     "sitemapUrls": 254,
     "structuredDetailPages": 250,
-    "detailVote": "2026Z28567"
+    "detailVote": "2026Z29096"
   },
   "checks": [
     {
       "name": "data snapshot",
       "status": "pass",
-      "detail": "250 items, 119/131 decisions, 2023 faction rows"
+      "detail": "250 items, 227/23 decisions, 3859 faction rows"
     },
     {
       "name": "build output",
@@ -42,7 +42,7 @@
     {
       "name": "detail with a vote",
       "status": "pass",
-      "detail": "checked 2026Z28567"
+      "detail": "checked 2026Z29096"
     }
   ]
 }

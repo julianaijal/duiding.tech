@@ -21,7 +21,7 @@ Wat er live staat:
 Wat op deze datum gecheckt is:
 
 - `npm run build` slaat aan (Astro 7.5.2, Node 22.24.0).
-- `check:data`: 250 items, 119 met één directe stemmingbesluit en 131 zonder; per besluit 17 fracties, 150 zetels en consistente voor/tegen/niet-deelgenomen-tellingen; 67170 moties staan in de bron. Het manifest `recent-moties.manifest.json` wordt op sha256 tegen de snapshot gecontroleerd.
+- `check:data`: 250 items, 227 met één directe stemmingbesluit en 23 zonder; per besluit 17 fracties, 150 zetels en consistente voor/tegen/niet-deelgenomen-tellingen; 67170 moties staan in de bron. Het manifest `recent-moties.manifest.json` wordt op sha256 tegen de snapshot gecontroleerd.
 - `check:ui`: zoeken, filters, reset, stemmingfilter en stemmingdialog werken; de focus komt na het sluiten terug op de knop.
 - `check:links`: 256 interne en 251 externe links; 254 self-references op het eigen domein worden geïgnoreerd. 429/5xx wordt geretried, blijvende 429/403/5xx is een waarschuwing en een echte 4xx/5xx blijft een failure.
 - `check:a11y` (axe): 0 violations en 0 incomplete op `/`, `/actueel`, `/overzicht`, `/privacy` en twee detailpaginas (met en zonder stemming).
@@ -69,7 +69,7 @@ Nu:
 
 ### Partijuitslag
 
-De fetcher haalt nu de directe `Besluit`/`Stemming`-records per motie, niet de stemmingen van het hele agendapunt. Daardoor zijn er 119 moties met één direct stemmingbesluit en 131 zonder. Elk besluit heeft 17 fractieregels en 150 zetels; de tellingen voor/tegen/niet deelgenomen kloppen. Dat zijn 2023 fractieregels in totaal. De exacte tellingen staan in `recent-moties.manifest.json` met een sha256 van de snapshot; een dagelijkse refresh mag daaraf afwijken, maar dan moet het manifest en de check mee veranderen.
+De fetcher haalt nu de directe `Besluit`/`Stemming`-records per motie, niet de stemmingen van het hele agendapunt. Daardoor zijn er 227 moties met één direct stemmingbesluit en 23 zonder. Elk besluit heeft 17 fractieregels en 150 zetels; de tellingen voor/tegen/niet deelgenomen kloppen. Dat zijn 3859 fractieregels in totaal. De exacte tellingen staan in `recent-moties.manifest.json` met een sha256 van de snapshot; een dagelijkse refresh mag daaraf afwijken, maar dan moet het manifest en de check mee veranderen.
 
 Deze stemmen zijn allemaal hand opsteken. Daarom is de uitslag per fractie bekend, maar niet per lid. Per-liddata bestaat alleen voor hoofdelijke stemmingen; die horen bij wetten en amendementen, niet bij deze moties. De UI zegt dat expliciet en toont geen logo's of individuele leden.
 
