@@ -11,6 +11,17 @@ Geregistreerd: de fixes zijn live op commit b6455cf (22 december 2026);
 `npm run check:deploy` is groen (16 ok, 0 waarschuwingen, 0 problemen). De
 sessie kan starten.
 
+## Technische live-check (22 december 2026)
+
+Vooraf gezegd: een automatische browsercheck op de live site heeft de
+kernopdrachten uit dit protocol nagelopen. 12 van 12 checks groen: zoeken op
+2026Z28567, dialoog met 17 fracties en 77/73/0, link naar de detailpagina,
+uitleg bij “afgedaan”, de rij 2026Z26856 met “Geen deelpagina” zonder
+detaillink, en filter “zonder stemming” + “energie” (31 van 250).
+
+Dit is geen gebruikersonderzoek en geen vervanging van de 2-personen retest:
+het vangt deploy- en JS-fouten af, niet begrip of voorkeur.
+
 Wie: 2 personen, bij voorkeur één die wekelijks met Tweede Kamer-data werkt en
 een die dat zeldzaam doet. Geen twee power users. 20–30 minuten per persoon,
 online met screen sharing (opname alleen met toestemming) of aanwezig.
