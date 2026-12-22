@@ -80,7 +80,14 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
+          # Reuse an open PR, but never a merged one: force-pushing a merged
+          # PR's branch strands the new data without an open PR.
           BRANCH="data/latest"
+          if ! gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number' | grep -q .; then
+            if gh pr list --head "$BRANCH" --state merged --json number --jq '.[0].number' | grep -q .; then
+              BRANCH="data/latest-${GITHUB_RUN_ID}"
+            fi
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B "$BRANCH"
@@ -97,8 +104,8 @@ jobs:
             docs/deploy.md
           git commit -m "data: refresh recent TK motie snapshots"
           git push --force origin "$BRANCH"
-          if gh pr view "$BRANCH" >/dev/null 2>&1; then
-            echo "Pull request already exists."
+          if gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number' | grep -q .; then
+            echo "Open pull request already exists."
           else
             gh pr create \
               --base main \

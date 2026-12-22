@@ -30,7 +30,8 @@
     "update:data-counts": "node scripts/update-data-counts.mjs",
     "data:fetch": "node scripts/fetch-recent-moties.mjs",
     "data:fetch:changes": "node scripts/fetch-recent-changes.mjs",
-    "check:recent-changes": "node scripts/check-recent-changes.mjs"
+    "check:recent-changes": "node scripts/check-recent-changes.mjs",
+    "check:deploy": "node scripts/check-deploy.mjs"
   },
   "dependencies": {
     "astro": "^7.5.2"

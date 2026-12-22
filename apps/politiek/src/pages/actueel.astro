@@ -29,10 +29,13 @@ const items = data.items.map((item) => {
   };
 });
 
+const mainNumbers = new Set(data.items.map((item) => item.nummer));
+
 const changeItems = changes.items.map((item) => {
   const date = item.gewijzigdOp ? new Date(item.gewijzigdOp) : null;
   return {
     ...item,
+    hasDetail: mainNumbers.has(item.nummer),
     displayTitle: item.onderwerp || item.titel || item.citeertitel || item.nummer,
     dateLabel: date && !Number.isNaN(date.getTime())
       ? formatter.format(date)
@@ -56,6 +59,9 @@ const changesFetchedLabel = new Intl.DateTimeFormat("nl-NL", {
   dateStyle: "long",
   timeStyle: "short"
 }).format(new Date(changes.fetchedAt));
+
+const detailNumbers = new Set(data.items.map((item) => item.nummer));
+const changesWithoutDetail = changeItems.filter((item) => !detailNumbers.has(item.nummer));
 ---
 
 <!doctype html>
@@ -438,6 +444,20 @@ const changesFetchedLabel = new Intl.DateTimeFormat("nl-NL", {
       <button type="button" data-dataset="started" aria-pressed="true">Meest gestart</button>
       <button type="button" data-dataset="changes" aria-pressed="false">Laatst gewijzigd</button>
     </div>
+    {changesWithoutDetail.length > 0 ? (
+      <p class="notice">
+        <strong>Deelpagina's.</strong> De {data.items.length} deelpagina's horen bij
+        de meest gestarte moties. {changesWithoutDetail.length} van de
+        {changeItems.length} moties in “laatst gewijzigd” vallen buiten die set en
+        hebben geen deelpagina; open die moties via “Bekijk Kamerstuk”.
+      </p>
+    ) : (
+      <p class="notice">
+        <strong>Deelpagina's.</strong> De {data.items.length} deelpagina's horen bij
+        de meest gestarte moties; in “laatst gewijzigd” hebben alle moties een
+        deelpagina.
+      </p>
+    )}
 
     <section class="toolbar" aria-label="Moties filteren">
       <div class="field">
@@ -499,7 +519,9 @@ const changesFetchedLabel = new Intl.DateTimeFormat("nl-NL", {
             </span>
             {item.url
               ? <>
-                  <a class="item-link" href={`/moties/${item.nummer}/`}>Open detail</a>
+{item.hasDetail
+                    ? <a class="item-link" href={`/moties/${item.nummer}/`}>Open detail</a>
+                    : <span class="muted">Geen deelpagina</span>}
                   <a class="item-link" href={item.url} target="_blank" rel="noopener">Bekijk Kamerstuk</a>
                 </>
               : <span class="muted">Bronrecord niet beschikbaar</span>}
@@ -513,6 +535,8 @@ const changesFetchedLabel = new Intl.DateTimeFormat("nl-NL", {
         Bron: Tweede Kamer open data, OData v4/2.0 (Zaak, met Document).
         Twee snapshots van 250 moties: gesorteerd op GestartOp (start) en
         GewijzigdOp (wijziging). Dit is een build-time snapshot, geen live feed.
+        Deelpagines staan voor de 250 meest gestarte moties; in de lijst
+        "laatst gewijzigd" kan een motie buiten die set vallen.
         Laatste extract: start {fetchedLabel}; wijziging {changesFetchedLabel}.
         De pagina is indexeerbaar; de v2-design staat op
         <a href="/overzicht">/overzicht</a>.
