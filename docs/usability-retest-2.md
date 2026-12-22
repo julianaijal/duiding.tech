@@ -7,6 +7,10 @@ representatieve validatie; het is een beslismoment: doorgaan of bijstellen.
 Wanneer: na deploy van de latest main op productie. Gebruik de live site;
 test niet op de oude versie. Log de URL en de deployment/commit.
 
+Geregistreerd: de fixes zijn live op commit b6455cf (22 december 2026);
+`npm run check:deploy` is groen (16 ok, 0 waarschuwingen, 0 problemen). De
+sessie kan starten.
+
 Wie: 2 personen, bij voorkeur één die wekelijks met Tweede Kamer-data werkt en
 een die dat zeldzaam doet. Geen twee power users. 20–30 minuten per persoon,
 online met screen sharing (opname alleen met toestemming) of aanwezig.
@@ -16,7 +20,7 @@ online met screen sharing (opname alleen met toestemming) of aanwezig.
 - De fix moet live zijn; controleer met `npm run check:deploy` (moet groen zijn).
 - Heel twee moties klaar: `2026Z28567` (met stemming) en `2026Z29096` (nieuwste).
 - Een motie uit “laatst gewijzigd” zonder deelpagina kiezen, bijvoorbeeld
-  `2026Z26856` (alleen “Bekijk Kamerstuk”).
+  `2026Z26856` (toont “Geen deelpagina” en “Bekijk Kamerstuk”).
 - Notitiesheet en, met toestemming, schermopname. Leg uit dat je niet wordt
   beoordeeld en dat ze kunnen stoppen.
 

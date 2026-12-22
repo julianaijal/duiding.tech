@@ -52,7 +52,8 @@ je vroeg. De echte test met 5–8 mensen blijft voor later.
   en time-on-task.
 - Of iemand de /actueel-notice opmerkt zonder dat iemand er op wijst.
 - Of de nieuwe “Naar de detailpagina”-link gevonden wordt.
-- De live site: deze fixes lopen nog niet op productie.
+- De live site: deze fixes zijn sinds commit b6455cf live;
+  `check:deploy` is 16/16 groen.
 
 ## Beslissing
 
@@ -65,8 +66,9 @@ je vroeg. De echte test met 5–8 mensen blijft voor later.
 - Dit is een pilot, geen bewijs voor echte gebruikers. De beslissing voor de
   volgende stap blijft: eerst 2 personen op de fixed build testen, daarna
   5–8 mensen volgens `docs/usability-test.md`. Geen nieuwe features vooraf.
-- De live site heeft nog de oude versie. Na deploy moet `npm run check:deploy`
-  groen zijn; nu meldt hij nog de 52 oude links.
+- De fixes zijn live (commit b6455cf). `npm run check:deploy` is groen:
+  16 checks, 0 waarschuwingen, 0 problemen, inclusief 250 unieke detaillinks
+  op /actueel/. Volgende stap: de 2-personen retest op de live site.
 
 ## Vervolg met mensen
 

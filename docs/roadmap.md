@@ -4,7 +4,7 @@ Doel: betrouwbare publieke tools over politieke en maatschappelijke onderwerpen,
 
 Huidige fase: 1 — MVP politiek (in uitvoering). Het fundament is grotendeels klaar; de MVP heeft een werkende datapagina maar is nog geen product.
 
-## Huidige status — 18 december 2026
+## Huidige status — 22 december 2026
 
 Wat er live staat:
 
@@ -12,7 +12,7 @@ Wat er live staat:
   `https://politiek.duiding.tech` (HTTP 200). `politiek-duiding.pages.dev`
   redirect met 301 naar het custom domein, inclusief pad en querystring.
 - `/` legt uit welke pagina's er zijn.
-- `/overzicht/` toont 250 recente moties uit een snapshot van 17 december 2026 om 17:05, met zoeken, filters op afgedaan/kabinetappreciatie/stemming, stemmingensummen per stemmingbesluit en een link naar het TK-document.
+- `/overzicht/` toont 250 recente moties uit een snapshot van 18 december 2026 om 11:37, met zoeken, filters op afgedaan/kabinetappreciatie/stemming, stemmingensummen per stemmingbesluit en een link naar het TK-document.
 - `/actueel/` heeft twee lijsten van 250 moties: de meest gestarte en de
   laatste gewijzigde. De 250 deelpagines horen bij de gestarte set; moties
   buiten die set krijgen geen detaillink en gaan via het Kamerstuk naar de bron.
@@ -32,6 +32,11 @@ Wat op deze datum gecheckt is:
 
 Wat nog niet klaar is:
 
+- Live: de fixes voor de 52 ontbrekende detaillinks op /actueel/ en de
+  18-decemberdata zijn gemerged (commit b6455cf) en live. `npm run check:deploy`
+  is groen: 16 checks, 0 waarschuwingen, 0 problemen, inclusief 250 unieke
+  detaillinks op /overzicht/ en /actueel/. De deploy zelf blijft een
+  menselijke handeling; de volgende deploy gaat opnieuw via check:deploy.
 - Deploy-review: `npm run check:deploy` na elke deploy vergelijkt live met de
   build, controleert detaillinks, sitemap, redirects en headers en noteert het
   rollbackpad. De deploy zelf blijft menselijk.
@@ -133,14 +138,14 @@ Deze fase hangt af van betrouwbare versie- en besluitdata. Die zijn in de API ni
 ## Volgende stappen (voorlopige volgorde)
 
 1. **SyncFeed-pilot.** De client, checkpoint en logging bestaan; `npm run test:syncfeed` is groen (12 tests). Live check toont een feed die rond 2021/2022 eindigt, dus geen "nieuwe wijzigingen" voor 2026; OData is daarentegen actueel (laatste Motie `2026Z27442`, 2026-12-18T09:37). Monitoring is geimplementeerd: een dagelijkse GitHub-Actions-run bootstrapt/mergt/sync en `check:odata-sync` controleert versheid, counts, checksum en database; het manifest en de database worden als artifact geuploaded. De publicatie van "nieuwe moties" is geimplementeerd: `/actueel/` heeft een schakel naar de 250 meest gewijzigde moties (datum, bron, laatste extract), en de dagelijkse refresh haalt en controleert beide snapshots. Nog alleen de usability tests; categorieën/filters op de SyncFeed-feed zijn gecheckt en eindigen rond 2021/2022. Test nog een feed met exact 250 en zonder `next`, een `resume` zonder `next`, en een feed die halverwege faalt — die tests staan nu erbij (12/12).
-2. **Gebruikerstesten.** Eerst een zelf-test/pilot (n=1, niet
-   representatief) is gedaan; vier copy/UX-fixes zijn gevonden en gefixt.
-   Daarna 5–8 mensen testen `/`, `/overzicht` en `/actueel` met een echte
-   opdracht: vind een motie, open details, ga naar de TK-bron. Het protocol
-   staat in `docs/usability-test.md`, de uitkomsten in
-   `docs/usability-results-self.md`. Deploy eerst de fixes, anders trappen de
-   deellinks in. Meet of ze de beperkingen begrijpen. Geen nieuwe features
-   vooraf.
+2. **Gebruikerstesten.** De zelf-test/pilot (n=1, niet
+   representatief) is gedaan en vier copy/UX-fixes zijn gefixt. Die fixes
+   zijn gemerged en live (commit b6455cf); `check:deploy` is groen. Nu de
+   2-personen retest volgens `docs/usability-retest-2.md`, daarna 5–8 mensen
+   testen `/`, `/overzicht` en `/actueel` met een echte opdracht: vind een
+   motie, open details, ga naar de TK-bron. Het protocol staat in
+   `docs/usability-test.md`, de uitkomsten in `docs/usability-results-self.md`.
+   Meet of ze de beperkingen begrijpen. Geen nieuwe features vooraf.
 3. **Data.** De dagelijkse refresh-PR werkt; houd `check:data` en `check:docs` groen, lees de samenvatting en merg bewust. Voeg daarna eventueel een aparte bron-versie-check toe als de refresh vaak draaien.
 4. **Verdieping.** Pagefind en de juridische/privacy-pagina's; sitemap/robots en structured data staan er. De detailpagina's bestaan nu; test ze met gebruikers en vereenvoudig eventueel de modal. Dit pas na de usability-test, tenzij de test een concreet probleem laat zien.
 5. **Domein en monitoring.** Het custom domein `politiek.duiding.tech` is actief
