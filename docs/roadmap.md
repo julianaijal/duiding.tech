@@ -29,6 +29,9 @@ Wat op deze datum gecheckt is:
 - `check:a11y` (axe): 0 violations en 0 incomplete op `/`, `/actueel`, `/overzicht`, `/privacy` en twee detailpaginas (met en zonder stemming).
 - `check:web-vitals`: 5 pagina's in echte Chrome, met LCP/FCP/CLS/TTFB en INP waar beschikbaar; drempels LCP 2500 ms, FCP 1800 ms, CLS 0,1, TTFB 800 ms en INP 500 ms.
 - `check:docs`: 6/6 passend, inclusief 250 detailpaginas met BreadcrumbList + CreativeWork en de home met WebSite/Organization.
+- Fase 1 OData live-poll: `npm run test:odata-live` groen (6 tests); live
+  poll 250 items -> 472 entiteiten, tweede run 0/0/472, watermark
+  2026-12-22T10:10+01:00. Nog geen Cloudflare/worker/queue/publicatie.
 
 Wat nog niet klaar is:
 
@@ -41,8 +44,8 @@ Wat nog niet klaar is:
   build, controleert detaillinks, sitemap, redirects en headers en noteert het
   rollbackpad. De deploy zelf blijft menselijk.
 - Data-refresh werkt tot PR-creation: `data:fetch` -> `update:data-counts` -> `check:data` -> build -> `check:docs` -> PR. Merge blijft menselijk. De repo moet Actions PR-creation toestaan of een `DATA_REFRESH_TOKEN` hebben. Anders blijft de branch `data/latest` zichtbaar maar wordt er geen PR gemaakt.
-- SyncFeed-prototype: `fetch-syncfeed.mjs` is dry-run met checkpoint en resume; `sync-feed-db.mjs` is een lokale SQLite-spiegel met seed, idempotentie en transactie. `npm run test:syncfeed` is groen (12 tests) voor nieuwe entries, herrun, verwijderde placeholders, nieuwe GUIDs, de 250-grens met en zonder `next`, resume zonder `next`, een falende halve feed, 429 (transient en persistent), timeout en malformed XML. Live check: de feed eindigt rond 2021/2022 (standaard 2021-03-04, `category=Zaak` 2022-02-16), niet op 2026. Geen publicatie/monitoring. OData is nodig voor de recente bootstrap; daarna eerst categorieën/filters en idempotent merge.
-- Geen SyncFeed-pilot voor bijna realtime entries; zie `docs/near-real-time-ingestion.md`.
+- SyncFeed-prototype: `fetch-syncfeed.mjs` is dry-run met checkpoint en resume; `sync-feed-db.mjs` is een lokale SQLite-spiegel met seed, idempotentie en transactie. `npm run test:syncfeed` is groen (12 tests) voor nieuwe entries, herrun, verwijderde placeholders, nieuwe GUIDs, de 250-grens met en zonder `next`, resume zonder `next`, een falende halve feed, 429 (transient en persistent), timeout en malformed XML. Live check: de feed eindigt rond 2021/2022 (standaard 2021-03-04, `category=Zaak` 2022-02-16), niet op 2026. Geen publicatie/monitoring. OData is nodig voor de recente bootstrap en is voor 2026 de incrementale route; daarna eerst idempotent merge.
+- Geen Cloudflare/worker/queue of publicatie voor bijna realtime entries. De lokale OData-polling prototype staat er (fase 1, 22-12-2026): `npm run test:odata-live` groen (6 tests), live 250 items/472 entiteiten, herrun 0/0/472. Zie `docs/near-real-time-ingestion.md`.
 - Geen Pagefind-zoekindex, geen accounts/alerts; de privacy-/cookie-pagina staat er, maar heeft nog geen juridische review.
 - Geen LLM-review via API of auto-PR/auto-merge; alleen deterministische checks en read-only comments. De swarmdocumentatie staat in `docs/agent-swarm.md`.
 - Geen gebruikersonderzoek. De marktanalyse is desk-based; dat is geen validatie van vraag of willingness to pay.
@@ -86,8 +89,9 @@ Nog niet: partijlogo's. Die zijn merken en hebben een eigen licentie-/toestemmin
 
 Nog:
 
-- Dagelijkse refresh-PR: `data:fetch` -> `update:data-counts` -> `check:data` -> build -> `check:docs` -> PR. De checks slaan aan; merge en deploy blijven menselijk. Geen auto-merge of auto-deploy.
-- SyncFeed-prototype: read-only `check:syncfeed` voor categorieën/skiptokens; daarna checkpoint/client en idempotente merge. Bepaal eerst het doel: metadata/stemmingen binnen 5 minuten, documenten/OCR binnen uren-dagen.
+- Dagelijkse refresh-PR: `data:fetch` -> `update:data-counts` -> `check:data` -> build -> `check:docs` -> PR. Merge blijft menselijk; data-only wijzigingen mogen automatisch deployen na de deterministische checks (gebruiker, 22-12-2026). Code/feature wijzigingen blijven menselijk. Geen auto-merge van code.
+- SyncFeed-prototype: read-only `check:syncfeed` voor categorieën/skiptokens; daarna checkpoint/client en idempotent merge. Bepaal eerst het doel: metadata/stemmingen binnen 5 minuten, documenten/OCR binnen uren-dagen.
+- OData live-poll prototype (fase 1): `scripts/odata-live-poll.mjs` + `npm run test:odata-live` (6 tests) staan er; live 250 items/472 entiteiten, herrun 0/0/472. Cloudflare Workers is gekozen; data-only deploy na checks is toegestaan. Nog: worker/queue, D1/R2, publicatie en monitoring. Zie `docs/near-real-time-ingestion.md`.
 - Agentdocumentatie: `AGENTS.md`, `docs/agent-swarm.md`, `check:docs`, `docs/status.json`/`.md` en read-only workflows staan er; LLM-review, auto-PR en continue alerting blijven open.
 - Pagefind-zoekindex; daarna juridische review van de privacy-/cookie-pagina, analytics en cookie-context. Sitemap/robots, structured data en de web-vitals-smoke staan er.
 - Usability-test met 5–8 mensen op `/`, `/overzicht` en `/actueel` voordat nieuwe features worden gebouwd.
@@ -101,16 +105,16 @@ Let op: de TK-odata levert metadata en bestanden, geen full-text zoeken; 250 rec
 
 Dit is een aparte, gefaseerde route onder de MVP, niet een belofte van realtime:
 
-- SyncFeed 2.0 is de incrementale route: Atom/XML, 250 entiteiten per pagina, `<link rel="next">` en `<link rel="resume">`. De feed ververst niet automatisch; je moet regelmatig opnieuw de laatste verwerkte positie bevragen.
-- Begin met een OData-bootstrap en start daarna SyncFeed vanaf een positie vóór de bootstrap, zodat er geen gat ontstaat tussen snapshot en feed.
+- OData is de incrementale route voor 2026: `$filter=Soort eq 'Motie'`, `$orderby=GewijzigdOp desc` en `$top=250`. SyncFeed 2.0 is historisch de Atom-feed met `<link rel="next">`/`<link rel="resume">`, maar die stopt rond 2021/2022; voor 2026 is hij niet bruikbaar.
+- Begin met een OData-bootstrap; daarna is OData-polling met een watermark of top-250-diff de incrementale route. SyncFeed pas als er een actuele feedpositie is gevonden, zodat er geen gat ontstaat tussen snapshot en feed.
 - Verwerk idempotent op entiteit + GUID/versie + `tk:bijgewerkt`. Sla raw XML op vóór de write; werk de checkpoint pas vooruit als de write gelukt is. Verwijderde entiteiten blijven als placeholder staan en moeten expliciet als verwijderd worden gemeld.
 - Download `enclosure`-bestanden apart en trek tekst eruit pas daarna. Metadata publicatie vooraf; documentextractie/OCR later en label dat verschil.
 - Poll 1–5 minuten (tkconv doet 60 seconden), maar er is geen SLA. Reken op minuten end-to-end, niet op seconden. Gebruik een altijd-aan worker of queue; Cloudflare Pages is geen goede plek voor zware ingestie.
-- Meet lag (`nu - max(updated)`), entries per run, 429/403/5xx, download-/OCR-fouten en herhaalbaarheid. Waarschuw bij lag boven het doel of bij twee opeenvolgende falen.
+- Meet de pipelineheartbeat (`nu - laatste succes`) en de bronlag (`nu - max(updated)`), entries per run, 429/403/5xx, download-/OCR-fouten en herhaalbaarheid. Waarschuw bij dood heartbeat/regressie of twee opeenvolgende falen; een lange bronlag in een rustige periode is geen probleem. De fase-1-poll gebruikt `pollAgeSeconds`, `lagSeconds`, `lagWarning` en `stale`.
 - Start met `Zaak`/moties en besluiten. Documenten en stemmingen komen later; eerst metadata, dan links, dan tekst.
 - Lees het volledige onderzoek in `docs/near-real-time-ingestion.md`, inclusief precedents (OpenTK/tkconv, nl-parliament-warehouse, tweedekamer-monitor) en testgevallen.
 
-Succes voor deze onderfase: een nieuwe motie die in de TK-feed verschijnt, wordt binnen je afgesproken minuten op de site zichtbaar zonder handmatige stap, en een herrun of een gecrashte run verliest geen wijzigingen.
+Succes voor deze onderfase: de fase-1-poll verwerkt een nieuwe motie idempotent, zet de checkpoint pas na een geslaagde write en verliest niets bij een herrun of crash. De eind-tot-eind-latentie naar de site is nog niet gemeten en wordt pas beloofd na fase 2 en een pilot; daarna mag een nieuwe motie die in de TK-bron verschijnt binnen de afgesproken minuten zonder handmatige stap zichtbaar zijn.
 
 ## Fase 2 — Diepere laag (na de MVP)
 
@@ -138,6 +142,7 @@ Deze fase hangt af van betrouwbare versie- en besluitdata. Die zijn in de API ni
 ## Volgende stappen (voorlopige volgorde)
 
 1. **SyncFeed-pilot.** De client, checkpoint en logging bestaan; `npm run test:syncfeed` is groen (12 tests). Live check toont een feed die rond 2021/2022 eindigt, dus geen "nieuwe wijzigingen" voor 2026; OData is daarentegen actueel (laatste Motie `2026Z27442`, 2026-12-18T09:37). Monitoring is geimplementeerd: een dagelijkse GitHub-Actions-run bootstrapt/mergt/sync en `check:odata-sync` controleert versheid, counts, checksum en database; het manifest en de database worden als artifact geuploaded. De publicatie van "nieuwe moties" is geimplementeerd: `/actueel/` heeft een schakel naar de 250 meest gewijzigde moties (datum, bron, laatste extract), en de dagelijkse refresh haalt en controleert beide snapshots. Nog alleen de usability tests; categorieën/filters op de SyncFeed-feed zijn gecheckt en eindigen rond 2021/2022. Test nog een feed met exact 250 en zonder `next`, een `resume` zonder `next`, en een feed die halverwege faalt — die tests staan nu erbij (12/12).
+1b. **OData live-poll prototype (fase 1).** `scripts/odata-live-poll.mjs` en `npm run test:odata-live` (6 tests) staan er; live 250/472, herrun 0/0/472, watermark 2026-12-22T10:10+01:00. Nog: Cloudflare Worker/queue, D1/R2, publicatie en monitoring. De gebruiker heeft Cloudflare Workers gekozen en data-only deploy na checks toegestaan.
 2. **Gebruikerstesten.** De zelf-test/pilot (n=1, niet
    representatief) is gedaan en vier copy/UX-fixes zijn gefixt. Die fixes
    zijn gemerged en live (commit b6455cf); `check:deploy` is groen. Nu de
@@ -161,9 +166,9 @@ Deze fase hangt af van betrouwbare versie- en besluitdata. Die zijn in de API ni
 - Analytics: geen, privacy-vriendelijk, of GA4/GTM met consent?
 - Wie voert de Cloudflare-deployment en de Transip-DNS uit, en welk token heeft welke rechten?
 - Wanneer start je echte interviews, en met welke 5–8 organisaties?
-- Waar en hoe draai je de SyncFeed-worker: VPS, Cloudflare Queues/D1/R2 of een eigen runner?
+- Waar en hoe draai je de SyncFeed-worker: Cloudflare Workers/Queues is gekozen (22-12-2026); de database (D1/R2), de alertroute en de eigenaar van monitoring zijn nog open.
 - Eerste Kamer, full-text of lifecycle later of nu? Aanbevolen: eerst MVP en validatie, dan deze vragen.
 
 ## Wat deze roadmap niet bewijst
 
-Dit is een bouw- en validatieplan, geen marktvalidatie. Er zijn nog geen gebruikers geïnterviewd, er is geen betaalde piloot en er zijn geen retention- of conversiecijfers. De 250 moties zijn een snapshot, niet een volledig dossiersysteem. De SyncFeed-pilot is een ontwerp en testplan, nog geen beweerde latentie.
+Dit is een bouw- en validatieplan, geen marktvalidatie. Er zijn nog geen gebruikers geïnterviewd, er is geen betaalde piloot en er zijn geen retention- of conversiecijfers. De 250 moties zijn een snapshot, niet een volledig dossiersysteem. De SyncFeed-pilot is een ontwerp en testplan; de OData fase-1-poll is een lokale prototype zonder gemeten eind-tot-eind-latentie naar de site.

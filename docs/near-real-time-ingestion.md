@@ -1,6 +1,6 @@
 # Nieuwe entries bijna zo snel als de API
 
-Status: onderzoek, ontwerp en een lokale SQLite-prototype, 17 december 2026. Geen productieimplementatie.
+Status: fase 1 — lokale OData-polling prototype, 22 december 2026. Nog geen productieimplementatie, geen Cloudflare-deploy en geen publicatie. De SyncFeed-prototype uit 17 december is historisch; voor 2026 is OData de incrementale bron die we hebben getest.
 Doel: nieuwe Tweede Kamer moties, stemmingen en documenten zo snel mogelijk
 na de officiële bron, zonder te doen alsof de API realtime is.
 
@@ -30,10 +30,13 @@ na de officiële bron, zonder te doen alsof de API realtime is.
   nu van 2019-06-29. Dus één feedcall is geen "alles wat er nu is"-snapshot;
   je moet de feed goed onboarden/categoriseren en de `skiptoken`-semantiek
   verifiëren. Gebruik dit als waarschuwing, niet als definitieve conclusie.
-- OData is voor gerichte queries en een snapshot; SyncFeed is voor een
-  incrementale spiegel. De OData-versie kan wijzigen (er was o.a. een v4/2.0-
-  en een nieuwe versie); SyncFeed is voor deze synchronisatie de stabiele route.
-  Pin de versie die de TK op dat moment als current vermeldt.
+- OData is voor gerichte queries, een snapshot én de incrementale route die
+  we voor 2026 kunnen gebruiken: `$filter=Soort eq 'Motie'`,
+  `$orderby=GewijzigdOp desc` en `$top=250`. SyncFeed is historisch de
+  incrementale Atom-feed, maar die stopt rond 2021/2022; voor 2026 is hij
+  niet bruikbaar. De OData-versie kan wijzigen (er was o.a. een v4/2.0-
+  en een nieuwe versie); pin de versie die de TK op dat moment als current
+  vermeldt.
 
 ### Live check op 18-12-2026
 
@@ -57,8 +60,61 @@ na de officiële bron, zonder te doen alsof de API realtime is.
 - Monitoring: `npm run check:odata-sync` controleert dat het manifest niet
   te oud is, de counts opellen, een checksum heeft en de database minstens
   zoveel entiteiten bevat. `.github/workflows/odata-sync.yml` draait dagelijks,
-  bootstrapt/merget/sync en uploadt het manifest en de database als artifact.
+  bootstrapt/mergt/sync en uploadt het manifest en de database als artifact.
   Een mislukte run is de melding.
+
+## Fase 1 — OData live-poll prototype (22 december 2026)
+
+Doel: bewijzen dat een poll van de 250 meest gewijzigde Moties idempotent en
+veilig is, zonder de live site of productiepijplijn te raken.
+
+Wat er nu staat:
+- `scripts/odata-live-poll.mjs` haalt de 250 moties met `GewijzigdOp desc`,
+  schrijft ze via `odata-bootstrap.mjs` naar een lokale SQLite-database en
+  schrijft daarna een checkpoint. De checkpoint wordt alleen geschreven na een
+  geslaagde write; een herrun is idempotent en een oudere versie wordt niet
+  overschreven.
+- `npm run test:odata-live` is groen (6 tests): insert/rerun, nieuwere
+  versie versus oudere versie, checkpoint bij een mislukte write, `afgedaan`
+  met actieve stemmingen, lag versus heartbeat, en een oude heartbeat als
+  stale.
+- Live check op 22-12-2026: 250 items -> 472 entiteiten; eerste commit
+  472 insert/0/0, tweede run 0/0/472. De watermark is
+  `2026-12-22T10:10:07.207+01:00` (motie `2026Z24504`). Sinds de refresh van
+  21 december zijn er 2 wijzigingen. De volledige fetch duurt ongeveer
+  30 seconden; de API-antwoorden in de probe waren 25–1000 ms.
+- De checkpoint wordt bij een mislukte fetch/bootstrapp niet vooruitgezet;
+  de tests dat. `afgedaan` markeert de Motie als soft-deleted; de
+  stemmingen/fracties blijven actief.
+- Monitoring: `pollAgeSeconds` is de heartbeat (laatste succes),
+  `lagSeconds` is de leeftijd van de nieuwste bronverwijziging. Een lange lag
+  in een rustige periode is geen probleem; stale is heartbeat
+  >= max(600s, 2x interval) of een regressie van de watermark.
+  `--max-lag-seconds` is een informatieve waarschuwing, niet het primaire
+  alert.
+
+Wat dit nog niet is:
+- Geen Cloudflare Worker/queue, geen D1/R2, geen publicatie en geen
+  auto-deploy op productie. De gebruiker heeft Cloudflare Workers gekozen en
+  data-only deploy na checks toegestaan; de implementatie volgt in fase 2.
+- OData levert geen harde verwijderingsplaceholders; `afgedaan` is een vlag.
+  Een volledige reconciliatie of een andere bron is nodig voor echte
+  verwijderingen.
+- De poll haalt de 250 meest gewijzigde moties; een wijziging aan een oudere
+  motie kan pas worden opgepakt als die in de top 250 komt. Voor volledige
+  dekking is een datumsgewijze incremental query of een dagelijkse
+  reconciliatie nodig; de datumfilter moet even stevig worden getest als de
+  top 250.
+- De volledige 250-item fetch is zwaar (de dagelijkse refresh duurt ~30s);
+  voor een 1–5-minutenpoll is een lichtere metadata-query of een queue met
+  uitgestelde details nodig. Dat is een fase-2-optimisatie, geen bewijs dat
+  5 minuten end-to-end haalbaar is.
+- Dit prototype heeft geen lock. Draai niet tegelijk twee loops op dezelfde
+  database/state; in productie moet een queue/worker één consumer per
+  checkpoint serialiseren.
+
+Dit is de eerste uitvoering na de planning. Het is nog geen beweerde
+eind-tot-eind-latentie naar de site.
 
 ## Wat "nieuw" moet betekenen
 
@@ -105,10 +161,13 @@ na de officiële bron, zonder te doen alsof de API realtime is.
    is geschikt voor een uurlijke of dagelijkse refresh, niet voor 1–5 minuten
    zonder een eigen runner.
 8. **Monitoring.** Meet heartbeats, laatste succes, entries per run,
-   fouten, 429/403/5xx, download- en OCR-fouten, en lag:
-   `nu - max(updated)`. Waarschuw bij lag boven je doel of bij twee
-   opeenvolgende falen. Log het onderscheid tussen "API traag" en
-   "jouw consumer loopt achter".
+   fouten, 429/403/5xx, download- en OCR-fouten, en twee lagmaten: de
+   pipelineheartbeat (`nu - laatste succes`) en de bronlag (`nu - max(updated)`).
+   Waarschuw bij een dood heartbeat, regressie of twee opeenvolgende falen.
+   Een lange bronlag in een rustige periode is geen probleem; log het
+   onderscheid tussen "API traag", "bron stil" en "jouw consumer loopt
+   achter". Het fase-1-prototype gebruikt `pollAgeSeconds`, `lagSeconds`,
+   `lagWarning` en `stale`.
 9. **Herstel.** Ben je kwijt met de checkpoint? Begin opnieuw vanaf een
    bekende feedpositie of herhaal de OData-bootstrap. Omdat het idempotent
    is, is een herrun veilig. Bewaar raw data voor reproducerbare builds en
@@ -171,6 +230,9 @@ na de officiële bron, zonder te doen alsof de API realtime is.
    fouten, nog zonder publicatie.
 2. OData-bootstrap van recente moties en idempotent merge, met controles
    voor 250 items en het totaal in de bron.
+2b. OData live-poll prototype (fase 1, 22-12-2026): 250 items/472 entiteiten,
+    herrun 0/0/472, checkpoint na write, 6/6 tests. Nog: Cloudflare
+    Worker/queue, D1/R2, publicatie en monitoring.
 3. Publicatie van "nieuwe moties" op `/actueel` met datum, bron en
    "laatst gecontroleerd".
 4. Documenten/enclosures en tekst voor een subset; indexeren pas daarna.
@@ -179,11 +241,14 @@ na de officiële bron, zonder te doen alsof de API realtime is.
 
 ## Testen
 
-Test met een fake feed op: nieuwe entry, update met nieuwe GUID, verwijderde
-placeholder, duplicate, pagina met exact 250 en zonder `next`, `resume`,
+Voor de OData-poll: `npm run test:odata-live` (6 tests) dekt insert/rerun,
+nieuwere versus oudere versies, checkpoint bij mislukte write, `afgedaan`,
+lag versus heartbeat en een stale heartbeat. Test de rest met een fake feed
+op: nieuwe entry, update met nieuwe GUID, verwijderde placeholder, duplicate,
+pagina met exact 250 en zonder `next`, `resume`,
 429, timeout en malformeerde XML. Meet daarna: tijd van API-publicatie tot
 jouw pagina (als je dat kunt reproduceren), entries per run, idempotente
-herhaling en gedrag bij een gestopde run.
+herhaling en gedrag bij een gestopte run.
 
 ## Checking de feed
 
@@ -241,8 +306,21 @@ gebruikt). De tests dekken:
 - `fetch-syncfeed`: schrijft een checkpoint alleen met `--commit` en resumeert daarvan.
 
 De client ondersteunt nu `SYNC_DIR`, `SYNC_FEED_TIMEOUT_MS` en
-`SYNC_FEED_RETRIES`; `sync-feed-db` heeft `--no-seed` voor tests. Dit is nog
-geen publicatie of monitoring.
+`SYNC_FEED_RETRIES`; `sync-feed-db` heeft `--no-seed` voor tests. Dit is nog geen publicatie of monitoring.
+
+### Fase 1 — OData live poll (22 december 2026)
+
+`npm run test:odata-live` is groen (6 tests, Node 22+):
+- insert/rerun idempotent (0/0/N);
+- nieuwere versie wordt opgeslagen, oudere versie niet;
+- mislukte write/broken input laat het checkpoint staan;
+- `afgedaan` markeert de Motie soft-deleted en houdt stemmingen actief;
+- lag en heartbeat zijn apart: een oude bron zonder fout is niet automatisch
+  stale, een oude heartbeat is dat wel;
+- een oude heartbeat (11 min) zet stale.
+
+Live: 250 items -> 472 entiteiten; eerste run 472 insert/0/0; tweede run
+0/0/472; watermark `2026-12-22T10:10:07.207+01:00`.
 
 ## Live check (18 december 2026)
 
@@ -283,10 +361,11 @@ wijzigingen levert.
 
 ## Beslissingen
 
-- Waar draait de worker: kleine VPS, Cloudflare Workers/Queues of een
-  eigen runner bij GitHub Actions?
-- Database: SQLite, Cloudflare D1 of Postgres?
-- Wie bewaakt de lag en wie krijgt de alerts?
+- Waar draait de worker: Cloudflare Workers/Queues (gekozen 22-12-2026) of
+  een VPS? Database: SQLite nu, Cloudflare D1/R2 in fase 2 (nog open).
+- Wie bewaakt de lag en wie krijgt de alerts? De gebruiker heeft data-only
+  deploy na checks toegestaan; de alertroute en eigenaar zijn nog open.
 - Welke eventtypes eerst: alleen moties, of ook stemmingen en brieven?
+  Aanbevolen: eerst moties/besluiten en metadata; stemmingen/brieven later.
 - Documenten downloaden en indexeren (inclusief OCR), of eerst alleen
-  metadata en linkjes?
+  metadata en linkjes? Aanbevolen: eerst metadata en linkjes.
