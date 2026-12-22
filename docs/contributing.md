@@ -1,59 +1,57 @@
-# Bijdragen en conventies
+# Contributing and conventions
 
 ## Branches
 
-- `feat/<onderwerp>-korte-beschrijving` voor nieuwe functionaliteit
-- `fix/<onderwerp>-korte-beschrijving` voor correcties
-- `docs/...` voor documentatie
-- `chore/...` voor onderhoud en configuratie
+- `feat/<subject>-short-description` for new functionality
+- `fix/<subject>-short-description` for corrections
+- `docs/...` for documentation
+- `chore/...` for maintenance and configuration
 
-Gebruik de app als scope waar die van toepassing is, bijvoorbeeld `feat/politiek-tekstopsommen-toevoegen`.
+Use the app as scope where applicable, e.g. `feat/politiek-tekstopsommen-toevoegen`.
 
 ## Commits
 
-Gebruik Conventional Commits: `type(scope): beschrijving`.
+Use Conventional Commits: `type(scope): description`.
 
 Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `chore`, `build`, `ci`.
 
-Voorbeelden:
+Examples:
 
-- `docs(adr): domein- en repo-structuur vastleggen`
-- `feat(politiek): filteren op datum toevoegen`
-- `fix(politiek): verkeerde datum van motie corrigeren`
+- `docs(adr): record the domain and repo structure`
+- `feat(politiek): add filtering by date`
+- `fix(politiek): correct a motion's wrong date`
 
-Schrijf de beschrijving in het Nederlands of Engels, maar houd het consequent. Leg in de body uit waarom, niet alleen wat.
+Write the description in Dutch or English, but keep it consistent. Explain why in the body, not only what.
 
-### Atomaire commits
+### Atomic commits
 
-Eén commit = één reden. Geen combinatie van een fix, een nieuwe feature en
-afhankelijkheids-updates in dezelfde commit. Tests en docs mogen mee bij de
-change die ze dekken; een losse test of documentatie wordt een eigen commit.
-Bij twijfel: kleiner splitsen. Als een commit al is gezet en moet worden
-gesplitst, is history-rewrite/force-push alleen met expliciete goedkeuring.
+One commit = one reason. No combination of a fix, a new feature and
+dependency updates in the same commit. Tests and docs may go with the
+change they cover; a standalone test or documentation is its own commit.
+When in doubt: split smaller. If a commit is already pushed and must be
+split, history rewrite/force-push only with explicit approval.
 
 ## Pull requests
 
-- Klein en gericht; één reden per PR.
-- Koppel een issue als er een is.
-- Beschrijf wat en waarom, hoe te testen, en voeg screenshots toe bij UI-wijzigingen.
-- Werk docs bij als gedrag of architectuur verandert.
-- Geen gevoelige data in commits: geen abonnees, tokens of persoonsgegevens.
-- Houd PR's zo klein mogelijk; grote refactors apart doen.
+- Small and focused; one reason per PR.
+- Link an issue if there is one.
+- Describe what and why, how to test, and add screenshots for UI changes.
+- Update docs when behaviour or architecture changes.
+- No sensitive data in commits: no subscribers, tokens or personal data.
+- Keep PRs as small as possible; do large refactors separately.
 
 ## Review
 
-- Eén approval is voor kleine wijzigingen meestal voldoende; infra, data en security vragen mogelijk meer.
-- Beoordeel op correctheid, leesbaarheid, testbaarheid, documentatie en privacy/security.
-- Bij twijfel over data: bron en beperkingen nagaan, niet invullen.
+- One approval is usually enough for small changes; infra, data and security may need more.
+- Review for correctness, readability, testability, documentation and privacy/security.
+- If in doubt about data: check the source and limitations, don't fill in.
 
-## Instellingen en secrets
+## Settings and secrets
 
-- Formatteren, linten en tests worden ingesteld bij de eerste app; dit document is de conventie tot dan.
-- Secrets via GitHub Actions of Cloudflare; nooit committen.
-- Licentie: zie `LICENSING.md`. Code MIT; origineel schrijfwerk CC BY 4.0;
-  Tweede Kamer-data en snapshot CC0 1.0. Wijzig de scope alleen bewust en
-  met een aparte commit.
+- Formatting, linting and tests are set up with the first app; this document is the convention until then.
+- Secrets via GitHub Actions or Cloudflare; never commit.
+- Licence: see `LICENSING.md`. Code MIT; original writing CC BY 4.0; Tweede Kamer data and snapshot CC0 1.0. Change the scope only deliberately and with a separate commit.
 
-## Taal
+## Language
 
-Documentatie in het Nederlands. Code en commit-types in het Engels of conform de bestaande conventie van de app; houd het binnen een app consistent.
+Documentation is in English. Code and commit types in English or per the app's existing convention; keep it consistent within an app.

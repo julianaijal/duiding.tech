@@ -38,8 +38,9 @@ the operating model, triggers and limits.
 ## Language and commits
 
 - Code and commit messages: English.
-- User-facing site text and process documents: Dutch where that is the agreed
-  language; keep technical identifiers/commands as-is.
+- Documentation: English. Keep `README.md` and `apps/politiek/README.md` in Dutch. Reply to the user in Dutch.
+- User-facing site text: keep the existing site language unless the user asks for a change.
+- Keep technical identifiers/commands as-is.
 - Atomic commits: one logical reason per commit. Do not mix fixes, features and
   dependency updates.
 

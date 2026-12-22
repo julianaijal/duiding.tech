@@ -1,151 +1,147 @@
-# Usabilitytest: de huidige politiek-sites
+# Usability test: the current politics sites
 
-Status: protocol klaar; zelf-test/pilot gedaan (n=1, niet representatief);
-nog geen sessies met echte gebruikers (18 december 2026). Zie
+Status: protocol ready; self-test/pilot done (n=1, not representative);
+no sessions with real users yet (18 December 2026). See
 `docs/usability-results-self.md`.
 
-## Wat dit testet (en wat niet)
+## What this tests (and what it doesn't)
 
-- Of een bezoeker op `/`, `/overzicht` en `/actueel` een motie vindt, de betekenis
-  van de data begrijpt en naar de officiële bron gaat.
-- Of de beperkingen zichtbaar en begrijpelijk zijn: 250 van 67.170 moties,
-  de snapshotdatum, fractieniveau niet persoonsniveau, en het ontbreken van
-  behandeling/uitvoering en volledige versiegeschiedenis.
-- Dit is geen marktvalidatie. Het zegt niets over vraag, willingness-to-pay of
-  retentie; die blijven bij de R1/R2-interviews in
+- Whether a visitor on `/`, `/overzicht` and `/actueel` finds a motion, understands
+  the meaning of the data and goes to the official source.
+- Whether the limitations are visible and understandable: 250 of 67.170 motions,
+  the snapshot date, faction level rather than person level, and the lack of
+  treatment/execution and full version history.
+- This is not market validation. It says nothing about demand, willingness-to-pay or
+  retention; those stay with the R1/R2 interviews in
   `docs/validation-plan-r1-r2.md`.
 
-## Deelnemers
+## Participants
 
-- 5–8 personen, 30–40 minuten, remote met schermdelen (opname alleen met
-  toestemming) of aanwezig.
-- Mix: minstens 2 die wekelijks met Tweede Kamer-data werken, minstens 2 die
-  zelden zoeken. Als het lukt, 1–2 personen met minder zelfvertrouwen met
-  data/techniek.
-- Niet alleen eigen volgers. Neem 1–2 kritische of negatieve gevallen op: iemand
-  die de officiële site alleen gebruikt of die sceptisch is.
-- Niet pitchen tijdens de test. Geen account nodig; de site gebruikt geen
-  tracking of advertenties.
+- 5–8 people, 30–40 minutes, remote with screen sharing (recording only with
+  consent) or in person.
+- Mix: at least 2 who work with Tweede Kamer data weekly, at least 2 who
+  rarely search. If it works, 1–2 people with less confidence with
+  data/technology.
+- Not only your own followers. Include 1–2 critical or negative cases: someone
+  who only uses the official site or who is sceptical.
+- Don't pitch during the test. No account needed; the site uses no
+  tracking or ads.
 
-## Uitnodiging en screening
+## Invitation and screening
 
-Stuur een korte, persoonlijke uitnodiging; geen verkoop of pitch.
+Send a short, personal invitation; no sales or pitch.
 
-> Ik werk aan een publieke site over Tweede Kamer-moties (duiding.tech) en
-> wil 5–8 mensen laten testen of de site duidelijk is. Dit is een
-> gebruikerstest, geen verkoopgesprek: 30–40 minuten, online of in persoon.
-> Ik neem alleen nota's (en eventueel een schermopname met jouw toestemming);
-> je kunt op elk moment stoppen. Heb je zin? En als je niet veel Tweede
-> Kamer-informatie volgt, dat is ook interessant om te weten.
+> I'm working on a public site about Tweede Kamer motions (duiding.tech) and
+> want to have 5–8 people test whether the site is clear. This is a
+> user test, not a sales conversation: 30–40 minutes, online or in person.
+> I'm only taking notes (and possibly a screen recording with your consent);
+> you can stop at any time. Are you in? And if you don't follow much Tweede
+> Kamer information, that's interesting to know too.
 
-Screening (3 vragen):
+Screening (3 questions):
 
-1. Hoe volg je Tweede Kamer-informatie? (nooit / af en toe / wekelijks /
-   dagelijks; werk je ermee?)
-2. Waar zoek je nu moties of stemmingen? (officiële site, app, nieuws,
-   collega's, niets)
-3. Hoe comfortabel ben je met het lezen van data of tabellen? (wel / beetje /
-   minder)
+1. How do you follow Tweede Kamer information? (never / sometimes / weekly /
+   daily; do you work with it?)
+2. Where do you look for motions or votes now? (official site, app, news,
+   colleagues, nothing)
+3. How comfortable are you with reading data or tables? (yes / a bit /
+   not much)
 
-Zoek een mix: mensen die wekelijks met de data werken en mensen die zelden;
-neem één of twee kritische mensen mee. Vraag niet "zou je dit gebruiken?", maar
-wat ze nu doen.
+Find a mix: people who work with the data weekly and people who rarely;
+include one or two critical people. Don't ask "would you use this?", ask what
+they do now.
 
-## Voor je begint
+## Before you start
 
-- Gebruik de live site nadat de fix voor `/actueel` is geactiveerd. Controleer
-  vóór de sessie: `/overzicht` toont 250 items, `/actueel` heeft beide schakels,
-  en een detailpagina met stemming (bijvoorbeeld `2026Z28567`) toont 17 fracties.
-- Heel twee voorbeeldmoties: `2026Z28567` (met stemming) en `2026Z29096` (de
-  nieuwste, zonder stemming). Kies ook een motie uit "laatst gewijzigd" zonder
-  deelpagina (een van de 52). Op de live site is die fix nog niet op deze datum
-  deployed; test dan eerst de lokale build of wacht op de deploy.
-- Neem een notitiesheet en, met toestemming, een schermopname. Leg uit dat je
-  niet wordt beoordeeld en dat ze uit kunnen staan.
+- Use the live site once the fix for `/actueel` is live. Before the
+  session: `/overzicht` shows 250 items, `/actueel` has both toggles,
+  and a detail page with a vote (for example `2026Z28567`) shows 17 factions.
+- Prepare two example motions: `2026Z28567` (with a vote) and `2026Z29096` (the
+  newest, without a vote). Also pick a motion from "recently changed" without
+  a subpage (one of the 52). On the live site that fix isn't deployed as of this
+  date; test the local build first or wait for the deploy.
+- Prepare a notesheet and, with consent, a screen recording. Explain that you
+  are not being evaluated and that they can sit out.
 
-## Opdrachten (think aloud)
+## Tasks (think aloud)
 
-Facilitator: "Denk hardop na wat je denkt en doet. Ik help niet voordat je
-ongeveer twee minuten vastloopt; dan vraag ik wat je ziet."
+Facilitator: "Think out loud about what you think and do. I won't help before you
+have been stuck for about two minutes; then I'll ask what you see."
 
-1. `/` — "Wat kun je op deze site vinden? Kies één pagina die je zou openen en
-   vertel waarom." (Begrip van het aanbod en de verwachtingen.)
-2. `/overzicht` — "Vind motie `2026Z28567`. Wat is er bekend, wat zegt de
-   stemming, en hoe ga je naar het Kamerstuk?" (Vinden, detail/dialog, stemming,
-   bron.)
-   - Succes: vindt het item, opent de detail of het dialog, ziet de 17 fracties
-     of de tellingen, en gaat naar het TK-document.
-3. `/overzicht` — "Filter op moties zonder stemming en zoek 'energie'. Hoeveel
-   resultaten blijven over? Wat betekent 'geen stemming'?" (Filters en de
-   valkuil dat geen stemming niet hetzelfde is als verworpen.)
-   - Succes: filtert en zoekt, leest het aantal, en zegt dat geen stemming niet
-     automatisch "verworpen" betekent.
-4. `/actueel` — "Zet op 'laatst gewijzigd'. Vind een motie en open de details.
-   Waarom zie je bij sommige moties geen 'Open detail'?" (Schakel en de
-   detaillijn-scope.)
-   - Succes: schakelt, vindt een motie, opent waar een deelpagina bestaat, en
-     verklaart dat de deelpagines bij de gestarte set horen; anders gebruikt de
-     bezoeker het Kamerstuk.
-5. Sluiting — "Leg in je eigen woorden uit wat deze snapshot is en wat je niet
-   kunt verwachten. Wat zou je als eerste willen dat deze site doet?" (Begrip van
-   250/67.170, de datum, fractieniveau en het ontbreken van behandeling/uitvoering.)
+1. `/` — "What can you find on this site? Choose one page you would open and
+   tell me why." (Understanding of the offering and expectations.)
+2. `/overzicht` — "Find motion `2026Z28567`. What is known, what does the vote
+   say, and how do you get to the House document?" (Finding, detail/dialog,
+   vote, source.)
+   - Success: finds the item, opens the detail or the dialog, sees the 17 factions
+     or the counts, and goes to the Tweede Kamer document.
+3. `/overzicht` — "Filter on motions without a vote and search 'energy'. How many
+   results remain? What does 'no vote' mean?" (Filters and the trap that no vote
+   is not the same as rejected.)
+   - Success: filters and searches, reads the number, and says that no vote does not
+     automatically mean "rejected".
+4. `/actueel` — "Set to 'recently changed'. Find a motion and open the details.
+   Why do some motions not show 'Open detail'?" (Toggle and subpage scope.)
+   - Success: toggles, finds a motion, opens where a subpage exists, and
+     explains that subpages belong to the started set; otherwise the visitor
+     uses the Tweede Kamer document.
+5. Closing — "In your own words, explain what this snapshot is and what you
+   can't expect. What would you want this site to do first?" (Understanding of
+   250/67.170, the date, faction level and the lack of treatment/execution.)
 
-- Loopt iemand vast: waar en hoe lang noteren, "wat zie je?" vragen en pas dan
-  een hint geven. Noteer of de hint de opdracht als geholpen maakt.
-- Geen correcties tijdens de opdracht; pas na afloop vraag.
+- If someone gets stuck: note where and how long, ask "what do you see?" and
+  only then give a hint. Note whether the hint made the task easier.
+- No corrections during the task; ask afterwards.
 
-## Vragen na afloop (5 minuten)
+## Questions after (5 minutes)
 
-- Wat was duidelijk, wat was verwarrend?
-- Wat verwachtte je dat er stond wat er niet stond?
-- Zou je deze site gebruiken? Voor wat, en hoe vaak? (Ga uit gedrag, niet uit
-  een leuke feedback.)
-- Wat mis je?
-- Hoe vertrouw je de data? Wat zou je nodig zien om te vertrouwen (bron, datum,
-  stand, versie)?
-- Zou je iemand aanraden? Waarom, of waarom niet?
+- What was clear, what was confusing?
+- What did you expect to be there that wasn't?
+- Would you use this site? For what, and how often? (Base it on behaviour, not
+  on nice feedback.)
+- What are you missing?
+- How much do you trust the data? What would you need to see to trust it (source, date, state, version)?
+- Would you recommend someone? Why, or why not?
 
-## Meten
+## Measurement
 
-Per deelnemer en opdracht: success (volledig/gedeeltelijk/niet), tijd, fouten
-of verwarringen, hint nodig ja/nee, begrip van de beperkingen (ja/gedeeltelijk/nee),
-citaten.
+Per participant and task: success (full/partial/none), time, errors or
+confusion, hint needed yes/no, understanding of the limitations (yes/partial/no),
+quotes.
 
-| Deelnemer | Opdracht 2 | Opdracht 3 | Opdracht 4 | Scope begrepen | Totaal tijd | Notities |
+| Participant | Task 2 | Task 3 | Task 4 | Scope understood | Total time | Notes |
 |---|---|---|---|---|---|---|
 | 1 |  |  |  |  |  |  |
 | 2 |  |  |  |  |  |  |
 
-Tel: hoeveel van de 5–8 de kernopdracht 2 en 4 zonder hint volledig af; hoeveel
-de scope kunnen uitleggen; waar blijven verwarringen.
+Tally: how many of the 5–8 complete the core tasks 2 and 4 fully without a hint;
+how many can explain the scope; where do the confusions remain.
 
-Vooraf afgesproken grens: als minder dan 4 van 6 de kernopdracht ongezien
-volledig afmaakt of minder dan 4 de scope begrijpen, eerst fixen voordat er
-nieuwe features gebouwd worden. Pas deze grens voor je begint aan en schrijf de
-keuze op.
+Pre-agreed threshold: if fewer than 4 of 6 complete the core task unprompted and
+fully, or fewer than 4 understand the scope, fix first before building new
+features. Set this threshold before you start and write down the choice.
 
-## Analyse
+## Analysis
 
-- Maak een tabel per deelnemer; zoek patronen, niet uitschieters.
-- Onderscheid gebruikelijkheid, begrip, vertrouwen en traagheid/fouten.
-- Classificeer bevindingen als blokerend, verwarrend, cosmetisch of gewenst.
-- Beslis: fix nu en test opnieuw met 2 personen, of accepteer met een
-  beperking. Geen nieuwe features vooraf tenzij de test een concreet probleem
-  laat zien.
-- Rapport in één pagina: de cijfers, 3 citaten, de top-3 fixes en de volgende
-  stap. Anonymiseer; geen quotes zonder toestemming.
+- Make a table per participant; look for patterns, not outliers.
+- Distinguish usage, understanding, trust, and slowness/errors.
+- Classify findings as blocking, confusing, cosmetic or desirable.
+- Decide: fix now and retest with 2 people, or accept with a limitation. No new
+  features beforehand unless the test shows a concrete problem.
+- One-page report: the numbers, 3 quotes, the top-3 fixes and the next
+  step. Anonymise; no quotes without consent.
 
-## Wat dit niet bewijst
+## What this doesn't prove
 
-Geen vraagvalidatie, willingness-to-pay, retentie of schaal. Het testet
-usability en begrip van de huidige site. De marktvalidatie staat in
+No demand validation, willingness-to-pay, retention or scale. It tests
+usability and understanding of the current site. Market validation is in
 `docs/validation-plan-r1-r2.md`.
 
-## Praktisch
+## Practical
 
-- 30–40 minuten per sessie; twee facilitators als mogelijk (een doet, één
-  notatie).
-- Pilot met één persoon en veeg de opdrachten op.
-- Bewaar opname en notes beveiligd; leg een bewaartermijn vast; deel alleen
-  samenvattingen.
-- Log datum, browser/device en of de deploy met de fix live was.
+- 30–40 minutes per session; two facilitators if possible (one does, one
+  takes notes).
+- Pilot with one person and clean up the tasks.
+- Store recordings and notes securely; set a retention period; share only
+  summaries.
+- Log the date, browser/device and whether the deploy with the fix was live.

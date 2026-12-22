@@ -66,7 +66,7 @@ Strongest demand signals, in order of usefulness:
 5. The Eerste Kamer gap: a data request for a Senate-style API was closed as
    “data not available”; only scraping is possible.
 6. Volume: about 4,440 motions in 2025, about 70% more than in 2009; 15,992
-   zaken, 982 amendments and 4,935 government letters. Manual tracking is
+   agenda items, 982 amendments and 4,935 government letters. Manual tracking is
    impractical at that volume.
 
 ## Existing alternatives
@@ -134,11 +134,12 @@ Strongest demand signals, in order of usefulness:
 Data volumes and update behaviour are manageable by ordinary web standards,
 but the hard parts are parsing, OCR, relevance and freshness.
 
-Live entity counts observed on 2026-12-16: 347,516 zaken, 744,226 documents,
-102,485 activities and 1,052,896 votes. Counts include deleted/placeholder
-records unless filtered; active distinct records may be lower.
+Live entity counts observed on 2026-12-16: 347,516 agenda items,
+744,226 documents, 102,485 activities and 1,052,896 votes. Counts include
+deleted/placeholder records unless filtered; active distinct records may be
+lower.
 
-2025 activity from Open Data Index: 15,992 zaken, 4,440 motions, 982
+2025 activity from Open Data Index: 15,992 agenda items, 4,440 motions, 982
 amendments and 4,935 government letters. Motions are about 12 per calendar day,
 or roughly 30 per sitting day. Documents and votes are larger and more bursty.
 
