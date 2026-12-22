@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import puppeteer from "puppeteer-core";
+import { startDistServer } from "./dist-server.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const axePath = path.resolve(here, "../node_modules/axe-core/axe.min.js");
@@ -9,21 +10,24 @@ const chromePath =
   process.env.CHROME_PATH ||
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 
-const cliUrls = process.argv.slice(2);
+const server = await startDistServer();
+const toUrl = (url) => (url.startsWith("http://") || url.startsWith("https://") ? url : server.toUrl(url));
+
+const cliUrls = process.argv.slice(2).map(toUrl);
 const snapshot = JSON.parse(
   fs.readFileSync(path.resolve(here, "../src/data/recent-moties.json"), "utf8"),
 );
 const voteItem = snapshot.items.find((item) => (item.stemmingen || []).length > 0);
 const defaultUrls = [
-  "file://" + path.resolve(here, "../dist/index.html"),
-  "file://" + path.resolve(here, "../dist/actueel/index.html"),
-  "file://" + path.resolve(here, "../dist/overzicht/index.html"),
-  "file://" + path.resolve(here, "../dist/privacy/index.html"),
-  "file://" + path.resolve(here, `../dist/moties/${snapshot.items[0].nummer}/index.html`),
+  toUrl("file://" + path.resolve(here, "../dist/index.html")),
+  toUrl("file://" + path.resolve(here, "../dist/actueel/index.html")),
+  toUrl("file://" + path.resolve(here, "../dist/overzicht/index.html")),
+  toUrl("file://" + path.resolve(here, "../dist/privacy/index.html")),
+  toUrl("file://" + path.resolve(here, `../dist/moties/${snapshot.items[0].nummer}/index.html`)),
 ];
 if (voteItem) {
   defaultUrls.push(
-    "file://" + path.resolve(here, `../dist/moties/${voteItem.nummer}/index.html`),
+    toUrl("file://" + path.resolve(here, `../dist/moties/${voteItem.nummer}/index.html`)),
   );
 }
 const urls = cliUrls.length ? cliUrls : defaultUrls;
@@ -84,5 +88,7 @@ try {
 } finally {
   await browser.close();
 }
+
+await server.close();
 
 if (failed) process.exit(1);

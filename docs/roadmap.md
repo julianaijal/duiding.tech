@@ -13,7 +13,9 @@ Wat er live staat:
   redirect met 301 naar het custom domein, inclusief pad en querystring.
 - `/` legt uit welke pagina's er zijn.
 - `/overzicht/` toont 250 recente moties uit een snapshot van 17 december 2026 om 17:05, met zoeken, filters op afgedaan/kabinetappreciatie/stemming, stemmingensummen per stemmingbesluit en een link naar het TK-document.
-- `/actueel/` is een eenvoudiger lijst met dezelfde 250 items.
+- `/actueel/` heeft twee lijsten van 250 moties: de meest gestarte en de
+  laatste gewijzigde. De 250 deelpagines horen bij de gestarte set; moties
+  buiten die set krijgen geen detaillink en gaan via het Kamerstuk naar de bron.
 - `/privacy/` legt uit dat de site geen accounts, tracking of advertenties gebruikt; Cloudflare kan technische security-logs/cookies hebben.
 - Detailpagina's laten per directe stemming zien welke fractie voor, tegen of niet deelnam; de uitslag is fractie-niveau, niet persoonsniveau.
 - Bron: Tweede Kamer ODATA. De bron bevat 67170 moties; deze pagina toont de 250 meest recente. Behandeling, uitvoering en volledige versiegeschiedenis staan niet in deze snapshot.
@@ -23,14 +25,16 @@ Wat op deze datum gecheckt is:
 - `npm run build` slaat aan (Astro 7.5.2, Node 22.24.0).
 - `check:data`: 250 items, 227 met één directe stemmingbesluit en 23 zonder; per besluit 17 fracties, 150 zetels en consistente voor/tegen/niet-deelgenomen-tellingen; 67170 moties staan in de bron. Het manifest `recent-moties.manifest.json` wordt op sha256 tegen de snapshot gecontroleerd.
 - `check:ui`: zoeken, filters, reset, stemmingfilter en stemmingdialog werken; de focus komt na het sluiten terug op de knop.
-- `check:links`: 256 interne en 251 externe links; 254 self-references op het eigen domein worden geïgnoreerd. 429/5xx wordt geretried, blijvende 429/403/5xx is een waarschuwing en een echte 4xx/5xx blijft een failure.
+- `check:links`: 256 interne en 303 externe links; 254 self-references op het eigen domein worden geïgnoreerd. 429/5xx wordt geretried, blijvende 429/403/5xx is een waarschuwing en een echte 4xx/5xx blijft een failure.
 - `check:a11y` (axe): 0 violations en 0 incomplete op `/`, `/actueel`, `/overzicht`, `/privacy` en twee detailpaginas (met en zonder stemming).
 - `check:web-vitals`: 5 pagina's in echte Chrome, met LCP/FCP/CLS/TTFB en INP waar beschikbaar; drempels LCP 2500 ms, FCP 1800 ms, CLS 0,1, TTFB 800 ms en INP 500 ms.
 - `check:docs`: 6/6 passend, inclusief 250 detailpaginas met BreadcrumbList + CreativeWork en de home met WebSite/Organization.
 
 Wat nog niet klaar is:
 
-- Deploy-review en monitoring na elke deployment: live-versie met de build vergelijken en een rollbackpad noteren.
+- Deploy-review: `npm run check:deploy` na elke deploy vergelijkt live met de
+  build, controleert detaillinks, sitemap, redirects en headers en noteert het
+  rollbackpad. De deploy zelf blijft menselijk.
 - Data-refresh werkt tot PR-creation: `data:fetch` -> `update:data-counts` -> `check:data` -> build -> `check:docs` -> PR. Merge blijft menselijk. De repo moet Actions PR-creation toestaan of een `DATA_REFRESH_TOKEN` hebben. Anders blijft de branch `data/latest` zichtbaar maar wordt er geen PR gemaakt.
 - SyncFeed-prototype: `fetch-syncfeed.mjs` is dry-run met checkpoint en resume; `sync-feed-db.mjs` is een lokale SQLite-spiegel met seed, idempotentie en transactie. `npm run test:syncfeed` is groen (12 tests) voor nieuwe entries, herrun, verwijderde placeholders, nieuwe GUIDs, de 250-grens met en zonder `next`, resume zonder `next`, een falende halve feed, 429 (transient en persistent), timeout en malformed XML. Live check: de feed eindigt rond 2021/2022 (standaard 2021-03-04, `category=Zaak` 2022-02-16), niet op 2026. Geen publicatie/monitoring. OData is nodig voor de recente bootstrap; daarna eerst categorieën/filters en idempotent merge.
 - Geen SyncFeed-pilot voor bijna realtime entries; zie `docs/near-real-time-ingestion.md`.
@@ -129,12 +133,19 @@ Deze fase hangt af van betrouwbare versie- en besluitdata. Die zijn in de API ni
 ## Volgende stappen (voorlopige volgorde)
 
 1. **SyncFeed-pilot.** De client, checkpoint en logging bestaan; `npm run test:syncfeed` is groen (12 tests). Live check toont een feed die rond 2021/2022 eindigt, dus geen "nieuwe wijzigingen" voor 2026; OData is daarentegen actueel (laatste Motie `2026Z27442`, 2026-12-18T09:37). Monitoring is geimplementeerd: een dagelijkse GitHub-Actions-run bootstrapt/mergt/sync en `check:odata-sync` controleert versheid, counts, checksum en database; het manifest en de database worden als artifact geuploaded. De publicatie van "nieuwe moties" is geimplementeerd: `/actueel/` heeft een schakel naar de 250 meest gewijzigde moties (datum, bron, laatste extract), en de dagelijkse refresh haalt en controleert beide snapshots. Nog alleen de usability tests; categorieën/filters op de SyncFeed-feed zijn gecheckt en eindigen rond 2021/2022. Test nog een feed met exact 250 en zonder `next`, een `resume` zonder `next`, en een feed die halverwege faalt — die tests staan nu erbij (12/12).
-2. **Gebruikerstesten.** 5–8 mensen testen `/`, `/overzicht` en `/actueel` met een echte opdracht: vind een motie, open details, ga naar de TK-bron. Meet of ze de beperkingen begrijpen. Geen nieuwe features vooraf.
+2. **Gebruikerstesten.** Eerst een zelf-test/pilot (n=1, niet
+   representatief) is gedaan; vier copy/UX-fixes zijn gevonden en gefixt.
+   Daarna 5–8 mensen testen `/`, `/overzicht` en `/actueel` met een echte
+   opdracht: vind een motie, open details, ga naar de TK-bron. Het protocol
+   staat in `docs/usability-test.md`, de uitkomsten in
+   `docs/usability-results-self.md`. Deploy eerst de fixes, anders trappen de
+   deellinks in. Meet of ze de beperkingen begrijpen. Geen nieuwe features
+   vooraf.
 3. **Data.** De dagelijkse refresh-PR werkt; houd `check:data` en `check:docs` groen, lees de samenvatting en merg bewust. Voeg daarna eventueel een aparte bron-versie-check toe als de refresh vaak draaien.
 4. **Verdieping.** Pagefind en de juridische/privacy-pagina's; sitemap/robots en structured data staan er. De detailpagina's bestaan nu; test ze met gebruikers en vereenvoudig eventueel de modal. Dit pas na de usability-test, tenzij de test een concreet probleem laat zien.
 5. **Domein en monitoring.** Het custom domein `politiek.duiding.tech` is actief
-   en `politiek-duiding.pages.dev` redirect 301 naar het. Voeg deploy-review
-   en monitoring na elke deployment toe, met een rollbackpad. Dit blijft
+   en `politiek-duiding.pages.dev` redirect 301 naar het. Voer na elke deploy
+   `npm run check:deploy` uit en controleer het rollbackpad. Dit blijft
    menselijk goedgekeurd.
 6. **Validatie.** Start R1-interviews volgens `docs/validation-plan-r1-r2.md` zodra er gerecruteerd kan worden. Mix organisaties en inclusief 2–4 negatieve/non-adopter gevallen; niet alleen eigen volgers.
 7. **Alerts.** Eerst een concierge-pilot of digest voor een klein groepje, met afgesproken criteria voor doorgaan/stoppen. Pas daarna een productbeslissing.
