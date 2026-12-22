@@ -21,7 +21,8 @@ Examples:
 - `feat(politiek): add filtering by date`
 - `fix(politiek): correct a motion's wrong date`
 
-Write the description in Dutch or English, but keep it consistent. Explain why in the body, not only what.
+Write the description in English, with Dutch user-facing text where needed;
+keep it consistent. Explain why in the body, not only what.
 
 ### Atomic commits
 

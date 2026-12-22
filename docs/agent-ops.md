@@ -7,7 +7,7 @@ otherwise here.
 
 ## Principles
 
-- **One reason per commit.** Commits remain in Dutch and are atomic. A bot must
+- **One reason per commit.** Commit messages are in English and are atomic. A bot must
 not put a fix, a feature and a dependency update in one commit.
 - **No self-authorized actions.** Agents review, test and report. Merge, deploy,
 DNS, payment/subscription actions and Google/GA4/GTM setup remain for now
@@ -35,8 +35,8 @@ scale step without limits.
 | `perf-consent` | build/CI or periodic | Runs web-vitals smoke; discusses GA4/GTM/Plausible/consent and RUM alternatives; measures only what is allowed | Installing/enabling without IDs and consent |
 | `triage` | issue/security/duplicate | Sorts, links to roadmap, sets a concrete next step; escalates privacy/security | Making attributable claims or taking hard decisions |
 
-The first swarm to start is an analysis of the remaining tasks; its results are
-merged into this document or a separate backlog.
+No swarm has been run; one agent is the default. See
+`docs/claude-migration.md` for the agent/skill map.
 
 The detailed version, research and triggers are in `docs/agent-swarm.md`. New
 roles there: `docs-sync` (PR/weekly) and manual `brainstorm`.
@@ -45,8 +45,8 @@ roles there: `docs-sync` (PR/weekly) and manual `brainstorm`.
 
 ## Automated processes
 
-The active workflows are `agent-review`, `docs-status`, `data-refresh` and
-`site-qa`. The rest is proposed so far.
+The active workflows are `agent-review`, `docs-status`, `data-refresh`,
+`odata-sync` and `site-qa`. The rest is proposed so far.
 
 1. **PR gate with data and UI checks.**
    - Trigger: `pull_request` on `main`, plus `workflow_dispatch`.
@@ -142,7 +142,7 @@ people are available.
 - Auto-merge/auto-deploy on a PR that is only “green” but without
 data/privacy/security review.
 
-## Concrete first steps (status 17-12-2026)
+## Concrete first steps (last reviewed 22-12-2026)
 
 1. **Done: 250 motions and direct votes live and checked.** `build`, `check:data`
 (250 items, 67170 in the source, 227 with one decision, 23 without, 3859

@@ -167,9 +167,9 @@ version. On FAIL: roll back via Cloudflare dashboard -> Workers & Pages ->
 politiek-duiding -> Deployments -> the previous deployment -> Restore deployment
 or Rollback. Then run `check:deploy` again.
 
-Current status: the live site is still the old version without the `/actueel`
-fix. `check:deploy` therefore reports 52 links to motions without a
-detail page. After deploying `028dfd1` the check must be green on production.
+Current status: the `/actueel` fixes and the 18 December data are merged
+(commit `b6455cf`) and live. `check:deploy` reports 16/16 (16 checks, 0
+warnings, 0 problems). The 21 December data branch is not merged.
 
 ## Troubleshooting
 

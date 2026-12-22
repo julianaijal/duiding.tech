@@ -107,7 +107,7 @@ These processes live in repo docs/scripts. Make them their own skills in `.claud
 | Usability-test | `docs/usability-test.md`, `usability-results-self.md`, `usability-retest-2.md`, `validation-plan-r1-r2.md` | Protocol, tasks, observation, evidence, decisions; don't test new features beforehand; no claims without execution. | `usability-protocol` |
 | Docs/status-invariants | `check:docs`, `check-docs-state.mjs`, manifest/checksum, workflow | Separated state vs human policy; no standing status as active; no auto-edit of guardrails. | `docs-status-invariants` |
 | Security/guardrails | `AGENTS.md`, `docs/agent-ops.md`, repo docs | No secrets in prompts/logs/commits; no Global API Key; no auto-merge of guardrails; human approval for deploy/DNS/payments/analytics; no bypass. | `security-secrets-guardrails` |
-| Testing/commits | `package.json` scripts, Node version, repo docs | `test:odata-live`, `check:data`, `check:docs`, `check:ui`, `check:links`, `check:a11y`, `check:web-vitals`, `check:deploy`; Node 26 for Astro; atomic commits, one reason, English messages, Dutch user text. | `verify-and-commit` |
+| Testing/commits | `package.json` scripts, Node version, repo docs | `test:odata-bootstrap`, `test:odata-sync-check`, `check:data`, `check:docs`, `check:ui`, `check:links`, `check:a11y`, `check:web-vitals`, `check:deploy`; Node 22.24.0 for Astro; atomic commits, one reason, English messages, Dutch user text. | `verify-and-commit` |
 | Current phase/roadmap | `docs/roadmap.md`, `docs/near-real-time-ingestion.md`, PR #23 | Route phase 1 prototype; route phase 2 planned; route A; live 18 Dec; 21 Dec not merged; no measured latency; open decisions. | `near-real-time-status` |
 
 ## 6. Claude setup
@@ -118,8 +118,8 @@ Claude Code loads `./CLAUDE.md` automatically. `/init` can create a skeleton, bu
 
 Suggestion for `CLAUDE.md`:
 
-- Project: political motions tool; Astro 5 on Cloudflare Pages; data via GitHub PR; route phase 1 prototype, route phase 2 planned; live 18 Dec; no measured latency.
-- Commands: `npm run test:odata-live`, `npm run check:data`, `npm run check:docs`, `npm run check:ui`, `npm run check:links`, `npm run check:a11y`, `npm run check:web-vitals`, `npm run check:deploy`. Use Node 26 for Astro/build; default Node 20.9.0 is insufficient.
+- Project: political motions tool; Astro 7.5.2 on Cloudflare Pages; data via GitHub PR; route phase 1 prototype, route phase 2 planned; live 18 Dec; no measured latency.
+- Commands: `npm --prefix apps/politiek run test:odata-bootstrap`, `test:odata-sync-check`, `check:data`, `check:docs`, `check:ui`, `check:links`, `check:a11y`, `check:web-vitals`, `check:deploy`. Use Node 22.24.0 for Astro/build; default Node 20.9.0 is insufficient. `test:odata-live` exists only on PR #23.
 - Rules: one agent default; swarm only genuinely parallel/independent; task card; read-only default; one writer; deterministic checks first; data-only deploy after checks; code/feature human; no auto-merge; atomic commits; no secrets; no invented data; no realtime/latency claim without measurement.
 - Agent/skill index: the tables in this map, with triggers.
 - Current status/open decisions: D1/R2 database, alert route/owner, preview hostname/deploy strategy, usability validation, cost monitor; the 21 Dec data is separate.
@@ -161,7 +161,8 @@ On a new data pull, a change in the poll, or a question about idempotency/monito
 ## Steps
 1. Read the source and the current implementation...
 2. Check top 250, watermark and checkpoint...
-3. Run `npm run test:odata-live`...
+3. Run `npm --prefix apps/politiek run test:odata-bootstrap` or
+   `test:odata-sync-check`; `test:odata-live` exists only on PR #23.
 4. Report what was checked and what wasn't...
 
 ## Guards
