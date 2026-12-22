@@ -45,7 +45,7 @@ Wat nog niet klaar is:
   rollbackpad. De deploy zelf blijft menselijk.
 - Data-refresh werkt tot PR-creation: `data:fetch` -> `update:data-counts` -> `check:data` -> build -> `check:docs` -> PR. Merge blijft menselijk. De repo moet Actions PR-creation toestaan of een `DATA_REFRESH_TOKEN` hebben. Anders blijft de branch `data/latest` zichtbaar maar wordt er geen PR gemaakt.
 - SyncFeed-prototype: `fetch-syncfeed.mjs` is dry-run met checkpoint en resume; `sync-feed-db.mjs` is een lokale SQLite-spiegel met seed, idempotentie en transactie. `npm run test:syncfeed` is groen (12 tests) voor nieuwe entries, herrun, verwijderde placeholders, nieuwe GUIDs, de 250-grens met en zonder `next`, resume zonder `next`, een falende halve feed, 429 (transient en persistent), timeout en malformed XML. Live check: de feed eindigt rond 2021/2022 (standaard 2021-03-04, `category=Zaak` 2022-02-16), niet op 2026. Geen publicatie/monitoring. OData is nodig voor de recente bootstrap en is voor 2026 de incrementale route; daarna eerst idempotent merge.
-- Geen Cloudflare/worker/queue of publicatie voor bijna realtime entries. De lokale OData-polling prototype staat er (fase 1, 22-12-2026): `npm run test:odata-live` groen (6 tests), live 250 items/472 entiteiten, herrun 0/0/472. Zie `docs/near-real-time-ingestion.md`.
+- Route-fase 2 (Cloudflare Worker/queue/D1, publicatie, monitoring) is in voorbereiding. De gebruiker maakt nu twee scoped API-tokens en voegt ze als GitHub Secrets toe. De lokale OData-polling prototype staat er (route-fase 1, 22-12-2026): `npm run test:odata-live` groen (6 tests), live 250 items/472 entiteiten, herrun 0/0/472. Zie `docs/near-real-time-ingestion.md`.
 - Geen Pagefind-zoekindex, geen accounts/alerts; de privacy-/cookie-pagina staat er, maar heeft nog geen juridische review.
 - Geen LLM-review via API of auto-PR/auto-merge; alleen deterministische checks en read-only comments. De swarmdocumentatie staat in `docs/agent-swarm.md`.
 - Geen gebruikersonderzoek. De marktanalyse is desk-based; dat is geen validatie van vraag of willingness to pay.
@@ -91,7 +91,7 @@ Nog:
 
 - Dagelijkse refresh-PR: `data:fetch` -> `update:data-counts` -> `check:data` -> build -> `check:docs` -> PR. Merge blijft menselijk; data-only wijzigingen mogen automatisch deployen na de deterministische checks (gebruiker, 22-12-2026). Code/feature wijzigingen blijven menselijk. Geen auto-merge van code.
 - SyncFeed-prototype: read-only `check:syncfeed` voor categorieën/skiptokens; daarna checkpoint/client en idempotent merge. Bepaal eerst het doel: metadata/stemmingen binnen 5 minuten, documenten/OCR binnen uren-dagen.
-- OData live-poll prototype (fase 1): `scripts/odata-live-poll.mjs` + `npm run test:odata-live` (6 tests) staan er; live 250 items/472 entiteiten, herrun 0/0/472. Cloudflare Workers is gekozen; data-only deploy na checks is toegestaan. Nog: worker/queue, D1/R2, publicatie en monitoring. Zie `docs/near-real-time-ingestion.md`.
+- OData live-poll prototype (fase 1): `scripts/odata-live-poll.mjs` + `npm run test:odata-live` (6 tests) staan er; live 250 items/472 entiteiten, herrun 0/0/472. Cloudflare Workers is gekozen; data-only deploy na checks is toegestaan. Route A: de gebruiker maakt twee scoped tokens en zet ze in GitHub Secrets; ik schrijf de workflow en test. Nog: worker/queue, D1/R2, publicatie en monitoring. Zie `docs/near-real-time-ingestion.md`.
 - Agentdocumentatie: `AGENTS.md`, `docs/agent-swarm.md`, `check:docs`, `docs/status.json`/`.md` en read-only workflows staan er; LLM-review, auto-PR en continue alerting blijven open.
 - Pagefind-zoekindex; daarna juridische review van de privacy-/cookie-pagina, analytics en cookie-context. Sitemap/robots, structured data en de web-vitals-smoke staan er.
 - Usability-test met 5–8 mensen op `/`, `/overzicht` en `/actueel` voordat nieuwe features worden gebouwd.
@@ -114,7 +114,59 @@ Dit is een aparte, gefaseerde route onder de MVP, niet een belofte van realtime:
 - Start met `Zaak`/moties en besluiten. Documenten en stemmingen komen later; eerst metadata, dan links, dan tekst.
 - Lees het volledige onderzoek in `docs/near-real-time-ingestion.md`, inclusief precedents (OpenTK/tkconv, nl-parliament-warehouse, tweedekamer-monitor) en testgevallen.
 
-Succes voor deze onderfase: de fase-1-poll verwerkt een nieuwe motie idempotent, zet de checkpoint pas na een geslaagde write en verliest niets bij een herrun of crash. De eind-tot-eind-latentie naar de site is nog niet gemeten en wordt pas beloofd na fase 2 en een pilot; daarna mag een nieuwe motie die in de TK-bron verschijnt binnen de afgesproken minuten zonder handmatige stap zichtbaar zijn.
+Succes voor deze onderfase: de fase-1-poll verwerkt een nieuwe motie idempotent, zet de checkpoint pas na een geslaagde write en verliest niets bij een herrun of crash. De eind-tot-eind-latentie naar de site is nog niet gemeten en wordt pas beloofd na route-fase 2 en een pilot; daarna mag een nieuwe motie die in de TK-bron verschijnt binnen de afgesproken minuten zonder handmatige stap zichtbaar zijn.
+
+### Status, uitvoering en kosten (22 december 2026)
+
+#### Route-fase 1 — af (lokaal prototype)
+- `scripts/odata-live-poll.mjs` en `npm run test:odata-live` (6 tests) staan er. Live: 250 items -> 472 entiteiten; eerste run 472 insert/0/0; tweede run 0/0/472; watermark `2026-12-22T10:10:07.207+01:00`.
+- Bewezen: idempotent, checkpoint na geslaagde write, oudere versie niet overschreven, `afgedaan` soft-delete met actieve stemmingen, lag en heartbeat gescheiden, stale heartbeat.
+- Nog niet: geen Cloudflare/worker/queue/D1, geen publicatie, geen eind-tot-eind-latentie naar de site. Beperkingen: geen harde verwijderingsplaceholders, top-250-grens, volledige fetch ~30s, geen lock.
+
+#### Route-fase 2 — gepland (Cloudflare/pilot)
+- Cloudflare Workers/Queues + D1 (R2 optioneel voor ruwe data); GitHub Actions voor build/deploy.
+- Flow: Cron/worker elke 1–5 min → OData top 250 → idempotent naar D1 → checksum/watermark vergelijken. Alleen bij wijziging: build en data-only deploy naar Pages; geen build als niets verandert. Daarna `check:deploy` en het rollbackpad.
+- Monitoring: heartbeat, lag, entries per run, 429/403/5xx, falende runs. Alerts bij dood heartbeat/regressie of twee fouten. Wie alerts krijgt, is nog open.
+- Pilot eerst op een preview of parallelle naam, 1 week plus meetperiode; daarna `/actueel/` schakelen naar bijna-realtime metadata. De dagelijkse snapshot blijft fallback.
+- Planning: route-fase 2 1–2 weken, pilot 1 week plus meetperiode, publiek schakelen daarna; ongeveer 3–4 weken vanaf start, als de toegang en beslissingen klaar zijn. Dat is een planning, geen garantie. Scope: metadata eerst; documenten/OCR later.
+- Succes: een nieuwe motie zichtbaar zonder handmatige stap binnen de afgesproken minuten, herrun/crash verliest niets, monitoring/rollback werken en de kosten blijven binnen de gratis limieten.
+
+#### Toegang — route A (22-12-2026)
+- De gebruiker maakt twee scoped Cloudflare API-tokens: `duiding-politiek-ingest` (Workers Scripts, Queues, D1 en eventueel R2: Edit; Account Settings: Read) en `duiding-politiek-pages` (Pages: Edit), 90 dagen, account `5aef37b3d97ead7e2b2449f53faa7afc`.
+- Die voegt ze toe als GitHub repository secrets: `CLOUDFLARE_INGEST_TOKEN`, `CLOUDFLARE_DEPLOY_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`. Tokenwaarden staan niet in chat, repo of docs; de workflow gebruikt de secrets.
+- De bestaande Cloudflare MCP ziet het account, maar Queues/D1 geven 403; schrijfwerk gaat via de GitHub workflow. De MCP blijft eventueel leesbaar.
+- Als een token lekt: direct verwijderen in Cloudflare en een nieuw maken. Geen Global API Key.
+- De gebruiker voert nu dit stapje uit; daarna schrijf ik de workflow/Worker-code en doe ik een kleine test.
+
+#### Kosten (prijzen gecontroleerd 22-12-2026)
+- In principe €0 op het gratis plan: Workers Free 100k requests/dag en 10 ms CPU; D1 Free 5M rows gelezen/100k rows geschreven per dag en 5 GB; Queues Free 10k operations/dag; Pages Free 500 builds per maand en gratis statisch verkeer; GitHub Free privé 2.000 Linux-minuten per maand (dan $0,006/min). Domein/OData/tokens: geen nieuwe kosten.
+- Alleen bij overschrijding: Workers Paid $5 per maand (als 10 ms CPU te weinig is), D1 $1 per miljoen rows geschreven boven 100k per dag, Queues $0,40 per miljoen operations boven gratis, GitHub $0,006 per minuut boven 2.000. Daarom: alleen bij data-wijziging bouwen/deployen, niet elke 5 minuten; monitoring van gebruik.
+- De limieten zijn gedeeld met het bestaande account en eventuele andere privé-repos; check het gebruik. Documenten/OCR/e-mail komen later en kunnen kosten; die zitten niet in deze pilot.
+
+#### Besluiten
+- Bron: OData incrementeel; SyncFeed historisch/2021-2022.
+- Cloudflare Workers/Queues + D1 (R2 optioneel); GitHub Actions voor build/deploy.
+- Data-only deploy na deterministische checks; code/feature wijzigingen blijven menselijk; geen auto-merge.
+- Metadata eerst; documenten/OCR later.
+- Route A met scoped tokens/secrets; geen tokenwaarden in chat.
+- Monitoring: heartbeat versus bronlag; stale bij dood heartbeat/regressie.
+
+#### Risico's
+- 10 ms CPU gratis kan tekort schieten → $5/maand Workers Paid of ontwerpen/opsplitsen.
+- D1 100k writes per dag: alleen wijzigingen schrijven.
+- Pages 500 builds per maand en GitHub 2.000 minuten: deploy op wijziging; een drukke Kamerdag kan het plafond nadren.
+- Top-250-grens: oudere wijzigingen kunnen later worden opgepakt; datum-delta/reconciliatie toevoegen.
+- Geen harde verwijderingen; `afgedaan` is een vlag; reconciliatie/alternatieve bron nodig.
+- Geen lock in het prototype; productie via queue/worker serialiseren.
+- Bron geen SLA; retry/backoff, 429/timeout en monitoring.
+- Secrets: scoped, 90 dagen, nooit in chat/repo; revocatie bij lek.
+
+#### Volgende acties
+1. Gebruiker: twee tokens maken, drie GitHub Secrets toevoegen en "tokens klaar" zeggen (zonder waarden).
+2. Ik: route-fase-2 Worker/queue/D1-schema en GitHub Actions workflow (ingest, change-detection, build/deploy alleen bij wijziging, monitoring) als PR.
+3. Test: kleine run, rechten/403, kosten/gebruik; preview/parallelle deploy; `check:deploy`; rollback.
+4. Pilot: 1 week plus meetperiode; vergelijken met de dagelijkse snapshot; daarna beslissen over live schakelen.
+5. Usability/validation: de bestaande tests doorlopen; publicatie pas als dat de afspraak is.
 
 ## Fase 2 — Diepere laag (na de MVP)
 
@@ -164,11 +216,12 @@ Deze fase hangt af van betrouwbare versie- en besluitdata. Die zijn in de API ni
 
 - Wie recruitt interviewees en betaalt ze? (jij, ik of een budget)
 - Analytics: geen, privacy-vriendelijk, of GA4/GTM met consent?
-- Wie voert de Cloudflare-deployment en de Transip-DNS uit, en welk token heeft welke rechten?
+- De GitHub-workflow voert de Cloudflare-deploy uit; de gebruiker voegt de scoped tokens als Secrets toe. Transip-DNS alleen als nodig; wie voert dat uit?
+- Wie houdt kosten/gebruik en alerts in de gaten, en wie beslist bij overschrijding of een falende run?
 - Wanneer start je echte interviews, en met welke 5–8 organisaties?
-- Waar en hoe draai je de SyncFeed-worker: Cloudflare Workers/Queues is gekozen (22-12-2026); de database (D1/R2), de alertroute en de eigenaar van monitoring zijn nog open.
+- Cloudflare Workers/Queues is gekozen (22-12-2026); database D1 (R2 optioneel), de alertroute/eigenaar, de preview-hostname en de deploystrategie zijn nog open. Route A met scoped tokens/secrets is afgesproken.
 - Eerste Kamer, full-text of lifecycle later of nu? Aanbevolen: eerst MVP en validatie, dan deze vragen.
 
 ## Wat deze roadmap niet bewijst
 
-Dit is een bouw- en validatieplan, geen marktvalidatie. Er zijn nog geen gebruikers geïnterviewd, er is geen betaalde piloot en er zijn geen retention- of conversiecijfers. De 250 moties zijn een snapshot, niet een volledig dossiersysteem. De SyncFeed-pilot is een ontwerp en testplan; de OData fase-1-poll is een lokale prototype zonder gemeten eind-tot-eind-latentie naar de site.
+Dit is een bouw- en validatieplan, geen marktvalidatie. Er zijn nog geen gebruikers geïnterviewd, er is geen betaalde piloot en er zijn geen retention- of conversiecijfers. De 250 moties zijn een snapshot, niet een volledig dossiersysteem. De SyncFeed-pilot is een ontwerp en testplan; de OData fase-1-poll is een lokale prototype zonder gemeten eind-tot-eind-latentie naar de site. Route-fase 2 is nog een plan: de Cloudflare-worker/queue/D1, publicatie en monitoring zijn niet geïmplementeerd. De kosteninschatting is gebaseerd op gepubliceerde prijzen op 22-12-2026; werkelijk gebruik en facturering kunnen afwijken.
