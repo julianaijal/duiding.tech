@@ -91,6 +91,14 @@ op elke PR die `apps/politiek/**` of `docs/**` raakt; `site-qa` voegt
 UTC). Als `check:*` lokaal groen is, bevestigt CI dat; CI voegt alleen audit
 en live-smokes toe.
 
+## Secrets
+
+Geen secrets in de repo, logs of commits (AGENTS.md §Human gate and guards).
+Tokens leven in GitHub Secrets (scoped, 90 dagen, geen Global API Key — zie
+`docs/security.md`). Lokale config staat in `.claude/settings.local.json` of
+`.env*`; die zijn gitignored en blijven lokaal. Lijkt iets op een secret
+voor je committen? Stop en raadpleeg `AGENTS.md`.
+
 ## Referentie en legacy prototypes
 
 Referentie (actief):
