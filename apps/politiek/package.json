@@ -33,6 +33,7 @@
     "update:data-counts": "node scripts/update-data-counts.mjs",
     "data:fetch": "node scripts/fetch-recent-moties.mjs",
     "data:fetch:changes": "node scripts/fetch-recent-changes.mjs",
+    "data:export:d1": "node scripts/export-d1-snapshot.mjs",
     "check:recent-changes": "node scripts/check-recent-changes.mjs",
     "check:deploy": "node scripts/check-deploy.mjs"
   },
