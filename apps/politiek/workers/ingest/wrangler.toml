@@ -1,0 +1,29 @@
+name = "duiding-politiek-ingest"
+main = "src/index.ts"
+compatibility_date = "2025-11-01"
+workers_dev = false
+
+# Cron trigger: every 5 minutes. Deliverable 2 adds the actual scheduled() logic.
+[triggers]
+crons = ["*/5 * * * *"]
+
+# D1 binding. Create the database once with:
+#   npx wrangler d1 create politiek-ingest
+# Paste the printed `database_id` into both environments below and commit.
+[[d1_databases]]
+binding = "INGEST_DB"
+database_name = "politiek-ingest"
+database_id = "TBD-REPLACE-AFTER-wrangler-d1-create"
+migrations_dir = "migrations"
+
+[env.production]
+
+[[env.production.d1_databases]]
+binding = "INGEST_DB"
+database_name = "politiek-ingest"
+database_id = "TBD-REPLACE-AFTER-wrangler-d1-create"
+migrations_dir = "migrations"
+
+[observability]
+enabled = true
+head_sampling_rate = 1

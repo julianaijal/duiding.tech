@@ -1,0 +1,19 @@
+{
+  "name": "duiding-politiek-ingest",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Cloudflare Worker that polls Tweede Kamer OData for recent motions and writes to D1.",
+  "scripts": {
+    "dev": "wrangler dev --local --persist-to ./.wrangler/state",
+    "deploy": "wrangler deploy --env production",
+    "d1:migrations:local": "wrangler d1 migrations apply politiek-ingest --local",
+    "d1:migrations:prod": "wrangler d1 migrations apply politiek-ingest --env production --remote",
+    "d1:create": "wrangler d1 create politiek-ingest",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20251101.0",
+    "typescript": "^5.6.3",
+    "wrangler": "^3.90.0"
+  }
+}
