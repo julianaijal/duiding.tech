@@ -1,8 +1,12 @@
 # duiding.tech
 
-Omgeving voor meerdere onderwerpen. Dit project begint met politieke
-informatie — Tweede Kamer moties. De bredere planning staat in
-`docs/roadmap.md`; actuele, door CI gegenereerde staat in `docs/status.md`.
+Openbare, nuchtere uitleg bij Tweede Kamer-moties. Een snapshot van 67 170
+moties met de 250 meest recente doorzoekbaar, en per motie de besluit- en
+fractie-uitslag met een link naar de bron.
+
+Omgeving voor meerdere onderwerpen; dit project begint politiek. De bredere
+planning staat in `docs/roadmap.md`; actuele, door CI gegenereerde staat in
+`docs/status.md`.
 
 ## Live
 
