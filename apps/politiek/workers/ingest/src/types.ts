@@ -1,0 +1,145 @@
+// Shared types for the ingest Worker.
+// The OData shape mirrors what the Tweede Kamer API returns for
+//   /OData/v4/2.0/Zaak?$filter=Soort eq 'Motie'
+//   &$expand=Document($select=…),Besluit($select=…;$expand=Stemming($select=…))
+// The normalized shape is what we write to D1.
+
+// --- OData response (subset of fields we read) ---
+
+export interface ODataResponse {
+  "@odata.count"?: number;
+  value: ODataZaak[];
+}
+
+export interface ODataZaak {
+  Id: string;
+  Nummer: string;
+  Soort: string;
+  Titel: string | null;
+  Citeertitel: string | null;
+  Onderwerp: string | null;
+  Status: string | null;
+  HuidigeBehandelstatus: string | null;
+  Vergaderjaar: string | null;
+  GestartOp: string | null;
+  GewijzigdOp: string;
+  Afgedaan: boolean | null;
+  Kabinetsappreciatie: string | null;
+  Verwijderd?: boolean;
+  Document?: ODataDocument[];
+  Besluit?: ODataBesluit[];
+}
+
+export interface ODataDocument {
+  Id: string;
+  DocumentNummer: string;
+  Soort: string | null;
+  Titel: string | null;
+  Datum: string | null;
+  ContentType: string | null;
+  ContentLength: number | null;
+}
+
+export interface ODataBesluit {
+  Id: string;
+  BesluitSoort: string | null;
+  StemmingsSoort: string | null;
+  BesluitTekst: string | null;
+  Opmerking: string | null;
+  Status: string | null;
+  Agendapunt_Id: string | null;
+  Stemming?: ODataStemming[];
+}
+
+export interface ODataStemming {
+  Id: string;
+  Soort: string | null; // 'Voor' | 'Tegen' | 'Niet deelgenomen' | 'Overig'
+  ActorNaam: string | null;
+  ActorFractie: string | null;
+  FractieGrootte: number | null;
+  Fractie_Id: string | null;
+  Vergissing: boolean | null;
+  Verwijderd: boolean | null;
+  Persoon_Id: string | null;
+  SidActorLid: string | null;
+}
+
+// --- Normalized shape written to D1 ---
+
+export interface MotionRow {
+  id: string;
+  nummer: string;
+  soort: string;
+  titel: string | null;
+  citeertitel: string | null;
+  onderwerp: string | null;
+  status: string | null;
+  behandelstatus: string | null;
+  vergaderjaar: string | null;
+  gestart_op: string | null;
+  gewijzigd_op: string;
+  afgedaan: number; // 0/1
+  kabinetsappreciatie: string | null;
+  verwijderd: number; // 0/1
+  raw_json: string;
+}
+
+export interface VoteRow {
+  besluit_id: string;
+  motion_id: string;
+  agendapunt_id: string | null;
+  besluit_soort: string | null;
+  stemming_soort: string | null;
+  besluit_tekst: string | null;
+  opmerking: string | null;
+  status: string | null;
+  voor: number;
+  tegen: number;
+  niet_deelgenomen: number;
+  overig: number;
+  total: number;
+  zetels_voor: number;
+  zetels_tegen: number;
+  zetels_niet_deelgenomen: number;
+  zetels_overig: number;
+  gewijzigd_op: string; // propagated from parent motion for version checks
+  verwijderd: number;
+  raw_json: string;
+}
+
+export interface FactionRow {
+  vote_id: string;
+  fractie_id: string;
+  fractie_naam: string;
+  zetels: number;
+  stem: string;
+  vergissing: number;
+  persoons: number;
+}
+
+export interface NormalizedBatch {
+  motions: MotionRow[];
+  votes: VoteRow[];
+  factions: FactionRow[];
+  /** Newest gewijzigd_op across all motions in the batch (ISO 8601). */
+  maxGewijzigdOp: string;
+}
+
+// --- Pipeline state ---
+
+export interface PipelineState {
+  watermark: string | null;
+  last_success_at: string | null;
+  last_error_at: string | null;
+  last_error_msg: string | null;
+  last_run_entries: number | null;
+  runs_count: number;
+}
+
+export interface RunResult {
+  fetched: number;
+  inserted: number;
+  updated: number;
+  unchanged: number;
+  watermark: string | null;
+}

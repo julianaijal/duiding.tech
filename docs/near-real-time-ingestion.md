@@ -1,209 +1,272 @@
-# Nieuwe entries bijna zo snel als de API
+# New entries almost as fast as the API
 
-Status: onderzoek, ontwerp en een lokale SQLite-prototype, 17 december 2026. Geen productieimplementatie.
-Doel: nieuwe Tweede Kamer moties, stemmingen en documenten zo snel mogelijk
-na de officiële bron, zonder te doen alsof de API realtime is.
+Status: phase 1 — local OData-polling prototype, 22 December 2026. No production implementation, no Cloudflare deploy and no publication. The SyncFeed prototype from 17 December is historical; for 2026 OData is the incremental source we have tested.
+Goal: new Tweede Kamer motions, votes and documents as quickly as possible after the official source, without pretending the API is realtime.
 
-## Wat de bron doet en niet doet
+## What the source does and does not do
 
-- SyncFeed 2.0 is een Atom/XML-feed met wijzigingen over tijd:
+- SyncFeed 2.0 is an Atom/XML feed with changes over time:
   `https://gegevensmagazijn.tweedekamer.nl/SyncFeed/2.0/Feed`.
-- Per entiteitsoort kan een feed worden gevraagd met `category=<entiteitsoort>`.
-  Er zijn ook `skiptoken=<aantal>` en `content=internal|external`.
-- Maximaal 250 entiteiten per feedpagina. Volg `<link rel="next">` naar de
-  volgende pagina. Als een query met `skiptoken` leeg is, geeft
-  `<link rel="resume">` de huidige feedpagina terug.
-- Elk entry heeft een `<id>`, een `<updated>` (wanneer de entiteit zichtbaar is
-  geworden in het Gegevensmagazijn) en een `<category>`. De GUID van de entiteit
-  is per versie anders. `tk:bijgewerkt` is de wijziging in het bronsysteem;
-  `Verwijderd` geeft een placeholder voor een verwijderde entiteit.
-- Een `<link rel="enclosure">` verwijst naar het bestand (bijvoorbeeld een PDF).
-  Dat moet apart worden gedownload.
-- De feed ververst zich niet automatisch. Je moet regelmatig opnieuw de
-  `<link rel="next">` van de laatst verwerkte entry bevragen.
-- Geen SLA en geen gepubliceerd aantal requests per seconde. De disclaimer
-  noemt mogelijk beperkte sessiebandbreedte. De data is CC0, maar de Kamer
-  disctlineert goedkeuring en garanties.
-- Meetvoorbeeld 17-12-2026: de standaardfeed geeft 250 entries, maar de
-  eerste entry is van 2019-04-01 en de laatste ook; de volgende link is
-  `skiptoken=32451`. Met `skiptoken=1000000` geeft de feed weer 250 entries,
-  nu van 2019-06-29. Dus één feedcall is geen "alles wat er nu is"-snapshot;
-  je moet de feed goed onboarden/categoriseren en de `skiptoken`-semantiek
-  verifiëren. Gebruik dit als waarschuwing, niet als definitieve conclusie.
-- OData is voor gerichte queries en een snapshot; SyncFeed is voor een
-  incrementale spiegel. De OData-versie kan wijzigen (er was o.a. een v4/2.0-
-  en een nieuwe versie); SyncFeed is voor deze synchronisatie de stabiele route.
-  Pin de versie die de TK op dat moment als current vermeldt.
+- A feed can be requested per entity type with `category=<entity type>`.
+  There are also `skiptoken=<count>` and `content=internal|external`.
+- Maximum 250 entities per feed page. Follow `<link rel="next">` to the
+  next page. If a query with `skiptoken` returns empty,
+  `<link rel="resume">` returns the current feed page.
+- Each entry has an `<id>`, an `<updated>` (when the entity became visible in
+  the Data Warehouse) and a `<category>`. The GUID of the entity
+  differs per version. `tk:bijgewerkt` is the change in the source system;
+  `Verwijderd` gives a placeholder for a deleted entity.
+- A `<link rel="enclosure">` points to the file (for example a PDF).
+  It must be downloaded separately.
+- The feed does not refresh automatically. You must regularly re-query the
+  `<link rel="next">` of the last processed entry.
+- No SLA and no published number of requests per second. The disclaimer
+  mentions possible limited session bandwidth. The data is CC0, but the Kamer
+  disclaims approval and guarantees.
+- Measure example 17-12-2026: the default feed gives 250 entries, but the
+  first entry is from 2019-04-01 and the last is too; the next link is
+  `skiptoken=32451`. With `skiptoken=1000000` the feed again gives 250 entries,
+  now from 2019-06-29. So one feed call is not a "what exists now" snapshot;
+  you must onboard/categorise the feed properly and verify the `skiptoken` semantics
+  are right. Use this as a warning, not as a definitive conclusion.
+- OData is for targeted queries, a snapshot and the incremental route that
+  we can use for 2026: `$filter=Soort eq 'Motie'`,
+  `$orderby=GewijzigdOp desc` and `$top=250`. SyncFeed is historically the
+  incremental Atom feed, but it stops around 2021/2022; for 2026 it is
+  not usable. The OData version can change (there was for instance a v4/2.0-
+  and a new version); pin the version the TK lists as current at that time.
 
-### Live check op 18-12-2026
+### Live check on 18-12-2026
 
-- OData, `$filter=Soort eq 'Motie'&$orderby=GewijzigdOp desc&$top=3`: de
-  nieuwste moties zijn `2026Z27442` (09:37), `2026Z29016` (09:36) en
-  `2026Z21827` (09:36). De bron is dus actueel voor 2026.
-- SyncFeed met `skiptoken=9.999.000` en `10.000.000` eindigt op `2021-03-04`
-  (standaard); met `category=Zaak` tot `2022-02-16`. `skiptoken=100.000.000`
-  is leeg. De feed is geen recente-wijzigingenbron voor 2026.
-- Bootstrap: `scripts/odata-bootstrap.mjs` maakt 386 entiteiten uit de 250
-  recente moties (250 Moties, 119 stemmingen/besluiten, 17 fracties).
-  `--commit` schrijft die met `GewijzigdOp` als versie; een herhaalde run is
-  0/0/N en een nieuwere versie in de database wordt niet overschreven.
-  `npm run test:odata-bootstrap` is groen (5 tests). De `motions`-convenienzetabel
-  blijft via `sync-feed-db` gevuld; de bootstrap schrijft de entiteitstabel.
-- Continue: `npm run odata-sync` haalt de 250 meest gewijzigde moties
-  (`GewijzigdOp desc`) en merged ze idempotent. Live check: 250 items -> 474
-  entiteiten, herhaling 0/0/474. `afgedaan` wordt op de Motie soft-deleted;
-  de bijbehorende stemmingen/fracties blijven actief. Dit zit in
+- OData, `$filter=Soort eq 'Motie'&$orderby=GewijzigdOp desc&$top=3`: the
+  newest motions are `2026Z27442` (09:37), `2026Z29016` (09:36) and
+  `2026Z21827` (09:36). The source is therefore current for 2026.
+- SyncFeed with `skiptoken=9,999,000` and `10,000,000` ends on `2021-03-04`
+  (default); with `category=Zaak` up to `2022-02-16`. `skiptoken=100,000,000`
+  is empty. The feed is not a recent-changes source for 2026.
+- Bootstrap: `scripts/odata-bootstrap.mjs` creates 386 entities from the 250
+  recent motions (250 Motions, 119 votes/decisions, 17 factions).
+  `--commit` writes them with `GewijzigdOp` as version; a repeated run is
+  0/0/N and a newer version in the database is not overwritten.
+  `npm run test:odata-bootstrap` is green (5 tests). The `motions` conveniences
+  table remains filled via `sync-feed-db`; the bootstrap writes the entity table.
+- Ongoing: `npm run odata-sync` fetches the 250 most recently changed motions
+  (`GewijzigdOp desc`) and merges them idempotently. Live check: 250 items -> 474
+  entities, repeat 0/0/474. Withdrawn motions are soft-deleted;
+  the associated votes/factions remain active. This is in
   `scripts/odata-sync.mjs` + `odata-bootstrap.mjs`.
-- Monitoring: `npm run check:odata-sync` controleert dat het manifest niet
-  te oud is, de counts opellen, een checksum heeft en de database minstens
-  zoveel entiteiten bevat. `.github/workflows/odata-sync.yml` draait dagelijks,
-  bootstrapt/merget/sync en uploadt het manifest en de database als artifact.
-  Een mislukte run is de melding.
+- Monitoring: `npm run check:odata-sync` checks that the manifest is not too
+  old, the counts are consistent, it has a checksum and the database contains at
+  least as many entities. `.github/workflows/odata-sync.yml` runs daily,
+  bootstraps/merges/syncs and uploads the manifest and the database as an
+  artifact. A failed run is the notification.
 
-## Wat "nieuw" moet betekenen
+## Phase 1 — OData live-poll prototype (22 December 2026)
 
-- Motie (Zaak met `Soort` = Motie), amendement, stemming/besluit, document of
-  kamerstuk, brief/toezegging, en correcties/verwijderingen.
-- Begin met metadata van moties en besluiten. Documentinhoud en OCR komen
-  later, omdat downloaden en extraheren meer tijd en kosten kosten.
-- Een motie kan eerst bestaan zonder document; een stemming kan later bijkomen.
-  Presenteer daarom "motie bekend" en "document/stemming beschikbaar" als
-  aparte statussen, niet als één "compleet".
+Goal: prove that a poll of the 250 most recently changed Motions is idempotent
+and safe, without touching the live site or production pipeline.
 
-## Aanbevolen architectuur
+What is in place now:
+- `scripts/odata-live-poll.mjs` fetches the 250 motions with `GewijzigdOp desc`,
+  writes them via `odata-bootstrap.mjs` to a local SQLite database and
+  writes a checkpoint afterwards. The checkpoint is only written after a
+  successful write; a rerun is idempotent and an older version is not
+  overwritten.
+- `npm run test:odata-live` is green (6 tests): insert/rerun, newer
+  version versus older version, checkpoint on a failed write, withdrawn
+  with active votes, lag versus heartbeat, and an old heartbeat as stale.
+- Live check on 22-12-2026: 250 items -> 472 entities; first commit
+  472 insert/0/0, second run 0/0/472. The watermark is
+  `2026-12-22T10:10:07.207+01:00` (motion `2026Z24504`). Since the
+  21 December refresh there are 2 changes. The full fetch takes about
+  30 seconds; the API responses in the probe were 25–1000 ms.
+- The checkpoint is not advanced on a failed fetch/bootstrap;
+  the tests show that. Withdrawn motions are marked as soft-deleted; the
+  votes/factions remain active.
+- Monitoring: `pollAgeSeconds` is the heartbeat (last success),
+  `lagSeconds` is the age of the newest source change. A long lag
+  in a quiet period is not a problem; stale is heartbeat
+  >= max(600s, 2x interval) or a watermark regression.
+  `--max-lag-seconds` is an informational warning, not the primary
+  alert.
 
-1. **Bootstrap met OData.** Haal een snapshot van de entiteiten die je nodig
-   hebt (bijvoorbeeld Zaak, Document, Besluit, Stemming) met
-   `Verwijderd eq false`, `$select` zo klein mogelijk, `$top=250` en de
-   `@odata.nextLink` pagina's doorlopen. Bewaar een manifest: datum, telling,
-   bron, checksum en schema-versie.
-2. **SyncFeed starten vóór de bootstrap.** Begin de feed op een positie vóór de
-   snapshot, anders mis je wijzigingen tussen snapshot en feedstart. Daarna
-   is de checkpoint de `<link rel="next">` van de laatst verwerkte entry (of
-   de `resume`-URL als de feed leeg is).
-3. **Idempotent verwerken.** Gebruik entiteitstype + GUID (versie) plus
-   `tk:bijgewerkt` als versiesleutel. Een nieuwe GUID betekent een nieuwe
-   versie; hetzelfde GUID met een nieuwere `updated` betekent een update.
-   Sla de raw XML op vóór het schrijven van het gestagede record. Werk
-   pas de checkpoint vooruit als de write is gelukt; herrunnen mag dus
-   dubbel, maar niet gemiste wijzigingen.
-4. **Verwijderingen expliciet behandelen.** Een `Verwijderd=true`-placeholder
-   betekent niet "altijd geweest". Markeer de entiteit als verwijderd/gesoft
-   verwijderd in je data en verwijder ze niet meteen uit alle indexes.
-   Rapporteer het aantal, anders zie je verborgen corruptie.
-5. **Bestanden apart.** Download enclosures met een eigen retry/log, bereken
-   een checksum, sla het bestand op en trek tekst eruit (PDF; OCR alleen voor
-   scans zonder tekst). Publiceer metadata eerder dan geïndexeerde tekst en
-   label dat verschil.
-6. **Publicatie.** Voor een statische site: bouwen uit de database per run.
-   Voor een groter corpus: database + partial build of een dynamische zoekpagina.
-   Cloudflare Pages is geen goede plek voor zware ingestie; gebruik een
-   worker/VM of een serverless queue met langlopende taken.
-7. **Orchestratie.** Een klein Always-on-worker proces met een loop van
-   1–5 minuten is het eenvoudigste model. Cloudflare Cron + Queues/D1/R2
-   kan ook, maar let op CPU/timeout en de gedeelde free tier. GitHub Actions
-   is geschikt voor een uurlijke of dagelijkse refresh, niet voor 1–5 minuten
-   zonder een eigen runner.
-8. **Monitoring.** Meet heartbeats, laatste succes, entries per run,
-   fouten, 429/403/5xx, download- en OCR-fouten, en lag:
-   `nu - max(updated)`. Waarschuw bij lag boven je doel of bij twee
-   opeenvolgende falen. Log het onderscheid tussen "API traag" en
-   "jouw consumer loopt achter".
-9. **Herstel.** Ben je kwijt met de checkpoint? Begin opnieuw vanaf een
-   bekende feedpositie of herhaal de OData-bootstrap. Omdat het idempotent
-   is, is een herrun veilig. Bewaar raw data voor reproducerbare builds en
-   voor het geval de feed later anders is georganiseerd.
+What this is not yet:
+- No Cloudflare Worker/queue, no D1/R2, no publication and no
+  auto-deploy to production. The user has chosen Cloudflare Workers and
+  allowed data-only deploy after checks; the implementation follows in phase 2.
+- OData does not provide hard deletion placeholders; withdrawn is a flag.
+  A full reconciliation or another source is needed for real
+  deletions.
+- The poll fetches the 250 most recently changed motions; a change to an older
+  motion can only be picked up when it enters the top 250. For full
+  coverage a date-based incremental query or a daily
+  reconciliation is needed; the date filter must be tested as rigorously as the
+  top 250.
+- The full 250-item fetch is heavy (the daily refresh takes ~30s);
+  for a 1–5-minute poll a lighter metadata query or a queue with
+  deferred details is needed. That is a phase-2 optimisation, not proof that
+  5 minutes end to end is achievable.
+- This prototype has no lock. Do not run two loops against the same
+  database/state at the same time; in production a queue/worker must
+  serialise one consumer per checkpoint.
 
-## Frequentie en latentie
+This is the first execution after the planning. It is still no claimed
+end-to-end latency to the site.
 
-- Poll 1–5 minuten. `tkconv` doet een 60-seconden loop; voor moties en
-  besluiten is 1 minuut haalbaar, voor documenten en brieven is 5 minuten
-  vaak genoeg. Gebruik eventueel prioriteiten per categorie.
-- Reken op minuten, niet op seconden: API → feed → parse → database → build.
-  Documentextractie en OCR kunnen uren of dagen duren. Publiceer eerst de
-  metadata en label "document beschikbaar" versus "tekst geïndexeerd".
-- Belofte: "binnen X minuten nadat de API de entry zichtbaar heeft", niet
-  "zo snel als de API". Zet X op basis van gemeten lag, niet op hoop.
+## What "new" should mean
 
-## Precedenten
+- Motion (Zaak with `Soort` = Motie), amendment, vote/decision, document or
+  Kamerstuk, letter/promise, and corrections/deletions.
+- Start with metadata of motions and decisions. Document content and OCR
+  come later, because downloading and extracting take more time and cost.
+- A motion can first exist without a document; a vote may appear later.
+  Present therefore "motion known" and "document/vote available" as
+  separate statuses, not one "complete".
 
-- **OpenTK/tkconv (Bert Hubert):** eenpersoonsproject dat SyncFeed gebruikt,
-  elke bijlage ophaalt, tekst en OCR extraheert en alles in één zoekindex
-  zet; zoekresultaten worden rond 200–900 ms genoemd. Bewijs dat het kan,
-  maar het is persoonlijke infrastructuur: kopieer het patroon, niet de
-  organisatie.
-- **nl-parliament-warehouse:** SyncFeed plus eenmalige OData-bootstrap,
-  een checkpoint, rows schrijven vóór de checkpoint, staging met één rij per
-  versie en de bronveranderings tijd als versiesleutel. Precies het
-  "exactly-once in effect"-patroon dat je wilt.
-- **tweedekamer-monitor:** `dlt` met incremental `skiptoken`, DuckDB en XSD-
-  validatie in een medallion-lay-out. Goed voor schema-controle en lokale
-  analyse.
-- **tweedekamer_opendata:** Python-client met `SyncFeedClient` en
-  `skip_token`; nuttig als bibliotheek, niet als volledig product.
+## Recommended architecture
 
-## Risico's en guardrails
+1. **Bootstrap with OData.** Fetch a snapshot of the entities you need (for
+   example Zaak, Document, Besluit, Stemming) with
+   `Verwijderd eq false`, `$select` as small as possible, `$top=250` and
+   follow the `@odata.nextLink` pages. Keep a manifest: date, count,
+   source, checksum and schema version.
+2. **Start SyncFeed before the bootstrap.** Start the feed at a position before
+   the snapshot, otherwise you miss changes between snapshot and feed start.
+   After that, the checkpoint is the `<link rel="next">` of the last processed
+   entry (or the `resume` URL if the feed is empty).
+3. **Process idempotently.** Use entity type + GUID (version) plus
+   `tk:bijgewerkt` as version key. A new GUID means a new
+   version; the same GUID with a newer `updated` means an update.
+   Store the raw XML before writing the staged record. Only advance the
+   checkpoint when the write succeeded; a rerun may therefore be
+   duplicated but must not miss changes.
+4. **Handle deletions explicitly.** A `Verwijderd=true` placeholder
+   does not mean "never existed". Mark the entity as deleted/soft
+   deleted in your data and do not remove it immediately from all
+   indexes. Report the count, otherwise you see hidden corruption.
+5. **Files separately.** Download enclosures with your own retry/log,
+   compute a checksum, store the file and extract the text (PDF; OCR only for
+   scans without text). Publish metadata before indexed text and
+   label that difference.
+6. **Publication.** For a static site: build from the database per run.
+   For a larger corpus: database + partial build or a dynamic search page.
+   Cloudflare Pages is not a good place for heavy ingestion; use a
+   worker/VM or a serverless queue with long-running tasks.
+7. **Orchestration.** A small always-on worker process with a loop of
+   1–5 minutes is the simplest model. Cloudflare Cron + Queues/D1/R2
+   can also work, but watch CPU/timeout and the shared free tier. GitHub Actions
+   is suitable for an hourly or daily refresh, not for 1–5 minutes
+   without your own runner.
+8. **Monitoring.** Measure heartbeats, last success, entries per run,
+   errors, 429/403/5xx, download and OCR errors, and two lag measures: the
+   pipeline heartbeat (`now - last success`) and the source lag (`now - max(updated)`).
+   Alert on a dead heartbeat, regression or two consecutive
+   failures. A long source lag in a quiet period is not a problem; log the
+   difference between "API slow", "source quiet" and "your consumer is
+   behind". The phase-1 prototype uses `pollAgeSeconds`, `lagSeconds`,
+   `lagWarning` and `stale`.
+9. **Recovery.** Lost the checkpoint? Start again from a known
+   feed position or repeat the OData bootstrap. Because it is idempotent
+   a rerun is safe. Keep raw data for reproducible builds and
+   for the case the feed is organised differently later.
 
-- **Geen SLA.** De API kan traag of offline zijn. Retry met backoff, respecteer
-  `resume`, log 429/403/5xx apart en blijf niet in een drukke lus.
-- **Rate limiting.** Er is geen gepubliceerd aantal. Gebruik 1–5 minuten,
-  cache, batch en geen parallelle storm. Vraag niet agressiever dan nodig.
-- **Licentie en attribution.** CC0, maar vermeld de bron, de snapshotdatum en
-  dat het een onafhankelijke verwerking is. Geen impliciete goedkeuring door
-  de Tweede Kamer.
-- **Reproduceerbaarheid.** Bewaar raw XML/PDF, checksums, fetch-tijden en
-  schema-versies. Voor citaten gebruik je een bevroren snapshot, niet de
-  levende feed.
-- **Data quality.** Controleer tellingen, duplicaten, halfledige pagina's,
-  GUID-wijzigingen en correcties. Valideer de feed tegen het XSD/schema als
-  dat beschikbaar is. Waarschuw bij afwijkingen in telling of types.
-- **Privacy.** Alleen openbare functionarissen en openbare stukken. Geen
-  profiling, contactverzameling of meer persoonsdata dan nodig.
-- **Security.** De API is keyless, maar je eigen infrastructuur en logs kunnen
-  secrets/URLs bevatten. Voeg als je een proxy inzet rate limiting en auth toe.
-- **Kosten.** De API is gratis; opslag, downloaden, OCR en e-mail zijn de
-  kosten. Een volledige mirror is groot (honderden GB aan documenten) en OCR
-  is duur. Start met metadata en een kleine document-subset.
+## Frequency and latency
 
-## MVP-volgorde
+- Poll 1–5 minutes. `tkconv` does a 60-second loop; for motions and
+  decisions 1 minute is feasible, for documents and letters 5 minutes
+  is often enough. Optionally use priorities per category.
+- Expect minutes, not seconds: API -> feed -> parse -> database -> build.
+  Document extraction and OCR can take hours or days. Publish metadata first
+  and label "document available" versus "text indexed".
+- Promise: "within X minutes after the API makes the entry visible", not
+  "as fast as the API". Set X based on measured lag, not hope.
 
-1. SyncFeed-client en checkpoint voor `Zaak`, met logging van counts en
-   fouten, nog zonder publicatie.
-2. OData-bootstrap van recente moties en idempotent merge, met controles
-   voor 250 items en het totaal in de bron.
-3. Publicatie van "nieuwe moties" op `/actueel` met datum, bron en
-   "laatst gecontroleerd".
-4. Documenten/enclosures en tekst voor een subset; indexeren pas daarna.
-5. Monitoring en alerts op lag en failures.
-6. Dan overwegen: stemmingen, brieven, full-text en gebruikersalerts.
+## Precedents
 
-## Testen
+- **OpenTK/tkconv (Bert Hubert):** a one-person project that uses SyncFeed,
+  fetches every attachment, extracts text and OCR and puts everything in one
+  search index; search results are quoted at around 200–900 ms. It proves it
+  can be done, but it is personal infrastructure: copy the pattern, not the
+  organisation.
+- **nl-parliament-warehouse:** SyncFeed plus a one-off OData bootstrap,
+  a checkpoint, writing rows before the checkpoint, staging with one row per
+  version and the source change time as version key. Exactly the
+  "exactly-once in effect" pattern you want.
+- **tweedekamer-monitor:** `dlt` with incremental `skiptoken`, DuckDB and XSD-
+  validation in a medallion layout. Good for schema checking and local
+  analysis.
+- **tweedekamer_opendata:** Python client with `SyncFeedClient` and
+  `skip_token`; useful as a library, not as a full product.
 
-Test met een fake feed op: nieuwe entry, update met nieuwe GUID, verwijderde
-placeholder, duplicate, pagina met exact 250 en zonder `next`, `resume`,
-429, timeout en malformeerde XML. Meet daarna: tijd van API-publicatie tot
-jouw pagina (als je dat kunt reproduceren), entries per run, idempotente
-herhaling en gedrag bij een gestopde run.
+## Risks and guardrails
 
-## Checking de feed
+- **No SLA.** The API can be slow or offline. Retry with backoff, respect
+  `resume`, log 429/403/5xx separately and do not stay in a busy loop.
+- **Rate limiting.** No published number. Use 1–5 minutes,
+  cache, batch and no parallel storm. Ask no more aggressively than necessary.
+- **Licence and attribution.** CC0, but mention the source, the snapshot date
+  and that it is independent processing. No implied approval by the
+  Tweede Kamer.
+- **Reproducibility.** Keep raw XML/PDF, checksums, fetch times and
+  schema versions. For quotes use a frozen snapshot, not the
+  live feed.
+- **Data quality.** Check counts, duplicates, half-empty pages,
+  GUID changes and corrections. Validate the feed against the XSD/schema if
+  available. Warn on deviations in counts or types.
+- **Privacy.** Only public officeholders and public documents. No
+  profiling, contact collection or more personal data than needed.
+- **Security.** The API is keyless, but your own infrastructure and logs can
+  contain secrets/URLs. Add rate limiting and auth if you put a
+  proxy in front.
+- **Cost.** The API is free; storage, downloading, OCR and e-mail are the
+  costs. A full mirror is large (hundreds of GB of documents) and OCR
+  is expensive. Start with metadata and a small document subset.
+
+## MVP order
+
+1. SyncFeed client and checkpoint for `Zaak`, with logging of counts and
+   errors, still without publication.
+2. OData bootstrap of recent motions and idempotent merge, with checks
+   for 250 items and the total in the source.
+2b. OData live-poll prototype (phase 1, 22-12-2026): 250 items/472 entities,
+   rerun 0/0/472, checkpoint after write, 6/6 tests. Still: Cloudflare
+   Worker/queue, D1/R2, publication and monitoring.
+3. Publication of "new motions" on `/actueel` with date, source and
+   "last checked".
+4. Documents/enclosures and text for a subset; index only afterwards.
+5. Monitoring and alerts on lag and failures.
+6. Then consider: votes, letters, full-text and user alerts.
+
+## Testing
+
+For the OData poll: `npm run test:odata-live` (6 tests) covers insert/rerun,
+newer versus older versions, checkpoint on a failed write, withdrawn,
+lag versus heartbeat and a stale heartbeat. Test the rest with a fake feed
+on: new entry, update with a new GUID, deleted placeholder, duplicate,
+page with exactly 250 and without `next`, `resume`,
+429, timeout and malformed XML. Then measure: time from API publication to
+your page (if you can reproduce it), entries per run, idempotent
+repetition and behaviour on a stopped run.
+
+## Checking the feed
 
 ```sh
 npm run check:syncfeed
 SKIPTOKEN=1000000 npm run check:syncfeed
 ```
 
-Deze check print het aantal entries, het aantal enclosures, het eerste/lastste
-`updated`, de leeftijd en de feed-links (`self`, `next`). Gebruik het als
-meetpunt, niet als productiecontrole: de feed kan paginated zijn en de
-`skiptoken`-semantiek moet nog worden geverifieerd.
+This check prints the number of entries, the number of enclosures, the
+first/last `updated`, the age and the feed links (`self`, `next`). Use it as
+a measurement point, not as a production check: the feed may be
+paginated and the `skiptoken` semantics still need to be verified.
 
 ## Prototype: checkpoint client
 
-`scripts/fetch-syncfeed.mjs` is een dry-run-client met checkpoint. Hij leest
-de feed, volgt `next` binnen `max-pages`, telt entries/deleted/enclosures en
-schrijft alleen metadata naar `syncfeed/last-run.json`. Met `--commit` schrijft
-hij `syncfeed/checkpoint.json`; met `--resume` begint hij op die `next`-URL.
-Standaard wordt geen checkpoint geschreven.
+`scripts/fetch-syncfeed.mjs` is a dry-run client with a checkpoint. It reads
+the feed, follows `next` within `max-pages`, counts entries/deleted/enclosures and
+writes only metadata to `syncfeed/last-run.json`. With `--commit` it writes
+`syncfeed/checkpoint.json`; with `--resume` it starts from that `next` URL.
+By default no checkpoint is written.
 
 ```sh
 npm run syncfeed:dry-run
@@ -211,59 +274,75 @@ npm run syncfeed:checkpoint
 npm run syncfeed:resume
 ```
 
-Deze client is nog niet in de productiepijplijn: er is geen database, geen
-publicatie en geen automatische build. De feed-pagina's die hij hier levert,
-zijn op 17-12-2026 nog van 2019-04-01; gebruik daarom eerst `--category` en
-`--content` of een expliciete `skiptoken` om de juiste huidige positie te
-verifiëren. Dit is een prototype, niet een bewijs dat de standaardfeed nu
-alle recente wijzigingen bevat.
+This client is not in the production pipeline yet: there is no database, no
+publication and no automatic build. The feed pages it returns here
+are still from 2019-04-01 on 17-12-2026; therefore first use `--category` and
+`--content` or an explicit `skiptoken` to verify the right current position.
+This is a prototype, not proof that the default feed now contains
+all recent changes.
 
-## Teststatus (18 december 2026)
+## Test status (18 December 2026)
 
-`npm run test:syncfeed` is groen (12 tests, Node 22+ omdat de client `node:sqlite`
-gebruikt). De tests dekken:
+`npm run test:syncfeed` is green (12 tests, Node 22+ because the client
+uses `node:sqlite`). The tests cover:
 
-- nieuwe entry; een herrun verandert 0/0/N en maakt geen dubbelen;
-- verwijderde placeholder: zelfde entiteit wordt op `deleted` gezet, geen nieuwe row;
-- nieuwe GUID: nieuwe version row, oude raw blijft bewaard;
-- 250-grens met `next`: stopt met `next`, resume voltooit zonder duplicaten;
-- exact 250 zonder `next`: wordt compleet;
-- resume zonder `next`: herhaalt vanaf de start maar maakt geen duplicaten;
-- faal halverwege: geen checkpoint en geen rows;
-- OData-bootstrap: 250 moties -> 386 entiteiten; herhaalde run 0/0/N; een
-  nieuwere DB-versie wordt niet overschreven (5 tests, inclusief `afgedaan`);
-- continue OData-sync: 250 meest gewijzigde moties -> 474 entiteiten,
-  herhaling 0/0/474; `afgedaan` markeert de Motie soft-deleted;
-- OData-sync-check: 5 tests voor versheid, counts, checksum en database;
-- 429: transient wordt geretried, persistent faalt zonder checkpoint of rows;
-- timeout: faalt zonder checkpoint;
-- malformed XML: faalt in plaats van als leeg/compleet feed te worden behandeld;
-- `fetch-syncfeed`: schrijft een checkpoint alleen met `--commit` en resumeert daarvan.
+- new entry; a rerun changes 0/0/N and creates no duplicates;
+- deleted placeholder: the same entity is set to `deleted`, no new row;
+- new GUID: new version row, old raw is kept;
+- 250 limit with `next`: stops with `next`, resume completes without duplicates;
+- exactly 250 without `next`: completes;
+- resume without `next`: repeats from the start but creates no duplicates;
+- failure halfway: no checkpoint and no rows;
+- OData bootstrap: 250 motions -> 386 entities; repeated run 0/0/N; a
+  newer DB version is not overwritten (5 tests, including withdrawn);
+- ongoing OData sync: 250 most recently changed motions -> 474 entities,
+  repeat 0/0/474; withdrawn motions are soft-deleted;
+- OData sync check: 5 tests for freshness, counts, checksum and database;
+- 429: transient is retried, persistent fails without checkpoint or rows;
+- timeout: fails without checkpoint;
+- malformed XML: fails instead of being treated as an empty/complete
+  feed;
+- `fetch-syncfeed`: writes a checkpoint only with `--commit` and resumes
+  from it.
 
-De client ondersteunt nu `SYNC_DIR`, `SYNC_FEED_TIMEOUT_MS` en
-`SYNC_FEED_RETRIES`; `sync-feed-db` heeft `--no-seed` voor tests. Dit is nog
-geen publicatie of monitoring.
+The client now supports `SYNC_DIR`, `SYNC_FEED_TIMEOUT_MS` and
+`SYNC_FEED_RETRIES`; `sync-feed-db` has `--no-seed` for tests. This is not yet
+publication or monitoring.
 
-## Live check (18 december 2026)
+### Phase 1 — OData live poll (22 December 2026)
 
-`check:syncfeed` met `SKIPTOKEN=1000000` geeft 250 entries, alle
-`2019-06-29`, met `next` op `skiptoken=1000368`. De categorie-filter
-`category=Zaak&content=external` geeft 250 entries met de nieuwste
-`2020-05-26`; zonder `content=external` zijn alle 250 verwijderde
-placeholders. Verdergereken: `skiptoken=9.999.000` en `10.000.000` geven nog
-`2021-03-04` (standaard), terwijl `category=Zaak` tot `2022-02-16` loopt;
-`skiptoken=100.000.000` is leeg. De feed lijkt dus te eindigen rond 2022, niet
-op 2026. Gebruik hem dus nog niet als "nieuwste feed": eerst de
-ordening/scope en de juiste startpositie uitzoeken, en voor de recente
-bootstrap OData gebruiken met SyncFeed vanaf een bekende positie.
+`npm run test:odata-live` is green (6 tests, Node 22+):
+- insert/rerun idempotent (0/0/N);
+- newer version is stored, older not;
+- failed write/broken input leaves the checkpoint in place;
+- withdrawn motions are soft-deleted and keep votes active;
+- lag and heartbeat are separate: an old source without an error is not
+  automatically stale, an old heartbeat is;
+- an old heartbeat (11 min) sets stale.
 
-## Prototype: lokale SQLite
+Live: 250 items -> 472 entities; first run 472 insert/0/0; second run
+0/0/472; watermark `2026-12-22T10:10:07.207+01:00`.
 
-`scripts/sync-feed-db.mjs` is een eerste lokale spiegel. Hij leest de feed
-volgens een checkpoint, seedt de huidige 250-motie snapshot, slaat raw XML en
-entiteiten op in `syncfeed/syncfeed.sqlite` en werkt de checkpoint pas vooruit
-naar buiten de transactie. Hij is idempotent: dezelfde pagina mag opnieuw
-draaien.
+## Live check (18 December 2026)
+
+`check:syncfeed` with `SKIPTOKEN=1000000` gives 250 entries, all
+`2019-06-29`, with `next` at `skiptoken=1000368`. The category filter
+`category=Zaak&content=external` gives 250 entries with the newest
+`2020-05-26`; without `content=external` all 250 are deleted
+placeholders. Further: `skiptoken=9,999,000` and `10,000,000` still give
+`2021-03-04` (default), while `category=Zaak` runs to `2022-02-16`;
+`skiptoken=100,000,000` is empty. The feed therefore appears to end around
+2022, not 2026. So do not use it yet as the "newest feed": first work out
+the ordering/scope and the right start position, and for the recent
+bootstrap use OData with SyncFeed from a known position.
+
+## Prototype: local SQLite
+
+`scripts/sync-feed-db.mjs` is a first local mirror. It reads the feed
+according to a checkpoint, seeds the current 250-motion snapshot, stores raw XML
+and entities in `syncfeed/syncfeed.sqlite` and advances the checkpoint
+only outside the transaction. It is idempotent: the same page may run
+again.
 
 ```sh
 npm run syncfeed:db:dry-run
@@ -271,22 +350,23 @@ npm run syncfeed:db:commit -- --max-pages=1 --max-entries=250
 npm run syncfeed:db:resume -- --max-pages=1 --max-entries=250
 ```
 
-Op 17-12-2026: de eerste commit seedde 250 moties met 2.346 fractieregels en
-250 entiteiten; een herhaling veranderde 0/0/250 (geen dubbele inserts).
-Resume vanaf `skiptoken=32451` voegde 250 entiteiten toe (500 totaal) maar
-bleef op 250 moties/2.346 fractieregels. Dat laat zien dat een feedpagina
-niet automatisch “nieuwe moties” is: een entiteitsoverzicht kan dezelfde
-moties als meerrijige items bevatten. Daarom eerst categorieën/filters en
-de checkpoint/versie-logica verifiëren. Dit is nog geen productie-sync: geen
-publicatie, geen monitoring en geen bewijs dat de standaardfeed de nieuwste
-wijzigingen levert.
+On 17-12-2026: the first commit seeded 250 motions with 2,346 faction rows and
+250 entities; a repeat changed 0/0/250 (no duplicate inserts).
+Resume from `skiptoken=32451` added 250 entities (500 total) but
+stayed at 250 motions/2,346 faction rows. This shows that a feed page
+is not automatically "new motions": an entity overview can contain the same
+motions as multi-row items. Therefore first verify categories/filters and
+the checkpoint/version logic. This is not yet production sync: no
+publication, no monitoring and no proof that the default feed delivers the
+latest changes.
 
-## Beslissingen
+## Decisions
 
-- Waar draait de worker: kleine VPS, Cloudflare Workers/Queues of een
-  eigen runner bij GitHub Actions?
-- Database: SQLite, Cloudflare D1 of Postgres?
-- Wie bewaakt de lag en wie krijgt de alerts?
-- Welke eventtypes eerst: alleen moties, of ook stemmingen en brieven?
-- Documenten downloaden en indexeren (inclusief OCR), of eerst alleen
-  metadata en linkjes?
+- Where does the worker run: Cloudflare Workers/Queues (chosen 22-12-2026) or
+  a VPS? Database: SQLite now, Cloudflare D1/R2 in phase 2 (still open).
+- Who monitors the lag and who gets the alerts? The user has allowed
+  data-only deploy after checks; the alert route and owner are still open.
+- Which event types first: only motions, or also votes and letters?
+  Recommended: motions/decisions and metadata first; votes/letters later.
+- Download and index documents (including OCR), or metadata and links only
+  first? Recommended: metadata and links first.

@@ -1,197 +1,195 @@
-# Deploy: Cloudflare Pages + Transip-domein
+# Deploy: Cloudflare Pages + Transip domain
 
-Doel: de statische app in `apps/politiek` publiceren op `politiek.duiding.tech`.
-Dit document beschrijft beide routes: DNS bij Transip (snel) of DNS bij Cloudflare
-(meer Cloudflare-features). Voor dit domein is route B (Cloudflare-DNS) gebruikt;
-route A blijft ter referentie en bij eventueel terugzetten.
+Goal: publish the static app in `apps/politiek` on `politiek.duiding.tech`.
+This document describes both routes: DNS at Transip (fast) or DNS at Cloudflare
+(more Cloudflare features). For this domain route B (Cloudflare DNS) is used;
+route A remains for reference and if you ever roll back.
 
-## Huidige status (2026-12-17)
+## Current status (2026-12-17)
 
-De canonical live-URL is `https://politiek.duiding.tech` (HTTP 200, Cloudflare).
-`https://politiek-duiding.pages.dev` serveert met 301 naar het custom domein,
-inclusief pad en querystring. Die redirect zit in
-`apps/politiek/functions/_middleware.js`; hij is lokaal met `wrangler pages
-dev` getest en live op root en detailpagina gecontroleerd.
+The canonical live URL is `https://politiek.duiding.tech` (HTTP 200, Cloudflare).
+`https://politiek-duiding.pages.dev` serves a 301 to the custom domain,
+including path and querystring. That redirect is in
+`apps/politiek/functions/_middleware.js`; it was tested locally with `wrangler pages
+dev` and checked live on the root and a detail page.
 
-De DNS van `duiding.tech` zit bij Cloudflare (`alice.ns.cloudflare.com`,
-`konnor.ns.cloudflare.com`); Transip blijft registrar. MX `10 duiding.tech`
-en SPF `v=spf1 ~all` staan er. De 250-motie snapshot is van 16 december 2026
-(67170 moties in de bron). Elke motie heeft een detailpagina op
-`/moties/[nummer]/` in de build. De Pages-API via de MCP geeft 403; via de
-Wrangler-oauth-token kan het project lezen en een deployment opnieuw
-geprobeerd worden.
+The DNS of `duiding.tech` is at Cloudflare (`alice.ns.cloudflare.com`,
+`konnor.ns.cloudflare.com`); Transip remains registrar. MX `10 duiding.tech`
+and SPF `v=spf1 ~all` are in place. The 250-motion snapshot is from 16 December 2026
+(67170 motions in the source). Every motion has a detail page at
+`/moties/[nummer]/` in the build. The Pages API via the MCP gives 403; via the
+Wrangler-oauth-token the project can be read and a deployment retried.
 
-Na de recente merges is de live site gecontroleerd: de home heeft
-WebSite/Organization structured data, de detailpagina `2026Z29096` heeft de
-volledige titel plus CreativeWork/BreadcrumbList, de sitemap heeft 254 URLs
-en robots wijst naar de sitemap. De `site-qa`-live-check controleert dit nu
-automatisch zodra `SITE_URL` is ingesteld.
+After the recent merges the live site has been checked: the home page has
+WebSite/Organization structured data, the detail page `2026Z29096` has the
+full title plus CreativeWork/BreadcrumbList, the sitemap has 254 URLs
+and robots points to the sitemap. The `site-qa` live check now checks this
+automatically once `SITE_URL` is set.
 
-### Status per 16-12 (historisch)
+### Status as of 16-12 (historical)
 
-Er is al een Cloudflare Pages-project `politiek-duiding`:
-https://politiek-duiding.pages.dev geeft HTTP 200 en is nu een korte
-uitlegpagina op `/`. De 250 meest recente echte moties staan op `/overzicht/`
-(A-opzet, nuchter/editorial, met de rust van B) en `/actueel/` (eenvoudiger
-lijst). `/overzicht.html` redirect naar `/overzicht/`, en `/overzicht-v2` en
-`/overzicht-v2.html` redirecten daarnaar. De echte datapagina staat op
-https://politiek-duiding.pages.dev/actueel. De 250-motie- en
-stemmingversie is live na commit `0f5df61`; deployment `8fe4a9c3` bevat die
-versie. De real-data versie was eerder live na commit `90601b1`.
-(250 moties, snapshot 16-12-2026, 67170 in de bron). Op die datum
-`politiek.duiding.tech` loste nog niet op; DNS was nog niet ingesteld.
+There is already a Cloudflare Pages project `politiek-duiding`:
+https://politiek-duiding.pages.dev returns HTTP 200 and is now a short
+explanation page on `/`. The 250 most recent real motions are on `/overzicht/`
+(A setup, sober/editorial, with the calm of B) and `/actueel/` (simpler
+list). `/overzicht.html` redirects to `/overzicht/`, and `/overzicht-v2` and
+`/overzicht-v2.html` redirect there. The real data page is at
+https://politiek-duiding.pages.dev/actueel. The 250-motion and vote
+version is live after commit `0f5df61`; deployment `8fe4a9c3` contains that
+version. The real-data version was live earlier after commit `90601b1`.
+(250 motions, snapshot 16-12-2026, 67170 in the source.) On that date
+`politiek.duiding.tech` did not resolve yet; DNS was not set up.
 
-## Deploy-fix (2026-12-16)
+## Deploy fix (2026-12-16)
 
-De Pages-build gebruikte `NODE_VERSION=20.20.0`; Astro 7.5.2 vereist
-`>=22.23.4` en stopte daardoor. Ik heb `NODE_VERSION=22.24.0` ingesteld voor
-production en preview en deployment `871ad79a` opnieuw geprobeerd. Build en
-deploy zijn groen; de live `/overzicht` heeft de filterfix. Bij volgende
-builds moet die Node-versie blijven staan.
+The Pages build used `NODE_VERSION=20.20.0`; Astro 7.5.2 requires
+`>=22.23.4` and stopped because of that. I set `NODE_VERSION=22.24.0` for
+production and preview and retried deployment `871ad79a`. Build and
+deploy are green; the live `/overzicht` has the filter fix. In subsequent
+builds that Node version must stay.
 
-## Voorwaarden
+## Prerequisites
 
 - Repo `julianijal/duiding.tech`, app in `apps/politiek`.
-- Node 22.24.0 is vereist voor Astro 7.5.2 (`>=22.23.4`). Zet
-  `NODE_VERSION=22.24.0` in de Cloudflare Pages production- en preview-build
-  instellingen; anders valt het platform terug naar een oude Node en faalt de
-  build met "Node.js v20... is not supported by Astro".
-- Cloudflare-account met toegang tot het account en, indien nodig, Pages/WR
-  en Zones-rechten.
-- Toegang tot de DNS bij Transip (dashboard of API), of iemand die die
-  wijzigingen kunt uitvoeren.
-- Geen wachtwoorden of tokens in deze repo of in chat.
+- Node 22.24.0 is required for Astro 7.5.2 (`>=22.23.4`). Set
+  `NODE_VERSION=22.24.0` in the Cloudflare Pages production and preview build
+  settings; otherwise the platform falls back to an older Node and the build fails with "Node.js v20... is not supported by Astro".
+- Cloudflare account with access to the account and, if needed, Pages/WR
+  and Zones permissions.
+- Access to DNS at Transip (dashboard or API), or someone who can make those
+  changes.
+- No passwords or tokens in this repo or in chat.
 
-## Route A: DNS blijft bij Transip (aanbevolen als er e-mail op het domein staat)
+## Route A: DNS stays at Transip (recommended if there is e-mail on the domain)
 
-1. Cloudflare: Workers & Pages → Create → Pages → Connect to Git.
-2. Kies repo `julianijal/duiding.tech`, branch `main`.
-3. Stel in:
+1. Cloudflare: Workers & Pages -> Create -> Pages -> Connect to Git.
+2. Choose repo `julianijal/duiding.tech`, branch `main`.
+3. Set:
    - Root directory: `apps/politiek`
    - Build command: `npm run build`
    - Build output: `dist`
    - Framework: Astro
-     - Node-version: 22
-4. Het project `politiek-duiding` bestaat al; de v2-design staat op
-   https://politiek-duiding.pages.dev/overzicht. Bevestig dat root `apps/politiek`,
-   build `npm run build` en output `dist` het juiste deployment zijn.
-   `/overzicht.html` en `/overzicht-v2*` redirecten naar `/overzicht`.
-5. Voeg custom domain toe: `politiek.duiding.tech`.
-   Cloudflare toont de benodigde CNAME (bijvoorbeeld naar de
-   `<project>.pages.dev`-host).
-6. Bij Transip: DNS → CNAME `politiek` → die target.
-   Verwijder eventuele bestaande A/AAAA/CNAME-records voor `politiek`
-   die met dit doel conflteren. Stel TTL op 300 seconden.
-7. Wachten tot Cloudflare de domeinverificatie/HTTPS rond heeft.
-8. Test: `https://politiek.duiding.tech`, HTTPS-redirect, en een paar
-   statische assets. Controleer of de preview-deployment werkt.
+     - Node version: 22
+4. The project `politiek-duiding` already exists; the v2 design is at
+   https://politiek-duiding.pages.dev/overzicht. Confirm that root `apps/politiek`,
+   build `npm run build` and output `dist` are the right deployment.
+   `/overzicht.html` and `/overzicht-v2*` redirect to `/overzicht`.
+5. Add custom domain: `politiek.duiding.tech`.
+   Cloudflare shows the required CNAME (for example to the
+   `<project>.pages.dev` host).
+6. At Transip: DNS -> CNAME `politiek` -> that target.
+   Remove any existing A/AAAA/CNAME records for `politiek`
+   that conflict with this target. Set TTL to 300 seconds.
+7. Wait until Cloudflare has completed the domain verification/HTTPS.
+8. Test: `https://politiek.duiding.tech`, the HTTPS redirect, and a few
+   static assets. Check that the preview deployment works.
 
-Let op: met DNS buiten Cloudflare krijg je Pages-hosting, maar niet
-automatisch Cloudflare's WAF/rate-limiting/proxy voor dat subdomein.
-De security headers in `public/_headers` werken wel; Cloudflare-edge
-beleid geldt pas als de DNS in Cloudflare zit (route B).
+Note: with DNS outside Cloudflare you get Pages hosting, but not
+automatically Cloudflare's WAF/rate-limiting/proxy for that subdomain.
+The security headers in `public/_headers` still work; Cloudflare edge
+policy applies only when DNS is in Cloudflare (route B).
 
-## Route B: DNS naar Cloudflare (voor Cloudflare-WAF/CDN)
+## Route B: DNS to Cloudflare (for Cloudflare WAF/CDN)
 
-Gebruik dit alleen als je bewust Cloudflare als DNS/CDN wilt en de
-e-mailrecords volledig kunt overnemen. Het domein blijft bij Transip
-als registrar; je wijzigt alleen de nameservers.
+Use this only if you deliberately want Cloudflare as DNS/CDN and can take
+over the e-mail records completely. The domain stays at Transip
+as registrar; you only change the nameservers.
 
-1. Cloudflare: Add a site → `duiding.tech`, plan Free.
-   Noteer de twee nameservers die Cloudflare toont.
-2. Transip: exporteer/maak een backup van alle DNS-records.
-   Verlaag de TTL naar 300 seconden.
-3. Transip: vervang de nameservers door die van Cloudflare.
-   De registrar en het domein blijven bij Transip.
-4. Cloudflare: maak alle records aan, met name:
-   - MX-records voor je mail (als die bestaan)
-   - TXT voor SPF, en DKIM/DMARC zoals bij jou in gebruik
-   - A/AAAA of CNAME voor `www` en eventuele andere subdomeinen
-   - `politiek` → CNAME naar de Cloudflare-Pages-target
-5. Wachten tot de zone actief is (kan 1–24 uur duren).
-6. Cloudflare: Pages-project aanmaken zoals in route A, custom domain
-   toevoegen, en de record op proxied (oranje wolk) zetten.
-7. Test: site, HTTPS, en vooral e-mail binnen/uit. Bij mailproblemen:
-   nameservers terugdraaien naar Transip en records opnieuw instellen.
+1. Cloudflare: Add a site -> `duiding.tech`, plan Free.
+   Note the two nameservers Cloudflare shows.
+2. Transip: export/make a backup of all DNS records.
+   Lower the TTL to 300 seconds.
+3. Transip: replace the nameservers with those of Cloudflare.
+   The registrar and the domain stay at Transip.
+4. Cloudflare: create all records, in particular:
+   - MX records for your mail (if they exist)
+   - TXT for SPF, and DKIM/DMARC as in use at your end
+   - A/AAAA or CNAME for `www` and any other subdomains
+   - `politiek` -> CNAME to the Cloudflare Pages target
+5. Wait until the zone is active (can take 1–24 hours).
+6. Cloudflare: create the Pages project as in route A, add the custom domain
+   and set the record to proxied (orange cloud).
+7. Test: site, HTTPS, and especially e-mail within/without. If there are
+   mail problems: roll the nameservers back to Transip and set the
+   records up again.
 
-Belangrijk: Cloudflare Email Routing is voor ontvangen mail. Het is
-geen vervanging voor een bestaande mailbox of je MX-instelling.
-Gebruik geen Email Routing om bestaande mail "over te nemen" zonder
-de originele MX/records eerst te verifiëren.
+Important: Cloudflare Email Routing is for receiving mail. It is
+not a replacement for an existing mailbox or your MX setup.
+Do not use Email Routing to "take over" existing mail without first
+verifying the original MX/records.
 
-## Build en milieu
+## Build and environment
 
 - Build command: `npm run build`
 - Output: `dist`
 - Root directory: `apps/politiek`
-- Geen build-secrets nodig voor de statische site.
-- Later bij dynamische onderdelen (aanmelden/e-mail): secrets in
-  Cloudflare (Workers/Pages), niet in de repo.
-- Node 22.24.0 is vereist voor Astro 7.5.2 (`>=22.23.4`). Zet
-  `NODE_VERSION=22.24.0` in de Cloudflare Pages production- en preview-build
-  instellingen; anders valt het platform terug naar een oude Node en faalt de
-  build met "Node.js v20... is not supported by Astro".
+- No build secrets needed for the static site.
+- Later for dynamic parts (sign-up/e-mail): secrets in
+  Cloudflare (Workers/Pages), not in the repo.
+- Node 22.24.0 is required for Astro 7.5.2 (`>=22.23.4`). Set
+  `NODE_VERSION=22.24.0` in the Cloudflare Pages production and preview build
+  settings; otherwise the platform falls back to an older Node and the build fails with "Node.js v20... is not supported by Astro".
 
-## Veilige uitrol
+## Safe rollout
 
-- Eerst een preview-deployment op een niet-productiebranch;
-- daarna de live pagina's indexeren zodra inhoud en juridische teksten
-  (privacy, cookie/beleid) klaar zijn. Geen `noindex` op productiepagina's.
-- `_headers` bevat CSP in report-only; start daarna met een strakke
-  CSP na testen. Pas HSTS pas in als alle subdomeinen HTTPS kennen.
-- Houd de rollback mogelijk: verwijder de custom domain/CNAME of
-  deploy terug naar de vorige versie.
-- Monitoring: build-status, uptime, HTTPS-fouten, en later e-mail-
+- First a preview deployment on a non-production branch;
+- then index the live pages once the content and legal texts
+  (privacy, cookie/policy) are ready. No `noindex` on production pages.
+- `_headers` contains CSP in report-only; then start with a strict
+  CSP after testing. Only enable HSTS once all subdomains have HTTPS.
+- Keep rollback possible: remove the custom domain/CNAME or
+  deploy back to the previous version.
+- Monitoring: build status, uptime, HTTPS errors, and later e-mail
   bounces/complaints.
 
-## Deploy-review na een deploy
+## Deploy review after a deploy
 
-Na het deployen van een commit en na `npm run build` in `apps/politiek`:
+After deploying a commit and running `npm run build` in `apps/politiek`:
 
 ```bash
 npm --prefix apps/politiek run check:deploy
 ```
 
-De check vergelijkt de live site met de lokale build:
+The check compares the live site with the local build:
 
-- HTTP 200 en de verwachte teksten op `/`, `/overzicht/`, `/actueel/`, `/privacy/`
-  en een detailpagina.
-- Alle `/moties/...`-links op `/overzicht/` en `/actueel/` bestaan als pagina.
-  Dit vangt de vorige regressie op: 52 links naar moties zonder deelpagina.
-- Sitemap- en robots-regels, de 301 van `politiek-duiding.pages.dev` naar het
-  custom domein, en de security-headers (CSP staat in report-only).
-- Exit 1 bij een probleem. Op een gewone lokale server vallen headers en de
-  pages.dev-redirect niet op; die zijn dan WARN en geen probleem.
+- HTTP 200 and the expected texts on `/`, `/overzicht/`, `/actueel/`, `/privacy/`
+  and a detail page.
+- All `/moties/...` links on `/overzicht/` and `/actueel/` exist as pages.
+  This catches the previous regression: 52 links to motions without a
+  detail page.
+- Sitemap and robots rules, the 301 from `politiek-duiding.pages.dev` to the
+  custom domain, and the security headers (CSP is in report-only).
+- Exit 1 on a problem. On a plain local server headers and the
+  pages.dev redirect do not apply; those are then WARN and not a problem.
 
-Vóór de deploy noteer je de deployment-ID of hoofdhash van de huidige live
-versie. Bij een FAIL: rollback via Cloudflare dashboard → Workers & Pages →
-politiek-duiding → Deployments → de vorige deployment → Restore deployment
-of Rollback. Draai daarna `check:deploy` opnieuw.
+Before deploying, note the deployment ID or main hash of the current live
+version. On FAIL: roll back via Cloudflare dashboard -> Workers & Pages ->
+politiek-duiding -> Deployments -> the previous deployment -> Restore deployment
+or Rollback. Then run `check:deploy` again.
 
-Huidige status: de live site is nog de oude versie zonder de `/actueel`-fix.
-`check:deploy` meldt daarom 52 links naar moties zonder deelpagina. Na deploy
-van `028dfd1` moet de check op de productie groen zijn.
+Current status: the `/actueel` fixes and the 18 December data are merged
+(commit `b6455cf`) and live. `check:deploy` reports 16/16 (16 checks, 0
+warnings, 0 problems). The 21 December data branch is not merged.
 
 ## Troubleshooting
 
-- **Cloudflare API 403 bij Pages:** de gekoppelde Cloudflare-token
-  heeft mogelijk alleen leesrechten. Maak een token met
-  `Account > Pages > Edit` (en bij route B `Zone > DNS > Edit`/
-  `Zone > Security > Edit`) en herconnect de connector.
-- **CNAME-conflict:** verwijder bestaande A/AAAA/CNAME voor
-  `politiek` die niet naar Pages wijzen.
-- **Verkeerde root:** controleer dat de build `apps/politiek` als
-  root gebruikt en `dist` als output; anders bouwt Cloudflare de
-  repo-root.
-- **HTTPS/ cert:** wacht op certificaatverificatie; forceer niet
-  door firewall/caching. Controleer `curl -I https://...`.
-- **DNS niet zichtbaar:** TTL/propagatie; controleer bij Transip en
-  met een DNS-lookup.
+- **Cloudflare API 403 on Pages:** the linked Cloudflare token may only
+  have read permissions. Create a token with
+  `Account > Pages > Edit` (and on route B `Zone > DNS > Edit` /
+  `Zone > Security > Edit`) and reconnect the connector.
+- **CNAME conflict:** remove existing A/AAAA/CNAME for
+  `politiek` that do not point to Pages.
+- **Wrong root:** check that the build uses `apps/politiek` as
+  root and `dist` as output; otherwise Cloudflare builds the repo root.
+- **HTTPS/cert:** wait for certificate verification; do not force
+  through firewall/caching. Check `curl -I https://...`.
+- **DNS not visible:** TTL/propagation; check at Transip and
+  with a DNS lookup.
 
 ## Rollback
 
-- Verwijder de custom domain in Cloudflare of de CNAME bij Transip.
-- Maak een eerdere deploy terug in Cloudflare Pages.
-- Bij route B: nameservers terugzetten naar Transip en records
-  herstellen; dit alleen na het verifiëren dat e-mail en site
-  binnen korte tijd weer werken.
+- Remove the custom domain in Cloudflare or the CNAME at Transip.
+- Roll back an earlier deployment in Cloudflare Pages.
+- On route B: set the nameservers back to Transip and restore the
+  records; only after verifying that e-mail and the site work again
+  within a short time.

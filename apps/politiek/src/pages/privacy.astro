@@ -1,5 +1,5 @@
 ---
-const updated = "17 december 2026";
+const updated = "23 december 2026";
 ---
 
 <!doctype html>
@@ -9,7 +9,7 @@ const updated = "17 december 2026";
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta
       name="description"
-      content="Privacy- en cookieverklaring van duiding.tech: een statische website over Tweede Kamer-moties zonder accounts, tracking of advertenties."
+      content="Privacy- en cookieverklaring van duiding.tech: een statische website over Tweede Kamer-moties zonder accounts, zonder persoonsgebonden tracking en zonder advertenties. Geaggregeerde paginabezoeken worden cookieloos gemeten via Cloudflare Web Analytics."
     >
     <meta name="robots" content="index,follow">
     <link rel="canonical" href="https://politiek.duiding.tech/privacy/">
@@ -17,7 +17,7 @@ const updated = "17 december 2026";
     <meta property="og:title" content="Privacy en cookies — duiding.tech">
     <meta
       property="og:description"
-      content="Hoe duiding.tech met gegevens omgaat: geen accounts, geen tracking, alleen technische hosting en een snapshot van Tweede Kamer open data."
+      content="Hoe duiding.tech met gegevens omgaat: geen accounts, geen persoonsgebonden tracking, alleen technische hosting, cookieloze paginatellingen via Cloudflare Web Analytics en een snapshot van Tweede Kamer open data."
     >
     <meta property="og:url" content="https://politiek.duiding.tech/privacy/">
     <meta name="twitter:card" content="summary">
@@ -144,7 +144,7 @@ const updated = "17 december 2026";
           <li>Geen officieel parlementair registratiesysteem.</li>
           <li>Geen accounts, inloggen of gebruikersprofielen.</li>
           <li>Geen contactformulier en geen nieuwsbrief.</li>
-          <li>Geen advertenties of tracking voor doelgerichte marketing.</li>
+          <li>Geen advertenties, geen tracking voor doelgerichte marketing en geen cross-site profilering.</li>
         </ul>
 
         <h2>Welke gegevens er mogelijk zijn</h2>
@@ -162,12 +162,36 @@ const updated = "17 december 2026";
           bewaartermijnbeleid van die logs staat in het beleid van Cloudflare.
         </p>
 
+        <h2>Geaggregeerde paginatellingen (Cloudflare Web Analytics)</h2>
+        <p>
+          Om te weten hoeveel mensen welke pagina's lezen gebruikt Duiding
+          <a href="https://www.cloudflare.com/web-analytics/" rel="noopener">Cloudflare Web Analytics</a>.
+          Dat telt paginabezoeken, verwijzende site, globale regio (land) en
+          basis-webprestaties (bijvoorbeeld hoe snel een pagina laadt), op een
+          geaggregeerd niveau. Het:
+        </p>
+        <ul>
+          <li>plaatst <strong>geen cookies</strong> en geen andere identifier op je apparaat;</li>
+          <li>slaat <strong>geen IP-adres</strong> op dat naar de bezoeker herleidbaar is;</li>
+          <li>volgt je <strong>niet over meerdere sites</strong>;</li>
+          <li>deelt <strong>geen gegevens</strong> met advertentie- of marketingplatformen;</li>
+          <li>bouwt <strong>geen individueel profiel</strong>.</li>
+        </ul>
+        <p>
+          Het doel is uitsluitend inzicht in welke pagina's nuttig blijken en
+          waar de site traag is. Omdat er geen cookies of persoonsgegevens aan
+          te pas komen, is er geen toestemmingsbanner nodig volgens Cloudflare's
+          technische implementatie; als de verwerking je toch dwarszit kun je je
+          browser-"Do Not Track" of een content-blocker gebruiken.
+        </p>
+
         <h2>Cookies</h2>
         <p>
           Duiding zelf plaatst geen trackingcookies, marketingcookies of
-          cookies voor profilering. Cloudflare kan technische cookies of
-          vergelijkbare mechanismen gebruiken voor security en botdetectie.
-          Die zijn noodzakelijk voor de werking en bescherming van de dienst en
+          cookies voor profilering. Cloudflare Web Analytics werkt cookieloos
+          (zie de vorige sectie). Cloudflare kan voor security en botdetectie
+          wel technische cookies of vergelijkbare mechanismen gebruiken; die
+          zijn noodzakelijk voor de werking en bescherming van de dienst en
           worden niet voor advertentie gebruikt.
         </p>
         <p>
