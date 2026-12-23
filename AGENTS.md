@@ -122,6 +122,13 @@ Report what changed; what was verified and how (command + result); what was not
 run or verified; risks; and the next concrete action. Do not claim a deploy,
 merge or external effect without a verifiable handle.
 
+PRs follow `.github/pull_request_template.md`. Fill every field. Put the single
+required human action in the `Required human action before merge` checkbox —
+never bury it in prose. Apply `agent-authored` on every PR you open plus a
+risk label; `risk:low` is only valid when CI is the full quality gate
+(deterministic checks cover the change). Keep the top block ≤10 lines;
+anything optional goes inside the `<details>` block.
+
 ## Maintenance and evaluation
 
 Owner: Julian. Review quarterly or after two repeated corrections on the same
