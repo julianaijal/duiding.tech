@@ -85,6 +85,12 @@ de READMEs en de manifest.
 `check:deploy` is handmatig/live en vergelijkt de live site met de lokale
 build; draait niet in CI.
 
+Dezelfde scripts draaien in CI: `agent-review` dekt `check:data`/`ui`/`links`/`a11y`/`web-vitals`/`docs`
+op elke PR die `apps/politiek/**` of `docs/**` raakt; `site-qa` voegt
+`npm audit --omit=dev`, pa11y en een live-smoke toe (PR + nachtelijk 03:17
+UTC). Als `check:*` lokaal groen is, bevestigt CI dat; CI voegt alleen audit
+en live-smokes toe.
+
 ## Referentie en legacy prototypes
 
 Referentie (actief):
