@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-23T02:21:43.249Z",
-  "overall": "pass",
+  "generatedAt": "2026-12-23T09:10:54.211Z",
+  "overall": "fail",
   "counts": {
     "items": 250,
     "sourceCount": 67170,
@@ -18,6 +18,11 @@
       "name": "data snapshot",
       "status": "pass",
       "detail": "250 items, 227/23 decisions, 3859 faction rows"
+    },
+    {
+      "name": "readme counts block",
+      "status": "fail",
+      "detail": "README.md counts block out of sync (run update:data-counts)"
     },
     {
       "name": "build output",

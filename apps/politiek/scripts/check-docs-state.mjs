@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { renderReadmeCountsBlock, replaceReadmeCountsBlock, README_BLOCK_START, README_BLOCK_END } from "./lib/readme-counts.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const appRoot = path.resolve(here, "..");
@@ -98,6 +99,44 @@ check("data snapshot", () => {
   counts.factionRows = factionRows;
   counts.checksum = checksum;
   return `250 items, ${withDecisions}/${withoutDecisions} decisions, ${factionRows} faction rows`;
+});
+
+check("readme counts block", () => {
+  const manifest = readJson(manifestPath);
+  const data = readJson(dataPath);
+  const withDecisions = data.items.filter((item) => item.stemmingen?.length).length;
+  const withoutDecisions = data.items.length - withDecisions;
+  const factionRows = data.items.reduce(
+    (sum, item) =>
+      sum +
+      (item.stemmingen || []).reduce(
+        (rows, decision) => rows + (decision.fracties || []).length,
+        0,
+      ),
+    0,
+  );
+  const expected = renderReadmeCountsBlock({ manifest, withDecisions, withoutDecisions, factionRows });
+
+  const files = ["README.md", "apps/politiek/README.md"];
+  const problems = [];
+  for (const file of files) {
+    const filePath = path.join(repoRoot, file);
+    if (!fs.existsSync(filePath)) {
+      problems.push(`${file} missing`);
+      continue;
+    }
+    const text = fs.readFileSync(filePath, "utf8");
+    if (!text.includes(README_BLOCK_START) || !text.includes(README_BLOCK_END)) {
+      problems.push(`${file} missing counts block markers`);
+      continue;
+    }
+    const rendered = replaceReadmeCountsBlock(text, expected);
+    if (rendered !== text) {
+      problems.push(`${file} counts block out of sync (run update:data-counts)`);
+    }
+  }
+  if (problems.length) throw new Error(problems.join("; "));
+  return `${files.length} readme block(s) in sync`;
 });
 
 check("build output", () => {
