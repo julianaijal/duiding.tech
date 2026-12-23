@@ -102,7 +102,7 @@ jobs:
             const marker = '<!-- agent-review -->';
             const status = JSON.parse(fs.readFileSync('docs/status.json', 'utf8'));
             const lines = status.checks.map((c) => `- ${c.status}: ${c.name} — ${c.detail}`);
-            const body = `${marker}\n## Agent review: ${status.overall}\n\n${lines.join('\n')}\n\nDit is een deterministische review. Geen LLM, geen merge, geen deploy.`;
+            const body = `${marker}\n## Agent review: ${status.overall}\n\n${lines.join('\n')}\n\nDeterministic review. No LLM, no merge, no deploy.`;
             const { owner, repo } = context.repo;
             const issue_number = context.payload.pull_request.number;
             const comments = await github.paginate(github.rest.issues.listComments, {
