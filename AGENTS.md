@@ -20,9 +20,10 @@ It is English; user-facing site text stays in its existing language.
 
 Read slices, not whole repos or logs. `AGENTS.md`, workflows and guardrails are
 human-owned; `docs/status.json`/`.md` is generated output, not human policy.
-Do not assume `CLAUDE.md`, `.claude/rules`, `.claude/skills` or
-`.claude/agents` exist; `docs/claude-migration.md` is a plan/checklist, not an
-applied setup.
+`.claude/skills/` holds project-specific procedures (OData poll, Cloudflare
+route A, data refresh, secrets); `docs/claude-migration.md` covers the
+Claude-specific setup and what is intentionally omitted. Do not assume
+`CLAUDE.md`, `.claude/rules` or `.claude/agents` exist.
 
 ## Commands and environment
 
