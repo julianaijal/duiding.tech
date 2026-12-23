@@ -271,15 +271,15 @@ Prototype is separate from the Astro build until it is intentionally deployed.
 
 ## 10. Verification status (2026-12-16, v3 and real-data overview)
 
-Created `prototype/overzicht-v3.html` with the design above: A, nuchter/editorial, met de rust van B. `overzicht-v2.html` blijft als voorganger in de repo. De v3 gebruikt:
+Created `prototype/overzicht-v3.html` with the design above: A, sober/editorial, with the calm of B. `overzicht-v2.html` remains the predecessor in the repo. The v3 uses:
 
-- een grotere serif-titel, lijst-eerste compositie en meer wit;
-- filters zonder vakjes, met kleine hoofdletters en meer ruimte;
-- status als tekst plus punt, zonder pill- of kaartachtergrond;
-- “volgende stap” als lijnen met linker rule, en “Details openen” als onderlijn;
-- minder schaduwen, één accentkleur en een rustiger papier/톤.
+- a larger serif title, list-first composition and more white space;
+- filters without checkboxes, with small caps and more room;
+- status as text plus a dot, without pill or card background;
+- “next step” as lines with a left rule, and “Open details” as an underline;
+- fewer shadows, one accent colour and a calmer paper/ton.
 
-Gecontroleerd in deze pass:
+Checked in this pass:
 
 - `html-validate` 8.29.1: 0 problems.
 - `pa11y` 9.1.1 with `WCAG2AA`: no issues found.
@@ -314,7 +314,7 @@ Gecontroleerd in deze pass:
 ### 10.1 Real-data overview (250 items, 2026-12-16)
 
 `src/pages/overzicht.astro` now renders the 250 most recent real motions from
-`src/data/recent-moties.json` in the A-opzet. The old fictional `/overzicht`
+`src/data/recent-moties.json` in the A layout. The old fictional `/overzicht`
 copy was replaced; `/overzicht.html` redirects to `/overzicht/`. The page uses
 only fields present in the snapshot: number, document number, title/subject,
 date, parliamentary year, document status, cabinet appreciation, withdrawn
@@ -325,15 +325,15 @@ one aggregated stemming decision from 88 without, and opens a dialog with one
 row per decision/agenda point. A vote belongs to that decision/agenda point,
 not automatically to one motion; the copy says this.
 
-Gecontroleerd:
+Checked:
 
 - `check:data`: 250 items, 67.130 total Moties; `status`,
   `kabinetsappreciatie`, `afgedaan`, `vergaderjaar` and every stemming summary
   are present and internally consistent (3,515 decisions, 59,755 votes).
-- `check:ui`: 250/250 initially; Afgedaan “Ja” gives 164/250; stemming
-  “Met stemming” gives 162/250 and “Zonder stemming” 88/250; the dialog opens
+- `check:ui`: 250/250 initially; withdrawn “Yes” gives 164/250; the with-vote
+  filter gives 162/250 and the without-vote filter 88/250; the dialog opens
   for a motion with votes, renders 10 decision rows for `2026Z28567`, shows
-  “Voor/Tegen/Niet deelgenomen” totals, and Escape returns focus. Search
+  “For/Against/Abstained” totals, and Escape returns focus. Search
   `2026Z28783` gives 1/250, `zzzz` gives 0/250, clear gives 250/250 and an
   empty URL. Default filters no longer write the default query parameters.
 - `check:a11y` (axe): 0 violations, 0 incomplete on `/actueel` and
@@ -344,14 +344,14 @@ Gecontroleerd:
 - `check-static.sh` includes the new page in html-validate and pa11y.
 - Live: `/`, `/overzicht` and `/overzicht/` serve the real-data page
   (200; earlier deployments used 302/308 redirects), with
-  “250 van 250 moties”; `/overzicht.html` redirects there.
+  “250 of 250 motions”; `/overzicht.html` redirects there.
   At 320px with 200% root font there is no overflow; the dialog is 352px on a
   390px viewport and focus returns after Escape.
-- Data reality: all 250 are Moties, all have document status “Vrijgegeven”,
-  one is withdrawn, cabinet appreciation is mostly “Nog niet bekend”, 164 are
-  marked afgedaan, and 162 have aggregated stemming decisions. The page states
-  this scope; it is not a full dossier, a vote-by-vote dataset or a complete
-  history.
+- Data reality: all 250 are Moties, all have document status “Published”,
+  one is withdrawn, cabinet appreciation is mostly “Not yet known”, 164 are
+  marked withdrawn (`afgedaan`), and 162 have aggregated stemming decisions.
+  The page states this scope; it is not a full dossier, a vote-by-vote dataset
+  or a complete history.
 
 Not done: manual screen-reader/keyboard/forced-colors/print audit, 200/400% zoom
 and landscape matrices, real-data audits, or usability testing. Those remain the

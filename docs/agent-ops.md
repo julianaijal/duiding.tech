@@ -1,111 +1,203 @@
-# Agent- en werkprocessen
+# Agent and work processes
 
-Doel: één plek voor de werklijst, taken en automatische controle, zodat ik niet elke keer hoeveel ik moet vragen. Dit document is het werkplan en de werkinstructie; wat nu draait staat onder “Klaar”. Markeringen tussen haakjes zijn niet actief tenzij hier anders staat.
+Purpose: one place for the task list, work and automated checks, so I don’t have
+to ask how much each time. This document is the work plan and work instruction;
+what runs now is under “Done”. Items in brackets are inactive unless stated
+otherwise here.
 
-## Principes
+## Principles
 
-- **Eén reden per commit.** Commits blijven Nederlands en atomisch. Een bot mag geen fix, feature en dependency-update in één commit stoppen.
-- **Geen zelfde-gemachtigde acties.** Agents reviewen, testen en rapporteren. Merge, deploy, DNS, betaal-/abonneesacties en Google/GA4/GTM-instellingen blijven voorlopig human-in-the-loop, tenzij een expliciete workflow met groene checks en een aparte approval anders zegt.
-- **Geen secrets in repo of chat.** Tokens staan in GitHub Secrets/Cloudflare of in een OAuth-flow. Browser-login alleen via `browser_vault` en alleen met toestemming.
-- **Geen verzonnen data.** Markeer onderzoek als desk-based/hypothesis. Geen verzonnen gebruikersquotes, marktcijfers of interviewresultaten.
-- **Security en privacy vooraf.** GA4/GTM alleen met verbinding, IDs, consent en privacyreview; geen tracking op een publieke politieke site zonder die afweging.
-- **Kosten en schaal.** Free tier eerst; spend limits/alerts; nooit een automatische schaalstap zonder grenzen.
+- **One reason per commit.** Commit messages are in English and are atomic. A bot must
+not put a fix, a feature and a dependency update in one commit.
+- **No self-authorized actions.** Agents review, test and report. Merge, deploy,
+DNS, payment/subscription actions and Google/GA4/GTM setup remain for now
+human-in-the-loop, unless an explicit workflow with green checks and a
+separate approval says otherwise.
+- **No secrets in repo or chat.** Tokens live in GitHub Secrets/Cloudflare or in
+an OAuth flow. Browser login only via `browser_vault` and only with
+permission.
+- **No invented data.** Mark research as desk-based/hypothesis. No invented user
+quotes, market figures or interview results.
+- **Security and privacy first.** GA4/GTM only with connection, IDs, consent and a
+privacy review; no tracking on a public political site without that
+consideration.
+- **Cost and scale.** Free tier first; spend limits/alerts; never an automatic
+scale step without limits.
 
-## Roster: wie doet wat
+## Roster: who does what
 
-| Rolvermogen | Trigger | Wat doet het | Wat het niet doet |
+| Role capability | Trigger | What it does | What it does not do |
 |---|---|---|---|
-| `ci-review` | push/PR | Leest diff, CI-log, build, data-schema, UI/a11y/links en live smoke; commenteert blokkerende of kleine punten met conclusie en bewijs | Merge, deploy of code wijzigen |
-| `data-refresh-check` | PR `data/latest` | Valideert snapshot, tellingen, datum, URL's, stemmingtotaal; samenvat wat er veranderd is; ziet duplicaten/leegte/afwijkende counts | Auto-merge of deploy |
-| `weekly-qa` | weekly schedule, handmatig | Controleert `/`, `/overzicht`, `/actueel`, detailpagina's, redirects, links, 250/250-marker, a11y/performance en verouderde claims; opent een issue met rapport | Auto-deploy of claim dat alles goed is |
-| `deploy-review` | na Cloudflare-deployment (of handmatig) | Vergelijkt live met build: 250-marker, detailpagina's, redirecten, headers, gebroken assets; noteert rollbackstap | Zelftasken of blind deployen |
-| `perf-consent` | build/CI of periodiek | Voert web-vitals-smoke uit; bespreekt GA4/GTM/Plausible/consent en RUM-alternatieven; meet alleen wat toegestaan is | Installeren/activeren zonder IDs en consent |
-| `triage` | issue/security/duplicaat | Sorteert, koppelt aan roadmap, zet een concreet volgende stap; escaleert privacy/security | Belastbare claims maken of harde beslissingen nemen |
+| `ci-review` | push/PR | Reads diff, CI log, build, data schema, UI/a11y/links and live smoke; comments blocking or minor points with a conclusion and evidence | Merge, deploy or change code |
+| `data-refresh-check` | PR `data/latest` | Validates snapshot, counts, date, URLs, vote total; summarizes what changed; sees duplicates/empty/off-count values | Auto-merge or deploy |
+| `weekly-qa` | weekly schedule, manual | Checks `/`, `/overzicht`, `/actueel`, detail pages, redirects, links, 250/250-marker, a11y/performance and outdated claims; opens an issue with a report | Auto-deploy or claim that everything is fine |
+| `deploy-review` | after Cloudflare deployment (or manual) | Compares live with build: 250-marker, detail pages, redirects, headers, broken assets; notes the rollback step | Self-tasks or blind deploy |
+| `perf-consent` | build/CI or periodic | Runs web-vitals smoke; discusses GA4/GTM/Plausible/consent and RUM alternatives; measures only what is allowed | Installing/enabling without IDs and consent |
+| `triage` | issue/security/duplicate | Sorts, links to roadmap, sets a concrete next step; escalates privacy/security | Making attributable claims or taking hard decisions |
 
-De eerste swarm die nu start, is een analyse van de resterende taken; die resultaten worden in dit document of een aparte backlog samengevoegd.
+No swarm has been run; one agent is the default. See
+`docs/claude-migration.md` for the agent/skill map.
 
-De uitvoerige versie, onderzoek en triggers staan in `docs/agent-swarm.md`. Nieuwe rollen daar: `docs-sync` (PR/weekly) en handmatige `brainstorm`. `npm run check:docs` controleert de invarianten en schrijft `docs/status.json`/`.md`; dat is gegenereerde staat, geen menselijk beleid.
+The detailed version, research and triggers are in `docs/agent-swarm.md`. New
+roles there: `docs-sync` (PR/weekly) and manual `brainstorm`.
+`npm run check:docs` checks the invariants and writes
+`docs/status.json`/`.md`; that is generated state, not human policy.
 
-## Automatische processen
+## Automated processes
 
-De actieve workflows zijn `agent-review`, `docs-status`, `data-refresh` en `site-qa`. De rest is nog voorgesteld.
+The active workflows are `agent-review`, `docs-status`, `data-refresh`,
+`odata-sync` and `site-qa`. The rest is proposed so far.
 
-1. **PR-gate met data- en UI-controle.**
-   - Trigger: `pull_request` op `main`, plus `workflow_dispatch`.
-   - Stappen: `npm ci`, `npm run build`, `check:data`, `check:ui`, `check:links`, `check:a11y` waar mogelijk, `check:web-vitals` en `check:docs`.
-     - Output: jobstatus en een korte review op de PR (blokkerend/niet-blokkerend) met de generated status.
-   - Guardrails: `permissions: contents: read`, timeout, concurrency, geen secrets in logs; bij een data-PR extra check op 250/67170/227/23 en 3859 fractieregels plus het manifest-checksum.
-   - Doel: een reviewer hoeft niet alles opnieuw te doen, maar moet de samenvatting en de rode/groene checks zien.
+1. **PR gate with data and UI checks.**
+   - Trigger: `pull_request` on `main`, plus `workflow_dispatch`.
+   - Steps: `npm ci`, `npm run build`, `check:data`, `check:ui`, `check:links`,
+   `check:a11y` where possible, `check:web-vitals` and `check:docs`.
+     - Output: job status and a short review on the PR (blocking/non-blocking) with the
+     generated status.
+   - Guardrails: `permissions: contents: read`, timeout, concurrency, no secrets in
+   logs; for a data PR an extra check on 250/67170/227/23 and 3859 faction
+   rules plus the manifest checksum.
+   - Goal: a reviewer does not have to redo everything, but must see the summary and
+   the red/green checks.
 
-2. **Data-refresh-PR-validatie.**
-   - Bestaande `data-refresh` maakt dagelijks een PR `data/latest`.
-   - Extra workflow op dat PR: check data en UI; samenvat `fetchedAt`, `top`, `count`, aantal items, items met/zonder stemming, aantal besluiten en stemmen, en of de 250/67170/227/23/3859-cijfers en het manifest-checksum nog kloppen.
-   - Bij afwijking: PR-label `data-review`, comment met wat er veranderd is en waarom het mogelijk een gebroken live-pagina is; geen merge.
-  - Voorwaarde: de repo-setting "Allow GitHub Actions to create and approve pull requests" aan hebben, of een `DATA_REFRESH_TOKEN` secret met PR-/contents-write. Zonder dat pusst de workflow `data/latest`, maar faalt hij bij PR-creation. Dit is zichtbaar in de run, niet stil.
-   - Dit is de plek waar een agent het verschil tussen "nieuwe data" en "kapotte presentatie" maakt.
-   - Let op: PR's die de workflow met `GITHUB_TOKEN` aanmaakt, triggeren geen `agent-review` of `site-qa`. PR #8 had alleen Cloudflare Pages. Voer daarom handmatig `check:data`, build, `check:ui`, `check:a11y`, `check:web-vitals`, `check:links` en `check:docs` op de branch, of gebruik een PAT/App voor volledige CI.
-   - Ingesteld: de repo-setting "Allow GitHub Actions to create and approve pull requests" staat aan (`can_approve_pull_request_reviews: true`). Voor volledige CI op data-PR's is een PAT/App nodig.
+2. **Data refresh PR validation.**
+   - Existing `data-refresh` makes a PR `data/latest` daily.
+   - Extra workflow on that PR: check data and UI; summarize `fetchedAt`, `top`,
+   `count`, number of items, items with/without a vote, number of decisions
+   and votes, and whether the 250/67170/227/23/3859 figures and the manifest
+   checksum still hold.
+   - On deviation: PR label `data-review`, comment with what changed and why it may
+   be a broken live page; no merge.
+   - Condition: you must have the repo setting “Allow GitHub Actions to create and
+   approve pull requests” on, or a `DATA_REFRESH_TOKEN` secret with
+   PR/contents write. Without it the workflow pushes `data/latest` but fails
+   on PR creation. This is visible in the run, not silent.
+   - This is where an agent makes the difference between “new data” and “broken
+   presentation”.
+   - Note: PRs that create the workflow with `GITHUB_TOKEN` do not trigger
+   `agent-review` or `site-qa`. PR #8 only had Cloudflare Pages. Therefore run
+   `check:data`, build, `check:ui`, `check:a11y`, `check:web-vitals`,
+   `check:links` and `check:docs` manually on the branch, or use a PAT/App for
+   full CI.
+   - Set up: the repo setting “Allow GitHub Actions to create and approve pull
+   requests” is on (`can_approve_pull_request_reviews: true`). For full CI on
+   data PRs a PAT/App is needed.
 
-3. **Wekelijkse live-QA.**
-   - Trigger: cron (bijv. maandagochtend) en `workflow_dispatch`.
-   - Controleer HTTP 200/redirecten, de 250/250-marker, de belangrijkste claims, links, detailpagina's, een lichte a11y- en performance-check.
-   - Bij een probleem: issue of PR met repro en evidence; geen directe hotfix. Bij success: geen ruis, alleen een samenvatting.
-   - Let op: externe TK-links kunnen 429/403 geven; dat is een waarschuwing, niet automatisch een breach. Gebruik retries en log het onderscheid.
+3. **Weekly live QA.**
+   - Trigger: cron (e.g. Monday morning) and `workflow_dispatch`.
+   - Check HTTP 200/redirects, the 250/250-marker, the key claims, links, detail
+   pages, a light a11y and performance check.
+   - On a problem: an issue or PR with repro and evidence; no direct hotfix. On
+   success: no noise, only a summary.
+   - Note: external Tweede Kamer (TK) links can return 429/403; that is a warning,
+   not automatically a breach. Use retries and log the distinction.
 
-4. **Deploy-review.**
-   - Trigger: na een Cloudflare-deployment of handmatig na een deploy.
-   - Controleer of live `/overzicht` de 250/250-marker en de stemmingfilter heeft; of `/actueel`, `/` en een paar detailpagina's werken; of redirecten en headers staan.
-   - Rapporteer een rollbackplan naar de vorige deploy; pas dan pas terugdraaien.
-   - Custom domain/DNS staat in Cloudflare; wijzigingen blijven menselijk goedgekeurd.
+4. **Deploy review.**
+   - Trigger: after a Cloudflare deployment or manually after a deploy.
+   - Check whether live `/overzicht` has the 250/250-marker and the vote filter;
+   whether `/actueel`, `/` and a few detail pages work; whether redirects and
+   headers are in place.
+   - Report a rollback plan to the previous deploy; roll back step by step only then.
+   - Custom domain/DNS lives in Cloudflare; changes stay human-approved.
 
-5. **Performance: web-vitals-smoke klaar.**
-   - `npm run check:web-vitals` start `astro preview`, opent vijf pagina's in echte Chrome en meet LCP/FCP/CLS/TTFB; INP wordt gemeten als er een interactie is. Drempels: LCP 2500 ms, FCP 1800 ms, CLS 0,1, TTFB 800 ms, INP 500 ms. Chrome geeft op sommige statische pagina's geen LCP-entry; dan gebruikt de check FCP als proxy en zet `lcpSource` op `fcp-fallback`.
-   - CI: `site-qa` heeft een `perf`-job; `agent-review` voert de smoke na de axe-check uit.
-   - GA4/GTM: eerst IDs, consent/privacy en doel; anders een privacy-vriendelijke analytics of geen analytics. Geen tracking zonder die afweging.
-   - Gebruik RUM alleen met accurate datapath en een duplicate check.
+5. **Performance: web-vitals smoke is ready.**
+   - `npm run check:web-vitals` starts `astro preview`, opens five pages in real
+   Chrome and measures LCP/FCP/CLS/TTFB; INP is measured when there is an
+   interaction. Thresholds: LCP 2500 ms, FCP 1800 ms, CLS 0.1, TTFB 800 ms,
+   INP 500 ms. Chrome gives no LCP entry on some static pages; the check then
+   uses FCP as a proxy and sets `lcpSource` to `fcp-fallback`.
+   - CI: `site-qa` has a `perf` job; `agent-review` runs the smoke after the axe
+   check.
+   - GA4/GTM: first IDs, consent/privacy and purpose; otherwise a privacy-friendly
+   analytics or no analytics. No tracking without that consideration.
+   - Use RUM only with an accurate data path and a duplicate check.
 
 6. **Triage.**
    - Labels: `bug`, `data`, `a11y`, `perf`, `ops`, `needs-user`, `desk-only`.
-   - Elke triage heeft één volgende actie en een eigenaar of een expliciete "geen actie-nu" reden. Geen stille afknijpen.
+   - Every triage has one next action and an owner or an explicit reason for “no
+   action now”. No silent dropping.
 
-7. **Docs-status en docs-sync.**
-   - `npm run check:docs` valideert data/manifest, 254 buildpagina's, indexerbaarheid/canonicals, sitemap/robots, structured data op alle 250 detailpagina's en een detailpagina met stemming. Het schrijft `docs/status.json` en `docs/status.md`.
-   - `agent-review` draait die checks op PR/push en commenteert deterministisch; geen LLM en geen merge.
-   - `docs-status` schedule/manual faalt bij drift. Er is nog geen auto-PR/auto-merge; een docs-sync agent stelt minimale diffs voor, een mens merged.
-   - Guardrails/workflows/`AGENTS.md` blijven beschermd; geen agent past zijn eigen regels automatisch aan.
+7. **Docs-status and docs-sync.**
+   - `npm run check:docs` validates data/manifest, 254 build pages,
+   indexability/canonicals, sitemap/robots, structured data on all 250 detail
+   pages and a detail page with a vote. It writes `docs/status.json` and
+   `docs/status.md`.
+   - `agent-review` runs those checks on PR/push and comments deterministically; no
+   LLM and no merge.
+   - `docs-status` schedule/manual fails on drift. There is no auto-PR/auto-merge
+   yet; a docs-sync agent proposes minimal diffs, a human merges.
+   - Guardrails/workflows/`AGENTS.md` stay protected; no agent changes its own rules
+   automatically.
 
-## Wat nog niet automatisch mag
+## What must not be automated yet
 
-- Toekomstige DNS-wijzigingen, nieuwe domeinen en certificaatveranderingen
-  blijven menselijk; het huidige custom domein is actief.
-- Cloudflare Pages schrijftoegang via MCP is 403; gebruik voorlopig een write-capable token of dashboard. CI mag niet blind met een half token deployen.
-- Google/GA4/GTM: geen MCP/account aankoppelen zonder expliciete toestemming en IDs; consent en privacy eerst.
-- Echte interviews of gebruikersonderzoek: nog niet; alleen desk-based validatie tot er mensen beschikbaar zijn.
-- Auto-merge/auto-deploy op een PR die alleen "groen" is maar zonder data/privacy/securityreview.
+- Future DNS changes, new domains and certificate changes stay human; the current
+custom domain is active.
+- Cloudflare Pages write access via MCP is 403; for now use a write-capable token
+or the dashboard. CI must not deploy blindly with a half token.
+- Google/GA4/GTM: no MCP/account connection without explicit permission and IDs;
+consent and privacy first.
+- Real interviews or user research: not yet; only desk-based validation until
+people are available.
+- Auto-merge/auto-deploy on a PR that is only “green” but without
+data/privacy/security review.
 
-## Concrete eerste stappen (status 17-12-2026)
+## Concrete first steps (last reviewed 22-12-2026)
 
-1. **Klaar: 250 moties en directe stemmingen live en gecontroleerd.** `build`, `check:data` (250 items, 67170 in de bron, 227 met één besluit, 23 zonder, 3859 fractieregels, manifest-checksum), `check:ui` (zoeken, filters, reset, stemmingdialog, focusreturn, detailpagina's en de 17-regelstabel per besluit), `check:web-vitals` (5 pagina's in echte Chrome), `check:links` (256 interne, 251 externe en 254 self-references op het eigen domein die worden geïgnoreerd; 429/5xx wordt geretried en blijft een waarschuwing) en `check:a11y` (0 violations/incomplete op `/`, `/actueel`, `/overzicht`, `/privacy` en twee detailpagina's) slaan aan. Alle pagina's hebben `robots: index,follow`, een canonieke URL, Open Graph/Twitter-tags, structured data (WebSite/Organization op home, BreadcrumbList/CreativeWork op detail) en sitemap/robots.
-   - Astro 7.5.2 heeft minimaal Node 22.23.4 nodig. Op deze machine werkt Node 26.12.1; gebruik voor lokale builds een Node 22.24.0 of hoger.
-2. **Klaar: custom domein en redirect.** `politiek.duiding.tech` is actief op
-   Cloudflare; `politiek-duiding.pages.dev` redirect met 301 naar het custom
-   domein, inclusief pad en querystring. De middleware zit in
-   `apps/politiek/functions/_middleware.js`. Toekomstige DNS-wijzigingen en
-   certificaatveranderingen blijven menselijk. Dit is geen bewijs dat een
-   nieuw domein of een nieuwe DNS-instelling live is.
-3. **Open: `data-refresh`-PR valideren met een aparte check en een korte samenvatting.** De check moet `fetchedAt`, `top`, `count`, aantal items, items met/zonder stemming, aantal besluiten en stemmen, en de 250/67170/227/23/3859-cijfers plus manifest-checksum vergelijken. Bij afwijking: label `data-review`, comment, geen merge.
-4. **Open: wekelijkse live-QA toevoegen**, met 429/403 als waarschuwing en een issue bij echte failures. Controleer `/`, `/overzicht`, `/actueel`, detailpagina's, redirecten, links, de 250/250-marker en headers. Geen directe hotfix.
-5. **Klaar: `web-vitals`-smoke.** `npm run check:web-vitals` start `astro preview`, meet in echte Chrome LCP/FCP/CLS/TTFB en INP waar beschikbaar, met drempels LCP 2500 ms, FCP 1800 ms, CLS 0,1, TTFB 800 ms en INP 500 ms. `site-qa` heeft een `perf`-job; `agent-review` voert de smoke uit. GA4/GTM/consent blijft achterwege zonder IDs, consent en privacyafweging.
-6. **Open: één usability-test met 5–8 mensen** op `/`, `/overzicht`, `/actueel` en een detailpagina. Eerst een echte opdracht (vind een motie, open details, ga naar de TK-bron), daarna pas een nieuw verhaal of feature bouwen.
-7. **Open: snapshot reproduceerbaar maken.** Fetch → valideer → manifest met telling/datum/bron/checksum → build. Dagelijkse refresh-PR met samenvatting, zonder auto-merge of auto-deploy.
-8. **Klaar: agentdocumentatie en deterministische checks.** `AGENTS.md`, `docs/agent-swarm.md`, `npm run check:docs`, `docs/status.json`/`.md`, `agent-review.yml` (read-only, deterministisch) en `docs-status.yml` (schedule/manual, faalt bij drift). Geen LLM en geen auto-merge.
-9. **Klaar: SyncFeed SQLite-prototype.** `scripts/sync-feed-db.mjs` seedt 250 moties/2.346 fractieregels, is idempotent (herhaling 0/0/250) en slaat checkpoint/status op. Resume vanaf pagina 2 voegde 250 entiteiten toe (500 totaal) zonder extra moties. Geen publicatie/monitoring; eerst categorieën/filters en versie-logica verifiëren.
+1. **Done: 250 motions and direct votes live and checked.** `build`, `check:data`
+(250 items, 67170 in the source, 227 with one decision, 23 without, 3859
+faction rules, manifest checksum), `check:ui` (search, filters, reset, vote
+dialog, focus return, detail pages and the 17-row table per decision),
+`check:web-vitals` (5 pages in real Chrome), `check:links` (256 internal, 251
+external and 254 self-references on its own domain that are ignored; 429/5xx
+is retried and stays a warning) and `check:a11y` (0 violations/incomplete on
+`/`, `/actueel`, `/overzicht`, `/privacy` and two detail pages) pass. All
+pages have `robots: index,follow`, a canonical URL, Open Graph/Twitter tags,
+structured data (WebSite/Organization on home, BreadcrumbList/CreativeWork on
+detail) and sitemap/robots.
+   - Astro 7.5.2 requires at least Node 22.23.4. On this machine Node 26.12.1 works;
+   use Node 22.24.0 or higher for local builds.
+2. **Done: custom domain and redirect.** `politiek.duiding.tech` is active on
+Cloudflare; `politiek-duiding.pages.dev` redirects with 301 to the custom
+domain, including path and query string. The middleware is in
+`apps/politiek/functions/_middleware.js`. Future DNS changes and certificate
+changes stay human. This is not proof that a new domain or a new DNS setting
+is live.
+3. **Open: validate the `data-refresh` PR with a separate check and a short
+summary.** The check must compare `fetchedAt`, `top`, `count`, number of
+items, items with/without a vote, number of decisions and votes, and the
+250/67170/227/23/3859 figures plus manifest checksum. On deviation: label
+`data-review`, comment, no merge.
+4. **Open: add weekly live QA**, with 429/403 as a warning and an issue on real
+failures. Check `/`, `/overzicht`, `/actueel`, detail pages, redirects,
+links, the 250/250-marker and headers. No direct hotfix.
+5. **Done: `web-vitals` smoke.** `npm run check:web-vitals` starts `astro preview`,
+measures LCP/FCP/CLS/TTFB and INP where available in real Chrome, with
+thresholds LCP 2500 ms, FCP 1800 ms, CLS 0.1, TTFB 800 ms and INP 500 ms.
+`site-qa` has a `perf` job; `agent-review` runs the smoke. GA4/GTM/consent
+stays out without IDs, consent and a privacy assessment.
+6. **Open: one usability test with 5–8 people** on `/`, `/overzicht`, `/actueel`
+and a detail page. First a real task (find a motion, open details, go to the
+Tweede Kamer (TK) source), then only build a new story or feature.
+7. **Open: make the snapshot reproducible.** Fetch → validate → manifest with
+counts/date/source/checksum → build. Daily refresh PR with a summary, without
+auto-merge or auto-deploy.
+8. **Done: agent documentation and deterministic checks.** `AGENTS.md`,
+`docs/agent-swarm.md`, `npm run check:docs`, `docs/status.json`/`.md`,
+`agent-review.yml` (read-only, deterministic) and `docs-status.yml`
+(schedule/manual, fails on drift). No LLM and no auto-merge.
+9. **Done: SyncFeed SQLite prototype.** `scripts/sync-feed-db.mjs` seeds 250
+motions/2,346 faction rules, is idempotent (repeat 0/0/250) and stores
+checkpoint/status. Resume from page 2 added 250 entities (500 total) without
+extra motions. No publication/monitoring; first verify categories/filters and
+version logic.
 
-## Openstaande beslissingen voor jou
+## Open decisions for you
 
-- Wil je automatische reviews op PRs (comment/issue) of eerst handmatig?
-- Wil je een LLM-review via API? Dan eerst secret/modelkeuze, scope en een eerste menselijke goedkeuring.
-- Wil je dat een bot een data-PR of docs-PR mag voorstellen, maar nooit samenvoegen?
-- Welke analytics wil je: geen, privacy-vriendelijk, of GA4/GTM met consent?
-- Wie mag de Cloudflare-deployment trigger en wie mag DNS doen?
-- Wanneer starten echte gebruikersonderzoeken (en wie recruitt)?
+- Do you want automated reviews on PRs (comment/issue) or manual first?
+- Do you want an LLM review via API? Then first a secret/model choice, scope and a
+first human approval.
+- Do you want a bot to propose a data PR or docs PR but never merge it?
+- Which analytics do you want: none, privacy-friendly, or GA4/GTM with consent?
+- Who may trigger the Cloudflare deployment and who may do DNS?
+- When should real user research start (and who recruits)?
