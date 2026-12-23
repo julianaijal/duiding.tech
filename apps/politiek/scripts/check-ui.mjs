@@ -117,6 +117,27 @@ async function setChecked(page, selector, checked) {
   );
 }
 
+// `page.click()` dispatches input events through CDP; the renderer applies
+// them on its own tick. On older Chromium that gap was invisible, but
+// snapshots from 2026-12-23 onwards (1781xxx) made the renderer scheduler
+// slow enough that a `readState` call immediately after
+// `page.click("#clear")` could read the pre-reset DOM. Wait for the reset
+// to actually reach `#overzicht/`'s state: empty search, every checkbox
+// checked, and no query string.
+async function clearFilters(page) {
+  await page.click("#clear");
+  await page.waitForFunction(
+    () => {
+      const search = document.querySelector("#search");
+      if (!search || search.value !== "") return false;
+      const checkboxes = [...document.querySelectorAll('input[type="checkbox"]')];
+      if (!checkboxes.every((cb) => cb.checked)) return false;
+      return location.search === "";
+    },
+    { timeout: 2000 },
+  );
+}
+
 async function readState(page, countSelector, itemSelector) {
   return page.evaluate(
     ({ countSelector, itemSelector }) => {
@@ -452,7 +473,7 @@ async function main() {
         expectedFor({ afgedaan: ["yes"] })
       );
 
-      await page.click("#clear");
+      await clearFilters(page);
       await expectState(
         "/overzicht reset",
         await readState(page, "#count", "#list .item"),
@@ -474,7 +495,7 @@ async function main() {
         expectedFor({ stemmings: ["no"] })
       );
 
-      await page.click("#clear");
+      await clearFilters(page);
 
       await setChecked(page, 'input[data-filter="cabinet"][value="unknown"]', false);
       await expectState(
@@ -483,7 +504,7 @@ async function main() {
         expectedFor({ cabinets: ["not-available"] })
       );
 
-      await page.click("#clear");
+      await clearFilters(page);
       await setSearch(page, "#search", searchNumber);
       await new Promise((resolve) => setTimeout(resolve, 600));
       await expectState(
@@ -500,7 +521,7 @@ async function main() {
         { count: `0 van ${totalItems} moties`, visible: 0, hidden: totalItems }
       );
 
-      await page.click("#clear");
+      await clearFilters(page);
       await expectState(
         "/overzicht cleared",
         await readState(page, "#count", "#list .item"),
