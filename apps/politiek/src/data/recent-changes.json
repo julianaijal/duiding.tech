@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-18T10:37:28.477Z",
+  "fetchedAt": "2026-12-22T11:43:29.416Z",
   "source": "https://gegevensmagazijn.tweedekamer.nl/OData/v4/2.0/Zaak",
   "filter": "Soort eq 'Motie'",
   "orderby": "GewijzigdOp desc",
@@ -7,6 +7,58 @@
   "scope": "250 Moties ordered by GewijzigdOp desc; direct Besluit/Stemming",
   "count": 67170,
   "items": [
+    {
+      "id": "c6386949-d1d0-4e74-b465-122d6aea8f79",
+      "nummer": "2026Z24504",
+      "soort": "Motie",
+      "titel": "Vaststelling van de begrotingsstaten van het Ministerie van Onderwijs, Cultuur en Wetenschap (VIII) voor het jaar 2027",
+      "citeertitel": null,
+      "onderwerp": "Motie van het lid Nanninga over geen eisen stellen aan de samenstelling van instellingen bij subsidietoekenning ",
+      "status": "Vrijgegeven",
+      "behandelstatus": null,
+      "vergaderjaar": "2026-2027",
+      "gestartOp": "2026-11-09T00:00:00+01:00",
+      "gewijzigdOp": "2026-12-22T10:10:07.207+01:00",
+      "afgedaan": false,
+      "kabinetsappreciatie": "Verzocht motie aan te houden",
+      "stemmingen": [],
+      "document": {
+        "Id": "1f016039-3a90-4375-81a9-a18cb1091f2e",
+        "Soort": "Motie",
+        "DocumentNummer": "2026D56584",
+        "Titel": "Vaststelling van de begrotingsstaten van het Ministerie van Onderwijs, Cultuur en Wetenschap (VIII) voor het jaar 2027",
+        "Datum": "2026-11-09T00:00:00+01:00",
+        "ContentType": "application/pdf",
+        "ContentLength": 20567
+      },
+      "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z24504&did=2026D56584"
+    },
+    {
+      "id": "77a6a410-4e91-486d-84d4-08249af092f4",
+      "nummer": "2026Z26457",
+      "soort": "Motie",
+      "titel": "Vaststelling van de begrotingsstaat van Buitenlandse Handel en Ontwikkelingssamenwerking (XVII) voor het jaar 2027",
+      "citeertitel": null,
+      "onderwerp": "Motie van de leden Dassen en Ceder over de actuele veiligheids- en mensenrechtensituatie in Rwanda evalueren in het kader van de migratieafspraken ",
+      "status": "Vrijgegeven",
+      "behandelstatus": null,
+      "vergaderjaar": "2026-2027",
+      "gestartOp": "2026-11-26T00:00:00+01:00",
+      "gewijzigdOp": "2026-12-22T10:02:05.283+01:00",
+      "afgedaan": true,
+      "kabinetsappreciatie": "Oordeel Kamer",
+      "stemmingen": [],
+      "document": {
+        "Id": "0dd35f2d-6421-4766-9b84-0edc07b7f025",
+        "Soort": "Motie",
+        "DocumentNummer": "2026D61231",
+        "Titel": "Vaststelling van de begrotingsstaat van Buitenlandse Handel en Ontwikkelingssamenwerking (XVII) voor het jaar 2027",
+        "Datum": "2026-11-26T00:00:00+01:00",
+        "ContentType": "application/pdf",
+        "ContentLength": 21213
+      },
+      "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z26457&did=2026D61231"
+    },
     {
       "id": "ff232cb7-62da-4cae-945e-8b685eab1ddd",
       "nummer": "2026Z29083",
@@ -29,7 +81,7 @@
         "Titel": "Voorzienings- en leveringszekerheid energie",
         "Datum": "2026-12-17T00:00:00+01:00",
         "ContentType": "application/pdf",
-        "ContentLength": 257080
+        "ContentLength": 20665
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z29083&did=2026D67852"
     },
@@ -212,7 +264,7 @@
         "Titel": "Voorzienings- en leveringszekerheid energie",
         "Datum": "2026-12-17T00:00:00+01:00",
         "ContentType": "application/pdf",
-        "ContentLength": 541643
+        "ContentLength": 20855
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z29096&did=2026D67865"
     },
@@ -395,7 +447,7 @@
         "Titel": "Voorzienings- en leveringszekerheid energie",
         "Datum": "2026-12-17T00:00:00+01:00",
         "ContentType": "application/pdf",
-        "ContentLength": 360079
+        "ContentLength": 21163
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z29098&did=2026D67867"
     },
@@ -578,7 +630,7 @@
         "Titel": "Voorzienings- en leveringszekerheid energie",
         "Datum": "2026-12-17T00:00:00+01:00",
         "ContentType": "application/pdf",
-        "ContentLength": 259825
+        "ContentLength": 20642
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z29097&did=2026D67866"
     },
@@ -761,7 +813,7 @@
         "Titel": "Voorzienings- en leveringszekerheid energie",
         "Datum": "2026-12-17T00:00:00+01:00",
         "ContentType": "application/pdf",
-        "ContentLength": 303227
+        "ContentLength": 20869
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z29094&did=2026D67863"
     },
@@ -944,7 +996,7 @@
         "Titel": "Voorzienings- en leveringszekerheid energie",
         "Datum": "2026-12-17T00:00:00+01:00",
         "ContentType": "application/pdf",
-        "ContentLength": 283851
+        "ContentLength": 20950
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z29093&did=2026D67862"
     },
@@ -1127,7 +1179,7 @@
         "Titel": "Voorzienings- en leveringszekerheid energie",
         "Datum": "2026-12-17T00:00:00+01:00",
         "ContentType": "application/pdf",
-        "ContentLength": 269251
+        "ContentLength": 20259
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z29091&did=2026D67860"
     },
@@ -1310,7 +1362,7 @@
         "Titel": "Voorzienings- en leveringszekerheid energie",
         "Datum": "2026-12-17T00:00:00+01:00",
         "ContentType": "application/pdf",
-        "ContentLength": 315590
+        "ContentLength": 21037
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z29092&did=2026D67861"
     },
@@ -1493,7 +1545,7 @@
         "Titel": "Voorzienings- en leveringszekerheid energie",
         "Datum": "2026-12-17T00:00:00+01:00",
         "ContentType": "application/pdf",
-        "ContentLength": 251079
+        "ContentLength": 20446
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z29090&did=2026D67859"
     },
@@ -1676,7 +1728,7 @@
         "Titel": "Voorzienings- en leveringszekerheid energie",
         "Datum": "2026-12-17T00:00:00+01:00",
         "ContentType": "application/pdf",
-        "ContentLength": 296276
+        "ContentLength": 20544
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z29095&did=2026D67864"
     },
@@ -1859,7 +1911,7 @@
         "Titel": "Voorzienings- en leveringszekerheid energie",
         "Datum": "2026-12-17T00:00:00+01:00",
         "ContentType": "application/pdf",
-        "ContentLength": 272339
+        "ContentLength": 20999
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z29087&did=2026D67856"
     },
@@ -2042,7 +2094,7 @@
         "Titel": "Voorzienings- en leveringszekerheid energie",
         "Datum": "2026-12-17T00:00:00+01:00",
         "ContentType": "application/pdf",
-        "ContentLength": 249500
+        "ContentLength": 20679
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z29086&did=2026D67855"
     },
@@ -2225,7 +2277,7 @@
         "Titel": "Voorzienings- en leveringszekerheid energie",
         "Datum": "2026-12-17T00:00:00+01:00",
         "ContentType": "application/pdf",
-        "ContentLength": 331592
+        "ContentLength": 21378
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z29089&did=2026D67858"
     },
@@ -2408,7 +2460,7 @@
         "Titel": "Voorzienings- en leveringszekerheid energie",
         "Datum": "2026-12-17T00:00:00+01:00",
         "ContentType": "application/pdf",
-        "ContentLength": 305430
+        "ContentLength": 21131
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z29088&did=2026D67857"
     },
@@ -2591,7 +2643,7 @@
         "Titel": "Voorzienings- en leveringszekerheid energie",
         "Datum": "2026-12-17T00:00:00+01:00",
         "ContentType": "application/pdf",
-        "ContentLength": 288408
+        "ContentLength": 20516
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z29081&did=2026D67849"
     },
@@ -2774,7 +2826,7 @@
         "Titel": "Voorzienings- en leveringszekerheid energie",
         "Datum": "2026-12-17T00:00:00+01:00",
         "ContentType": "application/pdf",
-        "ContentLength": 236582
+        "ContentLength": 20067
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z29085&did=2026D67854"
     },
@@ -2957,7 +3009,7 @@
         "Titel": "Voorzienings- en leveringszekerheid energie",
         "Datum": "2026-12-17T00:00:00+01:00",
         "ContentType": "application/pdf",
-        "ContentLength": 356416
+        "ContentLength": 21263
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z29084&did=2026D67853"
     },
@@ -3140,7 +3192,7 @@
         "Titel": "Voorzienings- en leveringszekerheid energie",
         "Datum": "2026-12-17T00:00:00+01:00",
         "ContentType": "application/pdf",
-        "ContentLength": 514263
+        "ContentLength": 20570
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z29080&did=2026D67848"
     },
@@ -3323,7 +3375,7 @@
         "Titel": "Wijziging van de Omgevingswet (spoedwet vervangen omgevingswaarden stikstofdepositie door omgevingswaarden stikstofemissie)",
         "Datum": "2026-12-17T00:00:00+01:00",
         "ContentType": "application/pdf",
-        "ContentLength": 1345097
+        "ContentLength": 21056
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28999&did=2026D67504"
     },
@@ -3506,7 +3558,7 @@
         "Titel": "Wijziging van de Omgevingswet (spoedwet vervangen omgevingswaarden stikstofdepositie door omgevingswaarden stikstofemissie)",
         "Datum": "2026-12-17T00:00:00+01:00",
         "ContentType": "application/pdf",
-        "ContentLength": 1314718
+        "ContentLength": 21093
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28998&did=2026D67503"
     },
@@ -3689,7 +3741,7 @@
         "Titel": "Wijziging van de Omgevingswet (spoedwet vervangen omgevingswaarden stikstofdepositie door omgevingswaarden stikstofemissie)",
         "Datum": "2026-12-17T00:00:00+01:00",
         "ContentType": "application/pdf",
-        "ContentLength": 1380575
+        "ContentLength": 21021
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28995&did=2026D67488"
     },
@@ -3872,7 +3924,7 @@
         "Titel": "Wijziging van de Omgevingswet (spoedwet vervangen omgevingswaarden stikstofdepositie door omgevingswaarden stikstofemissie)",
         "Datum": "2026-12-17T00:00:00+01:00",
         "ContentType": "application/pdf",
-        "ContentLength": 1445628
+        "ContentLength": 21170
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28988&did=2026D67477"
     },
@@ -3898,7 +3950,7 @@
         "Titel": "Wijziging van de Omgevingswet (spoedwet vervangen omgevingswaarden stikstofdepositie door omgevingswaarden stikstofemissie)",
         "Datum": "2026-12-17T00:00:00+01:00",
         "ContentType": "application/pdf",
-        "ContentLength": 1293099
+        "ContentLength": 21143
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28992&did=2026D67483"
     },
@@ -4081,7 +4133,7 @@
         "Titel": "Wijziging van de Omgevingswet (spoedwet vervangen omgevingswaarden stikstofdepositie door omgevingswaarden stikstofemissie)",
         "Datum": "2026-12-17T00:00:00+01:00",
         "ContentType": "application/pdf",
-        "ContentLength": 366896
+        "ContentLength": 20982
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28968&did=2026D67449"
     },
@@ -4107,7 +4159,7 @@
         "Titel": "Wijziging van de Omgevingswet (spoedwet vervangen omgevingswaarden stikstofdepositie door omgevingswaarden stikstofemissie)",
         "Datum": "2026-12-17T00:00:00+01:00",
         "ContentType": "application/pdf",
-        "ContentLength": 927371
+        "ContentLength": 20932
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28978&did=2026D67461"
     },
@@ -4290,7 +4342,7 @@
         "Titel": "Wijziging van de Omgevingswet (spoedwet vervangen omgevingswaarden stikstofdepositie door omgevingswaarden stikstofemissie)",
         "Datum": "2026-12-17T00:00:00+01:00",
         "ContentType": "application/pdf",
-        "ContentLength": 255614
+        "ContentLength": 20408
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28973&did=2026D67457"
     },
@@ -4473,7 +4525,7 @@
         "Titel": "Wijziging van de Omgevingswet (spoedwet vervangen omgevingswaarden stikstofdepositie door omgevingswaarden stikstofemissie)",
         "Datum": "2026-12-17T00:00:00+01:00",
         "ContentType": "application/pdf",
-        "ContentLength": 265609
+        "ContentLength": 20581
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28975&did=2026D67458"
     },
@@ -4656,7 +4708,7 @@
         "Titel": "Wijziging van de Omgevingswet (spoedwet vervangen omgevingswaarden stikstofdepositie door omgevingswaarden stikstofemissie)",
         "Datum": "2026-12-17T00:00:00+01:00",
         "ContentType": "application/pdf",
-        "ContentLength": 257132
+        "ContentLength": 20446
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28977&did=2026D67459"
     },
@@ -4839,7 +4891,7 @@
         "Titel": "Wijziging van de Omgevingswet (spoedwet vervangen omgevingswaarden stikstofdepositie door omgevingswaarden stikstofemissie)",
         "Datum": "2026-12-17T00:00:00+01:00",
         "ContentType": "application/pdf",
-        "ContentLength": 1172345
+        "ContentLength": 20952
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28980&did=2026D67473"
     },
@@ -5022,7 +5074,7 @@
         "Titel": "Wijziging van de Omgevingswet (spoedwet vervangen omgevingswaarden stikstofdepositie door omgevingswaarden stikstofemissie)",
         "Datum": "2026-12-17T00:00:00+01:00",
         "ContentType": "application/pdf",
-        "ContentLength": 328107
+        "ContentLength": 20692
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28967&did=2026D67448"
     },
@@ -5047,8 +5099,8 @@
         "DocumentNummer": "2026D67445",
         "Titel": "Wijziging van de Omgevingswet (spoedwet vervangen omgevingswaarden stikstofdepositie door omgevingswaarden stikstofemissie)",
         "Datum": "2026-12-17T00:00:00+01:00",
-        "ContentType": "application/pdf",
-        "ContentLength": 401540
+        "ContentType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "ContentLength": 18600
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28965&did=2026D67445"
     },
@@ -5231,7 +5283,7 @@
         "Titel": "Wijziging van de Omgevingswet (spoedwet vervangen omgevingswaarden stikstofdepositie door omgevingswaarden stikstofemissie)",
         "Datum": "2026-12-17T00:00:00+01:00",
         "ContentType": "application/pdf",
-        "ContentLength": 405294
+        "ContentLength": 21085
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28966&did=2026D67447"
     },
@@ -5413,8 +5465,8 @@
         "DocumentNummer": "2026D67747",
         "Titel": "Wijziging van de Omgevingswet (spoedwet vervangen omgevingswaarden stikstofdepositie door omgevingswaarden stikstofemissie)",
         "Datum": "2026-12-17T00:00:00+01:00",
-        "ContentType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        "ContentLength": 18861
+        "ContentType": "application/pdf",
+        "ContentLength": 21376
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z29060&did=2026D67747"
     },
@@ -5596,8 +5648,8 @@
         "DocumentNummer": "2026D67828",
         "Titel": "Wijziging van de Omgevingswet (spoedwet vervangen omgevingswaarden stikstofdepositie door omgevingswaarden stikstofemissie)",
         "Datum": "2026-12-17T00:00:00+01:00",
-        "ContentType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        "ContentLength": 18631
+        "ContentType": "application/pdf",
+        "ContentLength": 21302
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z29073&did=2026D67828"
     },
@@ -5779,8 +5831,8 @@
         "DocumentNummer": "2026D67847",
         "Titel": "Wijziging van de Omgevingswet (spoedwet vervangen omgevingswaarden stikstofdepositie door omgevingswaarden stikstofemissie)",
         "Datum": "2026-12-17T00:00:00+01:00",
-        "ContentType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        "ContentLength": 18969
+        "ContentType": "application/pdf",
+        "ContentLength": 21968
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z29079&did=2026D67847"
     },
@@ -5962,8 +6014,8 @@
         "DocumentNummer": "2026D67351",
         "Titel": "Wijziging van het voorstel van wet tot Wijziging van de Vreemdelingenwet 2000 in verband met de implementatie van richtlijn (EU) 2021/1883 van het Europees Parlement en de Raad van 20 oktober 2021 betreffende de voorwaarden voor toegang en verblijf van onderdanen van derde landen met het oog op een hooggekwalificeerde baan, en tot intrekking van Richtlijn 2009/50/EG van de Raad (PbEU 2021, L 382/1) (novelle schrappen arbeidsmarkttoets voor de Europese blauwe kaart) ",
         "Datum": "2026-12-17T00:00:00+01:00",
-        "ContentType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        "ContentLength": 18984
+        "ContentType": "application/pdf",
+        "ContentLength": 22163
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28932&did=2026D67351"
     },
@@ -6145,8 +6197,8 @@
         "DocumentNummer": "2026D67368",
         "Titel": "Raad voor Vervoer, Telecommunicatie en Energie",
         "Datum": "2026-12-17T00:00:00+01:00",
-        "ContentType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        "ContentLength": 20653
+        "ContentType": "application/pdf",
+        "ContentLength": 22762
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28940&did=2026D67368"
     },
@@ -6328,8 +6380,8 @@
         "DocumentNummer": "2026D67378",
         "Titel": "Voorzienings- en leveringszekerheid energie",
         "Datum": "2026-12-17T00:00:00+01:00",
-        "ContentType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        "ContentLength": 19106
+        "ContentType": "application/pdf",
+        "ContentLength": 21674
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28942&did=2026D67378"
     },
@@ -6511,8 +6563,8 @@
         "DocumentNummer": "2026D67346",
         "Titel": "Voorzienings- en leveringszekerheid energie",
         "Datum": "2026-12-17T00:00:00+01:00",
-        "ContentType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        "ContentLength": 18599
+        "ContentType": "application/pdf",
+        "ContentLength": 21408
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28929&did=2026D67346"
     },
@@ -6694,8 +6746,8 @@
         "DocumentNummer": "2026D67100",
         "Titel": "Drugbeleid",
         "Datum": "2026-12-17T00:00:00+01:00",
-        "ContentType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        "ContentLength": 18574
+        "ContentType": "application/pdf",
+        "ContentLength": 20633
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28852&did=2026D67100"
     },
@@ -6877,8 +6929,8 @@
         "DocumentNummer": "2026D67357",
         "Titel": "Vaststelling van de begrotingsstaat van Buitenlandse Handel en Ontwikkelingssamenwerking (XVII) voor het jaar 2027",
         "Datum": "2026-12-17T00:00:00+01:00",
-        "ContentType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        "ContentLength": 18735
+        "ContentType": "application/pdf",
+        "ContentLength": 21467
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28934&did=2026D67357"
     },
@@ -38639,372 +38691,6 @@
         "ContentLength": 20734
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27888&did=2026D64641"
-    },
-    {
-      "id": "1ee63641-b632-4261-9581-276304472952",
-      "nummer": "2026Z27905",
-      "soort": "Motie",
-      "titel": "Vaststelling van de begrotingsstaten van het Ministerie van Justitie en Veiligheid (VI) voor het jaar 2027",
-      "citeertitel": null,
-      "onderwerp": "Motie van het lid Struijs c.s. over een OM-aanwijzing voor ouderenmishandeling opstellen",
-      "status": "Vrijgegeven",
-      "behandelstatus": null,
-      "vergaderjaar": "2026-2027",
-      "gestartOp": "2026-12-08T00:00:00+01:00",
-      "gewijzigdOp": "2026-12-10T17:28:49.027+01:00",
-      "afgedaan": true,
-      "kabinetsappreciatie": "Oordeel Kamer",
-      "stemmingen": [
-        {
-          "besluitId": "c9f1e971-ada3-4ec7-b936-5a985ade0d45",
-          "agendapuntId": "dd2f1c80-0394-4e7e-96b2-93b3354fda85",
-          "besluitSoort": "Stemmen - aangenomen",
-          "stemmingSoort": "Met handopsteken",
-          "besluitTekst": "Aangenomen.",
-          "opmerking": "",
-          "status": "Besluit",
-          "voor": 17,
-          "tegen": 0,
-          "nietDeelgenomen": 0,
-          "overig": 0,
-          "total": 17,
-          "zetelsVoor": 150,
-          "zetelsTegen": 0,
-          "zetelsNietDeelgenomen": 0,
-          "zetelsOverig": 0,
-          "fracties": [
-            {
-              "id": "4e9f6f5b-2544-4667-8134-6b85c4ebb4e0",
-              "naam": "D66",
-              "zetels": 26,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "7476e97a-3243-4122-9df6-ba7d82a5279b",
-              "naam": "VVD",
-              "zetels": 22,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "d60f373a-5bb2-477f-9979-a8f3a0514e6b",
-              "naam": "PRO",
-              "zetels": 20,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "65129918-f256-4975-9da4-488da34d6695",
-              "naam": "PVV",
-              "zetels": 19,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "62c1a13c-85ff-40ed-90f7-a9546d61f869",
-              "naam": "CDA",
-              "zetels": 18,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "fab6e7e1-9d63-446a-a6e1-e1c74e3f679e",
-              "naam": "JA21",
-              "zetels": 9,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "e0b7b638-de3c-47cc-85bd-341dd65ea33d",
-              "naam": "FVD",
-              "zetels": 7,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "848c3fca-8931-4236-8fe9-33b6a598fa4d",
-              "naam": "Groep Markuszower",
-              "zetels": 7,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "626555ac-e836-44e3-9978-a6a7f0abc3ce",
-              "naam": "BBB",
-              "zetels": 3,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "d720f5af-0516-408a-b830-0b6ffb8a581c",
-              "naam": "ChristenUnie",
-              "zetels": 3,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "deb74bb5-63a9-4ffc-98ed-af577167452e",
-              "naam": "DENK",
-              "zetels": 3,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "d3b4d880-ef37-4ce6-99ec-4940266ac466",
-              "naam": "PvdD",
-              "zetels": 3,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "77f9b6f1-b1a9-4d1b-a05e-9936e79d8fa5",
-              "naam": "SGP",
-              "zetels": 3,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "a3689bb6-3914-4d5c-a6a8-42e24582e299",
-              "naam": "SP",
-              "zetels": 3,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "a34bf6c8-834e-4dba-b4d2-f2f1b3957bd2",
-              "naam": "50PLUS",
-              "zetels": 2,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "65b21c25-91e8-4844-a67c-bc5866e457b5",
-              "naam": "Keijzer",
-              "zetels": 1,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "ae48391e-ce4d-47e0-86e3-ee310282f66f",
-              "naam": "Volt",
-              "zetels": 1,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            }
-          ]
-        }
-      ],
-      "document": {
-        "Id": "8bf48b5f-ff0c-46c8-90c7-6ec8e5a31503",
-        "Soort": "Motie",
-        "DocumentNummer": "2026D64658",
-        "Titel": "Vaststelling van de begrotingsstaten van het Ministerie van Justitie en Veiligheid (VI) voor het jaar 2027",
-        "Datum": "2026-12-08T00:00:00+01:00",
-        "ContentType": "application/pdf",
-        "ContentLength": 22513
-      },
-      "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27905&did=2026D64658"
-    },
-    {
-      "id": "208e1346-feff-4a05-b6ae-6e8a79282b06",
-      "nummer": "2026Z27903",
-      "soort": "Motie",
-      "titel": "Vaststelling van de begrotingsstaten van het Ministerie van Justitie en Veiligheid (VI) voor het jaar 2027",
-      "citeertitel": null,
-      "onderwerp": "Motie van de leden Dobbe en Struijs over streven naar een uitbreiding van de zedenrecherche met ten minste 5% ",
-      "status": "Vrijgegeven",
-      "behandelstatus": null,
-      "vergaderjaar": "2026-2027",
-      "gestartOp": "2026-12-08T00:00:00+01:00",
-      "gewijzigdOp": "2026-12-10T17:28:49.023+01:00",
-      "afgedaan": true,
-      "kabinetsappreciatie": "Ontraden",
-      "stemmingen": [
-        {
-          "besluitId": "f50b7ef9-e5f4-43f3-9e31-537d33d74c34",
-          "agendapuntId": "dd2f1c80-0394-4e7e-96b2-93b3354fda85",
-          "besluitSoort": "Stemmen - aangenomen",
-          "stemmingSoort": "Met handopsteken",
-          "besluitTekst": "Aangenomen.",
-          "opmerking": "",
-          "status": "Besluit",
-          "voor": 14,
-          "tegen": 3,
-          "nietDeelgenomen": 0,
-          "overig": 0,
-          "total": 17,
-          "zetelsVoor": 84,
-          "zetelsTegen": 66,
-          "zetelsNietDeelgenomen": 0,
-          "zetelsOverig": 0,
-          "fracties": [
-            {
-              "id": "4e9f6f5b-2544-4667-8134-6b85c4ebb4e0",
-              "naam": "D66",
-              "zetels": 26,
-              "stem": "Tegen",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "7476e97a-3243-4122-9df6-ba7d82a5279b",
-              "naam": "VVD",
-              "zetels": 22,
-              "stem": "Tegen",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "d60f373a-5bb2-477f-9979-a8f3a0514e6b",
-              "naam": "PRO",
-              "zetels": 20,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "65129918-f256-4975-9da4-488da34d6695",
-              "naam": "PVV",
-              "zetels": 19,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "62c1a13c-85ff-40ed-90f7-a9546d61f869",
-              "naam": "CDA",
-              "zetels": 18,
-              "stem": "Tegen",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "fab6e7e1-9d63-446a-a6e1-e1c74e3f679e",
-              "naam": "JA21",
-              "zetels": 9,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "e0b7b638-de3c-47cc-85bd-341dd65ea33d",
-              "naam": "FVD",
-              "zetels": 7,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "848c3fca-8931-4236-8fe9-33b6a598fa4d",
-              "naam": "Groep Markuszower",
-              "zetels": 7,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "626555ac-e836-44e3-9978-a6a7f0abc3ce",
-              "naam": "BBB",
-              "zetels": 3,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "d720f5af-0516-408a-b830-0b6ffb8a581c",
-              "naam": "ChristenUnie",
-              "zetels": 3,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "deb74bb5-63a9-4ffc-98ed-af577167452e",
-              "naam": "DENK",
-              "zetels": 3,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "d3b4d880-ef37-4ce6-99ec-4940266ac466",
-              "naam": "PvdD",
-              "zetels": 3,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "77f9b6f1-b1a9-4d1b-a05e-9936e79d8fa5",
-              "naam": "SGP",
-              "zetels": 3,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "a3689bb6-3914-4d5c-a6a8-42e24582e299",
-              "naam": "SP",
-              "zetels": 3,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "a34bf6c8-834e-4dba-b4d2-f2f1b3957bd2",
-              "naam": "50PLUS",
-              "zetels": 2,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "65b21c25-91e8-4844-a67c-bc5866e457b5",
-              "naam": "Keijzer",
-              "zetels": 1,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            },
-            {
-              "id": "ae48391e-ce4d-47e0-86e3-ee310282f66f",
-              "naam": "Volt",
-              "zetels": 1,
-              "stem": "Voor",
-              "vergissing": false,
-              "persoons": false
-            }
-          ]
-        }
-      ],
-      "document": {
-        "Id": "9bf8f47b-0076-468b-a873-b0748fb3df87",
-        "Soort": "Motie",
-        "DocumentNummer": "2026D64656",
-        "Titel": "Vaststelling van de begrotingsstaten van het Ministerie van Justitie en Veiligheid (VI) voor het jaar 2027",
-        "Datum": "2026-12-08T00:00:00+01:00",
-        "ContentType": "application/pdf",
-        "ContentLength": 21680
-      },
-      "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27903&did=2026D64656"
     }
   ]
 }
