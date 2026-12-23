@@ -59,6 +59,13 @@ en de snapshot: CC0 1.0. De scopes en attribution-voorbeelden staan in
 
 ## Agents
 
+Dit project laat LLM-agents en automation meekijken onder strakke read-only +
+human-gate regels. Standaard: **één agent**, read-only, met deterministische
+checks erna. Swarm alleen wanneer het werk echt parallel is of brede kritiek
+nodig heeft (`docs/agent-swarm.md`). Merge, deploy, DNS, secrets en
+analytics/GTM blijven mensenwerk; de enige uitzondering is een data-only
+deploy na groene checks (`AGENTS.md` §Human gate and guards).
+
 Lees `AGENTS.md` eerst, en daarna de slice die bij de taak past
 (`docs/agent-swarm.md`, `docs/agent-ops.md`, `docs/contributing.md`,
 `docs/deploy.md`, `docs/security.md`). Die definiëren de rosters,
