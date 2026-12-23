@@ -52,6 +52,10 @@ jobs:
       - name: Setup Chrome
         uses: browser-actions/setup-chrome@v1
         id: setup-chrome
+        with:
+          # Pinned: see agent-review.yml for the rationale. Bump both files
+          # together.
+          chrome-version: "1780955"
 
       - name: Install app dependencies
         run: npm --prefix apps/politiek ci
@@ -94,6 +98,8 @@ jobs:
       - name: Setup Chrome
         uses: browser-actions/setup-chrome@v1
         id: setup-chrome
+        with:
+          chrome-version: "1780955"
 
       - name: Install app dependencies
         run: npm --prefix apps/politiek ci

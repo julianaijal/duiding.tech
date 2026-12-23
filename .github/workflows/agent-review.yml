@@ -42,6 +42,12 @@ jobs:
 
       - uses: browser-actions/setup-chrome@v1
         id: setup-chrome
+        with:
+          # Pinned: Chromium snapshots 1781091+ broke check:ui on 2026-12-23.
+          # Bump quarterly (docs/agent-ops.md). To bump: pick a recent Linux_x64
+          # snapshot from https://commondatastorage.googleapis.com/chromium-browser-snapshots/index.html?prefix=Linux_x64/
+          # and verify agent-review green on a dry PR before merging.
+          chrome-version: "1780955"
 
       - name: Install app dependencies
         run: npm --prefix apps/politiek ci
