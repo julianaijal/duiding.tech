@@ -70,17 +70,25 @@ zijn, zijn beide workflows dormant. Ontwerp in
 
 Zie `.github/workflows/`:
 
-- `agent-review` — PRs die `apps/politiek/**`, `docs/**` of `AGENTS.md`
-  raken: build + `check:data`/`check:ui`/`check:links`/`check:a11y`/`check:web-vitals`/`check:docs`.
+- `agent-review` — PRs die `apps/politiek/**`, `docs/**`, `AGENTS.md` of
+  `.github/workflows/**` raken: build + `check:data`/`check:ui`/`check:links`/`check:a11y`/`check:web-vitals`/`check:docs`.
   Blokkeert merge bij rood.
 - `site-qa` — PRs + elke push naar main + nachtelijk 03:17 UTC: static audit
   (incl. `npm audit --omit=dev`), a11y, perf en een live-smoke.
 - `data-refresh` — dagelijks 04:17 UTC: nieuwe snapshot, deterministische
-  checks, PR tegen main. Merge blijft menselijk.
+  checks, PR tegen main; auto-merge wanneer de diff strikt data-only is.
 - `odata-sync` — dagelijks 05:17 UTC: bootstrap + incrementele sync van de
   OData-mirror; schrijft een artifact, geen PR.
 - `docs-status` — wekelijks maandag 06:17 UTC: regenereert
   `docs/status.json`/`.md`.
+- `post-deploy-check` — na elke main-push: wacht op Cloudflare Pages,
+  runt `check:deploy`, opent een `deploy-fail` issue bij regressie.
+- `cf-ingest-build-deploy` — elke 5 min: vergelijkt Worker `/status` met
+  `PIPELINE_WATERMARK` variable, exporteert D1 + deployt op change
+  (phase 2, dormant tot Worker deployed).
+- `cf-ingest-monitor` — elke 15 min: poll `/status`, opent/sluit
+  `pipeline-alert` issue bij stale heartbeat (phase 2, dormant tot
+  Worker deployed).
 
 Elke `.yml` noemt zelf permissies, concurrency-group en path-filters.
 
