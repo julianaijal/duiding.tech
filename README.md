@@ -45,11 +45,26 @@ snapshot en opent een PR; `npm --prefix apps/politiek run check:data`
 en `check:docs` draaien eerst. Merge blijft menselijk. Lokaal verversen:
 `npm --prefix apps/politiek run data:fetch` gevolgd door `build`.
 
-Naast de dagelijkse snapshot is een near-real-time pad in opbouw: een
-Cloudflare Worker die elke 5 minuten OData pollt en in D1 schrijft. Zie
-`apps/politiek/workers/ingest/README.md` en `docs/phase2-cloudflare-ingest.md`;
-tot en met deliverable 3 (status endpoint) klaar, deliverable 4
-(build-on-change workflow) nog niet.
+## Near-real-time pad (in opbouw, phase 2)
+
+Naast de dagelijkse snapshot draait een real-time pad met twee halves:
+
+1. **Ingest** — Cloudflare Worker `duiding-politiek-ingest`
+   (`apps/politiek/workers/ingest/`) pollt elke 5 min TK OData en schrijft
+   idempotent naar D1. State + lag via `/status`.
+2. **Build-on-change** — workflow `cf-ingest-build-deploy` (elke 5 min)
+   leest `/status`; als de watermark is opgeschoven, exporteert hij D1 naar
+   `recent-changes.json`, bouwt de site, en deployt naar Pages
+   preview-branch `ingest-preview`. Anders no-op.
+3. **Monitor** — `cf-ingest-monitor` (elke 15 min) poll't `/status`,
+   opent een `pipeline-alert` issue bij `stale=true` of onbereikbaarheid,
+   sluit automatisch bij herstel.
+
+Deliverables 1-5 live op main; D6 (pilot op preview-URL, custom-domein
+switch na 1 week meten) wacht. De Worker zelf is nog niet gedeployed —
+tot `INGEST_WORKER_URL` + `INGEST_D1_DATABASE_ID` repo-variables gezet
+zijn, zijn beide workflows dormant. Ontwerp in
+`docs/phase2-cloudflare-ingest.md`.
 
 ## Workflows
 
