@@ -66,6 +66,7 @@ jobs:
             docs/status.json \
             docs/status.md \
             README.md \
+            apps/politiek/README.md \
             docs/roadmap.md \
             docs/agent-ops.md \
             docs/agent-swarm.md \
@@ -75,10 +76,46 @@ jobs:
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Enforce data-only scope
+        # Gate for auto-merge: if the refresh accidentally produced any change
+        # outside the allowlist below, scope_ok stays false and the create-PR
+        # step opens the PR without enabling auto-merge. A human reviews.
+        if: steps.changes.outputs.changed == 'true'
+        id: scope
+        run: |
+          set -euo pipefail
+          ALLOWED="apps/politiek/src/data/recent-moties.json
+          apps/politiek/src/data/recent-moties.manifest.json
+          apps/politiek/src/data/recent-changes.json
+          apps/politiek/src/data/recent-changes.manifest.json
+          docs/status.json
+          docs/status.md
+          README.md
+          apps/politiek/README.md
+          docs/roadmap.md
+          docs/agent-ops.md
+          docs/agent-swarm.md
+          docs/deploy.md"
+          OUT_OF_SCOPE=""
+          while IFS= read -r file; do
+            [ -z "$file" ] && continue
+            if ! printf '%s\n' "$ALLOWED" | sed 's/^[[:space:]]*//' | grep -Fxq "$file"; then
+              OUT_OF_SCOPE="$OUT_OF_SCOPE $file"
+            fi
+          done < <(git diff --name-only)
+          if [ -n "$OUT_OF_SCOPE" ]; then
+            echo "out-of-scope changes:$OUT_OF_SCOPE"
+            echo "scope_ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "all changes within the data refresh allowlist"
+            echo "scope_ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Create or update pull request
         if: steps.changes.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SCOPE_OK: ${{ steps.scope.outputs.scope_ok }}
         run: |
           set -euo pipefail
           # Reuse an open PR, but never a merged one: force-pushing a merged
@@ -99,6 +136,7 @@ jobs:
             docs/status.json \
             docs/status.md \
             README.md \
+            apps/politiek/README.md \
             docs/roadmap.md \
             docs/agent-ops.md \
             docs/agent-swarm.md \
@@ -113,4 +151,22 @@ jobs:
               --head "$BRANCH" \
               --title "data: refresh recent TK motie snapshots" \
               --body "Automated refresh from the Tweede Kamer OData API: the 250 most recently started and 250 most recently changed moties. Review the snapshots and merge them to deploy."
+          fi
+          # Only enable auto-merge when the diff was strictly data-only. On any
+          # out-of-scope file the PR stays open for a human review. If the repo
+          # has allow_auto_merge off, this call errors and we log and move on —
+          # the PR itself is already open.
+          if [ "$SCOPE_OK" = "true" ]; then
+            PR_NUM=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')
+            if [ -n "$PR_NUM" ]; then
+              if gh pr merge "$PR_NUM" --auto --merge 2>auto-merge.log; then
+                echo "Auto-merge enabled on PR #$PR_NUM"
+              else
+                echo "Could not enable auto-merge on PR #$PR_NUM:"
+                cat auto-merge.log
+                echo "Hint: repo setting allow_auto_merge must be true. Run: gh api --method PATCH repos/\${GITHUB_REPOSITORY} -f allow_auto_merge=true"
+              fi
+            fi
+          else
+            echo "scope_ok=false — leaving PR open for human review, not enabling auto-merge"
           fi
