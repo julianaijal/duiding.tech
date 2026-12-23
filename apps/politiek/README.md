@@ -16,18 +16,22 @@ https://politiek.duiding.tech.
 
 ## Lokaal draaien
 
+Vanuit de repo-root (AGENTS.md §Commands and environment: er is geen root
+`package.json`; elke call wordt met `--prefix apps/politiek` of na `cd` gedaan):
+
 ```sh
-npm install
-npm run dev
+npm --prefix apps/politiek install
+npm --prefix apps/politiek run dev
 ```
 
 Builden:
 
 ```sh
-npm run build
+npm --prefix apps/politiek run build
 ```
 
-Uitvoer in `dist/`. Node 22.23.4 of hoger (project pint `22.24.0` via `.nvmrc`).
+Uitvoer in `apps/politiek/dist/`. Node 22.23.4 of hoger (project pint
+`22.24.0` via `.nvmrc`).
 
 ## Data
 
