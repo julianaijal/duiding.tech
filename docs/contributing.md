@@ -34,25 +34,61 @@ split, history rewrite/force-push only with explicit approval.
 
 ## Pull requests
 
-- Small and focused; one reason per PR.
-- Link an issue if there is one.
-- Describe what and why, how to test, and add screenshots for UI changes.
-- Update docs when behaviour or architecture changes.
-- No sensitive data in commits: no subscribers, tokens or personal data.
-- Keep PRs as small as possible; do large refactors separately.
+Every PR follows `.github/pull_request_template.md`. Fill every field. The
+top block stays ≤10 lines; design, test plan and rationale go inside the
+`<details>` block at the bottom. Put the single reviewer action in the
+`Required human action before merge` checkbox — never bury it in prose.
+Phrase every ask as a concrete yes/no or a named action; "correct me if…"
+is not acceptable, since it shifts formulation work onto the reviewer.
+
+Apply labels:
+
+- `risk:low` — docs, config, additive code with no new deploy and no secret changes.
+- `risk:med` — new workflow, new dependency, schema change, or new secret required.
+- `risk:high` — touches auth, deploy, DNS, payments, analytics or the public domain.
+- `agent-authored` — set on every PR opened by an LLM agent.
+
+Keep PRs small and focused; one reason per PR. Link an issue if there is one.
+No sensitive data in commits — no subscribers, tokens or personal data.
+Update docs when behaviour or architecture changes.
 
 ## Review
 
-- One approval is usually enough for small changes; infra, data and security may need more.
-- Review for correctness, readability, testability, documentation and privacy/security.
-- If in doubt about data: check the source and limitations, don't fill in.
+Deterministic CI is the quality floor. Branch protection on `main` requires
+`review` (apps + docs checks), `static` (`npm audit --omit=dev` + pa11y) and
+`a11y` (axe) green before merge; no admin bypass. Human approvals are not
+required — solo-dev model. Automated help beside CI:
+
+- `agent-review` posts a sticky deterministic summary on every PR (see
+  `.github/workflows/agent-review.yml`).
+- CodeRabbit (GitHub App) posts an inline LLM-authored review on each PR;
+  config in `.coderabbit.yaml`.
+- Renovate (GitHub App) proposes weekly grouped dependency bumps and
+  security-advisory PRs outside the schedule; config in `.github/renovate.json`.
+- `data-refresh` auto-merges a data-only snapshot PR once CI is green
+  (scope-gated to the allowlist in `data-refresh.yml`).
+
+Still your call, as reviewer-of-record:
+
+- Correctness CI cannot check (business logic, intent, scope mix).
+- Whether the diff is actually atomic (one commit = one reason).
+- Data: check the source and limitations; do not fill in gaps.
+- Every claim in the PR body's `Must be verified by the reviewer` block.
 
 ## Settings and secrets
 
-- Formatting, linting and tests are set up with the first app; this document is the convention until then.
-- Secrets via GitHub Actions or Cloudflare; never commit.
-- Licence: see `LICENSING.md`. Code MIT; original writing CC BY 4.0; Tweede Kamer data and snapshot CC0 1.0. Change the scope only deliberately and with a separate commit.
+- Formatting, linting and tests live in `apps/politiek` — see the `check:*`
+  scripts in `package.json` and `.github/workflows/` for what runs when.
+- Secrets live in GitHub Actions or Cloudflare; never commit. See
+  `docs/security.md` and the `## Secrets` section of
+  `apps/politiek/README.md`.
+- Licence: see `LICENSING.md`. Code MIT; original writing CC BY 4.0;
+  Tweede Kamer data and snapshot CC0 1.0. Change the scope only
+  deliberately and with a separate commit.
 
 ## Language
 
-Documentation is in English. Code and commit types in English or per the app's existing convention; keep it consistent within an app.
+Documentation is in English. Code and commit types in English or per the
+app's existing convention; keep it consistent within an app. Root `README.md`
+and `apps/politiek/README.md` are Dutch; all other docs, including this one,
+are English.
