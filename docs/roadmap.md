@@ -1,169 +1,213 @@
-# Roadmap duiding.tech
+# Roadmap for duiding.tech
 
-Doel: betrouwbare publieke tools over politieke en maatschappelijke onderwerpen, beginnend met Tweede Kamer moties.
+Goal: reliable public tools about political and societal issues, starting with Tweede Kamer motions.
 
-Huidige fase: 1 — MVP politiek (in uitvoering). Het fundament is grotendeels klaar; de MVP heeft een werkende datapagina maar is nog geen product.
+Current phase: 1 — political MVP (in progress). The foundation is largely done; the MVP has a working data page but is not yet a product.
 
-## Huidige status — 22 december 2026
+## Current status — 22 December 2026
 
-Wat er live staat:
+What is live:
 
-- Cloudflare Pages-project `politiek-duiding`; de canonical live-URL is
-  `https://politiek.duiding.tech` (HTTP 200). `politiek-duiding.pages.dev`
-  redirect met 301 naar het custom domein, inclusief pad en querystring.
-- `/` legt uit welke pagina's er zijn.
-- `/overzicht/` toont 250 recente moties uit een snapshot van 18 december 2026 om 11:37, met zoeken, filters op afgedaan/kabinetappreciatie/stemming, stemmingensummen per stemmingbesluit en een link naar het TK-document.
-- `/actueel/` heeft twee lijsten van 250 moties: de meest gestarte en de
-  laatste gewijzigde. De 250 deelpagines horen bij de gestarte set; moties
-  buiten die set krijgen geen detaillink en gaan via het Kamerstuk naar de bron.
-- `/privacy/` legt uit dat de site geen accounts, tracking of advertenties gebruikt; Cloudflare kan technische security-logs/cookies hebben.
-- Detailpagina's laten per directe stemming zien welke fractie voor, tegen of niet deelnam; de uitslag is fractie-niveau, niet persoonsniveau.
-- Bron: Tweede Kamer ODATA. De bron bevat 67170 moties; deze pagina toont de 250 meest recente. Behandeling, uitvoering en volledige versiegeschiedenis staan niet in deze snapshot.
+- Cloudflare Pages project `politiek-duiding`; the canonical live URL is `https://politiek.duiding.tech` (HTTP 200). `politiek-duiding.pages.dev` redirects with 301 to the custom domain, including path and querystring.
+- `/` explains which pages exist.
+- `/overzicht/` shows 250 recent motions from a snapshot of 18 December 2026 at 11:37, with search, filters on withdrawn/cabinet appreciation/vote, vote totals per vote decision, and a link to the TK document.
+- `/actueel/` has two lists of 250 motions: the most started and the most recently changed. The 250 detail pages belong to the started set; motions outside that set get no detail link and go via the Kamerstuk to the source.
+- `/privacy/` explains that the site uses no accounts, tracking or advertising; Cloudflare may have technical security logs/cookies.
+- Detail pages show, for each direct vote, which faction is for, against or did not participate; the result is at faction level, not individual level.
+- Source: Tweede Kamer ODATA. The source contains 67170 motions; this page shows the 250 most recent. Handling, execution and full version history are not in this snapshot.
 
-Wat op deze datum gecheckt is:
+What was checked on this date:
 
-- `npm run build` slaat aan (Astro 7.5.2, Node 22.24.0).
-- `check:data`: 250 items, 227 met één directe stemmingbesluit en 23 zonder; per besluit 17 fracties, 150 zetels en consistente voor/tegen/niet-deelgenomen-tellingen; 67170 moties staan in de bron. Het manifest `recent-moties.manifest.json` wordt op sha256 tegen de snapshot gecontroleerd.
-- `check:ui`: zoeken, filters, reset, stemmingfilter en stemmingdialog werken; de focus komt na het sluiten terug op de knop.
-- `check:links`: 256 interne en 303 externe links; 254 self-references op het eigen domein worden geïgnoreerd. 429/5xx wordt geretried, blijvende 429/403/5xx is een waarschuwing en een echte 4xx/5xx blijft een failure.
-- `check:a11y` (axe): 0 violations en 0 incomplete op `/`, `/actueel`, `/overzicht`, `/privacy` en twee detailpaginas (met en zonder stemming).
-- `check:web-vitals`: 5 pagina's in echte Chrome, met LCP/FCP/CLS/TTFB en INP waar beschikbaar; drempels LCP 2500 ms, FCP 1800 ms, CLS 0,1, TTFB 800 ms en INP 500 ms.
-- `check:docs`: 6/6 passend, inclusief 250 detailpaginas met BreadcrumbList + CreativeWork en de home met WebSite/Organization.
+- `npm run build` passes (Astro 7.5.2, Node 22.24.0).
+- `check:data`: 250 items, 227 with one direct vote decision and 23 without; 17 factions per decision, 150 seats and consistent for/against/did-not-participate counts; 67170 motions in the source. The manifest `recent-moties.manifest.json` is checked against the snapshot by sha256.
+- `check:ui`: search, filters, reset, vote filter and vote dialog work; focus returns to the button after closing.
+- `check:links`: 256 internal and 303 external links; 254 self-references on the own domain are ignored. 429/5xx is retried, persistent 429/403/5xx is a warning, and a real 4xx/5xx remains a failure.
+- `check:a11y` (axe): 0 violations and 0 incomplete on `/`, `/actueel`, `/overzicht`, `/privacy` and two detail pages (with and without a vote).
+- `check:web-vitals`: 5 pages in real Chrome, with LCP/FCP/CLS/TTFB and INP where available; thresholds LCP 2500 ms, FCP 1800 ms, CLS 0.1, TTFB 800 ms and INP 500 ms.
+- `check:docs`: 6/6 pass, including 250 detail pages with BreadcrumbList + CreativeWork and the home page with WebSite/Organization.
+- Phase 1 OData live poll: `npm run test:odata-live` is green (6 tests); live poll 250 items -> 472 entities, second run 0/0/472, watermark `2026-12-22T10:10+01:00`. No Cloudflare/worker/queue/publication yet.
 
-Wat nog niet klaar is:
+What is not done yet:
 
-- Live: de fixes voor de 52 ontbrekende detaillinks op /actueel/ en de
-  18-decemberdata zijn gemerged (commit b6455cf) en live. `npm run check:deploy`
-  is groen: 16 checks, 0 waarschuwingen, 0 problemen, inclusief 250 unieke
-  detaillinks op /overzicht/ en /actueel/. De deploy zelf blijft een
-  menselijke handeling; de volgende deploy gaat opnieuw via check:deploy.
-- Deploy-review: `npm run check:deploy` na elke deploy vergelijkt live met de
-  build, controleert detaillinks, sitemap, redirects en headers en noteert het
-  rollbackpad. De deploy zelf blijft menselijk.
-- Data-refresh werkt tot PR-creation: `data:fetch` -> `update:data-counts` -> `check:data` -> build -> `check:docs` -> PR. Merge blijft menselijk. De repo moet Actions PR-creation toestaan of een `DATA_REFRESH_TOKEN` hebben. Anders blijft de branch `data/latest` zichtbaar maar wordt er geen PR gemaakt.
-- SyncFeed-prototype: `fetch-syncfeed.mjs` is dry-run met checkpoint en resume; `sync-feed-db.mjs` is een lokale SQLite-spiegel met seed, idempotentie en transactie. `npm run test:syncfeed` is groen (12 tests) voor nieuwe entries, herrun, verwijderde placeholders, nieuwe GUIDs, de 250-grens met en zonder `next`, resume zonder `next`, een falende halve feed, 429 (transient en persistent), timeout en malformed XML. Live check: de feed eindigt rond 2021/2022 (standaard 2021-03-04, `category=Zaak` 2022-02-16), niet op 2026. Geen publicatie/monitoring. OData is nodig voor de recente bootstrap; daarna eerst categorieën/filters en idempotent merge.
-- Geen SyncFeed-pilot voor bijna realtime entries; zie `docs/near-real-time-ingestion.md`.
-- Geen Pagefind-zoekindex, geen accounts/alerts; de privacy-/cookie-pagina staat er, maar heeft nog geen juridische review.
-- Geen LLM-review via API of auto-PR/auto-merge; alleen deterministische checks en read-only comments. De swarmdocumentatie staat in `docs/agent-swarm.md`.
-- Geen gebruikersonderzoek. De marktanalyse is desk-based; dat is geen validatie van vraag of willingness to pay.
+- Live: the fixes for the 52 missing detail links on /actueel/ and the 18-December data are merged (commit b6455cf) and live. `npm run check:deploy` is green: 16 checks, 0 warnings, 0 problems, including 250 unique detail links on `/overzicht/` and `/actueel/`. The deploy itself remains a human action; the next deploy goes through check:deploy again.
+- Deploy review: `npm run check:deploy` after every deploy compares live with the build, checks detail links, sitemap, redirects and headers and notes the rollback path. The deploy itself remains human.
+- Data refresh works up to PR creation: `data:fetch` -> `update:data-counts` -> `check:data` -> build -> `check:docs` -> PR. Merge remains human. The repo must allow Actions PR creation or have a `DATA_REFRESH_TOKEN`. Otherwise the branch `data/latest` stays visible but no PR is made.
+- SyncFeed prototype: `fetch-syncfeed.mjs` is a dry run with checkpoint and resume; `sync-feed-db.mjs` is a local SQLite mirror with seed, idempotency and transactions. `npm run test:syncfeed` is green (12 tests) for new entries, rerun, deleted placeholders, new GUIDs, the 250 limit with and without `next`, resume without `next`, a failing half feed, 429 (transient and persistent), timeout and malformed XML. Live check: the feed ends around 2021/2022 (default 2021-03-04, `category=Zaak` 2022-02-16), not 2026. No publication/monitoring. OData is needed for the recent bootstrap and is the incremental route for 2026; after that, an idempotent merge first.
+- Route phase 2 (Cloudflare Worker/queue/D1, publication, monitoring) is being prepared. The user now creates two scoped API tokens and adds them as GitHub Secrets. The local OData-polling prototype is there (route phase 1, 22-12-2026): `npm run test:odata-live` is green (6 tests), live 250 items/472 entities, rerun 0/0/472. See `docs/near-real-time-ingestion.md`.
+- No Pagefind search index, no accounts/alerts; the privacy/cookie page exists but has not had a legal review yet.
+- No LLM review via API or auto-PR/auto-merge; only deterministic checks and read-only comments. The swarm documentation is in `docs/agent-swarm.md`.
+- No user research. The market analysis is desk-based; that is not validation of demand or willingness to pay.
 
-## Fase 0 — Fundament (grotendeels klaar)
+## Phase 0 — Foundation (largely done)
 
-Klaar:
+Done:
 
-- Repo-structuur met `apps/`, `packages/` en `docs/`, plus ADR's en architectuurdocs.
-- Astro-app in `apps/politiek`, statische build en Cloudflare Pages-deployment.
-- Build, datacheck, UI-check, linkcheck en axe in het werkproces.
-- Security headers in `public/_headers`; CSP staat nog in report-only modus.
+- Repo structure with `apps/`, `packages/` and `docs/`, plus ADRs and architecture docs.
+- Astro app in `apps/politiek`, static build and Cloudflare Pages deployment.
+- Build, data check, UI check, link check and axe in the workflow.
+- Security headers in `public/_headers`; CSP is still in report-only mode.
 
-Nog:
+Still to do:
 
-- Custom domein en HTTPS voor `politiek.duiding.tech` zijn actief; de Pages-URL
-  is een 301-alias. De DNS zit nu bij Cloudflare; Transip-register blijft
-  de registrar.
+- Custom domain and HTTPS for `politiek.duiding.tech` are active; the Pages URL is a 301 alias. The DNS is now at Cloudflare; Transip registration remains the registrar.
 
-Succes: het subdomein werkt op het eigen domein, een nieuwe build deployt via CI en een deploy-review kan de live versie met de build vergelijken.
+Success: the subdomain works on the own domain, a new build deploys via CI and a deploy review can compare the live version with the build.
 
-## Fase 1 — MVP politiek (in uitvoering)
+## Phase 1 — Political MVP (in progress)
 
-Kern: een bezoeker moet een motie vinden, zien wat er bekend is en naar de officiële bron gaan. Geen accounts, alerts of full-text in deze fase.
+Core: a visitor must find a motion, see what is known and go to the official source. No accounts, alerts or full-text in this phase.
 
-Nu:
+Now:
 
-- 250-item snapshot met motie-nummer, datum, vergaderjaar, documentnummer, status, afgedaan-vlag, kabinetappreciatie en eventuele stemmingen.
-- Lijst met zoeken en filters; sober "niet beschikbaar" in plaats van aannemen dat iets niet gebeurde.
-- Dialog met de velden en stemmingensummen; directe link naar het TK-document.
-- Detailpagina voor elke motie op `/moties/[nummer]/`, met de volledige velden, het document en per stemming de fractie-uitslag; vanaf `/actueel` en `/overzicht` zijn die pagina's bereikbaar.
-- Duidelijke bron- en scope-bijschrift: snapshotdatum, 250 van 67170, wat er niet in zit.
+- 250-item snapshot with motion number, date, parliamentary year, document number, status, withdrawn flag, cabinet appreciation and any votes.
+- List with search and filters; sober "not available" instead of assuming something did not happen.
+- Dialog with the fields and vote totals; direct link to the TK document.
+- Detail page for every motion at `/moties/[nummer]/`, with the full fields, the document and the faction result per vote; from `/actueel` and `/overzicht` those pages are reachable.
+- Clear source and scope note: snapshot date, 250 of 67170, what is not included.
 
-### Partijuitslag
+### Party results
 
-De fetcher haalt nu de directe `Besluit`/`Stemming`-records per motie, niet de stemmingen van het hele agendapunt. Daardoor zijn er 227 moties met één direct stemmingbesluit en 23 zonder. Elk besluit heeft 17 fractieregels en 150 zetels; de tellingen voor/tegen/niet deelgenomen kloppen. Dat zijn 3859 fractieregels in totaal. De exacte tellingen staan in `recent-moties.manifest.json` met een sha256 van de snapshot; een dagelijkse refresh mag daaraf afwijken, maar dan moet het manifest en de check mee veranderen.
+The fetcher now fetches the direct `Besluit`/`Stemming` records per motion, not the votes of the entire agenda item. That means there are 227 motions with one direct vote decision and 23 without. Each decision has 17 faction rows and 150 seats; the for/against/did-not-participate counts are correct. That is 3859 faction rows in total. The exact counts are in `recent-moties.manifest.json` with a sha256 of the snapshot; a daily refresh may deviate from that, but then the manifest and the check must change with it.
 
-Deze stemmen zijn allemaal hand opsteken. Daarom is de uitslag per fractie bekend, maar niet per lid. Per-liddata bestaat alleen voor hoofdelijke stemmingen; die horen bij wetten en amendementen, niet bij deze moties. De UI zegt dat expliciet en toont geen logo's of individuele leden.
+All these votes are show of hands. Therefore the result is known per faction but not per member. Per-member data exists only for roll-call votes; those belong to bills and amendments, not these motions. The UI says this explicitly and shows no logos or individual members.
 
-Nog niet: partijlogo's. Die zijn merken en hebben een eigen licentie-/toestemmingsspoor. Start daarna met tekst plus kleur of een kleine, toegestane logo-map; test eerst of de fractie-uitslag meer waard is dan de totalen.
+Not yet: party logos. They are trademarks and have their own licensing/consent trail. Then start with text plus colour or a small, permitted logo set; first test whether faction results are worth more than the totals.
 
-Nog:
+Still to do:
 
-- Dagelijkse refresh-PR: `data:fetch` -> `update:data-counts` -> `check:data` -> build -> `check:docs` -> PR. De checks slaan aan; merge en deploy blijven menselijk. Geen auto-merge of auto-deploy.
-- SyncFeed-prototype: read-only `check:syncfeed` voor categorieën/skiptokens; daarna checkpoint/client en idempotente merge. Bepaal eerst het doel: metadata/stemmingen binnen 5 minuten, documenten/OCR binnen uren-dagen.
-- Agentdocumentatie: `AGENTS.md`, `docs/agent-swarm.md`, `check:docs`, `docs/status.json`/`.md` en read-only workflows staan er; LLM-review, auto-PR en continue alerting blijven open.
-- Pagefind-zoekindex; daarna juridische review van de privacy-/cookie-pagina, analytics en cookie-context. Sitemap/robots, structured data en de web-vitals-smoke staan er.
-- Usability-test met 5–8 mensen op `/`, `/overzicht` en `/actueel` voordat nieuwe features worden gebouwd.
-- Daarna, als de tests het rechtvaardigen: alerts als concierge/digest, niet als directe productbeslissing.
+- Daily refresh PR: `data:fetch` -> `update:data-counts` -> `check:data` -> build -> `check:docs` -> PR. Merge remains human; data-only changes may deploy automatically after the deterministic checks (user, 22-12-2026). Code/feature changes remain human. No auto-merge of code.
+- SyncFeed prototype: read-only `check:syncfeed` for categories/skiptokens; then checkpoint/client and idempotent merge. First decide the goal: metadata/votes within 5 minutes, documents/OCR within hours-days.
+- OData live-poll prototype (phase 1): `scripts/odata-live-poll.mjs` + `npm run test:odata-live` (6 tests) are in place; live 250 items/472 entities, rerun 0/0/472. Cloudflare Workers has been chosen; data-only deploy after checks is allowed. Route A: the user makes two scoped tokens and puts them in GitHub Secrets; I write the workflow and test. Still: worker/queue, D1/R2, publication and monitoring. See `docs/near-real-time-ingestion.md`.
+- Agent documentation: `AGENTS.md`, `docs/agent-swarm.md`, `check:docs`, `docs/status.json`/`.md` and read-only workflows are in place; LLM review, auto-PR and continuous alerting remain open.
+- Pagefind search index; then legal review of the privacy/cookie page, analytics and cookie context. Sitemap/robots, structured data and the web-vitals smoke are in place.
+- Usability test with 5–8 people on `/`, `/overzicht` and `/actueel` before new features are built.
+- Then, if the tests justify it: alerts as concierge/digest, not as a direct product decision.
 
-Succes: een bezoeker vindt een motie, ziet datum, bron en status, en kan naar de officiële bron. De data staat met datum en bron en de beperkingen zijn zichtbaar.
+Success: a visitor finds a motion, sees date, source and status, and can go to the official source. The data is dated and sourced and the limitations are visible.
 
-Let op: de TK-odata levert metadata en bestanden, geen full-text zoeken; 250 records per request; geen Eerste Kamer. Voor deze snapshot zijn alle stemmen hand opsteken: per fractie bekend, per lid niet. Per-liddata bestaat alleen voor hoofdelijke stemmingen, niet voor deze moties. Een "geen stemming gevonden" is niet hetzelfde als "verworpen".
+Note: the TK-odata delivers metadata and files, no full-text search; 250 records per request; no First Chamber. For this snapshot all votes are show of hands: known per faction, not per member. Per-member data exists only for roll-call votes, not these motions. A "no vote found" is not the same as "rejected".
 
-### Nieuwe entries bijna zo snel als de API
+### New entries almost as fast as the API
 
-Dit is een aparte, gefaseerde route onder de MVP, niet een belofte van realtime:
+This is a separate, phased route under the MVP, not a realtime promise:
 
-- SyncFeed 2.0 is de incrementale route: Atom/XML, 250 entiteiten per pagina, `<link rel="next">` en `<link rel="resume">`. De feed ververst niet automatisch; je moet regelmatig opnieuw de laatste verwerkte positie bevragen.
-- Begin met een OData-bootstrap en start daarna SyncFeed vanaf een positie vóór de bootstrap, zodat er geen gat ontstaat tussen snapshot en feed.
-- Verwerk idempotent op entiteit + GUID/versie + `tk:bijgewerkt`. Sla raw XML op vóór de write; werk de checkpoint pas vooruit als de write gelukt is. Verwijderde entiteiten blijven als placeholder staan en moeten expliciet als verwijderd worden gemeld.
-- Download `enclosure`-bestanden apart en trek tekst eruit pas daarna. Metadata publicatie vooraf; documentextractie/OCR later en label dat verschil.
-- Poll 1–5 minuten (tkconv doet 60 seconden), maar er is geen SLA. Reken op minuten end-to-end, niet op seconden. Gebruik een altijd-aan worker of queue; Cloudflare Pages is geen goede plek voor zware ingestie.
-- Meet lag (`nu - max(updated)`), entries per run, 429/403/5xx, download-/OCR-fouten en herhaalbaarheid. Waarschuw bij lag boven het doel of bij twee opeenvolgende falen.
-- Start met `Zaak`/moties en besluiten. Documenten en stemmingen komen later; eerst metadata, dan links, dan tekst.
-- Lees het volledige onderzoek in `docs/near-real-time-ingestion.md`, inclusief precedents (OpenTK/tkconv, nl-parliament-warehouse, tweedekamer-monitor) en testgevallen.
+- OData is the incremental route for 2026: `$filter=Soort eq 'Motie'`, `$orderby=GewijzigdOp desc` and `$top=250`. SyncFeed 2.0 historically was the Atom feed with `<link rel="next">`/`<link rel="resume">`, but it stops around 2021/2022; for 2026 it is not usable.
+- Start with an OData bootstrap; after that, OData polling with a watermark or top-250 diff is the incremental route. Only use SyncFeed when an actual feed position has been found, so that no gap arises between snapshot and feed.
+- Process idempotently on entity + GUID/version + `tk:bijgewerkt`. Store raw XML before the write; only advance the checkpoint forward if the write succeeded. Deleted entities remain as placeholders and must be explicitly reported as deleted.
+- Download `enclosure` files separately and extract the text afterwards. Publish metadata in advance; document extraction/OCR later and label that difference.
+- Poll 1–5 minutes (tkconv does 60 seconds), but there is no SLA. Expect minutes end to end, not seconds. Use an always-on worker or queue; Cloudflare Pages is not a good place for heavy ingestion.
+- Measure the pipeline heartbeat (`now - last success`) and the source lag (`now - max(updated)`), entries per run, 429/403/5xx, download/OCR errors and repeatability. Alert on dead heartbeat/regression or two consecutive failures; a long source lag in a quiet period is not a problem. The phase-1 poll uses `pollAgeSeconds`, `lagSeconds`, `lagWarning` and `stale`.
+- Start with `Zaak`/motions and decisions. Documents and votes come later; first metadata, then links, then text.
+- Read the full research in `docs/near-real-time-ingestion.md`, including precedents (OpenTK/tkconv, nl-parliament-warehouse, tweedekamer-monitor) and test cases.
 
-Succes voor deze onderfase: een nieuwe motie die in de TK-feed verschijnt, wordt binnen je afgesproken minuten op de site zichtbaar zonder handmatige stap, en een herrun of een gecrashte run verliest geen wijzigingen.
+Success for this sub-phase: the phase-1 poll processes a new motion idempotently, only advances the checkpoint after a successful write and loses nothing on a rerun or crash. End-to-end latency to the site is not measured yet and will only be promised after route phase 2 and a pilot; after that, a new motion appearing in the TK source should be visible within the agreed minutes without a manual step.
 
-## Fase 2 — Diepere laag (na de MVP)
+### Status, execution and cost (22 December 2026)
 
-- Tijdlijn per motie waar de data dat ondersteunt: ingediend, amendement, debat, stemming, eventueel volgbevel.
-- Versies en amendementen, plus wat aangenomen/verworpen is, met bron.
-- Full-text zoeken in documenten en verslagen (OCR waar nodig), met snippets.
-- Succes: de gebruiker ziet wat er is gebeurd, niet alleen "ingediend".
+#### Route phase 1 — done (local prototype)
 
-Deze fase hangt af van betrouwbare versie- en besluitdata. Die zijn in de API niet altijd eenduidig; eerst de datakwaliteit en de semantiek van "afgedaan" en "vergissing" uitzoeken.
+- `scripts/odata-live-poll.mjs` and `npm run test:odata-live` (6 tests) are in place. Live: 250 items -> 472 entities; first run 472 insert/0/0; second run 0/0/472; watermark `2026-12-22T10:10:07.207+01:00`.
+- Proven: idempotent, checkpoint after successful write, older version not overwritten, withdrawn soft-delete with active votes, lag and heartbeat separated, stale heartbeat.
+- Not yet: no Cloudflare/worker/queue/D1, no publication, no end-to-end latency to the site. Limitations: no hard deletion placeholders, top-250 limit, full fetch ~30s, no lock.
 
-## Fase 3 — Alerts (na validatie)
+#### Route phase 2 — planned (Cloudflare/pilot)
 
-- Abonneren op curated topics of gebruikerszoekopdrachten; digest dagelijks of wekelijks.
-- E-mail via een transactional provider; aanmelden en uitchecken via een edge-function; abonnees in een kleine database.
-- Privacy: toestemming, doel, bewaartermijn en eenvoudige uitcheck; geen meer data dan nodig.
-- Succes: gebruikers krijgen updates zonder account; uitchecken werkt direct.
-- Start pas na R1/R2 en een kleine concierge-pilot. Meet activation, retentie, false alarms en uitchecken; een firehose van alle moties is niet bruikbaar.
+- Cloudflare Workers/Queues + D1 (R2 optional for raw data); GitHub Actions for build/deploy.
+- Flow: Cron/worker every 1–5 min -> OData top 250 -> idempotent to D1 -> checksum/watermark comparison. Only on change: build and data-only deploy to Pages; no build if nothing changes. Then `check:deploy` and the rollback path.
+- Monitoring: heartbeat, lag, entries per run, 429/403/5xx, failed runs. Alerts on dead heartbeat/regression or two errors. Who gets alerts is still open.
+- Pilot first on a preview or parallel name, 1 week plus measurement period; then switch `/actueel/` to near-real-time metadata. The daily snapshot remains fallback.
+- Planning: route phase 2 1–2 weeks, pilot 1 week plus measurement period, public switch after; about 3–4 weeks from start, if access and decisions are ready. That is a plan, not a guarantee. Scope: metadata first; documents/OCR later.
+- Success: a new motion visible without a manual step within the agreed minutes, rerun/crash loses nothing, monitoring/rollback work and costs stay within the free limits.
 
-## Fase 4 — Uitbreiding
+#### Access — route A (22-12-2026)
 
-- Tweede onderwerp met eigen bronnen; hergebruik van design en, waar zinvol, datapackages.
-- Eventueel eigen merk of domein als het publiek daar om vraagt.
-- Succes: tweede app zelfstandig, met eigen bronnen en onderhoud.
+- The user makes two scoped Cloudflare API tokens: `duiding-politiek-ingest` (Workers Scripts, Queues, D1 and optionally R2: Edit; Account Settings: Read) and `duiding-politiek-pages` (Pages: Edit), 90 days, account `5aef37b3d97ead7e2b2449f53faa7afc`.
+- Adds them as GitHub repository secrets: `CLOUDFLARE_INGEST_TOKEN`, `CLOUDFLARE_DEPLOY_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`. Token values are not in chat, repo or docs; the workflow uses the secrets.
+- The existing Cloudflare MCP sees the account, but Queues/D1 give 403; write work goes through the GitHub workflow. The MCP may remain readable.
+- If a token leaks: remove it directly in Cloudflare and create a new one. No Global API Key.
+- The user runs this step now; afterwards I write the workflow/Worker code and do a small test.
 
-## Volgende stappen (voorlopige volgorde)
+#### Costs (prices checked 22-12-2026)
 
-1. **SyncFeed-pilot.** De client, checkpoint en logging bestaan; `npm run test:syncfeed` is groen (12 tests). Live check toont een feed die rond 2021/2022 eindigt, dus geen "nieuwe wijzigingen" voor 2026; OData is daarentegen actueel (laatste Motie `2026Z27442`, 2026-12-18T09:37). Monitoring is geimplementeerd: een dagelijkse GitHub-Actions-run bootstrapt/mergt/sync en `check:odata-sync` controleert versheid, counts, checksum en database; het manifest en de database worden als artifact geuploaded. De publicatie van "nieuwe moties" is geimplementeerd: `/actueel/` heeft een schakel naar de 250 meest gewijzigde moties (datum, bron, laatste extract), en de dagelijkse refresh haalt en controleert beide snapshots. Nog alleen de usability tests; categorieën/filters op de SyncFeed-feed zijn gecheckt en eindigen rond 2021/2022. Test nog een feed met exact 250 en zonder `next`, een `resume` zonder `next`, en een feed die halverwege faalt — die tests staan nu erbij (12/12).
-2. **Gebruikerstesten.** De zelf-test/pilot (n=1, niet
-   representatief) is gedaan en vier copy/UX-fixes zijn gefixt. Die fixes
-   zijn gemerged en live (commit b6455cf); `check:deploy` is groen. Nu de
-   2-personen retest volgens `docs/usability-retest-2.md`, daarna 5–8 mensen
-   testen `/`, `/overzicht` en `/actueel` met een echte opdracht: vind een
-   motie, open details, ga naar de TK-bron. Het protocol staat in
-   `docs/usability-test.md`, de uitkomsten in `docs/usability-results-self.md`.
-   Meet of ze de beperkingen begrijpen. Geen nieuwe features vooraf.
-3. **Data.** De dagelijkse refresh-PR werkt; houd `check:data` en `check:docs` groen, lees de samenvatting en merg bewust. Voeg daarna eventueel een aparte bron-versie-check toe als de refresh vaak draaien.
-4. **Verdieping.** Pagefind en de juridische/privacy-pagina's; sitemap/robots en structured data staan er. De detailpagina's bestaan nu; test ze met gebruikers en vereenvoudig eventueel de modal. Dit pas na de usability-test, tenzij de test een concreet probleem laat zien.
-5. **Domein en monitoring.** Het custom domein `politiek.duiding.tech` is actief
-   en `politiek-duiding.pages.dev` redirect 301 naar het. Voer na elke deploy
-   `npm run check:deploy` uit en controleer het rollbackpad. Dit blijft
-   menselijk goedgekeurd.
-6. **Validatie.** Start R1-interviews volgens `docs/validation-plan-r1-r2.md` zodra er gerecruteerd kan worden. Mix organisaties en inclusief 2–4 negatieve/non-adopter gevallen; niet alleen eigen volgers.
-7. **Alerts.** Eerst een concierge-pilot of digest voor een klein groepje, met afgesproken criteria voor doorgaan/stoppen. Pas daarna een productbeslissing.
+- In principle €0 on the free plan: Workers Free 100k requests/day and 10 ms CPU; D1 Free 5M rows read/100k rows written per day and 5 GB; Queues Free 10k operations/day; Pages Free 500 builds per month and free static traffic; GitHub Free private 2,000 Linux minutes per month (then $0.006/min). Domain/OData/tokens: no new costs.
+- Only on overshoot: Workers Paid $5 per month (if 10 ms CPU is too little), D1 $1 per million rows written above 100k per day, Queues $0.40 per million operations above free, GitHub $0.006 per minute above 2,000. Therefore: build/deploy only on data changes, not every 5 minutes; monitor usage.
+- The limits are shared with the existing account and any other private repos; check usage. Documents/OCR/e-mail come later and may cost; they are not in this pilot.
 
-## Openstaande beslissingen
+#### Decisions
 
-- Wie recruitt interviewees en betaalt ze? (jij, ik of een budget)
-- Analytics: geen, privacy-vriendelijk, of GA4/GTM met consent?
-- Wie voert de Cloudflare-deployment en de Transip-DNS uit, en welk token heeft welke rechten?
-- Wanneer start je echte interviews, en met welke 5–8 organisaties?
-- Waar en hoe draai je de SyncFeed-worker: VPS, Cloudflare Queues/D1/R2 of een eigen runner?
-- Eerste Kamer, full-text of lifecycle later of nu? Aanbevolen: eerst MVP en validatie, dan deze vragen.
+- Source: OData incremental; SyncFeed historical/2021-2022.
+- Cloudflare Workers/Queues + D1 (R2 optional); GitHub Actions for build/deploy.
+- Data-only deploy after deterministic checks; code/feature changes remain human; no auto-merge.
+- Metadata first; documents/OCR later.
+- Route A with scoped tokens/secrets; no token values in chat.
+- Monitoring: heartbeat versus source lag; stale on dead heartbeat/regression.
 
-## Wat deze roadmap niet bewijst
+#### Risks
 
-Dit is een bouw- en validatieplan, geen marktvalidatie. Er zijn nog geen gebruikers geïnterviewd, er is geen betaalde piloot en er zijn geen retention- of conversiecijfers. De 250 moties zijn een snapshot, niet een volledig dossiersysteem. De SyncFeed-pilot is een ontwerp en testplan, nog geen beweerde latentie.
+- 10 ms CPU free may fall short -> $5/month Workers Paid or design/split.
+- D1 100k writes per day: only write changes.
+- Pages 500 builds per month and GitHub 2,000 minutes: deploy on change; a busy Kamer day can hit the ceiling.
+- Top-250 limit: older changes may be picked up later; add date-delta/reconciliation.
+- No hard deletions; withdrawn is a flag; reconciliation/alternative source needed.
+- No lock in the prototype; production via queue/worker serialization.
+- Source has no SLA; retry/backoff, 429/timeout and monitoring.
+- Secrets: scoped, 90 days, never in chat/repo; revoke on leak.
+
+#### Next actions
+
+1. User: create two tokens, add three GitHub Secrets and say "tokens ready" (without values).
+2. I: route phase 2 Worker/queue/D1 schema and GitHub Actions workflow (ingest, change-detection, build/deploy only on change, monitoring) as a PR.
+3. Test: small run, permissions/403, cost/usage; preview/parallel deploy; `check:deploy`; rollback.
+4. Pilot: 1 week plus measurement period; compare with the daily snapshot; then decide on live switching.
+5. Usability/validation: run the existing tests; publication only when that is the agreement.
+
+## Phase 2 — Deeper layer (after the MVP)
+
+- Timeline per motion where the data supports it: submitted, amendment, debate, vote, possibly follow-up order.
+- Versions and amendments, plus what was approved/rejected, with source.
+- Full-text search in documents and reports (OCR where needed), with snippets.
+- Success: the user sees what happened, not just "submitted".
+
+This phase depends on reliable version and decision data. Those are not always unambiguous in the API; first work out the data quality and the semantics of "withdrawn" and "mistake".
+
+## Phase 3 — Alerts (after validation)
+
+- Subscribe to curated topics or user search queries; digest daily or weekly.
+- E-mail via a transactional provider; subscribe and unsubscribe via an edge function; subscribers in a small database.
+- Privacy: consent, purpose, retention period and simple unsubscribe; no more data than needed.
+- Success: users get updates without an account; unsubscribe works immediately.
+- Start only after R1/R2 and a small concierge pilot. Measure activation, retention, false alarms and unsubscribe; a firehose of all motions is not usable.
+
+## Phase 4 — Expansion
+
+- A second subject with its own sources; reuse of design and, where sensible, data packages.
+- Possibly own brand or domain if the public asks for it.
+- Success: second app standalone, with its own sources and maintenance.
+
+## Next steps (tentative order)
+
+1. **SyncFeed pilot.** The client, checkpoint and logging exist; `npm run test:syncfeed` is green (12 tests). Live check shows a feed ending around 2021/2022, so no "new changes" for 2026; OData is on the other hand current (latest motion `2026Z27442`, 2026-12-18T09:37). Monitoring is implemented: a daily GitHub Actions run bootstraps/merges/syncs and `check:odata-sync` checks freshness, counts, checksum and database; the manifest and the database are uploaded as an artifact. Publication of "new motions" is implemented: `/actueel/` has a switch to the 250 most recently changed motions (date, source, last extraction), and the daily refresh fetches and checks both snapshots. Only usability tests remain; categories/filters on the SyncFeed feed have been checked and end around 2021/2022. Still test a feed with exactly 250 and without `next`, a `resume` without `next`, and a feed that fails halfway — those tests are now in place (12/12).
+1b. **OData live-poll prototype (phase 1).** `scripts/odata-live-poll.mjs` and `npm run test:odata-live` (6 tests) are in place; live 250/472, rerun 0/0/472, watermark 2026-12-22T10:10+01:00. Still: Cloudflare Worker/queue, D1/R2, publication and monitoring. The user has chosen Cloudflare Workers and allowed data-only deploy after checks.
+2. **User testing.** The self-test/pilot (n=1, not representative) has been done and four copy/UX fixes have been fixed. Those fixes are merged and live (commit b6455cf); `check:deploy` is green. Now the 2-person retest per `docs/usability-retest-2.md`, then 5–8 people test `/`, `/overzicht` and `/actueel` with a real task: find a motion, open details, go to the TK source. The protocol is in `docs/usability-test.md`, the results in `docs/usability-results-self.md`.
+
+Check whether they understand the limitations. No new features upfront.
+
+3. **Data.** The daily refresh PR works; keep `check:data` and `check:docs` green, read the summary and merge deliberately. Then optionally add a separate source-version check if the refresh often runs.
+4. **Deeper layer.** Pagefind and the legal/privacy pages; sitemap/robots and structured data are in place. The detail pages now exist; test them with users and possibly simplify the modal. Only after the usability test, unless the test shows a concrete problem.
+5. **Domain and monitoring.** The custom domain `politiek.duiding.tech` is active and `politiek-duiding.pages.dev` redirects 301 to it. Run `npm run check:deploy` after every deploy and check the rollback path. This remains human-approved.
+6. **Validation.** Start R1 interviews per `docs/validation-plan-r1-r2.md` as soon as people can be recruited. Mix organizations and include 2–4 negative/non-adopter cases; not only your own followers.
+7. **Alerts.** First a concierge pilot or digest for a small group, with agreed go/stop criteria. Then a product decision.
+
+## Open decisions
+
+- Who recruits interviewees and pays for them? (you, I or a budget)
+- Analytics: none, privacy-friendly, or GA4/GTM with consent?
+- The GitHub workflow runs the Cloudflare deploy; the user adds the scoped tokens as Secrets. Transip DNS only if needed; who runs that?
+- Who keeps cost/usage and alerts in view, and who decides on overshoot or a failed run?
+- When do you start real interviews, and with which 5–8 organizations?
+- Cloudflare Workers/Queues has been chosen (22-12-2026); database D1 (R2 optional), the alert route/owner, the preview hostname and the deploy strategy are still open. Route A with scoped tokens/secrets has been agreed.
+- First Chamber, full-text or lifecycle later or now? Recommended: first MVP and validation, then these questions.
+
+## What this roadmap does not prove
+
+This is a build and validation plan, not market validation. No users have been interviewed, there is no paid pilot and there are no retention or conversion figures. The 250 motions are a snapshot, not a complete case-file system. The SyncFeed pilot is a design and test plan; the OData phase-1 poll is a local prototype without measured end-to-end latency to the site. Route phase 2 is still a plan: the Cloudflare worker/queue/D1, publication and monitoring are not implemented. The cost estimate is based on published prices on 22-12-2026; actual usage and invoicing may differ.

@@ -1,79 +1,133 @@
-# Data model — politieke informatie (MVP en groei)
+# Data model — political information (MVP and growth)
 
-Doel: een bruikbare basis voor moties, amendementen, documenten, stemmingen en zoeken. Dit is een ontwerp, geen code.
+Purpose: a usable basis for motions, amendments, documents, votes and search.
+This is a design, not code.
 
-## Principes
+## Principles
 
-1. **Zaak ≠ Document ≠ DocumentVersie.** Een Zaak is het dossier/proces; een Document is een publicatie of bestand; DocumentVersie is de versie van dat bestand. Moties en amendementen zijn meestal een Zaak; de PDF is een Document.
-2. **Relationele database is de bron van waarheid** voor entiteiten, relaties en beperkingen. Bestanden gaan in object storage; de zoekindex is afgeleid en herbouwd.
-3. **Soft deletes/tombstones.** Houd verwijderde of afgeschermde records voor audit en reconcile; filter ze in public views.
-4. **Tijdlijn en geldigheid.** Ledappen, fracties en commissies hebben geldig-van/tot. Snapshot namen en rollen op linkrijen, zodat historie leesbaar blijft.
-5. **Datum onderscheiden.** Gebruik event-datum, source-updated, warehouse-updated en ingestion-time apart. UTC in de database, Amsterdam tonen. Een vergaderjaar begint op de derde dinsdag van september, niet 1 januari.
-6. **Null is geen false.** Maak onderscheid tussen onbekend, niet van toepassing en niet geregistreerd. Coalesce niet naar false/0.
-7. **Geen officiële topic-taxonomie in de bron.** Onderwerp is free text; Rubriek is een agenda-categorie. Bouw een kleine curated hiërarchie met provenance; toon automatische labels niet als officieel.
-8. **Raw payload bewaren** voor replay en debugging; parse asynchroon naar normale tabellen.
-9. **Binaries niet in relaties.** PDFs, DOCX en XML in object storage met immutable, versioned keys en checksums.
+1. **Case ≠ Document ≠ DocumentVersion.** A Case is the dossier/process; a Document
+is a publication or file; DocumentVersion is the version of that file.
+Motions and amendments are usually a Case; the PDF is a Document.
+2. **The relational database is the source of truth** for entities, relations and
+constraints. Files go to object storage; the search index is derived and
+rebuilt.
+3. **Soft deletes/tombstones.** Keep deleted or redacted records for audit and
+reconciliation; filter them in public views.
+4. **Timeline and validity.** Member lists, factions and committees have
+valid-from/valid-to. Snapshot names and roles on the linking rows so history
+stays readable.
+5. **Distinguish dates.** Use event date, source-updated, warehouse-updated and
+ingestion time separately. UTC in the database, Amsterdam in display. A
+parliamentary year starts on the third Tuesday of September, not 1 January.
+6. **Null is not false.** Distinguish unknown, not applicable and not recorded. Do
+not coalesce to false/0.
+7. **No official topic taxonomy in the source.** Subject is free text; Rubriek is
+an agenda category. Build a small curated hierarchy with provenance; do not
+show automatic labels as official.
+8. **Preserve the raw payload** for replay and debugging; parse asynchronously into
+normal tables.
+9. **No binaries in relations.** PDFs, DOCX and XML in object storage with
+immutable, versioned keys and checksums.
 
-## Entiteiten
+## Entities
 
-| Entiteit | Rol | MVP | Kernvelden |
+| Entity | Role | MVP | Core fields |
 |---|---|---|---|
-| `zaak` | Dossier/proces: motie, amendement, wet, vraag, etc. | Ja | id, source_id, number (string), type, titel, onderwerp, citeertitel/alias, kamer, vergaderjaar, datum/start/eind, status/afgedaan, kabinetsappreciatie, vervangt/vervangen door, timestamps, deleted |
-| `document` | Publicatie of bestand: motie, amendement, brief, verslag, stenogram, bijlage | Ja | id, source_id, number, type, titel, onderwerp, datum, kamer, content type/length, current_document_version_id, relaties, timestamps, deleted |
-| `document_version` | Versie van een document | Ja (huidige) | id, document_id, versienummer, datum, formaat/grootte, storage key/checksum, externe id, is_current |
-| `zaak_actor` / `document_actor` | Wie wat deed: indiener, medeindiener, afzender, geadresseerde, rapporteur | Ja | link-id, entiteit, actor-type/id, rol, naam/fractie/functie-snapshot, volgorde |
-| `persoon`, `fractie`, `commissie` | Personen en organisatorische eenheden | Ja | id, externe id, namen, functie, actief-van/tot, logo/foto-key |
-| `person_fractie`, `commissie_lid` | Ledappen met geldigheid | Later/nodig | persoon/commissie, fractie, rol, van/tot, bron |
-| `besluit` | Besluit over een agendapunt of zaak; niet automatisch een stemming | Ja, beperkt | id, agendapunt/zaak, besluittype, stemmethode, besluittekst, status, volgorde |
-| `stemming` | Eén stem van één acteur op één besluit | Ja, fractie-niveau | id, besluit-id, actor-type, persoon/fractie-id, naam-snapshot, fractiegrootte, resultaat, correctieflag |
-| `agendapunt`, `activiteit` | Agendapunt en vergadering/activiteit | Later | id, activiteit, onderwerp, volgorde, rubriek, tijden, status |
-| `vergadering`, `verslag` | Openbare vergadering en XML-verslag | Later | id, vergadering, publicatiefase, correctiestatus, storage key/checksum |
-| `topic` | Curated politieke/onderwerpen hiërarchie | Later | id, parent-id, NL/EN-labels, definitie, bron, geldigheid |
-| `ingest_run`, `sync_cursor`, `raw_payload`, `quarantine`, `reconciliation` | Operationele tracking | Ja | run/cursor, raw payload, fouten, reconciliatie |
+| `zaak` | Dossier/process: motion, amendment, bill, question, etc. | Yes | id, source_id, number (string), type, title, subject, cited title/alias, chamber, parliamentary year, date/start/end, status/withdrawn, cabinet appreciation, replaced/replaces, timestamps, deleted |
+| `document` | Publication or file: motion, amendment, letter, report, verbatim transcript, annex | Yes | id, source_id, number, type, title, subject, date, chamber, content type/length, current_document_version_id, relations, timestamps, deleted |
+| `document_version` | Version of a document | Yes (current) | id, document_id, version number, date, format/size, storage key/checksum, external id, is_current |
+| `zaak_actor` / `document_actor` | Who did what: submitter, co-submitter, sender, addressee, rapporteur | Yes | link-id, entity, actor-type/id, role, name/faction/function snapshot, order |
+| `persoon`, `fractie`, `commissie` | Persons and organizational units | Yes | id, external id, names, function, active from/to, logo/photo key |
+| `person_fractie`, `commissie_lid` | Membership with validity | Later/needed | person/committee, faction, role, from/to, source |
+| `besluit` | Decision on an agenda item or case; not automatically a vote | Yes, limited | id, agenda item/case, decision type, voting method, decision text, status, order |
+| `stemming` | One vote by one actor on one decision | Yes, faction level | id, decision id, actor type, person/faction id, name snapshot, faction size, result, correction flag |
+| `agendapunt`, `activiteit` | Agenda item and meeting/activity | Later | id, activity, subject, order, rubric, times, status |
+| `vergadering`, `verslag` | Public meeting and XML report | Later | id, meeting, publication phase, correction status, storage key/checksum |
+| `topic` | Curated political/subject hierarchy | Later | id, parent id, NL/EN labels, definition, source, validity |
+| `ingest_run`, `sync_cursor`, `raw_payload`, `quarantine`, `reconciliation` | Operational tracking | Yes | run/cursor, raw payload, errors, reconciliation |
 
-## Relaties
+## Relations
 
-- Zaak 1—* ZaakActor; Zaak *—* Document via dossier of expliciete links.
-- Document 1—* DocumentVersie; Document *—* DocumentActor; Document *—* Zaak.
-- Agendapunt 1—* Besluit 1—* Stemming.
-- Stemming *—1 Persoon of Fractie; een persoonsrij kan ook een fractie hebben. Dit zijn twee weergaven van dezelfde stem, niet optellen.
-- Vergadering 1—* Verslag.
-- Gebruik associative entiteiten voor rollen: dezelfde persoon kan indiener, rapporteur, geadresseerde of ondertekenaar zijn.
+- Case 1—* CaseActor; Case *—* Document via dossier or explicit links.
+- Document 1—* DocumentVersion; Document *—* DocumentActor; Document *—* Case.
+- Agenda item 1—* Decision 1—* Vote.
+- Vote *—1 Person or Faction; a person row can also have a faction. These are two
+views of the same vote, not to be added.
+- Meeting 1—* Report.
+- Use associative entities for roles: the same person can be submitter,
+rapporteur, addressee or signatory.
 
-## MVP-scenario
+## MVP scenario
 
-- Inhalen: moties en amendementen als Zaak, bijbehorende Documenten en huidige versies, indieners, fracties en eventuele stemmingen op fractieniveau.
-- Weergeven: lijst met zoeken/filteren op datum, indiener, partij, type en status; detailpagina met tekst/bron, versie, indieners en uitslag waar beschikbaar.
-- Later: volledige versiegeschiedenis, vergaderlagen/verslagen, topics, persoonsstemmen en dieper indeepthandling.
-- Niet in MVP: compleet full-text over alle documenten, accounts en complexe aggregaties. Bouw die pas als het gebruik ze eist.
+- Ingestion: motions and amendments as Cases, related Documents and current
+versions, submitters, factions and any votes at faction level.
+- Display: a list with search/filter on date, submitter, party, type and status; a
+detail page with text/source, version, submitters and result where available.
+- Later: full version history, meeting minutes/reports, topics, individual votes
+and deeper depth handling.
+- Not in MVP: full-text search across all documents, accounts and complex
+aggregations. Build those only if usage demands them.
 
-## Datakwaliteit en valkuilen
+## Data quality and pitfalls
 
-- **Titel vaak leeg.** Bij 623.882 Documenten was titel bij 386.922 leeg; Onderwerp was aanwezig. Gebruik Onderwerp, Citeertitel of Alias als fallback.
-- **Verwijderde records blijven als placeholder.** Filter publiek op `Verwijderd`, maar bewaar de tombstone.
-- **Versiegeschiedenis is zwak.** De API toont vaak alleen de huidige versie; niet aannemen dat alle oude bestanden downloadbaar zijn. Modelleer wijziging/amendement daarom ook als vervangende Zaken met links.
-- **Stemming is geen eenvoudige teller.** Een rij is één stem van één acteur op één besluit. Persoons- en fractierijnen zijn twee weergaven; alleen fractierijnen zijn in de gemeten data het grootste deel (963.593 vs 82.056 persoonsrijen). Ontbreekt een rij, dan is dat "niet geregistreerd", niet "tegen".
-- **Besluit is niet automatisch een stemming.** Veel besluiten zijn procedureel of registrerend; filter op besluittype/stemmethode en toon meerdere besluiten waar nodig.
-- **Huidige public snapshot:** 250 meest recente Moties. Stemming is hier samengevat per `Besluit`, niet per stem of stemgever; de counts zijn Voor, Tegen, Niet deelgenomen en Overig. Eén agendapuntbesluit kan voor meerdere moties gelden, dus een stemming hoort bij het besluit/agendapunt, niet automatisch bij één motie. Behandeling en uitvoering staan niet in de snapshot.
-- **Persoonsstemmen schaars.** Toon fractie-uitslag en zeg expliciet dat persoonsstemmen niet beschikbaar zijn, in plaats van nul of afwezigheid te interpreteren.
-- **Kabinetsappreciatie** is vóór 2019-04-01 niet beschikbaar; null betekent dan "niet beschikbaar", niet "nee".
-- **`Afgedaan` en `Vergissing`** hebben niet volledig gedefinieerde semantiek; review ze en vertaal niet automatisch naar "ingetrokken" of "negeer deze rij".
-- **Coverage:** Parlis vanaf 2008-09-01, Sesam vanaf 2012-09-01 (de introductie noemt ook 2021-09-01 voor het systeem), VLOS vanaf 2013-06-25, toezeggingen vanaf 2022-09-01. Oudere data zijn incomplete.
-- **API-beperkingen:** 250 records per request (`$top=251` geeft 400), SyncFeed 250 per pagina met skiptoken, geen full-text via de API, near real-time. De documentation wijst v4/2.0 aan, andere bronnen spreken over v5; pin dit vóór integratie. SyncFeed-baselines zijn waargenomen op 2019-07-01 voor Document/Zaak/Activiteit en 2023-08-29 voor Persoon; oudere data via OData backfill.
-- **Getallen verschillen.** Public page-counts en API-counts verschillen door filters, definities en verwijderde records. Documenteer welke query je gebruikt.
+- **Title often empty.** Of 623,882 Documents, title was empty for 386,922;
+Subject was present. Use Subject, cited title or Alias as fallback.
+- **Deleted records remain as placeholders.** Filter publicly on `Deleted`, but
+keep the tombstone.
+- **Version history is weak.** The API often shows only the current version; do
+not assume all old files are downloadable. Model changes/amendments therefore
+also as replacing Cases with links.
+- **A vote is not a simple counter.** A row is one vote by one actor on one
+decision. Person and faction rows are two views; only faction rows are the
+large majority in the measured data (963,593 vs 82,056 person rows). If a row
+is missing, that is “not recorded”, not “against”.
+- **A decision is not automatically a vote.** Many decisions are procedural or
+registrative; filter on decision type/voting method and show multiple
+decisions where needed.
+- **Current public snapshot:** the 250 most recent Motions. Votes are summarized
+per `Decision`, not per vote or voter; the counts are For, Against, Did not
+participate and Other. One agenda-item decision can apply to multiple motions,
+so a vote belongs to the decision/agenda item, not automatically to one
+motion. Treatment and implementation are not in the snapshot.
+- **Individual votes are scarce.** Show faction results and state explicitly that
+individual votes are not available, instead of interpreting zero or absence.
+- **Cabinet appreciation** is not available before 2019-04-01; null then means
+“not available”, not “no”.
+- **“Withdrawn” and “Erroneous”** do not have fully defined semantics; review them
+and do not automatically map them to “withdrawn” or “ignore this row”.
+- **Coverage:** Parlis from 2008-09-01, Sesam from 2012-09-01 (the introduction
+also mentions 2021-09-01 for the system), VLOS from 2013-06-25, commitments
+from 2022-09-01. Older data are incomplete.
+- **API limits:** 250 records per request (`$top=251` gives 400), SyncFeed 250 per
+page with skiptoken, no full text via the API, near real-time. The
+documentation points to v4/2.0, other sources speak of v5; pin this before
+integration. SyncFeed baselines were observed on 2019-07-01 for
+Document/Case/Activity and 2023-08-29 for Person; older data via OData
+backfill.
+- **Numbers differ.** Public page counts and API counts differ due to filters,
+definitions and deleted records. Document which query you use.
 
-## Schaalbaarheid in het kort
+## Scalability in brief
 
-- **Klein:** 1.000–10.000 documenten, 10.000–100.000 bezoeken/maand, tot ~1.000 abonnees. Pages Free/Pro, statische index, externe mailprovider.
-- **Middel:** 10.000–100.000 documenten, 100.000–1.000.000 bezoeken/maand, 1.000–10.000 abonnees. Pro-plan, mogelijk externe zoekindex, D1/KV, Tiered Cache.
-- **Groot:** 100.000–1.000.000 documenten, 1.000.000–10.000.000 bezoeken/maand, 10.000–100.000 abonnees. R2, Workers Assets/Platforms, externe zoekservice, gesharde of managed database, Queues/Workflows.
-- **Zeergroot:** 1M+ documenten. Cloudflare blijft edge/DNS/WAF/CDN, maar publicatie via R2/Workers Assets en aparte zoek- en mailarchitectuur; zware diensten op containers/managed platform.
-- De echte scheidslijn is niet "statisch versus dynamisch", maar wie zoekt, wie mailt, wie gebruikers beheert en hoe vaak/bruikbaar de build is. Zie `docs/architecture.md` en `docs/security.md`.
+- **Small:** 1,000–10,000 documents, 10,000–100,000 visits/month, up to ~1,000
+subscribers. Pages Free/Pro, static index, external mail provider.
+- **Medium:** 10,000–100,000 documents, 100,000–1,000,000 visits/month,
+1,000–10,000 subscribers. Pro plan, possibly external search index, D1/KV,
+Tiered Cache.
+- **Large:** 100,000–1,000,000 documents, 1,000,000–10,000,000 visits/month,
+10,000–100,000 subscribers. R2, Workers Assets/Platforms, external search
+service, sharded or managed database, Queues/Workflows.
+- **Very large:** 1M+ documents. Cloudflare remains edge/DNS/WAF/CDN, but
+publishing via R2/Workers Assets and separate search and mail architecture;
+heavy services on containers/managed platform.
+- The real dividing line is not “static versus dynamic”, but who searches, who
+mails, who manages users and how often/usable the build is. See
+`docs/architecture.md` and `docs/security.md`.
 
-## Openstaand
+## Open
 
-- Vastpinnen van OData-versie (v4/2.0 vs v5).
-- Exacte betekenis van `Afgedaan` en `Vergissing`.
-- Of historische DocumentVersie-bestanden daadwerkelijk downloadbaar zijn.
-- Wie de topic-taxonomie beheert en hoe automatische labels worden getoetst.
-- Of persoonsstemmen in de MVP horen of pas in een latere fase.
+- Pinning the OData version (v4/2.0 vs v5).
+- Exact meaning of “Withdrawn” and “Erroneous”.
+- Whether historical DocumentVersion files are actually downloadable.
+- Who manages the topic taxonomy and how automatic labels are tested.
+- Whether individual votes belong in the MVP or only in a later phase.

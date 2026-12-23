@@ -1,110 +1,109 @@
-# Hertest met 2 personen — na de copy/UX-fixes
+# Retest with 2 people — after the copy/UX fixes
 
-Doel: toetsen of de gevonden en gefixeerde punten nu begrijpelijk zijn, vóór de
-grote groep van 5–8. Dit is nog steeds een kleine test (n=2), geen
-representatieve validatie; het is een beslismoment: doorgaan of bijstellen.
+Goal: test whether the found and fixed points are now understandable, before the
+larger group of 5–8. This is still a small test (n=2), not
+representative validation; it is a decision point: continue or adjust.
 
-Wanneer: na deploy van de latest main op productie. Gebruik de live site;
-test niet op de oude versie. Log de URL en de deployment/commit.
+When: after deploying latest main to production. Use the live site;
+don't test on the old version. Log the URL and the deployment/commit.
 
-Geregistreerd: de fixes zijn live op commit b6455cf (22 december 2026);
-`npm run check:deploy` is groen (16 ok, 0 waarschuwingen, 0 problemen). De
-sessie kan starten.
+Registered: the fixes are live at commit b6455cf (22 December 2026);
+`npm run check:deploy` is green (16 ok, 0 warnings, 0 problems). The
+session can start.
 
-## Technische live-check (22 december 2026)
+## Technical live check (22 December 2026)
 
-Vooraf gezegd: een automatische browsercheck op de live site heeft de
-kernopdrachten uit dit protocol nagelopen. 12 van 12 checks groen: zoeken op
-2026Z28567, dialoog met 17 fracties en 77/73/0, link naar de detailpagina,
-uitleg bij “afgedaan”, de rij 2026Z26856 met “Geen deelpagina” zonder
-detaillink, en filter “zonder stemming” + “energie” (31 van 250).
+To be clear: an automated browser check on the live site has run the
+core tasks from this protocol. 12 of 12 checks green: searching for
+2026Z28567, the dialog with 17 factions and 77/73/0, the link to the detail page,
+the explanation for "withdrawn", row 2026Z26856 with "No subpage" without
+a detail link, and filter "no vote" + "energy" (31 of 250).
 
-Dit is geen gebruikersonderzoek en geen vervanging van de 2-personen retest:
-het vangt deploy- en JS-fouten af, niet begrip of voorkeur.
+This is not user research and not a replacement for the 2-person retest:
+it catches deploy and JS errors, not understanding or preference.
 
-Wie: 2 personen, bij voorkeur één die wekelijks met Tweede Kamer-data werkt en
-een die dat zeldzaam doet. Geen twee power users. 20–30 minuten per persoon,
-online met screen sharing (opname alleen met toestemming) of aanwezig.
+Who: 2 people, preferably one who works with Tweede Kamer data weekly and
+one who does it rarely. Not two power users. 20–30 minutes per person,
+online with screen sharing (recording only with consent) or in person.
 
-## Vóór de sessie
+## Before the session
 
-- De fix moet live zijn; controleer met `npm run check:deploy` (moet groen zijn).
-- Heel twee moties klaar: `2026Z28567` (met stemming) en `2026Z29096` (nieuwste).
-- Een motie uit “laatst gewijzigd” zonder deelpagina kiezen, bijvoorbeeld
-  `2026Z26856` (toont “Geen deelpagina” en “Bekijk Kamerstuk”).
-- Notitiesheet en, met toestemming, schermopname. Leg uit dat je niet wordt
-  beoordeeld en dat ze kunnen stoppen.
+- The fix must be live; check with `npm run check:deploy` (must be green).
+- Have two motions ready: `2026Z28567` (with a vote) and `2026Z29096` (newest).
+- Pick a motion from "recently changed" without a subpage, for example
+  `2026Z26856` (shows "No subpage" and "View House document").
+- Notesheet and, with consent, a screen recording. Explain that you are not
+  being evaluated and that they can stop.
 
-## Opdrachten (denk hardop)
+## Tasks (think aloud)
 
-Facilitator: “Denk hardop na wat je ziet en doet. Ik help niet voordat je
-ongeveer twee minuten vastloopt; dan vraag ik wat je ziet.”
+Facilitator: "Think out loud about what you see and do. I won't help before you
+have been stuck for about two minutes; then I'll ask what you see."
 
-1. Thuis — “Wat kun je op deze site vinden? Kies één pagina die je zou openen
-   en vertel waarom.” Kijk of de twee `/actueel`-lijsten en de datums kloppen
-   met wat ze zeggen.
-2. `/overzicht` — “Vind motie 2026Z28567. Wat zegt de stemming, en hoe kom je
-   bij de 17 fracties en het TK-document?” Succes: vindt het item, opent de
-   dialog, leest 77/73/0 (of de telling), gebruikt “Naar de detailpagina” (of
-   sluit en gebruikt “Detailpagina”), opent het TK-document, en op de
-   detailpagina begrijpt “afgedaan” als een vlag, niet als “aangenomen”.
-3. `/overzicht` — “Filter op moties zonder stemming en zoek ‘energie’. Hoeveel
-   blijven over? Wat betekent ‘geen stemming’?” Succes: filtert en zoekt,
-   leest het aantal, en zegt dat geen stemming niet “verworpen” betekent.
-4. `/actueel` — “Zet op ‘laatst gewijzigd’. Vind een motie met en een zonder
-   ‘Open detail’. Waarom missen sommigen de link?” Succes: schakelt, vindt
-   beide, en verklaart dat de 250 deelpagines bij de gestarte set horen; voor
-   de andere moties gebruikt men het Kamerstuk.
-5. Sluiting — “Leg in je eigen woorden uit wat deze snapshot is en wat je niet
-   kunt verwachten.” Succes: noemt 250 van 67.170, de datum, fractieniveau
-   (niet persoonsniveau) en het ontbreken van behandeling/uitvoering.
+1. Home — "What can you find on this site? Choose one page you would open
+   and tell me why." Check that the two /actueel lists and the dates match
+   what they say.
+2. `/overzicht` — "Find motion 2026Z28567. What does the vote say, and how do you get
+   to the 17 factions and the Tweede Kamer document?" Success: finds
+   the item, opens the dialog, reads 77/73/0 (or the counts), uses "To the detail page" (or
+   closes and uses "Detail page"), opens the Tweede Kamer document, and on the
+   detail page understands "withdrawn" as a flag, not as "accepted".
+3. `/overzicht` — "Filter on motions without a vote and search 'energy'. How many
+   remain? What does 'no vote' mean?" Success: filters and searches,
+   reads the number, and says that no vote doesn't mean "rejected".
+4. `/actueel` — "Set to 'recently changed'. Find a motion with and one without
+   'Open detail'. Why do some miss the link?" Success: toggles, finds
+   both, and explains that the 250 subpages belong to the started set; for
+   the other motions people use the Tweede Kamer document.
+5. Closing — "In your own words, explain what this snapshot is and what you
+   can't expect." Success: mentions 250 of 67.170, the date, faction level
+   (not person level) and the lack of treatment/execution.
 
-- Loopt iemand vast: waar/hoe lang noteren, “wat zie je?”, pas dan één hint.
-  Noteer of de hint de opdracht als geholpen maakt.
-- Geen correcties tijdens de opdracht; pas na afloop vragen.
+- If someone gets stuck: note where/how long, "what do you see?", then one hint.
+  Note whether the hint made the task easier.
+- No corrections during the task; ask afterwards.
 
-## Vooraf afgesproken grens
+## Pre-agreed threshold
+Both people must:
 
-Beide personen moeten:
+- complete tasks 2 and 4 unprompted or with one hint;
+- understand "withdrawn" as a flag, not as "accepted/rejected";
+- not see "no vote" as "rejected";
+- understand the /actueel notice or, at a neutral question, explain why
+  some motions have no "Open detail".
 
-- opdracht 2 en 4 ongezien of met één hint voltooien;
-- “afgedaan” als vlag begrijpen, niet als “aangenomen/verworpen”;
-- “geen stemming” niet als “verworpen” zien;
-- de `/actueel`-notice begrijpen of, bij een neutrale vraag, uitleggen waarom
-  sommige moties geen “Open detail” hebben.
+If one person stumbles here: fix the specific copy/placement and retest with
+the same 2, before the larger group. Don't move to 5–8 with a known
+misunderstanding.
 
-Als één persoon hier struikelt: de specifieke copy/positie fixen en met dezelfde
-2 opnieuw testen, vóór de grote groep. Niet doorgaan naar 5–8 met een bekende
-misverstand.
+## Questions after
 
-## Vragen na afloop
-
-- Wat was duidelijk, wat verwarrend?
-- Wat verwachtte je dat er stond wat er niet stond?
-- Hoe vertrouw je de data? Wat mis je?
-- Zou je gebruiken? Voor wat, en hoe vaak? (Ga uit gedrag, niet uit beleefdheid.)
-- Zou je iemand aanraden? Waarom/waarom niet?
+- What was clear, what was confusing?
+- What did you expect to be there that wasn't?
+- How much do you trust the data? What are you missing?
+- Would you use it? For what, and how often? (Base it on behaviour, not politeness.)
+- Would you recommend someone? Why/why not?
 
 ## Resultsheet
 
-| Deelnemer | Opdracht 1 | 2 | 3 | 4 | 5 | Hints | Notities/citaten |
+| Participant | Task 1 | 2 | 3 | 4 | 5 | Hints | Notes/quotes |
 |---|---|---|---|---|---|---|---|
 | P1 |  |  |  |  |  |  |  |
 | P2 |  |  |  |  |  |  |  |
 
-Tel: ongezien volledig / met hint / niet; hoeveel begrijpen “afgedaan” en
-“geen stemming”; de `/actueel`-notice gevonden of alleen na prompt.
+Tally: unprompted fully / with hint / not; how many understand "withdrawn" and
+"no vote"; the /actueel notice found or only after prompting.
 
-## Beslissing
+## Decision
 
-- Groen: beide personen halen de grens → door naar 5–8 mensen
+- Green: both people meet the threshold → move on to 5–8 people
   (`docs/usability-test.md`).
-- Oranje: één struikelbaar punt → fix, hertest met dezelfde 2, daarna grote
-  groep.
-- Rood: meerdere personen begrijpen de scope niet → eerst de informatie/architectuur
-  aanpassen; geen nieuwe features.
+- Amber: one stumbling point → fix, retest with the same 2, then the larger
+  group.
+- Red: several people don't understand the scope → fix the information/architecture
+  first; no new features.
 
-## Wat dit niet bewijst
+## What this doesn't prove
 
-Geen vraag, willingness-to-pay, retentie of schaal. n=2 is een beslismoment
-voor de volgende stap, niet het eindbewijs.
+No demand, willingness-to-pay, retention or scale. n=2 is a decision point
+for the next step, not final proof.

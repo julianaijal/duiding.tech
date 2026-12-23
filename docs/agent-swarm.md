@@ -1,217 +1,218 @@
-# Swarm en agentwerking in dit project
+# Swarm and agent workflow in this project
 
-Status: 17 december 2026. Dit document is het ontwerp en de werkinstructie voor
-agents. Het is niet bewijs dat elke trigger al actief is; wat er nu echt draait
-staat onder “Nu geïmplementeerd”.
+Status: 17 December 2026. This document is the design and the work instruction
+for agents. It is not proof that every trigger is currently active; what is
+actually running now is under “Implemented now”.
 
-## Kernbeslissing
+## Core decision
 
-Gebruik per definitie één agent. Een swarm alleen als de taak echt
-parallel/onafhankelijk is, veel context vereist of diverse kritiek nodig heeft.
-Voor routine-PR-controles, kleine fixes en documentatiewerk is één agent plus
-deterministische checks goedkoper en betrouwbaarder.
+Use exactly one agent by default. Use a swarm only when the task is genuinely
+parallel/independent, requires a lot of context, or needs diverse critique. For
+routine PR checks, small fixes and documentation work, one agent plus
+deterministic checks is cheaper and more reliable.
 
-Een swarm is geen manier om een vaag verzoek uit te voeren. Eén planner
-vertaalt de input naar één of meer taakkaarten. Elke worker krijgt één
-beslissende vraag, een klein contextslice, een budget en een strak outputschema.
-Daarna integreert één writer of er wordt niets geschreven.
+A swarm is not a way to execute a vague request. One planner turns the input
+into one or more task cards. Each worker gets one decision question, a small
+context slice, a budget and a strict output schema. Then one writer integrates,
+or nothing is written.
 
-## Wat onderzoek zegt
+## What research says
 
-- Anthropic (2025) over multi-agent research: een lead met parallelle
-  subagents werkt goed voor breed onderzoek; subagents comprimeren context en
-  verminderen path dependency. Elke subagent heeft een doel, outputformaat,
-  tools en grenzen nodig. Hun data: agents circa 4× zoveel tokens als een chat,
-  multi-agent circa 15×. Dat is een kostenwaarschuwing, geen aanbeveling om
-  altijd te swarmen. Ook: geen 50 subagents voor simpele vragen; outputs naar
-  bestanden in plaats van alles door de lead te kopiëren; evalueer op eindstaat.
-  Bron: https://www.anthropic.com/research/multi-agent-research-system
+- Anthropic (2025) on multi-agent research: a lead with parallel subagents works
+well for broad research; subagents compress context and reduce path
+dependency. Each subagent needs a goal, output format, tools and limits. Their
+data: agents use roughly 4× as many tokens as a chat, multi-agent roughly 15×.
+That is a cost warning, not a recommendation to always swarm. Also: no 50
+subagents for simple questions; write outputs to files instead of having the
+lead copy everything; evaluate on the final state. Source:
+https://www.anthropic.com/research/multi-agent-research-system
 - Nature Machine Intelligence (2026), “Capable language models can outgrow the
-  benefits of collaboration”: met vaste compute is een sterke single-agent
-  vaak de robuustere baseline. Multi-agent kost in die studie 1,4–4,7× zoveel
-  tokens en 2,6–5,8× zoveel latency, met kleine of zelden significante winst.
-  Boven ongeveer 3–4 agents per vaste compute wordt de per-agent capaciteit
-  te dun; communicatie groeit superlineair. Bron:
-  https://www.nature.com/articles/s42256-026-01268-y
-- CodeAgents (2025) laat zien dat multi-agentredenering gecodeerd en
-  token-efficiënter kan worden, vooral bij duidelijke, gestructureerde taken.
-  Dat past bij checks en proces, minder bij open brainstormen.
-  Bron: https://arxiv.org/html/2507.03254v1
-- Brainstormingonderzoek (2024) vindt kleine winst van multi-model
-  brainstorming op sommige taken, maar bij domeinspecifieke onderwerpen kunnen
-  agentbijdragen irrelevant zijn. Gebruik drie rollen plus synthesizer, niet
-  negen personas. Bron: https://arxiv.org/pdf/2406.06561
+benefits of collaboration”: with fixed compute, a strong single agent is often
+the more robust baseline. In that study multi-agent costs 1.4–4.7× as many
+tokens and 2.6–5.8× as much latency, with small or rarely significant gains.
+Above roughly 3–4 agents per fixed compute, per-agent capacity becomes too
+thin; communication grows superlinearly. Source:
+https://www.nature.com/articles/s42256-026-01268-y
+- CodeAgents (2025) shows that multi-agent reasoning can be coded and
+token-efficient, especially for clear, structured tasks. That fits checks and
+processes, less so open-ended brainstorming. Source:
+https://arxiv.org/html/2507.03254v1
+- Brainstorming research (2024) finds a small gain from multi-model brainstorming
+on some tasks, but on domain-specific topics agent contributions can be
+irrelevant. Use three roles plus a synthesizer, not nine personas. Source:
+https://arxiv.org/pdf/2406.06561
 
-Praktijkregel: meet bij twee of drie representatieve taken of een swarm een
-single agent verslaan in kwaliteit, tokens en reviewer-tijd. Verlies je die
-winst, schrap de swarm.
+Practical rule: on two or three representative tasks, measure whether a swarm
+beats a single agent on quality, tokens and reviewer time. If you lose that
+gain, drop the swarm.
 
-## Patroon
+## Pattern
 
-- Intake/intake-planner: één agent. Zet het verzoek om in één taakkaart of
-  meerdere onafhankelijke kaarten. Swarm niet de intake zelf.
-- Parallelle read-only workers: 2–4 voor normale onderzoek/review; 5–9 alleen
-  voor breed, orthogonal onderzoek met parent-review.
-- Eén writer bij gedeelde files. Geen parallelle writes naar dezelfde bestanden.
-- Reviewer/integrator: dedupe claims, controleer bewijs, voer deterministische
-  checks uit, vergelijk met acceptatiecriteria.
-- Mens: merge, deploy, DNS, betaal-/abonneesacties, analytics/GTM en productie-
-  secrets blijven human-in-the-loop tenzij een expliciete workflow met groene
-  checks en aparte approval anders zegt.
+- Intake/intake-planner: one agent. Turn the request into one task card or several
+independent cards. Do not swarm the intake itself.
+- Parallel read-only workers: 2–4 for normal research/review; 5–9 only for broad,
+orthogonal research with parent review.
+- One writer for shared files. No parallel writes to the same files.
+- Reviewer/integrator: dedupe claims, check evidence, run deterministic checks,
+compare with acceptance criteria.
+- Humans: merge, deploy, DNS, payment/subscription actions, analytics/GTM and
+production secrets remain human-in-the-loop unless an explicit workflow with
+green checks and a separate approval says otherwise.
 
-## Taakkaart
+## Task card
 
 ```text
-Goal: [beslissing of uitkomst]
-Non-goals: [wat niet veranderd mag worden]
-Scope: [bestanden/paden/commando's]
-Context: [alleen de slice die de worker nodig heeft]
-Acceptance: [waarneembare checks/bewijs]
-Evidence rules: [bronnen, confidence, geen verzonnen feiten]
-Budget/stop: [max toolcalls/tokens/tijd; stopconditie]
-Output: [schema of rapportvorm]
-Prohibited: [geen writes/no deploy/geen secrets/geen scope creep]
+Goal: [decision or outcome]
+Non-goals: [what must not change]
+Scope: [files/paths/commands]
+Context: [only the slice the worker needs]
+Acceptance: [observable checks/evidence]
+Evidence rules: [sources, confidence, no invented facts]
+Budget/stop: [max toolcalls/tokens/time; stop condition]
+Output: [schema or report format]
+Prohibited: [no writes/no deploy/no secrets/no scope creep]
 ```
 
-Voorbeeld: “moet optimaal zijn voor SEO”.
+Example: “must be optimal for SEO”.
 
-- Goal: technische en content SEO verbeteren zonder bestaande inhoud te breken.
-- Non-goals: nieuwe features, tracking toevoegen, data overschrijven.
+- Goal: improve technical and content SEO without breaking existing content.
+- Non-goals: new features, adding tracking, overwriting data.
 - Scope: `apps/politiek/src/pages`, `dist`, sitemap/robots, headers.
-- Acceptatie: geen `noindex`, canonical/Open Graph/sitemap/robots goed, build
-  en checks groen, geen regression op detailpagina's.
-- Commandos: build, `check:ui`, `check:links`, `check:a11y`, `check:web-vitals`, plus een gerichte
-  SEO-check.
-- Budget: max 20 toolcalls of 30 minuten; stop bij bewijs.
-- Output: bevindingen met bestand/regel of URL, voorgestelde diff, wat niet
-  gecheckt is.
+- Acceptance: no `noindex`, canonical/Open Graph/sitemap/robots correct, build and
+checks green, no regressions on detail pages.
+- Commands: build, `check:ui`, `check:links`, `check:a11y`, `check:web-vitals`,
+plus a targeted SEO check.
+- Budget: max 20 toolcalls or 30 minutes; stop on evidence.
+- Output: findings with file/line or URL, proposed diff, what was not checked.
 
-Daarna beslist de planner of parallel kan: technische SEO, content, prestaties
-en juridisch/risico zijn gedeeltelijk onafhankelijk, maar delen bestanden.
-Eerst scope vastleggen, daarna parallel read-only onderzoek, daarna samenvoegen.
+The planner then decides whether parallel work is possible: technical SEO,
+content, performance and legal/risk are partly independent but share files. Fix
+scope first, then parallel read-only research, then merge.
 
-## Roster voor dit project
+## Roster for this project
 
-| Rolvermogen | Trigger | Wat doet het | Wat het niet doet |
+| Role capability | Trigger | What it does | What it does not do |
 |---|---|---|---|
-| `intake/planner` | bericht/issue | Maakt taakkaart, kiest single vs swarm, bepaalt volgorde | Wijzigt geen code |
-| `ci-review` | PR/push | Leest diff, CI-log, build, data-schema, UI/a11y/links; commenteert blokkerende/niet-blokkerende punten met bewijs | Merge, deploy of code wijzigen |
-| `data-refresh-check` | PR `data/latest` of dagelijkse schedule | Valideert snapshot, tellingen, datum, manifest-checksum, stemmingtotaal; samenvat veranderingen | Auto-merge of deploy |
-| `docs-sync` | PR touching `docs/**`, `package.json`, workflows of weekly schedule | Zoekt verouderde claims/cijfers/links, stelt minimale diff voor in PR | Guardrails/workflows/self-instructions automatisch wijzigen |
-| `weekly-qa` | weekly schedule/manual | Controleert live pagina's, links, 250-marker, a11y/performance, verouderde claims; issue bij probleem | Auto-deploy of claim dat alles goed is |
-| `deploy-review` | handmatig na deploy of schedule | Vergelijkt live met build, smoke-tests, rollbacknotitie | Blind deployen of zelftasken |
-| `perf-consent` | build/CI of periodiek | Web-vitals-smoke; bespreekt analytics/consent/RUM | GA4/GTM installeren zonder IDs/consent/privacy |
-| `triage` | issue/security/duplicaat | Sorteert, koppelt aan roadmap, één volgende actie | Belastbare claims of harde beslissingen |
-| `brainstorm` | handmatig/op verzoek | Drie rollen plus synthesizer; opties met kosten/risico/bewijs | Consensus als bewijs of 9 personas |
+| `intake/planner` | message/issue | Creates a task card, chooses single vs swarm, determines order | Does not change code |
+| `ci-review` | PR/push | Reads diff, CI log, build, data schema, UI/a11y/links; comments blocking/non-blocking points with evidence | Merge, deploy or change code |
+| `data-refresh-check` | PR `data/latest` or daily schedule | Validates snapshot, counts, date, manifest checksum, vote total; summarizes changes | Auto-merge or deploy |
+| `docs-sync` | PR touching `docs/**`, `package.json`, workflows or weekly schedule | Looks for outdated claims/figures/links, proposes a minimal diff in a PR | Automatically changes guardrails/workflows/self-instructions |
+| `weekly-qa` | weekly schedule/manual | Checks live pages, links, the 250-marker, a11y/performance, outdated claims; opens an issue on a problem | Auto-deploy or claim that everything is fine |
+| `deploy-review` | manual after deploy or schedule | Compares live with build, smoke tests, rollback note | Blind deploy or self-tasks |
+| `perf-consent` | build/CI or periodic | Web-vitals smoke; discusses analytics/consent/RUM | Installing GA4/GTM without IDs/consent/privacy |
+| `triage` | issue/security/duplicate | Sorts, links to roadmap, one next action | Attributable claims or hard decisions |
+| `brainstorm` | manual/requested | Three roles plus synthesizer; options with cost/risk/evidence | Consensus as evidence or 9 personas |
 
-## Triggers en loopguards
+## Triggers and loop guards
 
-| Trigger | Gebruik | Standaardtoegang | Ruis |
+| Trigger | Use | Default access | Noise |
 |---|---|---|---|
-| PR/push | review, docs-sync, data-validatie | read-only + comment/proposed PR | path filters, dedupe, bot-event exclusion, concurrency |
-| Schedule | drift/QA/data | read-only + issue/proposed PR | cooldown, geen nieuws = geen ruis, max runs |
-| Issue/label | triage/classificatie | read-only | label gating, één volgende stap |
-| Manual dispatch | deploy/refresh/review na menselijke actie | expliciete toestemming voor die actie | doel/environment bevestigen, actor loggen |
-| File save/hook | format/lint/test/build | deterministisch | snel; geen LLM per keystroke |
+| PR/push | review, docs-sync, data validation | read-only + comment/proposed PR | path filters, dedupe, bot-event exclusion, concurrency |
+| Schedule | drift/QA/data | read-only + issue/proposed PR | cooldown, no news = no noise, max runs |
+| Issue/label | triage/classification | read-only | label gating, one next step |
+| Manual dispatch | deploy/refresh/review after human action | explicit permission for that action | confirm target/environment, log actor |
+| File save/hook | format/lint/test/build | deterministic | fast; no LLM per keystroke |
 
-Loop- en kostenguards:
+Loop and cost guards:
 
-- Idempotent: herhaalde events maken geen dubbele issues/PR's/commits.
-- Dedupe op issue/PR/commit/pad/execution ID; negeer bot-events die dezelfde bot opnieuw triggeren.
-- Concurrency per branch/workflow; cancelled superseded runs alleen als veilig.
-- Cooldown/max runs voor schedules; geen retry-stormen.
-- Path filters; core checks blijven bij codewijziging.
-- Dry-run bij nieuwe triggers; eerste write/merge/deploy met menselijke goedkeuring.
-- Timeouts/budgetten; security/privacy fail closed, optionele QA fail open met duidelijke waarschuwing.
+- Idempotent: repeated events create no duplicate issues/PRs/commits.
+- Dedupe on issue/PR/commit/path/execution ID; ignore bot events that re-trigger
+the same bot.
+- Concurrency per branch/workflow; cancel superseded runs only when safe.
+- Cooldown/max runs for schedules; no retry storms.
+- Path filters; core checks stay on code changes.
+- Dry-run for new triggers; the first write/merge/deploy with human approval.
+- Timeouts/budgets; security/privacy fail closed, optional QA fail open with a
+clear warning.
 
-Minste privileges:
+Least privilege:
 
-- Read-only standaard; write only voor de specifieke bot-PR/issue-job.
-- Secrets in GitHub Secrets/secret store, nooit in prompts/logs/commits.
-- Geen breed accounttoegang om een smalle taak te compenseren.
-- Menselijke goedkeuring voor merge, deploy, DNS, payments/subscriptions,
-  analytics/GTM en productie-secrets.
+- Read-only by default; write only for the specific bot-PR/issue job.
+- Secrets in GitHub Secrets/secret store, never in prompts/logs/commits.
+- No broad account access to compensate for a narrow task.
+- Human approval for merge, deploy, DNS, payments/subscriptions, analytics/GTM and
+production secrets.
 
-## Token-efficiëntie
+## Token efficiency
 
-- Single agent default; swarm alleen bij echte paralleliteit, contextoverlast of
-  diverse kritiek.
-- Elke worker krijgt exacte paden, regels, commando's en wat het negeert. Niet
-  de hele repo of hele logs.
-- Werk met `rg`, gerichte leesoperaties, `git diff` en kleine outputs. Vermijd
-  breed `ls`/`cat` en herhaalde exploratie.
-- Workers schrijven artefacten naar een scratchpad/map; de lead leest
-  samenvattingen, checks en paden, niet volledige transcripts.
-- Outputschema: status, samenvatting, bevindingen met ernst/bewijs/confidence,
-  bestanden, voorgestelde wijziging, risico's, niet-gecheckt, volgende stap.
-- Budget en stopconditie: acceptatie halen = stoppen; geen eindeloze toolcalls.
-- Goedkoop model voor triage/formatteren, sterker model voor architectuur/debug.
-- Meet tokens, latency, retry-rate, acceptance-rate en reviewer-tijd. Een
-  subagent-summary is een self-report; verifieer externe effects met een echt
-  handvat (URL, commit/deploy-ID, checkoutput).
+- Single agent default; swarm only for real parallelism, context overload or
+diverse critique.
+- Each worker gets exact paths, lines, commands and what it ignores. Not the whole
+repo or whole logs.
+- Work with `rg`, targeted reads, `git diff` and small outputs. Avoid broad
+`ls`/`cat` and repeated exploration.
+- Workers write artifacts to a scratchpad/map; the lead reads summaries, checks
+and paths, not full transcripts.
+- Output schema: status, summary, findings with severity/evidence/confidence,
+files, proposed change, risks, not checked, next step.
+- Budget and stop condition: meeting acceptance = stop; no endless toolcalls.
+- Cheap model for triage/formatting, stronger model for architecture/debug.
+- Measure tokens, latency, retry rate, acceptance rate and reviewer time. A
+subagent summary is a self-report; verify external effects with a real handle
+(URL, commit/deploy ID, check output).
 
-## Brainstorm-protocol
+## Brainstorm protocol
 
-Voor product-/architectuurbeslissingen:
+For product/architecture decisions:
 
-1. Drie rollen: gebruiker/waardering, uitvoering/operatie, risico/ethiek.
-2. Elke rol geeft 2–3 opties met kosten, risico's, voor- en nadelen en bewijs.
-3. Eén synthesizer of de mens kiest. Geen stemmen als vervanging van bewijs.
-4. Voer een pre-mortem uit: “waarom faalt dit?” en wat zou het falsifieren?
-5. Label hypothesen; voor politieke/juridische/privacy-vragen is een mens met
-   die context nodig.
+1. Three roles: user/value, execution/operations, risk/ethics.
+2. Each role gives 2–3 options with cost, risks, pros/cons and evidence.
+3. One synthesizer or the human chooses. No voting as a replacement for evidence.
+4. Run a pre-mortem: “why does this fail?” and what would falsify it?
+5. Label hypotheses; for political/legal/privacy questions a person with that
+context is needed.
 
-Niet doen: negen personas, consensus als bewijs, agents die feiten verzinnen,
-of een brainstorm op elke push.
+Do not: nine personas, consensus as evidence, agents inventing facts, or a
+brainstorm on every push.
 
-## Documentatie: gegenereerde staat vs menselijke regels
+## Documentation: generated state vs human rules
 
-- Gegenereerd: `docs/status.json` en `docs/status.md` uit checks: tellingen,
-  buildpages, checkresultaten, datum. Deterministisch, zonder verzonnen proza.
-- Menselijk eigendom: `AGENTS.md`, `docs/agent-ops.md`, workflows en
-  guardrails. Een docs-sync agent stelt minimale diffs voor in een PR; een mens
-  merged.
-- Bescherm guardrails/workflows tegen auto-merge; een bot-PR die die aanpast,
-  vereist expliciete review.
-- Weekly driftcheck: vergelijk invarianten (cijfers, datum, verouderde claims,
-  links) en open alleen iets als er echt iets stale is. Geen bevindingen = geen
-  ruis.
-- Nooit een agent laten zijn eigen instructions of triggerregels aanpassen zonder
-  een menselijke diff.
+- Generated: `docs/status.json` and `docs/status.md` from checks: counts, build
+pages, check results, date. Deterministic, without invented prose.
+- Human-owned: `AGENTS.md`, `docs/agent-ops.md`, workflows and guardrails. A
+docs-sync agent proposes minimal diffs in a PR; a human merges.
+- Protect guardrails/workflows against auto-merge; a bot-PR that changes them
+requires explicit review.
+- Weekly drift check: compare invariants (figures, date, outdated claims, links)
+and open something only if something really is stale. No findings = no noise.
+- Never let an agent change its own instructions or trigger rules without a human
+diff.
 
-Voor dit project horen deze invarianten in de check: 250 items, 67170 moties in de bron, 227 met één direct stemmingbesluit, 23 zonder, 3859 fractieregels, 254 pagina's, geen `noindex`, sitemap/robots en het
-manifest-checksum. De check leest deze waarden uit de data/manifest waar
-mogelijk; geen harde waarden in prompts die verouderen.
+For this project these invariants belong in the check: 250 items, 67170 motions
+in the source, 227 with one direct vote decision, 23 without, 3859 faction
+rules, 254 pages, no `noindex`, sitemap/robots and the manifest checksum. The
+check reads these values from the data/manifest where possible; no hard values
+in prompts that go stale.
 
-## Nu geïmplementeerd
+## Implemented now
 
-- `AGENTS.md` met de kernregels voor agents.
-- `docs/agent-swarm.md` met dit ontwerp.
-- `scripts/check-docs-state.mjs` plus `npm run check:docs`: controleert data,
-  manifest, build, robots/sitemap/canonical/indexeerbaarheid, structured data
-  op alle 250 detailpagina's en schrijft `docs/status.json`/`.md`.
-- `scripts/check-web-vitals.mjs` plus `npm run check:web-vitals`: echte Chrome
-  smoke op `/`, `/actueel/`, `/overzicht/` en twee detailpagina's, met
-  LCP/FCP/CLS/TTFB en INP waar beschikbaar; CI in `site-qa` en `agent-review`.
-- `.github/workflows/agent-review.yml`: read-only PR/push-review met build en
-  checks, plus een PR-comment waar een PR bestaat. Geen LLM en geen schrijftoegang
-  tot code.
-- `.github/workflows/docs-status.yml`: schedule/manual draait de docs-check en
-  faalt bij drift. Geen auto-PR/auto-merge.
+- `AGENTS.md` with the core rules for agents.
+- `docs/agent-swarm.md` with this design.
+- `scripts/check-docs-state.mjs` plus `npm run check:docs`: checks data, manifest,
+build, robots/sitemap/canonical/indexability, structured data on all 250
+detail pages and writes `docs/status.json`/`.md`.
+- `scripts/check-web-vitals.mjs` plus `npm run check:web-vitals`: real Chrome
+smoke on `/`, `/actueel/`, `/overzicht/` and two detail pages, with
+LCP/FCP/CLS/TTFB and INP where available; CI in `site-qa` and `agent-review`.
+- `.github/workflows/agent-review.yml`: read-only PR/push review with build and
+checks, plus a PR comment where a PR exists. No LLM and no write access to
+code.
+- `.github/workflows/docs-status.yml`: schedule/manual runs the docs check and
+fails on drift. No auto-PR/auto-merge.
 
-## Nog niet geïmplementeerd
+## Not implemented yet
 
-- Een LLM-review via API: die wil een expliciete secret/modelkeuze en een
-  eerste menselijke goedkeuring. De workflow is nu deterministisch.
-- Een bot die automatisch een docs-PR opent en daarna samenvoegt. Dat blijft
-  handmatig tot er meetbaar waarde is en loops zijn geblokkeerd.
-- Continue monitoring met alerts op lag/tokenkosten. Begin met wekelijkse QA
-  en handmatige deploy-review.
-- Echte interviews/gebruikersonderzoek; nog steeds desk-based.
+- An LLM review via API: it wants an explicit secret/model choice and a first
+human approval. The workflow is deterministic now.
+- A bot that automatically opens a docs-PR and then merges it. That stays manual
+until there is measurable value and loops are blocked.
+- Continuous monitoring with alerts on lag/token costs. Start with weekly QA and
+manual deploy review.
+- Real interviews/user research; still desk-based.
 
-## Meet en prune
+## Measure and prune
 
-Voor twee weken: tel per trigger runs, tokens, latency, retries, acceptance en
-reviewer-tijd. Behoud een trigger alleen als hij iets vindt dat je anders
-gemist hebt. Schrap de rest. Een agent die alleen bevestigt wat CI al zegt,
-is geen waarde maar kosten.
+For two weeks: count runs, tokens, latency, retries, acceptance and reviewer
+time per trigger. Keep a trigger only if it finds something you would otherwise
+have missed. Remove the rest. An agent that only confirms what CI already says
+is cost, not value.
