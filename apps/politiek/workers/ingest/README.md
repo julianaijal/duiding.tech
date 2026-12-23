@@ -42,7 +42,28 @@ The second command requires `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` i
 npm --prefix apps/politiek/workers/ingest run dev
 ```
 
-Opens `http://localhost:8787`. In deliverable 1 this returns a plain-text scaffolding message. The cron trigger fires every 5 minutes with a no-op handler. `--persist-to ./.wrangler/state` keeps the local D1 state between runs.
+Opens `http://localhost:8787`. The cron trigger fires every 5 minutes and calls `runIngest()` with the local D1. `--persist-to ./.wrangler/state` keeps D1 state between runs. Trigger the scheduled handler manually with:
+
+```sh
+curl 'http://localhost:8787/__scheduled?cron=*%2F5+*+*+*+*'
+```
+
+## Tests
+
+```sh
+npm --prefix apps/politiek/workers/ingest test
+```
+
+Vitest with an in-memory SQLite (via `better-sqlite3`) applying `migrations/0001_initial.sql`. Covers:
+
+- `summarize.test.ts` — faction grouping (hand-stemming, persoonsstemming, splits, deleted votes).
+- `upsert.test.ts` — insert, idempotent rerun, version regression (older skipped), soft-delete, no-vote motion, maxGewijzigdOp.
+- `odata.test.ts` — URL shape, 429/Retry-After, 5xx retry, non-429 4xx no retry, AbortError.
+- `ingest.test.ts` — happy path, fetch failure does NOT advance watermark, previous watermark preserved across failures, rerun no-op.
+
+```sh
+npm --prefix apps/politiek/workers/ingest run typecheck
+```
 
 ## Deploy
 
@@ -59,9 +80,21 @@ apps/politiek/workers/ingest/
 ├── migrations/
 │   └── 0001_initial.sql       # motions, votes, factions_per_vote, pipeline_state
 ├── src/
-│   └── index.ts                # entry point; scheduled + fetch
+│   ├── index.ts                # Worker entry — scheduled + fetch handlers
+│   ├── ingest.ts               # Orchestrator: fetch → transform → upsert → state
+│   ├── odata.ts                # OData URL, retry/backoff, timeout, error typing
+│   ├── transform.ts            # Pure ODataZaak[] → NormalizedBatch
+│   ├── summarize.ts            # Faction grouping logic
+│   ├── upsert.ts               # Idempotent D1 writes with version regression guard
+│   ├── state.ts                # Read/write pipeline_state singleton
+│   ├── db.ts                   # IngestDB interface (subset of D1Database)
+│   └── types.ts                # OData + normalized row + state types
+├── tests/
+│   ├── helpers/{db,fixtures}.ts
+│   └── {summarize,upsert,odata,ingest}.test.ts
 ├── package.json
 ├── tsconfig.json
+├── vitest.config.ts
 ├── wrangler.toml
 └── README.md
 ```

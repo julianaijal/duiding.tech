@@ -1,21 +1,33 @@
 // Cloudflare Worker — duiding.tech near-real-time ingest.
-// Deliverable 1 (this file): stub only — a parseable entry point so
-// `wrangler deploy` works and the cron trigger fires harmlessly.
-// Deliverable 2 adds the OData fetch, D1 upsert and watermark logic.
+// Cron fires every 5 minutes (see wrangler.toml), triggers one ingest pass.
+// HTTP endpoints for /status land in deliverable 3.
+
+import { runIngest } from "./ingest.js";
 
 export interface Env {
   INGEST_DB: D1Database;
 }
 
 export default {
-  async scheduled(_event: ScheduledEvent, _env: Env, _ctx: ExecutionContext): Promise<void> {
-    // No-op until deliverable 2 lands.
+  async scheduled(
+    _controller: ScheduledController,
+    env: Env,
+    ctx: ExecutionContext,
+  ): Promise<void> {
+    ctx.waitUntil(
+      runIngest(env.INGEST_DB).catch((err) => {
+        console.error("ingest run failed:", err);
+      }),
+    );
   },
 
   async fetch(_request: Request, _env: Env, _ctx: ExecutionContext): Promise<Response> {
-    return new Response("duiding-politiek-ingest: scaffolding only — endpoints land in deliverable 3.\n", {
-      status: 200,
-      headers: { "content-type": "text/plain; charset=utf-8" },
-    });
+    return new Response(
+      "duiding-politiek-ingest: HTTP endpoints land in deliverable 3.\n",
+      {
+        status: 200,
+        headers: { "content-type": "text/plain; charset=utf-8" },
+      },
+    );
   },
 } satisfies ExportedHandler<Env>;
