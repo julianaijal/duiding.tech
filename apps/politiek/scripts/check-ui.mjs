@@ -117,25 +117,19 @@ async function setChecked(page, selector, checked) {
   );
 }
 
-// `page.click()` dispatches input events through CDP; the renderer applies
-// them on its own tick. On older Chromium that gap was invisible, but
-// snapshots from 2026-12-23 onwards (1781xxx) made the renderer scheduler
-// slow enough that a `readState` call immediately after
-// `page.click("#clear")` could read the pre-reset DOM. Wait for the reset
-// to actually reach `#overzicht/`'s state: empty search, every checkbox
-// checked, and no query string.
+// Invoke the #clear button's click handler directly in the page context
+// so the reset runs synchronously before this call resolves. Compared to
+// `page.click("#clear")` + `waitForFunction`, this bypasses CDP input
+// dispatch entirely — no renderer-tick race, no dependency on how fast a
+// given Chromium snapshot delivers mouse events. The `reset()` handler
+// (overzicht.astro) clears the search, re-checks every box and calls
+// `update()` synchronously; `page.evaluate()` only resolves after the
+// browser has finished executing the function, so readState afterwards
+// is guaranteed to see the reset state.
 async function clearFilters(page) {
-  await page.click("#clear");
-  await page.waitForFunction(
-    () => {
-      const search = document.querySelector("#search");
-      if (!search || search.value !== "") return false;
-      const checkboxes = [...document.querySelectorAll('input[type="checkbox"]')];
-      if (!checkboxes.every((cb) => cb.checked)) return false;
-      return location.search === "";
-    },
-    { timeout: 2000 },
-  );
+  await page.evaluate(() => {
+    document.querySelector("#clear").click();
+  });
 }
 
 async function readState(page, countSelector, itemSelector) {
