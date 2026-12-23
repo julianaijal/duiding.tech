@@ -6,7 +6,7 @@ on:
       - "apps/politiek/**"
       - "docs/**"
       - "AGENTS.md"
-      - ".github/workflows/agent-review.yml"
+      - ".github/workflows/**"
   push:
     branches: [main]
     paths:
