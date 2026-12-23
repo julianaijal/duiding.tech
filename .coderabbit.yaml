@@ -1,0 +1,131 @@
+# CodeRabbit config — https://docs.coderabbit.ai/guides/review-instructions
+#
+# Tunes CodeRabbit to the repo's existing rules in AGENTS.md so its comments
+# add signal over what `agent-review` already catches deterministically. The
+# aim: catch policy and scope mistakes humans would otherwise re-raise, in
+# a solo-dev setup where there is no second reviewer.
+
+language: en
+
+early_access: false
+
+reviews:
+  profile: assertive
+  request_changes_workflow: false
+  high_level_summary: true
+  review_status: false
+  poem: false
+  collapse_walkthrough: true
+
+  auto_review:
+    enabled: true
+    drafts: false
+    ignore_title_keywords:
+      - "WIP"
+      - "DRAFT"
+      - "DO NOT MERGE"
+
+  path_filters:
+    # Noise the existing deterministic checks already own — ignore.
+    - "!apps/politiek/src/data/recent-moties.json"
+    - "!apps/politiek/src/data/recent-moties.manifest.json"
+    - "!apps/politiek/src/data/recent-changes.json"
+    - "!apps/politiek/src/data/recent-changes.manifest.json"
+    - "!apps/politiek/src/data/*.manifest.json"
+    - "!docs/status.json"
+    - "!docs/status.md"
+    - "!**/package-lock.json"
+
+  path_instructions:
+    - path: ".github/workflows/**"
+      instructions: |
+        A PR touching workflows must not also carry content changes. If this
+        PR mixes a workflow edit with code or docs edits, flag it as a scope
+        mix per AGENTS.md "Atomic commits" rule. Check for:
+        - a `concurrency` group,
+        - explicit `permissions` (not inherited),
+        - `path`/`paths-ignore` filters where the workflow shouldn't fire on
+          unrelated files,
+        - no `--no-verify` / `--no-gpg-sign` flags.
+        A new cron trigger needs a `workflow_dispatch` dry-run step the first
+        time. Flag `chrome-version: latest` in setup-chrome; it drifts.
+
+    - path: "AGENTS.md"
+      instructions: |
+        AGENTS.md is human-owned (AGENTS.md "Human gate and guards"). Flag
+        any PR that edits it without matching PR-body text explaining why.
+        If this PR is an agent-opened PR editing AGENTS.md, reject and ask
+        for human-authored intent.
+
+    - path: "docs/agent-swarm.md"
+      instructions: |
+        Same as AGENTS.md: human-owned agent policy. Flag an edit without
+        matching human-authored intent in the PR body.
+
+    - path: "docs/agent-ops.md"
+      instructions: |
+        Same as AGENTS.md: human-owned agent policy.
+
+    - path: ".claude/**"
+      instructions: |
+        Project skills and Claude Code config are human-owned. Flag any
+        edit that was not explicitly requested by the human in the PR body.
+
+    - path: "apps/politiek/src/data/**"
+      instructions: |
+        A data refresh PR must not carry any other change (AGENTS.md
+        "Human gate and guards": "Data PRs must not carry policy edits
+        without explicit human approval"). If this PR touches these paths
+        AND any file outside docs/status.* + the manifest + the counts
+        block in README, flag it as a scope mix.
+
+    - path: "apps/politiek/scripts/**"
+      instructions: |
+        Scripts here are Node modules without a transpile step. Check for:
+        - no unawaited `fetch` / Promise chains,
+        - timeout + retry on upstream HTTP (TK OData is rate-limited),
+        - no secrets in log output,
+        - input validation at system boundaries (external data in, file
+          paths from argv). Commits should be atomic per concern per
+          AGENTS.md "Atomic commits".
+
+    - path: "apps/politiek/workers/ingest/**"
+      instructions: |
+        Cloudflare Worker + D1 ingest. Check for:
+        - watermark only advances AFTER a successful write (checkpoint-
+          before-write; a crash mid-run must leave the watermark intact),
+        - idempotent upsert on (entity, guid, gewijzigd_op); version
+          regression protection,
+        - no unbounded `all()` / `raw()` calls that could exhaust the free
+          tier's 5M-row/day read budget,
+        - secrets only via Workers env; no literal tokens.
+
+    - path: "apps/politiek/src/pages/**"
+      instructions: |
+        Astro pages for a Dutch political-data site. Keep the existing
+        language of user-facing text (Dutch). Do not invent data or
+        quotes; source every count from `recent-moties.manifest.json`.
+        Flag any hardcoded source-size (e.g. "67170") that isn't driven
+        from the manifest.
+
+    - path: "apps/politiek/public/**"
+      instructions: |
+        Security headers live in `_headers`. Flag changes that weaken CSP,
+        drop HSTS, or remove the no-tracking posture noted in `/privacy/`.
+
+    - path: "docs/roadmap.md"
+      instructions: |
+        Historical status; flag an edit that silently changes a dated
+        section without noting it. Don't flag count updates inside the
+        existing dated section.
+
+chat:
+  auto_reply: false
+
+knowledge_base:
+  learnings:
+    scope: auto
+  issues:
+    scope: auto
+  pull_requests:
+    scope: auto
