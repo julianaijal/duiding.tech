@@ -223,6 +223,7 @@ Renovate PR.
 - Who keeps cost/usage and alerts in view, and who decides on overshoot or a failed run?
 - When do you start real interviews, and with which 5–8 organizations?
 - Cloudflare Workers/Queues has been chosen (22-12-2026); database D1 (R2 optional), the alert route/owner, the preview hostname and the deploy strategy are still open. Route A with scoped tokens/secrets has been agreed.
+- Ingest Worker URL: the `/status` endpoint is on `*.workers.dev` for the pilot (23-12-2026). Move it to a custom route on `ingest.duiding.tech` after the pilot once the switch is justified — own-brand subdomain, decouples from the Cloudflare account subdomain, lets us put the Worker behind Cloudflare Access later if the endpoint grows beyond read-only telemetry. Not blocking; a one-PR change when ready.
 - First Chamber, full-text or lifecycle later or now? Recommended: first MVP and validation, then these questions.
 
 ## What this roadmap does not prove
