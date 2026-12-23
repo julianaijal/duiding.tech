@@ -4,39 +4,69 @@ Goal: reliable public tools about political and societal issues, starting with T
 
 Current phase: 1 — political MVP (in progress). The foundation is largely done; the MVP has a working data page but is not yet a product.
 
-## Current status — 22 December 2026
+## Current status — 23 December 2026
 
-What is live:
+What is live on the site (unchanged since 22 December):
 
-- Cloudflare Pages project `politiek-duiding`; the canonical live URL is `https://politiek.duiding.tech` (HTTP 200). `politiek-duiding.pages.dev` redirects with 301 to the custom domain, including path and querystring.
-- `/` explains which pages exist.
-- `/overzicht/` shows 250 recent motions from a snapshot of 18 December 2026 at 11:37, with search, filters on withdrawn/cabinet appreciation/vote, vote totals per vote decision, and a link to the TK document.
-- `/actueel/` has two lists of 250 motions: the most started and the most recently changed. The 250 detail pages belong to the started set; motions outside that set get no detail link and go via the Kamerstuk to the source.
-- `/privacy/` explains that the site uses no accounts, tracking or advertising; Cloudflare may have technical security logs/cookies.
-- Detail pages show, for each direct vote, which faction is for, against or did not participate; the result is at faction level, not individual level.
-- Source: Tweede Kamer ODATA. The source contains 67170 motions; this page shows the 250 most recent. Handling, execution and full version history are not in this snapshot.
+- Cloudflare Pages project `politiek-duiding`; canonical URL
+  `https://politiek.duiding.tech` (HTTP 200). `politiek-duiding.pages.dev`
+  redirects 301 to the custom domain.
+- `/` orients a visitor; `/overzicht/` has filters + vote dialog;
+  `/actueel/` has two lists (most started, most recently changed);
+  `/moties/[nummer]/` for the 250 most started; `/privacy/` explains
+  no accounts/no tracking.
+- Snapshot: 250 motions from 18 December 2026, 67 170 in the source.
+  227 with one direct vote decision, 23 without, 3 859 faction rows.
 
-What was checked on this date:
+Deterministic checks all green on this date: `npm run build`,
+`check:data`, `check:ui`, `check:links`, `check:a11y`, `check:web-vitals`,
+`check:docs`. Thresholds and markers unchanged from 22-12.
 
-- `npm run build` passes (Astro 7.5.2, Node 22.24.0).
-- `check:data`: 250 items, 227 with one direct vote decision and 23 without; 17 factions per decision, 150 seats and consistent for/against/did-not-participate counts; 67170 motions in the source. The manifest `recent-moties.manifest.json` is checked against the snapshot by sha256.
-- `check:ui`: search, filters, reset, vote filter and vote dialog work; focus returns to the button after closing.
-- `check:links`: 256 internal and 303 external links; 254 self-references on the own domain are ignored. 429/5xx is retried, persistent 429/403/5xx is a warning, and a real 4xx/5xx remains a failure.
-- `check:a11y` (axe): 0 violations and 0 incomplete on `/`, `/actueel`, `/overzicht`, `/privacy` and two detail pages (with and without a vote).
-- `check:web-vitals`: 5 pages in real Chrome, with LCP/FCP/CLS/TTFB and INP where available; thresholds LCP 2500 ms, FCP 1800 ms, CLS 0.1, TTFB 800 ms and INP 500 ms.
-- `check:docs`: 6/6 pass, including 250 detail pages with BreadcrumbList + CreativeWork and the home page with WebSite/Organization.
-- Phase 1 OData live poll: `npm run test:odata-live` is green (6 tests); live poll 250 items -> 472 entities, second run 0/0/472, watermark `2026-12-22T10:10+01:00`. No Cloudflare/worker/queue/publication yet.
+What landed on 23 December (platform, not site content):
+
+- **Phase 2 ingest D4 and D5** merged. `cf-ingest-build-deploy.yml` polls
+  the Worker's `/status` every 5 min, exports D1 and deploys to
+  `ingest-preview` on change; `cf-ingest-monitor.yml` polls every 15 min
+  and opens/closes a `pipeline-alert` issue on stale heartbeat. Both
+  dormant until `INGEST_WORKER_URL` + `INGEST_D1_DATABASE_ID` repo
+  variables are set (requires `wrangler d1 create` + `wrangler deploy`).
+- **Post-deploy check workflow**: waits for the Cloudflare Pages status
+  on each push to main, runs `check:deploy`, opens a `deploy-fail` issue
+  on regression. Closes the gap between AGENTS.md mandating `check:deploy`
+  and it depending on memory.
+- **Data-refresh auto-merge**: data-only PRs that stay strictly within the
+  twelve-path allowlist auto-merge after green CI. Scope-mix opens the PR
+  for a human instead.
+- **Branch protection on main**: required `review` + `static` + `a11y`;
+  no admin bypass. First PR blocked by this was the GHSA domutils chain
+  (fixed via `overrides` in `apps/politiek/package.json`).
+- **CodeRabbit + Renovate** GitHub Apps installed. CodeRabbit posts an
+  inline LLM-authored review on each PR; Renovate opens weekly grouped
+  dependency PRs + out-of-schedule PRs on vulnerability alerts.
+  Config in `.coderabbit.yaml` and `.github/renovate.json`.
+- **README auto-sync**: `<!-- counts:start --> ... <!-- counts:end -->`
+  block in both READMEs, rendered by `update-data-counts.mjs` and
+  verified by `check:docs`.
+- **check:ui CDP race fix**: the `#clear` button click runs synchronously
+  via `page.evaluate` so new Chromium snapshots don't keep breaking
+  Puppeteer tests.
+- **PR template + risk labels** landed (PR #48): every PR carries a
+  risk-tier (`risk:low/med/high`) + `agent-authored` label and puts the
+  single reviewer action above the fold.
 
 What is not done yet:
 
-- Live: the fixes for the 52 missing detail links on /actueel/ and the 18-December data are merged (commit b6455cf) and live. `npm run check:deploy` is green: 16 checks, 0 warnings, 0 problems, including 250 unique detail links on `/overzicht/` and `/actueel/`. The deploy itself remains a human action; the next deploy goes through check:deploy again.
-- Deploy review: `npm run check:deploy` after every deploy compares live with the build, checks detail links, sitemap, redirects and headers and notes the rollback path. The deploy itself remains human.
-- Data refresh works up to PR creation: `data:fetch` -> `update:data-counts` -> `check:data` -> build -> `check:docs` -> PR. Merge remains human. The repo must allow Actions PR creation or have a `DATA_REFRESH_TOKEN`. Otherwise the branch `data/latest` stays visible but no PR is made.
-- SyncFeed prototype: `fetch-syncfeed.mjs` is a dry run with checkpoint and resume; `sync-feed-db.mjs` is a local SQLite mirror with seed, idempotency and transactions. `npm run test:syncfeed` is green (12 tests) for new entries, rerun, deleted placeholders, new GUIDs, the 250 limit with and without `next`, resume without `next`, a failing half feed, 429 (transient and persistent), timeout and malformed XML. Live check: the feed ends around 2021/2022 (default 2021-03-04, `category=Zaak` 2022-02-16), not 2026. No publication/monitoring. OData is needed for the recent bootstrap and is the incremental route for 2026; after that, an idempotent merge first.
-- Route phase 2 (Cloudflare Worker/queue/D1, publication, monitoring) is being prepared. The user now creates two scoped API tokens and adds them as GitHub Secrets. The local OData-polling prototype is there (route phase 1, 22-12-2026): `npm run test:odata-live` is green (6 tests), live 250 items/472 entities, rerun 0/0/472. See `docs/near-real-time-ingestion.md`.
-- No Pagefind search index, no accounts/alerts; the privacy/cookie page exists but has not had a legal review yet.
-- No LLM review via API or auto-PR/auto-merge; only deterministic checks and read-only comments. The swarm documentation is in `docs/agent-swarm.md`.
-- No user research. The market analysis is desk-based; that is not validation of demand or willingness to pay.
+- **D6 pilot**: the Worker itself has not been deployed yet
+  (`wrangler.toml` still carries `TBD-REPLACE-AFTER-wrangler-d1-create`).
+  Pilot starts once `wrangler d1 create` + `wrangler deploy` run and
+  the two repo variables are set.
+- **Near-real-time → custom domain**: the ingest cycle deploys to
+  `ingest-preview` only. Switch to the custom domain is a human decision
+  after a week of measurement on preview.
+- **Pagefind search index** and legal review of `/privacy/`.
+- **User research**. The market analysis is still desk-based; no
+  interviews, no paid pilot, no retention or conversion data.
+- **Phase 2 — Deeper layer** (timeline per motion, versions, full-text).
 
 ## Phase 0 — Foundation (largely done)
 
