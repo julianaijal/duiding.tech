@@ -198,6 +198,23 @@ Check whether they understand the limitations. No new features upfront.
 6. **Validation.** Start R1 interviews per `docs/validation-plan-r1-r2.md` as soon as people can be recruited. Mix organizations and include 2–4 negative/non-adopter cases; not only your own followers.
 7. **Alerts.** First a concierge pilot or digest for a small group, with agreed go/stop criteria. Then a product decision.
 
+## Dependency upgrades
+
+Weekly Renovate PRs (grouped non-major on a Monday-morning schedule, majors as
+their own PR) handle routine bumps. Security advisories bypass the schedule
+and open a PR the moment the advisory lands. `site-qa / static` runs
+`npm audit --omit=dev` on every PR, so a failed audit blocks merge via branch
+protection. Direct fix path when a transitive advisory is stuck in a loop
+(audit-fix cycles between vulnerabilities): pin via `overrides` in
+`apps/politiek/package.json`, as done on 2026-12-23 for `domutils` to clear
+the svgo chain.
+
+Convention: do not run `npm audit fix --force` on main unless the change is
+reviewed — it can downgrade a direct dep to resolve a transitive advisory
+and introduce worse vulnerabilities (as happened when it pulled Astro back
+to 5.15.9 and exposed 11 critical CVEs). Prefer `overrides` or wait for the
+Renovate PR.
+
 ## Open decisions
 
 - Who recruits interviewees and pays for them? (you, I or a budget)
