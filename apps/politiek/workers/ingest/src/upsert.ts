@@ -1,0 +1,216 @@
+// Idempotent upsert of a normalized batch into D1.
+//
+// Guards (phase-1 lessons):
+//  - Version regression: never overwrite a row whose gewijzigd_op is newer than
+//    the incoming one.
+//  - Soft delete: `verwijderd=1` motions are kept, their votes/factions stay.
+//  - Atomicity: motions + votes + factions written in one batch per upsert pass.
+//  - Watermark advance: caller does this AFTER this function returns success.
+
+import type { IngestDB, PreparedStatement } from "./db.js";
+import type {
+  MotionRow,
+  VoteRow,
+  NormalizedBatch,
+  RunResult,
+} from "./types.js";
+
+interface UpsertCounts {
+  inserted: number;
+  updated: number;
+  unchanged: number;
+}
+
+// Load existing (id -> gewijzigd_op) for the given motion IDs so we can decide
+// insert vs. update vs. skip without a round-trip per row.
+async function loadExistingMotions(
+  db: IngestDB,
+  ids: string[],
+): Promise<Map<string, string>> {
+  if (ids.length === 0) return new Map();
+  const placeholders = ids.map(() => "?").join(",");
+  const sql = `SELECT id, gewijzigd_op FROM motions WHERE id IN (${placeholders})`;
+  const res = await db.prepare(sql).bind(...ids).all<{ id: string; gewijzigd_op: string }>();
+  const out = new Map<string, string>();
+  for (const row of res.results ?? []) out.set(row.id, row.gewijzigd_op);
+  return out;
+}
+
+async function loadExistingVotes(
+  db: IngestDB,
+  ids: string[],
+): Promise<Map<string, string>> {
+  if (ids.length === 0) return new Map();
+  const placeholders = ids.map(() => "?").join(",");
+  const sql = `SELECT besluit_id, gewijzigd_op FROM votes WHERE besluit_id IN (${placeholders})`;
+  const res = await db.prepare(sql).bind(...ids).all<{ besluit_id: string; gewijzigd_op: string }>();
+  const out = new Map<string, string>();
+  for (const row of res.results ?? []) out.set(row.besluit_id, row.gewijzigd_op);
+  return out;
+}
+
+const MOTION_INSERT_SQL = `
+INSERT INTO motions (
+  id, nummer, soort, titel, citeertitel, onderwerp, status, behandelstatus,
+  vergaderjaar, gestart_op, gewijzigd_op, afgedaan, kabinetsappreciatie,
+  verwijderd, raw_json
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+`;
+
+const MOTION_UPDATE_SQL = `
+UPDATE motions SET
+  nummer = ?, soort = ?, titel = ?, citeertitel = ?, onderwerp = ?, status = ?,
+  behandelstatus = ?, vergaderjaar = ?, gestart_op = ?, gewijzigd_op = ?,
+  afgedaan = ?, kabinetsappreciatie = ?, verwijderd = ?, raw_json = ?,
+  updated_at = CURRENT_TIMESTAMP
+WHERE id = ?
+`;
+
+const VOTE_INSERT_SQL = `
+INSERT INTO votes (
+  besluit_id, motion_id, agendapunt_id, besluit_soort, stemming_soort,
+  besluit_tekst, opmerking, status, voor, tegen, niet_deelgenomen, overig,
+  total, zetels_voor, zetels_tegen, zetels_niet_deelgenomen, zetels_overig,
+  gewijzigd_op, verwijderd, raw_json
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+`;
+
+const VOTE_UPDATE_SQL = `
+UPDATE votes SET
+  motion_id = ?, agendapunt_id = ?, besluit_soort = ?, stemming_soort = ?,
+  besluit_tekst = ?, opmerking = ?, status = ?, voor = ?, tegen = ?,
+  niet_deelgenomen = ?, overig = ?, total = ?, zetels_voor = ?, zetels_tegen = ?,
+  zetels_niet_deelgenomen = ?, zetels_overig = ?, gewijzigd_op = ?,
+  verwijderd = ?, raw_json = ?, updated_at = CURRENT_TIMESTAMP
+WHERE besluit_id = ?
+`;
+
+const FACTION_DELETE_SQL = `DELETE FROM factions_per_vote WHERE vote_id = ?`;
+
+const FACTION_INSERT_SQL = `
+INSERT INTO factions_per_vote (
+  vote_id, fractie_id, fractie_naam, zetels, stem, vergissing, persoons
+) VALUES (?, ?, ?, ?, ?, ?, ?)
+`;
+
+function motionInsertBinds(row: MotionRow): unknown[] {
+  return [
+    row.id, row.nummer, row.soort, row.titel, row.citeertitel, row.onderwerp,
+    row.status, row.behandelstatus, row.vergaderjaar, row.gestart_op,
+    row.gewijzigd_op, row.afgedaan, row.kabinetsappreciatie, row.verwijderd,
+    row.raw_json,
+  ];
+}
+
+function motionUpdateBinds(row: MotionRow): unknown[] {
+  return [
+    row.nummer, row.soort, row.titel, row.citeertitel, row.onderwerp, row.status,
+    row.behandelstatus, row.vergaderjaar, row.gestart_op, row.gewijzigd_op,
+    row.afgedaan, row.kabinetsappreciatie, row.verwijderd, row.raw_json,
+    row.id,
+  ];
+}
+
+function voteInsertBinds(row: VoteRow): unknown[] {
+  return [
+    row.besluit_id, row.motion_id, row.agendapunt_id, row.besluit_soort,
+    row.stemming_soort, row.besluit_tekst, row.opmerking, row.status,
+    row.voor, row.tegen, row.niet_deelgenomen, row.overig, row.total,
+    row.zetels_voor, row.zetels_tegen, row.zetels_niet_deelgenomen,
+    row.zetels_overig, row.gewijzigd_op, row.verwijderd, row.raw_json,
+  ];
+}
+
+function voteUpdateBinds(row: VoteRow): unknown[] {
+  return [
+    row.motion_id, row.agendapunt_id, row.besluit_soort, row.stemming_soort,
+    row.besluit_tekst, row.opmerking, row.status, row.voor, row.tegen,
+    row.niet_deelgenomen, row.overig, row.total, row.zetels_voor,
+    row.zetels_tegen, row.zetels_niet_deelgenomen, row.zetels_overig,
+    row.gewijzigd_op, row.verwijderd, row.raw_json, row.besluit_id,
+  ];
+}
+
+export async function upsertBatch(
+  db: IngestDB,
+  batch: NormalizedBatch,
+): Promise<RunResult> {
+  const motionIds = batch.motions.map((m) => m.id);
+  const voteIds = batch.votes.map((v) => v.besluit_id);
+
+  const [existingMotions, existingVotes] = await Promise.all([
+    loadExistingMotions(db, motionIds),
+    loadExistingVotes(db, voteIds),
+  ]);
+
+  const motionCounts: UpsertCounts = { inserted: 0, updated: 0, unchanged: 0 };
+  const voteCounts: UpsertCounts = { inserted: 0, updated: 0, unchanged: 0 };
+  const statements: PreparedStatement[] = [];
+
+  // Motions: insert new, update newer, skip older/equal.
+  const motionsToWrite = new Set<string>();
+  for (const row of batch.motions) {
+    const existing = existingMotions.get(row.id);
+    if (existing === undefined) {
+      statements.push(db.prepare(MOTION_INSERT_SQL).bind(...motionInsertBinds(row)));
+      motionCounts.inserted += 1;
+      motionsToWrite.add(row.id);
+    } else if (row.gewijzigd_op > existing) {
+      statements.push(db.prepare(MOTION_UPDATE_SQL).bind(...motionUpdateBinds(row)));
+      motionCounts.updated += 1;
+      motionsToWrite.add(row.id);
+    } else {
+      motionCounts.unchanged += 1;
+    }
+  }
+
+  // Votes: same insert/update/skip logic.
+  // For an updated vote we rewrite its factions wholesale; the vote and its
+  // faction rows are one logical record.
+  const voteUpdates = new Set<string>();
+  for (const row of batch.votes) {
+    const existing = existingVotes.get(row.besluit_id);
+    if (existing === undefined) {
+      statements.push(db.prepare(VOTE_INSERT_SQL).bind(...voteInsertBinds(row)));
+      voteCounts.inserted += 1;
+      voteUpdates.add(row.besluit_id);
+    } else if (row.gewijzigd_op > existing) {
+      statements.push(db.prepare(VOTE_UPDATE_SQL).bind(...voteUpdateBinds(row)));
+      voteCounts.updated += 1;
+      voteUpdates.add(row.besluit_id);
+    } else {
+      voteCounts.unchanged += 1;
+    }
+  }
+
+  // Faction rewrite for every changed vote: delete then insert.
+  for (const voteId of voteUpdates) {
+    statements.push(db.prepare(FACTION_DELETE_SQL).bind(voteId));
+  }
+  for (const faction of batch.factions) {
+    if (!voteUpdates.has(faction.vote_id)) continue;
+    statements.push(
+      db.prepare(FACTION_INSERT_SQL).bind(
+        faction.vote_id,
+        faction.fractie_id,
+        faction.fractie_naam,
+        faction.zetels,
+        faction.stem,
+        faction.vergissing,
+        faction.persoons,
+      ),
+    );
+  }
+
+  if (statements.length > 0) {
+    await db.batch(statements);
+  }
+
+  return {
+    fetched: batch.motions.length,
+    inserted: motionCounts.inserted + voteCounts.inserted,
+    updated: motionCounts.updated + voteCounts.updated,
+    unchanged: motionCounts.unchanged + voteCounts.unchanged,
+    watermark: batch.maxGewijzigdOp || null,
+  };
+}
