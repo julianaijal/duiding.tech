@@ -41,6 +41,22 @@ Rationale: the allowlist covers the dozen calls that come up every session and a
 
 **Writing `settings.json` is not something Claude does itself.** The Claude Code sandbox classifier blocks it as "undermining oversight" — a sensible guard, because a model that can edit its own permissions can expand them. Updates to `settings.json` happen via human-reviewed PR, applied by the user.
 
+### Personal overrides: `.claude/settings.local.json`
+
+For personal permissions that should not be checked into the repo (an experimental tool the project doesn't use, an extra allowlist entry for the owner's own workflow), use `.claude/settings.local.json`. It is gitignored by the Claude Code convention and overrides the project-level `settings.json`. Starter template to copy manually:
+
+```json
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [],
+    "deny": []
+  }
+}
+```
+
+Add personal `allow` entries here (e.g. `Bash(docker:*)`, `Bash(wrangler tail:*)`, additional `gh` subcommands) without exposing them to collaborators or CI. The classifier blocks Claude from writing this file for the same oversight reason as the project `settings.json`; apply edits manually.
+
 Proposed initial content (copy to `.claude/settings.json` manually):
 
 ```json
