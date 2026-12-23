@@ -51,6 +51,24 @@ Cloudflare Worker die elke 5 minuten OData pollt en in D1 schrijft. Zie
 tot en met deliverable 3 (status endpoint) klaar, deliverable 4
 (build-on-change workflow) nog niet.
 
+## Workflows
+
+Zie `.github/workflows/`:
+
+- `agent-review` — PRs die `apps/politiek/**`, `docs/**` of `AGENTS.md`
+  raken: build + `check:data`/`check:ui`/`check:links`/`check:a11y`/`check:web-vitals`/`check:docs`.
+  Blokkeert merge bij rood.
+- `site-qa` — PRs + elke push naar main + nachtelijk 03:17 UTC: static audit
+  (incl. `npm audit --omit=dev`), a11y, perf en een live-smoke.
+- `data-refresh` — dagelijks 04:17 UTC: nieuwe snapshot, deterministische
+  checks, PR tegen main. Merge blijft menselijk.
+- `odata-sync` — dagelijks 05:17 UTC: bootstrap + incrementele sync van de
+  OData-mirror; schrijft een artifact, geen PR.
+- `docs-status` — wekelijks maandag 06:17 UTC: regenereert
+  `docs/status.json`/`.md`.
+
+Elke `.yml` noemt zelf permissies, concurrency-group en path-filters.
+
 ## Licentie
 
 Code: MIT. Origineel schrijfwerk en site-text: CC BY 4.0. Tweede Kamer-data
