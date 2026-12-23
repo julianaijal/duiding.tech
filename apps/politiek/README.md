@@ -74,6 +74,10 @@ npm run check:web-vitals     # LCP/FCP/CLS/TTFB/INP, 5 paginas
 npm run check:docs           # invariants + README counts + status.json/md
 ```
 
+`check:ui`, `check:a11y` en `check:web-vitals` draaien op Chrome/Chromium.
+Op macOS valt het default-pad op Google Chrome; op Linux/Windows (of een
+niet-standaard install) via `CHROME_PATH=... npm --prefix apps/politiek run check:ui`.
+
 `check:docs` schrijft `docs/status.json` en `docs/status.md` (gegenereerde
 staat, niet het menselijke beleid) en faalt op drift tussen de counts in
 de READMEs en de manifest.
