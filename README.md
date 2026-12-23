@@ -1,8 +1,12 @@
 # duiding.tech
 
-Omgeving voor meerdere onderwerpen. Dit project begint met politieke
-informatie — Tweede Kamer moties. De bredere planning staat in
-`docs/roadmap.md`; actuele, door CI gegenereerde staat in `docs/status.md`.
+Openbare, nuchtere uitleg bij Tweede Kamer-moties. Een snapshot van 67 170
+moties met de 250 meest recente doorzoekbaar, en per motie de besluit- en
+fractie-uitslag met een link naar de bron.
+
+Omgeving voor meerdere onderwerpen; dit project begint politiek. De bredere
+planning staat in `docs/roadmap.md`; actuele, door CI gegenereerde staat in
+`docs/status.md`.
 
 ## Live
 
@@ -47,6 +51,24 @@ Cloudflare Worker die elke 5 minuten OData pollt en in D1 schrijft. Zie
 tot en met deliverable 3 (status endpoint) klaar, deliverable 4
 (build-on-change workflow) nog niet.
 
+## Workflows
+
+Zie `.github/workflows/`:
+
+- `agent-review` — PRs die `apps/politiek/**`, `docs/**` of `AGENTS.md`
+  raken: build + `check:data`/`check:ui`/`check:links`/`check:a11y`/`check:web-vitals`/`check:docs`.
+  Blokkeert merge bij rood.
+- `site-qa` — PRs + elke push naar main + nachtelijk 03:17 UTC: static audit
+  (incl. `npm audit --omit=dev`), a11y, perf en een live-smoke.
+- `data-refresh` — dagelijks 04:17 UTC: nieuwe snapshot, deterministische
+  checks, PR tegen main. Merge blijft menselijk.
+- `odata-sync` — dagelijks 05:17 UTC: bootstrap + incrementele sync van de
+  OData-mirror; schrijft een artifact, geen PR.
+- `docs-status` — wekelijks maandag 06:17 UTC: regenereert
+  `docs/status.json`/`.md`.
+
+Elke `.yml` noemt zelf permissies, concurrency-group en path-filters.
+
 ## Licentie
 
 Code: MIT. Origineel schrijfwerk en site-text: CC BY 4.0. Tweede Kamer-data
@@ -54,6 +76,13 @@ en de snapshot: CC0 1.0. De scopes en attribution-voorbeelden staan in
 `LICENSING.md`.
 
 ## Agents
+
+Dit project laat LLM-agents en automation meekijken onder strakke read-only +
+human-gate regels. Standaard: **één agent**, read-only, met deterministische
+checks erna. Swarm alleen wanneer het werk echt parallel is of brede kritiek
+nodig heeft (`docs/agent-swarm.md`). Merge, deploy, DNS, secrets en
+analytics/GTM blijven mensenwerk; de enige uitzondering is een data-only
+deploy na groene checks (`AGENTS.md` §Human gate and guards).
 
 Lees `AGENTS.md` eerst, en daarna de slice die bij de taak past
 (`docs/agent-swarm.md`, `docs/agent-ops.md`, `docs/contributing.md`,
