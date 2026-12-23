@@ -81,13 +81,19 @@ de READMEs en de manifest.
 `check:deploy` is handmatig/live en vergelijkt de live site met de lokale
 build; draait niet in CI.
 
-## Legacy prototypes
+## Referentie en legacy prototypes
+
+Referentie (actief):
+
+- OData live-poll (`scripts/odata-live-poll.mjs` + `npm run test:odata-live`):
+  phase-1 Node-prototype van het near-real-time pad; de Cloudflare Worker in
+  `workers/ingest/` is een fresh port hiervan. Blijft staan zodat de Worker
+  tegen het prototype te verifiëren is.
+
+Legacy (niet gebruiken voor 2026):
 
 - SyncFeed-client (`scripts/fetch-syncfeed.mjs`, `scripts/sync-feed-db.mjs`):
-  read-only/dry-run; de feed eindigt rond 2021/2022 en is niet bruikbaar
-  voor 2026. OData is het actieve pad.
-- OData live-poll prototype (`scripts/odata-live-poll.mjs`): lokale
-  voorloper van de Cloudflare Worker; blijft staan als referentie.
+  read-only/dry-run; de feed eindigt rond 2021/2022.
 
 Deploy- en DNS-stappen staan in `docs/deploy.md`. Security headers in
 `public/_headers` worden door Cloudflare Pages bij de static output gevoegd.
