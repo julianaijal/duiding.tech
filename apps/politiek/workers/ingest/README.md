@@ -4,6 +4,8 @@ Cloudflare Worker that polls Tweede Kamer OData for the 250 most recently change
 
 Design: `docs/near-real-time-ingestion.md`. Implementation plan and deliverable breakdown: `docs/phase2-cloudflare-ingest.md`.
 
+**Status (2026-12-23):** deliverables 1 (schema) · 2 (scheduled ingest) · 3 (`/status` HTTP endpoint) are shipped on main. Deliverables 4 (change-detection + build + deploy workflow) and 5 (monitor + issue) are not yet implemented. The pilot (deliverable 6) runs on a preview URL only once 4-5 land.
+
 ## First-time setup
 
 ### 1. Install dependencies
@@ -128,5 +130,5 @@ apps/politiek/workers/ingest/
 ## Guards
 
 - `scheduled()` never advances the watermark before confirming the write; a crash mid-run must leave the previous watermark intact.
-- `fetch()` endpoints that will land in deliverable 3 are read-only; no mutation path on the HTTP surface.
+- `fetch()` endpoints (currently `GET /status`, added in deliverable 3) are read-only; no mutation path on the HTTP surface.
 - Secrets live in Workers env (`wrangler secret put …`) or GitHub Secrets. Never commit `.dev.vars` or `.env` files.
