@@ -1,0 +1,166 @@
+name: cf-ingest-build-deploy
+
+# Phase 2 D4 — near-real-time build-on-change for the /actueel/ page.
+#
+# Every 5 minutes: poll the Worker's /status, compare its watermark with
+# the PIPELINE_WATERMARK repo variable, and if the source has moved
+# forward, export the latest D1 snapshot, build the site, and deploy to
+# a Pages preview branch. On a successful deploy, update the variable so
+# the next run sees the new baseline.
+#
+# This workflow does NOT deploy to the production custom domain
+# politiek.duiding.tech on its own. The pilot (D6) runs the near-real-time
+# path against the Pages preview URL; the switch to the custom domain is
+# a human decision after measurement.
+#
+# Watermark is stored as a repo variable (not a committed file) because:
+#  - 5-min cycles with branch protection on main would require one merged
+#    PR per deploy — churn,
+#  - the Variables REST API is idempotent and visible in the Actions log,
+#    good enough audit for a real-time deploy marker.
+#
+# Requires:
+#   secrets:
+#     CLOUDFLARE_INGEST_TOKEN  — bearer token with D1:Read on the database
+#     CLOUDFLARE_DEPLOY_TOKEN  — bearer token with Pages:Edit
+#     CLOUDFLARE_ACCOUNT_ID
+#     PIPELINE_VARIABLES_TOKEN — fine-grained PAT with Variables:Write on
+#                                this repo (the default GITHUB_TOKEN
+#                                cannot write Actions variables)
+#   vars:
+#     INGEST_WORKER_URL        — e.g. https://duiding-politiek-ingest.<subdomain>.workers.dev
+#     INGEST_D1_DATABASE_ID    — the ID printed by `wrangler d1 create politiek-ingest`
+#     PIPELINE_WATERMARK       — managed by this workflow; create empty if absent.
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cf-ingest-deploy
+  cancel-in-progress: false
+
+jobs:
+  build-on-change:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check prerequisites
+        id: prereqs
+        env:
+          INGEST_WORKER_URL: ${{ vars.INGEST_WORKER_URL }}
+          INGEST_D1_DATABASE_ID: ${{ vars.INGEST_D1_DATABASE_ID }}
+        run: |
+          if [ -z "$INGEST_WORKER_URL" ] || [ -z "$INGEST_D1_DATABASE_ID" ]; then
+            echo "Worker not yet deployed (INGEST_WORKER_URL / INGEST_D1_DATABASE_ID vars not set)."
+            echo "This workflow runs every 5 min; it stays a no-op until both repo variables are set."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Poll /status
+        if: steps.prereqs.outputs.ready == 'true'
+        id: status
+        env:
+          INGEST_WORKER_URL: ${{ vars.INGEST_WORKER_URL }}
+          PIPELINE_WATERMARK: ${{ vars.PIPELINE_WATERMARK }}
+        run: |
+          set -euo pipefail
+          response=$(curl --fail --silent --show-error --max-time 10 "$INGEST_WORKER_URL/status")
+          echo "$response" | jq .
+          watermark=$(echo "$response" | jq -r '.watermark // empty')
+          stale=$(echo "$response" | jq -r '.stale // false')
+          if [ "$stale" = "true" ]; then
+            echo "Worker /status reports stale=true; skipping — the monitor workflow raises an issue."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ -z "$watermark" ] || [ "$watermark" = "null" ]; then
+            echo "Worker has no watermark yet (fresh D1 or ingest hasn't run); skipping."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "worker=$watermark"
+          echo "committed=${PIPELINE_WATERMARK:-<none>}"
+          if [ "$watermark" = "$PIPELINE_WATERMARK" ]; then
+            echo "No change since last deploy; nothing to build."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.status.outputs.changed == 'true'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/politiek/package-lock.json
+
+      - name: Install dependencies
+        if: steps.status.outputs.changed == 'true'
+        run: npm --prefix apps/politiek ci
+
+      - name: Export D1 snapshot
+        if: steps.status.outputs.changed == 'true'
+        id: export
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_INGEST_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_D1_DATABASE_ID: ${{ vars.INGEST_D1_DATABASE_ID }}
+        run: |
+          set -euo pipefail
+          npm --prefix apps/politiek run data:export:d1 | tee export.log
+          wm=$(grep -E '^watermark=' export.log | tail -n1 | cut -d= -f2-)
+          if [ -z "$wm" ]; then
+            echo "Export script did not print a watermark; aborting."
+            exit 1
+          fi
+          echo "watermark=$wm" >> "$GITHUB_OUTPUT"
+
+      - name: Verify export
+        if: steps.status.outputs.changed == 'true'
+        run: npm --prefix apps/politiek run check:recent-changes
+
+      - name: Build
+        if: steps.status.outputs.changed == 'true'
+        run: npm --prefix apps/politiek run build
+
+      - name: Deploy to Pages preview
+        if: steps.status.outputs.changed == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npx --prefix apps/politiek wrangler@latest pages deploy apps/politiek/dist \
+            --project-name=politiek-duiding \
+            --branch=ingest-preview \
+            --commit-dirty=true
+
+      - name: Update PIPELINE_WATERMARK repo variable
+        if: steps.status.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.PIPELINE_VARIABLES_TOKEN }}
+          NEXT_WATERMARK: ${{ steps.export.outputs.watermark }}
+        run: |
+          set -euo pipefail
+          # PATCH the existing variable; fall back to POST if it does not
+          # exist yet (first run after setup).
+          if gh api "repos/${GITHUB_REPOSITORY}/actions/variables/PIPELINE_WATERMARK" --silent 2>/dev/null; then
+            gh api --method PATCH \
+              "repos/${GITHUB_REPOSITORY}/actions/variables/PIPELINE_WATERMARK" \
+              -f value="$NEXT_WATERMARK"
+            echo "PIPELINE_WATERMARK updated to $NEXT_WATERMARK"
+          else
+            gh api --method POST \
+              "repos/${GITHUB_REPOSITORY}/actions/variables" \
+              -f name=PIPELINE_WATERMARK \
+              -f value="$NEXT_WATERMARK"
+            echo "PIPELINE_WATERMARK created with value $NEXT_WATERMARK"
+          fi
