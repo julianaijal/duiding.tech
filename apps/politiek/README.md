@@ -1,16 +1,20 @@
 # apps/politiek
 
-Statische webapp voor politieke informatie, beginnend met Tweede Kamer moties.
+Statische webapp (Astro) voor politieke informatie, beginnend met Tweede
+Kamer moties. Gedeployd naar Cloudflare Pages als
+https://politiek.duiding.tech.
 
-Pagina's:
+## Pagina's
 
-- `/` legt uit wat er openbaar is.
-- `/actueel/` lijst met zoeken.
-- `/overzicht/` lijst met filters en een dialog met details.
-- `/privacy/` privacy- en cookieverklaring.
-- `/moties/[nummer]/` detailpagina per motie, met de velden, het document en per stemming de fractie-uitslag (voor/tegen/niet deelgenomen, met zetels).
+- `/` — uitlegpagina met de pagina's die openbaar zijn.
+- `/overzicht/` — lijst met zoeken, filters en detaildialog.
+- `/actueel/` — twee lijsten: meest gestart en meest recent gewijzigd.
+- `/moties/[nummer]/` — detailpagina per motie, met velden, document en
+  fractie-uitslag per direct besluit (voor/tegen/niet deelgenomen, met
+  zetels).
+- `/privacy/` — privacy- en cookieverklaring.
 
-Lokaal draaien:
+## Lokaal draaien
 
 ```sh
 npm install
@@ -23,46 +27,63 @@ Builden:
 npm run build
 ```
 
-Data bijwerken:
+Uitvoer in `dist/`. Node 22.23.4 of hoger (project pint `22.24.0` via `.nvmrc`).
+
+## Data
+
+De site leest twee snapshots:
+
+- `src/data/recent-moties.json` — 250 meest gestarte moties met direct
+  besluit en fractie-uitslag. Gevoed door `npm run data:fetch`.
+- `src/data/recent-changes.json` — 250 meest recent gewijzigde moties.
+  Gevoed door `npm run data:fetch:changes`.
+
+Beide snapshots hebben een `.manifest.json` met datum, bron, tellingen en
+een sha256; `check:data` en `check:recent-changes` falen als die niet meer
+kloppen.
+
+<!-- counts:start -->
+<!-- Automatisch bijgewerkt door scripts/update-data-counts.mjs. Niet handmatig bewerken. -->
+- Snapshot: 250 moties (van 67.170 in de bron)
+- Stemmingen: 227 moties met één direct stemmingbesluit, 23 zonder
+- Fractieregels: 3.859 (17 fracties per besluit, 150 zetels)
+- Snapshot-datum: 22 december 2026
+<!-- counts:end -->
+
+## Near-real-time pad (phase 2)
+
+Een Cloudflare Worker in `workers/ingest/` pollt elke 5 minuten de OData
+en schrijft naar D1. Backt het near-real-time pad voor `/actueel/`; de
+dagelijkse snapshot blijft fallback. Zie `workers/ingest/README.md` en
+`docs/phase2-cloudflare-ingest.md`. Tot en met deliverable 3 (`/status`)
+klaar; deliverable 4 (build-on-change) nog niet.
+
+## Controles
 
 ```sh
-npm run data:fetch
+npm run check:data           # snapshot + manifest + sha256
+npm run check:recent-changes # idem voor recent-changes.json
+npm run check:ui             # search/filters/dialog in Puppeteer
+npm run check:links          # interne en externe links
+npm run check:a11y           # axe op key paginas
+npm run check:web-vitals     # LCP/FCP/CLS/TTFB/INP, 5 paginas
+npm run check:docs           # invariants + README counts + status.json/md
 ```
 
-Die schrijft `src/data/recent-moties.json` en `recent-moties.manifest.json`. Het manifest bevat datum, bron, tellingen en een sha256 van de snapshot; `check:data` falert als die niet meer kloppen.
+`check:docs` schrijft `docs/status.json` en `docs/status.md` (gegenereerde
+staat, niet het menselijke beleid) en faalt op drift tussen de counts in
+de READMEs en de manifest.
 
-SyncFeed-prototype (read-only/dry-run):
+`check:deploy` is handmatig/live en vergelijkt de live site met de lokale
+build; draait niet in CI.
 
-```sh
-npm run syncfeed:dry-run
-npm run syncfeed:checkpoint
-npm run syncfeed:resume
-```
+## Legacy prototypes
 
-Die client schrijft standaard geen checkpoint; `--commit` schrijft
-`syncfeed/checkpoint.json` (lokaal, niet gecommit) en `--resume` begint op die
-positie. Er is nog geen database, publicatie of automatische build.
+- SyncFeed-client (`scripts/fetch-syncfeed.mjs`, `scripts/sync-feed-db.mjs`):
+  read-only/dry-run; de feed eindigt rond 2021/2022 en is niet bruikbaar
+  voor 2026. OData is het actieve pad.
+- OData live-poll prototype (`scripts/odata-live-poll.mjs`): lokale
+  voorloper van de Cloudflare Worker; blijft staan als referentie.
 
-Uitvoer staat in `dist/`. Voor Cloudflare is dit de root directory van het project;
-het site-attribuut verwijst naar `https://politiek.duiding.tech`.
-
-Controleren:
-
-```sh
-npm run check:data
-npm run check:ui
-npm run check:links
-npm run check:a11y
-npm run check:docs
-```
-
-`check:docs` controleert data/manifest, 254 buildpagina's, indexerbaarheid,
-canonicals, sitemap/robots en een detailpagina met stemming. Het schrijft
-`docs/status.json` en `docs/status.md` (gegenereerde staat, niet het menselijke
-beleid).
-
-De build en controles vereisen Node 22.23.4 of hoger. Op deze machine werkt
-Node 26.12.1.
-
-Deploy- en DNS-stappen staan in `docs/deploy.md`. De security headers in
-`public/_headers` worden door Cloudflare Pages bij de static output gebracht.
+Deploy- en DNS-stappen staan in `docs/deploy.md`. Security headers in
+`public/_headers` worden door Cloudflare Pages bij de static output gevoegd.

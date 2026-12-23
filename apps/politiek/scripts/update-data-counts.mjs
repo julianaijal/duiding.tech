@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { renderReadmeCountsBlock, replaceReadmeCountsBlock } from "./lib/readme-counts.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const appRoot = path.resolve(here, "..");
@@ -22,17 +23,10 @@ const factionRows = data.items.reduce(
   0,
 );
 
+// README.md and apps/politiek/README.md: counts live in a managed block
+// rendered below; keep them out of this regex list so there is one source
+// of truth per file.
 const replacements = [
-  [
-    "README.md",
-    /67\d+ moties in de bron/,
-    `${data.count} moties in de bron`,
-  ],
-  [
-    "README.md",
-    /67\d+ moties/,
-    `${data.count} moties`,
-  ],
   [
     "docs/roadmap.md",
     /67\d+ moties/,
@@ -112,6 +106,17 @@ for (const [file, pattern, replacement] of replacements) {
     changed = true;
     console.log(`updated ${file}`);
   }
+}
+
+const readmeBlock = renderReadmeCountsBlock({ manifest, withDecisions, withoutDecisions, factionRows });
+for (const file of ["README.md", "apps/politiek/README.md"]) {
+  const filePath = path.join(repoRoot, file);
+  const text = fs.readFileSync(filePath, "utf8");
+  const next = replaceReadmeCountsBlock(text, readmeBlock);
+  if (next === text) continue;
+  fs.writeFileSync(filePath, next, "utf8");
+  changed = true;
+  console.log(`updated ${file} (counts block)`);
 }
 
 console.log(

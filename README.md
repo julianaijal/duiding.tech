@@ -1,44 +1,63 @@
 # duiding.tech
 
-Omgeving voor meerdere onderwerpen. Dit project begint met politieke informatie; zie `docs/roadmap.md`.
+Omgeving voor meerdere onderwerpen. Dit project begint met politieke
+informatie — Tweede Kamer moties. De bredere planning staat in
+`docs/roadmap.md`; actuele, door CI gegenereerde staat in `docs/status.md`.
 
 ## Live
 
-De hoofd-URL is https://politiek.duiding.tech. Die pagina is een korte
-uitlegpagina met de pagina's die nu beschikbaar zijn. De 250 meest recente
-echte moties staan op `/overzicht/` (A-opzet, nuchter/editorial, met de rust
-van B) en `/actueel/` (eenvoudiger lijst).
-`/overzicht.html` redirect naar `/overzicht/`; `/overzicht-v2` en
-`/overzicht-v2.html` redirecten daarnaar. `https://politiek-duiding.pages.dev`
-is een 301-alias naar het custom domein, inclusief pad en querystring.
+De hoofd-URL is https://politiek.duiding.tech. Alle paden:
+
+- `/` — korte uitleg over wat er openbaar is.
+- `/overzicht/` — lijst met zoeken, filters (ingetrokken, kabinetsappreciatie,
+  stem), stemmingensummen en een detaildialog per motie.
+- `/actueel/` — twee lijsten: meest gestart en meest recent gewijzigd.
+- `/moties/[nummer]/` — detailpagina per motie met de velden, het document en
+  per direct besluit de fractie-uitslag (voor/tegen/niet deelgenomen, met
+  zetels). Alleen voor de 250 meest gestarte moties.
+- `/privacy/` — privacy- en cookieverklaring.
+
+`https://politiek-duiding.pages.dev` is een 301-alias naar het custom domein,
+inclusief pad en querystring. `/overzicht.html`, `/overzicht-v2` en
+`/overzicht-v2.html` redirecten naar `/overzicht/`.
+
+## Data
+
+Beide lijsten gebruiken een build-time snapshot van de Tweede Kamer OData
+(`$filter=Soort eq 'Motie'`, 250 records per request). Het is geen live feed;
+het manifest `apps/politiek/src/data/recent-moties.manifest.json` legt de
+exacte tellingen en een sha256 vast.
+
+<!-- counts:start -->
+<!-- Automatisch bijgewerkt door scripts/update-data-counts.mjs. Niet handmatig bewerken. -->
+- Snapshot: 250 moties (van 67.170 in de bron)
+- Stemmingen: 227 moties met één direct stemmingbesluit, 23 zonder
+- Fractieregels: 3.859 (17 fracties per besluit, 150 zetels)
+- Snapshot-datum: 22 december 2026
+<!-- counts:end -->
+
+Een geplande workflow `data-refresh` (dagelijks 04:17 UTC) ververst de
+snapshot en opent een PR; `npm --prefix apps/politiek run check:data`
+en `check:docs` draaien eerst. Merge blijft menselijk. Lokaal verversen:
+`npm --prefix apps/politiek run data:fetch` gevolgd door `build`.
+
+Naast de dagelijkse snapshot is een near-real-time pad in opbouw: een
+Cloudflare Worker die elke 5 minuten OData pollt en in D1 schrijft. Zie
+`apps/politiek/workers/ingest/README.md` en `docs/phase2-cloudflare-ingest.md`;
+tot en met deliverable 3 (status endpoint) klaar, deliverable 4
+(build-on-change workflow) nog niet.
 
 ## Licentie
 
 Code: MIT. Origineel schrijfwerk en site-text: CC BY 4.0. Tweede Kamer-data
 en de snapshot: CC0 1.0. De scopes en attribution-voorbeelden staan in
-`LICENSING.md`. Dit is geen link naar de repo.
+`LICENSING.md`.
 
 ## Agents
 
-Lees eerst `AGENTS.md`, `docs/agent-swarm.md` en `docs/agent-ops.md`. Die
-definieeren de rosters, triggers, read-only standaard, loopguards en wat een
-mens nog moet goedkeuren. `npm --prefix apps/politiek run check:docs` houdt
-de belangrijkste invariants bij en schrijft gegenereerde status naar
-`docs/status.json`/`.md`.
-
-## Echte data
-
-De 250 meest recente moties staan op `/overzicht` (de hoofdpagina) en op
-https://politiek.duiding.tech/actueel. Beide gebruiken een snapshot van
-de Tweede Kamer OData (67170 moties in de bron; 250 meest recente getoond).
-`/overzicht` heeft filters, zoeken, stemmingensummen en een detaildialoog;
-`/actueel` is de eenvoudigere datapagina met zoeken. Het is een build-time
-snapshot, geen live feed.
-
-Herhaal de snapshot met `npm --prefix apps/politiek run data:fetch`, daarna
-`npm --prefix apps/politiek run build` en push. De script zet de 250 meest
-recente moties en het totale aantal opnieuw op.
-
-Er is ook een scheduled workflow `data-refresh` (dagelijks 04:17 UTC) die de
-snapshot ververst en een PR maakt. Merge die PR om de nieuwe snapshot live te
-zetten; de workflow deployt niet direct.
+Lees `AGENTS.md` eerst, en daarna de slice die bij de taak past
+(`docs/agent-swarm.md`, `docs/agent-ops.md`, `docs/contributing.md`,
+`docs/deploy.md`, `docs/security.md`). Die definiëren de rosters,
+triggers, read-only standaard, loopguards en de menselijke gates.
+`npm --prefix apps/politiek run check:docs` bewaakt de belangrijkste
+invariants en schrijft gegenereerde status naar `docs/status.json`/`.md`.
