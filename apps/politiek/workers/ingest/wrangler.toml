@@ -1,7 +1,7 @@
 name = "duiding-politiek-ingest"
 main = "src/index.ts"
 compatibility_date = "2025-11-01"
-workers_dev = false
+workers_dev = true
 
 # Cron trigger: every 5 minutes. Deliverable 2 adds the actual scheduled() logic.
 [triggers]
