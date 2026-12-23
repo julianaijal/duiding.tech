@@ -48,6 +48,23 @@ Opens `http://localhost:8787`. The cron trigger fires every 5 minutes and calls 
 curl 'http://localhost:8787/__scheduled?cron=*%2F5+*+*+*+*'
 ```
 
+### HTTP surface
+
+| Method | Path | Response |
+|---|---|---|
+| GET  | `/status` | `200` — pipeline health JSON: `watermark`, `lastSuccessAt`, `lastErrorAt`, `lastErrorMsg`, `lastRunEntries`, `runsCount`, `heartbeatSeconds`, `lagSeconds`, `stale`, `intervalSeconds`. `cache-control: no-store`. |
+| HEAD | `/status` | `200`, same headers, empty body. |
+| POST | `/status` | `405 Method Not Allowed`. |
+| any | any other path | `404 Not Found`. |
+
+Try it locally:
+
+```sh
+curl http://localhost:8787/status | jq
+```
+
+Consumers (deliverables 4 and 5) poll this endpoint; `stale: true` means heartbeat is dead (no successful run within `max(600s, 2 × intervalSeconds)`).
+
 ## Tests
 
 ```sh
@@ -60,6 +77,7 @@ Vitest with an in-memory SQLite (via `better-sqlite3`) applying `migrations/0001
 - `upsert.test.ts` — insert, idempotent rerun, version regression (older skipped), soft-delete, no-vote motion, maxGewijzigdOp.
 - `odata.test.ts` — URL shape, 429/Retry-After, 5xx retry, non-429 4xx no retry, AbortError.
 - `ingest.test.ts` — happy path, fetch failure does NOT advance watermark, previous watermark preserved across failures, rerun no-op.
+- `status.test.ts` — pure `computeStatus` + HTTP `/status`: unseen pipeline is stale, non-negative integer heartbeat/lag, clock-skew clamp, threshold boundaries at ±1s, long lag with fresh heartbeat is NOT stale, GET→200 JSON no-store, POST→405, HEAD→200, errors surfaced in body.
 
 ```sh
 npm --prefix apps/politiek/workers/ingest run typecheck
@@ -87,6 +105,7 @@ apps/politiek/workers/ingest/
 │   ├── summarize.ts            # Faction grouping logic
 │   ├── upsert.ts               # Idempotent D1 writes with version regression guard
 │   ├── state.ts                # Read/write pipeline_state singleton
+│   ├── status.ts               # /status endpoint logic (pure + HTTP handler)
 │   ├── db.ts                   # IngestDB interface (subset of D1Database)
 │   └── types.ts                # OData + normalized row + state types
 ├── tests/
