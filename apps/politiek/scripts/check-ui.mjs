@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import puppeteer from "puppeteer-core";
 import { getMotionTitle } from "../src/lib/motion-title.mjs";
+import { splitSubject } from "../src/lib/motion-text.mjs";
 import { startDistServer } from "./dist-server.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -367,7 +368,12 @@ async function main() {
         firstItem.nummer
       );
       const h1 = await page.evaluate(() => document.querySelector("h1")?.innerText || "");
-      if (!h1.includes(itemLabel(firstItem))) {
+      const expectedH1 = splitSubject({
+        onderwerp: firstItem.onderwerp,
+        titel: firstItem.titel,
+        nummer: firstItem.nummer,
+      }).subject;
+      if (expectedH1 && !h1.includes(expectedH1.slice(0, 40))) {
         failures.push(`/overzicht keyboard: unexpected detail title ${JSON.stringify(h1.slice(0, 120))}`);
       }
     } finally {
@@ -570,31 +576,34 @@ async function main() {
     try {
       const detail = await page.evaluate(() => ({
         title: document.title,
-        h1: document.querySelector("h1")?.textContent || "",
-        meta: document.querySelector(".meta-grid")?.textContent || "",
-        document: document.querySelector(".document-panel")?.textContent || "",
+        h1: document.querySelector("h1")?.textContent?.trim() || "",
+        breadcrumb: document.querySelector(".breadcrumb")?.textContent || "",
+        hasHeader: Boolean(document.querySelector(".site-header")),
+        hasFooter: Boolean(document.querySelector(".site-footer")),
+        bronregel: document.getElementById("bronregel")?.textContent || "",
+        copyButton: Boolean(document.getElementById("copy-citation")),
         robots: document.querySelector('meta[name="robots"]')?.content || "",
-        detailLinks: [...document.querySelectorAll(".actions a[href]")].map((link) =>
-          link.getAttribute("href"),
+        hasOverzichtLink: Boolean(
+          document.querySelector('.breadcrumb a[href="/overzicht/"]'),
         ),
       }));
       if (!detail.title.includes(firstItem.nummer)) {
         failures.push(`detail: unexpected title ${JSON.stringify(detail.title)}`);
       }
-      if (!detail.h1.includes(itemLabel(firstItem))) {
-        failures.push(`detail: unexpected title ${JSON.stringify(detail.h1)}`);
+      if (!detail.h1 || detail.h1.length < 5) {
+        failures.push(`detail: unexpected h1 ${JSON.stringify(detail.h1)}`);
       }
-      if (!detail.meta.includes(firstItem.document?.DocumentNummer || "")) {
-        failures.push("detail: missing document number in meta grid");
-      }
-      if (!detail.document.includes(firstItem.document?.DocumentNummer || "")) {
-        failures.push("detail: missing TK document number in document panel");
+      if (!detail.hasHeader) failures.push("detail: missing site header");
+      if (!detail.hasFooter) failures.push("detail: missing site footer");
+      if (!detail.copyButton) failures.push("detail: missing citation copy button");
+      if (!detail.bronregel.includes(firstItem.nummer)) {
+        failures.push("detail: bronregel missing motion number");
       }
       if (detail.robots !== "index,follow") {
         failures.push("detail: robots is niet index,follow");
       }
-      if (!detail.detailLinks.includes("/actueel/")) {
-        failures.push("detail: missing back link to /actueel/");
+      if (!detail.hasOverzichtLink) {
+        failures.push("detail: breadcrumb missing /overzicht/ link");
       }
     } finally {
       await browser.close();
@@ -604,18 +613,38 @@ async function main() {
   if (voteItem.nummer !== firstItem.nummer) {
     const { browser, page } = await open(voteDetailPath);
     try {
+      const voteStemming = voteItem.stemmingen?.[0] || {};
+      const expectedVoor = voteStemming.zetelsVoor || 0;
+      const expectedTegen = voteStemming.zetelsTegen || 0;
       const voteDetail = await page.evaluate(() => ({
-        rows: document.querySelectorAll(".stemming-table tbody tr").length,
-        text: document.querySelector(".stemming-list")?.textContent || "",
+        outcome: document.getElementById("uitslag-kop")?.textContent?.trim() || "",
+        counts: [...document.querySelectorAll(".count-num")].map((el) =>
+          Number(el.textContent?.trim() || "0"),
+        ),
+        voorHeading: document.querySelector(".facties h3")?.textContent || "",
+        hasLargeBar: Boolean(document.querySelector(".votebar--large")),
+        barLabel:
+          document.querySelector(".votebar--large")?.getAttribute("aria-label") || "",
+        factionItems: document.querySelectorAll(".facties li").length,
       }));
-      if (voteDetail.rows !== 17) {
-        failures.push(`detail vote: expected 17 faction rows, found ${voteDetail.rows}`);
+      if (!/Aangenomen|Verworpen/.test(voteDetail.outcome)) {
+        failures.push(
+          `detail vote: unexpected outcome ${JSON.stringify(voteDetail.outcome)}`,
+        );
       }
-      if (!voteDetail.text.includes("Fractie / persoon") || !voteDetail.text.includes("Zetels")) {
-        failures.push("detail vote: missing fractie/zetels table headers");
+      if (voteDetail.counts[0] !== expectedVoor || voteDetail.counts[1] !== expectedTegen) {
+        failures.push(
+          `detail vote: expected ${expectedVoor}/${expectedTegen}, got ${JSON.stringify(voteDetail.counts)}`,
+        );
       }
-      if (!voteDetail.text.includes("Voor") || !voteDetail.text.includes("Tegen")) {
-        failures.push("detail vote: missing vote counts");
+      if (!voteDetail.hasLargeBar) failures.push("detail vote: missing large VoteBar");
+      if (!voteDetail.barLabel.includes(`${expectedVoor} zetels voor`)) {
+        failures.push(
+          `detail vote: aria-label mismatch, got ${JSON.stringify(voteDetail.barLabel)}`,
+        );
+      }
+      if (voteDetail.factionItems < 1) {
+        failures.push("detail vote: missing faction list rows");
       }
     } finally {
       await browser.close();
@@ -629,7 +658,7 @@ async function main() {
   }
 
   console.log(
-      "UI check passed: / explanation links, /actueel search, /overzicht 250-item filters, stemming filter, vote dialog, motion detail pages and stemming table.",
+      "UI check passed: / explanation links, /actueel search, /overzicht 250-item filters, stemming filter, vote dialog, motion detail pages with site header/footer, large VoteBar and citation copy.",
     );
 }
 

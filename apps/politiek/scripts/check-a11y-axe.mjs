@@ -18,6 +18,9 @@ const snapshot = JSON.parse(
   fs.readFileSync(path.resolve(here, "../src/data/recent-moties.json"), "utf8"),
 );
 const voteItem = snapshot.items.find((item) => (item.stemmingen || []).length > 0);
+const rollCallItem = snapshot.items.find(
+  (item) => (item.stemmingen || []).some((s) => s.stemmingSoort === "Hoofdelijk"),
+);
 const defaultUrls = [
   toUrl("file://" + path.resolve(here, "../dist/index.html")),
   toUrl("file://" + path.resolve(here, "../dist/actueel/index.html")),
@@ -28,6 +31,11 @@ const defaultUrls = [
 if (voteItem) {
   defaultUrls.push(
     toUrl("file://" + path.resolve(here, `../dist/moties/${voteItem.nummer}/index.html`)),
+  );
+}
+if (rollCallItem && rollCallItem.nummer !== voteItem?.nummer) {
+  defaultUrls.push(
+    toUrl("file://" + path.resolve(here, `../dist/moties/${rollCallItem.nummer}/index.html`)),
   );
 }
 const urls = cliUrls.length ? cliUrls : defaultUrls;
