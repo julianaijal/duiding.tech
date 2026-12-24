@@ -1,159 +1,150 @@
 ---
 import data from "../data/recent-moties.json";
-import overzichtCss from "../styles/overzicht.css?raw";
+import tokensCss from "../styles/tokens.css?raw";
+import StructuredData from "../components/StructuredData.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import VoteBar from "../components/VoteBar.astro";
 import { getMotionTitle } from "../lib/motion-title.mjs";
+import { splitSubject, debateName } from "../lib/motion-text.mjs";
 
-const formatter = new Intl.DateTimeFormat("nl-NL", {
+const fetchedLabel = new Intl.DateTimeFormat("nl-NL", {
   day: "numeric",
   month: "long",
   year: "numeric",
-});
-const shortFormatter = new Intl.DateTimeFormat("nl-NL", {
-  day: "numeric",
-  month: "short",
-});
-
-const withStemingen = data.items.filter((item) => item.stemmingen?.length > 0).length;
-const withoutStemingen = data.items.length - withStemingen;
-const afgedaanCount = data.items.filter((item) => item.afgedaan).length;
-const totalStemBesluiten = data.items.reduce(
-  (total, item) => total + (item.stemmingen?.length || 0),
-  0,
-);
-const totalStemVotes = data.items.reduce(
-  (total, item) =>
-    total +
-    (item.stemmingen || []).reduce(
-      (sum, stemming) => sum + (stemming.total || 0),
-      0,
-    ),
-  0,
-);
-const fetchedLabel = new Intl.DateTimeFormat("nl-NL", {
-  dateStyle: "long",
-  timeStyle: "short"
 }).format(new Date(data.fetchedAt));
-const fetchedShort = new Intl.DateTimeFormat("nl-NL", {
-  dateStyle: "short",
-  timeStyle: "short"
-}).format(new Date(data.fetchedAt));
-const sourceCount = data.count.toLocaleString("nl-NL");
-const itemCount = data.items.length;
 
-const esc = (value) =>
-  String(value ?? "").replace(/[&<>"']/g, (char) =>
-    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char],
-  );
+const outcomeOf = (bs) => {
+  const s = (bs || "").toLowerCase();
+  if (s.includes("aangenomen")) return "a";
+  if (s.includes("verworpen")) return "v";
+  return "g";
+};
+const outcomeLabel = { a: "Aangenomen", v: "Verworpen", g: "Geen stemming" };
+
+const cabinetGroupOf = (value) => {
+  const v = (value || "").trim();
+  if (v === "Ontraden") return "ontraden";
+  if (v === "Oordeel Kamer" || v === "Oordeel aan de Kamer") return "oordeel";
+  if (v === "Ontijdig" || v.startsWith("Ontijdig")) return "ontijdig";
+  return "anders";
+};
+const cabinetGroupLabel = {
+  oordeel: "Oordeel aan de Kamer",
+  ontraden: "Ontraden",
+  ontijdig: "Ontijdig, te vroeg",
+  anders: "Anders of onbekend",
+};
+
+const factionSide = (fractie, isRollCall) => {
+  if (isRollCall && fractie.verdeling) {
+    const v = fractie.verdeling.voor || 0;
+    const t = fractie.verdeling.tegen || 0;
+    if (v > 0 && t > 0) return "split";
+    if (v > 0 && t === 0) return "voor";
+    if (t > 0 && v === 0) return "tegen";
+    return "none";
+  }
+  if (fractie.stem === "Voor") return "voor";
+  if (fractie.stem === "Tegen") return "tegen";
+  return "none";
+};
 
 const items = data.items.map((item) => {
-  const date = item.gestartOp
-    ? new Date(item.gestartOp.includes("T") ? item.gestartOp : `${item.gestartOp}T00:00:00`)
-    : null;
-  const dateLabel = date && !Number.isNaN(date.getTime()) ? formatter.format(date) : "Datum onbekend";
-  const dateShort = date && !Number.isNaN(date.getTime()) ? shortFormatter.format(date) : "";
-  const cabinet =
-    item.kabinetsappreciatie || "Niet beschikbaar bij gewijzigde moties en/of amendementen";
-  const cabinetKey = cabinet === "Nog niet bekend" ? "unknown" : "not-available";
-  const cabinetLabel =
-    cabinet === "Niet beschikbaar bij gewijzigde moties en/of amendementen"
-      ? "Niet beschikbaar"
-      : cabinet;
-  const afgedaan = Boolean(item.afgedaan);
-  const documentNumber = item.document?.DocumentNummer || "Documentnummer onbekend";
-  const year = item.vergaderjaar || "Vergaderjaar onbekend";
-  const title = getMotionTitle(item);
-  const summary = title;
-  const status = item.status || "Status onbekend";
-  const changed = item.gewijzigdOp ? new Date(item.gewijzigdOp) : null;
-  const changedLabel =
-    changed && !Number.isNaN(changed.getTime()) ? formatter.format(changed) : "Niet bekend";
+  const stemming = Array.isArray(item.stemmingen) ? item.stemmingen[0] : null;
+  const outcome = outcomeOf(stemming?.besluitSoort);
+  const isRollCall = stemming?.stemmingSoort === "Hoofdelijk";
+  const voor = stemming?.zetelsVoor ?? 0;
+  const tegen = stemming?.zetelsTegen ?? 0;
+  const niet = stemming?.zetelsNietDeelgenomen ?? 0;
+  const hasVote = Boolean(stemming) && (voor + tegen) > 0;
+  const facties = Array.isArray(stemming?.fracties) ? stemming.fracties : [];
+  const voorFracties = facties
+    .filter((f) => factionSide(f, isRollCall) === "voor")
+    .map((f) => f.naam);
+  const tegenFracties = facties
+    .filter((f) => factionSide(f, isRollCall) === "tegen")
+    .map((f) => f.naam);
+  const { subject, submitter } = splitSubject({
+    onderwerp: item.onderwerp,
+    titel: item.titel,
+    nummer: item.nummer,
+  });
   const search = [
     item.nummer,
     item.titel,
     item.onderwerp,
-    item.citeertitel,
-    status,
-    cabinet,
-    documentNumber,
-    afgedaan ? "afgedaan" : "niet afgedaan",
-    (item.stemmingen || []).length > 0 ? "met stemming" : "zonder stemming",
+    subject,
+    submitter,
+    debateName(item),
   ]
     .filter(Boolean)
     .join(" ")
     .toLowerCase();
-
+  const date = item.gestartOp
+    ? new Date(item.gestartOp.includes("T") ? item.gestartOp : `${item.gestartOp}T00:00:00`)
+    : null;
   return {
-    id: item.nummer,
-    type: "motie",
-    typeLabel: "Motie",
-    date: date?.toISOString() || "",
-    dateLabel,
-    dateShort,
-    number: item.nummer,
-    documentNumber,
-    year,
-    title,
-    summary,
-    status,
-    statusLabel: status,
-    cabinetKey,
-    cabinetLabel,
-    afgedaan: afgedaan ? "yes" : "no",
-    afgedaanLabel: afgedaan ? "Ja" : "Nee",
-    stemmingen: item.stemmingen || [],
-    stemmingCount: (item.stemmingen || []).length,
-    changedLabel,
-    url: item.url || "#",
+    nummer: item.nummer,
+    subject: subject || getMotionTitle(item) || item.nummer,
+    submitter,
+    outcome,
+    outcomeWord: outcomeLabel[outcome],
+    voor,
+    tegen,
+    niet,
+    hasVote,
+    diff: hasVote ? Math.abs(voor - tegen) : Number.POSITIVE_INFINITY,
+    cabinetGroup: cabinetGroupOf(item.kabinetsappreciatie),
+    cabinetRaw: (item.kabinetsappreciatie || "").trim(),
+    debat: (item.titel || "").trim(),
+    debatLabel: debateName(item),
+    voorFracties,
+    tegenFracties,
     search,
+    dateIso: date && !Number.isNaN(date.getTime()) ? date.toISOString().slice(0, 10) : "",
+    dateOrder: date && !Number.isNaN(date.getTime()) ? date.getTime() : 0,
   };
 });
 
-const itemMarkup = items
-  .map(
-    (item) => `
-        <li
-          class="item"
-          data-id="${esc(item.id)}"
-          data-type="${esc(item.type)}"
-          data-type-label="${esc(item.typeLabel)}"
-          data-date="${esc(item.date)}"
-          data-date-label="${esc(item.dateLabel)}"
-          data-number="${esc(item.number)}"
-          data-document-number="${esc(item.documentNumber)}"
-          data-year="${esc(item.year)}"
-          data-afgedaan="${esc(item.afgedaan)}"
-          data-afgedaan-label="${esc(item.afgedaanLabel)}"
-          data-stemming="${esc(item.stemmingCount > 0 ? "yes" : "no")}"
-          data-stemming-label="${esc(item.stemmingCount > 0 ? "Met stemming" : "Zonder stemming")}"
-          data-stemming-data="${esc(JSON.stringify(item.stemmingen))}"
-          data-cabinet="${esc(item.cabinetKey)}"
-          data-cabinet-label="${esc(item.cabinetLabel)}"
-          data-status="${esc(item.status.toLowerCase())}"
-          data-status-label="${esc(item.statusLabel)}"
-          data-changed-label="${esc(item.changedLabel)}"
-          data-title="${esc(item.title)}"
-          data-summary="${esc(item.summary)}"
-          data-url="${esc(item.url)}"
-          data-search="${esc(item.search)}"
-        >
-          <div class="item-type">${esc(item.typeLabel)}<span>${esc(item.dateShort)}</span></div>
-          <div class="item-body">
-            <h3>${esc(item.title)}</h3>
-            <p class="item-meta">Document ${esc(item.documentNumber)} · ${esc(item.year)}</p>
-            <p class="item-summary">Onderwerp: ${esc(item.summary)}</p>
-          </div>
-          <div class="item-side">
-            <span class="status">${esc(item.statusLabel)}</span>
-            <p class="item-vote">Afgedaan: ${esc(item.afgedaanLabel)}</p>
-            <p class="item-vote">Stemming: ${esc(item.stemmingCount > 0 ? `${item.stemmingCount} stemmingbesluit(en)` : "Geen stemming gevonden")}</p>
-            <div class="next-step"><span>Volgende stap</span><strong>Niet beschikbaar in deze snapshot</strong><small>Kabinet: ${esc(item.cabinetLabel)}</small></div>
-            <button class="open-btn" type="button" data-id="${esc(item.id)}" aria-haspopup="dialog">Details openen</button>
-            <a class="open-btn detail-link" href="/moties/${item.number}/">Detailpagina</a>
-            <a class="open-btn document-link" href="${esc(item.url)}" target="_blank" rel="noopener">TK-document</a>
-          </div>
-        </li>`,
-  )
-  .join("\n");
+items.sort((a, b) => b.dateOrder - a.dateOrder);
+
+const outcomeCounts = items.reduce(
+  (acc, it) => {
+    acc[it.outcome] += 1;
+    return acc;
+  },
+  { a: 0, v: 0, g: 0 },
+);
+
+const cabinetCounts = items.reduce(
+  (acc, it) => {
+    acc[it.cabinetGroup] = (acc[it.cabinetGroup] || 0) + 1;
+    return acc;
+  },
+  { oordeel: 0, ontraden: 0, ontijdig: 0, anders: 0 },
+);
+
+const allFracties = Array.from(
+  new Set(
+    items.flatMap((it) => [...it.voorFracties, ...it.tegenFracties]),
+  ),
+).sort();
+
+const debates = Array.from(
+  items.reduce((map, it) => {
+    if (!it.debat) return map;
+    const entry = map.get(it.debat) || { label: it.debatLabel || it.debat, count: 0 };
+    entry.count += 1;
+    map.set(it.debat, entry);
+    return map;
+  }, new Map()),
+)
+  .map(([value, meta]) => ({ value, label: meta.label, count: meta.count }))
+  .sort((a, b) => a.label.localeCompare(b.label, "nl"));
+
+const canonicalUrl = "https://politiek.duiding.tech/overzicht/";
+const totalItems = items.length;
 ---
 
 <!doctype html>
@@ -161,435 +152,674 @@ const itemMarkup = items
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="De 250 recentste Tweede Kamer-moties uit een snapshot van de TK-odata, met zoeken, filters en waar mogelijk stemmingensummen.">
+    <meta name="description" content={`Alle ${totalItems} recente Tweede Kamer-moties uit de open data, met filters op uitslag, fractie, kabinetsadvies en debat.`}>
     <meta name="robots" content="index,follow">
-    <link rel="canonical" href="https://politiek.duiding.tech/overzicht/">
+    <link rel="canonical" href={canonicalUrl}>
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Recente moties — duiding.tech">
-    <meta property="og:description" content="De 250 recentste Tweede Kamer-moties, met zoeken, filters en stemmingensummen.">
-    <meta property="og:url" content="https://politiek.duiding.tech/overzicht/">
+    <meta property="og:title" content="Alle moties — Duiding politiek">
+    <meta property="og:description" content={`De ${totalItems} recentste Tweede Kamer-moties, met uitslag, fractie, kabinetsadvies en debat als filter.`}>
+    <meta property="og:url" content={canonicalUrl}>
     <meta name="twitter:card" content="summary">
-    <title>Recente moties — duiding.tech</title>
-    <style set:html={overzichtCss}></style>
+    <meta name="theme-color" content="#ECEDEE">
+    <link rel="preload" href="/fonts/SchibstedGrotesk-Latin.woff2" as="font" type="font/woff2" crossorigin>
+    <title>Alle moties — Duiding politiek</title>
+    <StructuredData data={{
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      name: "Alle moties",
+      url: canonicalUrl,
+      inLanguage: "nl-NL",
+      isPartOf: { "@type": "WebSite", "@id": "https://politiek.duiding.tech/#website" },
+      numberOfItems: totalItems,
+    }} />
+    <style set:html={tokensCss}></style>
   </head>
   <body>
-    <a class="skip-link" href="#list">Ga naar de lijst</a>
+    <Header current="overzicht" />
 
-    <header class="topbar">
-      <div class="wrap topbar-inner">
-        <div class="brand">
-          <strong>Duiding</strong>
-          <span>politiek / echte data</span>
-        </div>
-        <div class="badge">250 recente moties</div>
-      </div>
-    </header>
-
-    <main class="wrap">
+    <main id="inhoud" tabindex="-1">
       <section class="hero">
-        <p class="eyebrow">Recente moties / echte data</p>
-        <h1>De 250 recentste moties</h1>
-        <p class="dek">
-          Zoek op nummer, onderwerp of trefwoord. Dit is een documentenoverzicht op
-          basis van de TK-odata; stemmingensummen staan mee waar beschikbaar,
-          behandeling en uitvoering staan niet in deze snapshot.
-        </p>
-        <p class="prototype-note">
-          <strong>Bron en scope.</strong> Snapshot
-          {fetchedLabel}; {itemCount} van {sourceCount} moties. Alle items zijn moties;
-          {afgedaanCount} zijn afgedaan. De kabinetappreciatie is meestal “Nog niet bekend”.
-          {withStemingen} moties hebben minstens één stemming; {withoutStemingen}
-          hebben geen stemming gevonden. Samen
-          {totalStemBesluiten.toLocaleString("nl-NL")} stemmingbesluiten en
-          {totalStemVotes.toLocaleString("nl-NL")} stemmen. Dit is geen volledig
-          dossiersysteem. “Geen stemming gevonden” betekent niet dat een motie
-          is verworpen; de stemming staat simpelweg niet in deze snapshot.
-        </p>
+        <div class="container hero-inner">
+          <h1>Alle moties</h1>
+          <label for="search">Zoek op onderwerp, indiener of nummer</label>
+          <input id="search" name="q" type="search" placeholder="Bijvoorbeeld energie" autocomplete="off">
+        </div>
       </section>
 
-      <section class="toolbar" aria-labelledby="filters-title">
-        <div class="search-block">
-          <label for="search">Zoeken</label>
-          <input id="search" type="search" placeholder="Zoek op nummer, onderwerp of trefwoord" aria-describedby="search-help">
-          <p class="hint" id="search-help">Zoek op nummer, titel, onderwerp, documentnummer of status. Afgedaan, kabinetappreciatie en stemming zijn filterbaar.</p>
-        </div>
+      <div class="container layout">
+        <aside aria-label="Filters" class="filters" id="filters">
+          <button type="button" id="filters-toggle" class="button button--ghost filters-toggle" aria-expanded="true" aria-controls="filters-body">Verberg filters</button>
+          <div id="filters-body" class="filters-body">
+            <fieldset class="filter filter-uitslag">
+              <legend>Uitslag</legend>
+              <label><input type="radio" name="uitslag" value="" checked><span>Alles</span><span class="muted">{totalItems}</span></label>
+              <label><input type="radio" name="uitslag" value="a"><span>Aangenomen</span><span class="muted">{outcomeCounts.a}</span></label>
+              <label><input type="radio" name="uitslag" value="v"><span>Verworpen</span><span class="muted">{outcomeCounts.v}</span></label>
+              <label><input type="radio" name="uitslag" value="g"><span>Geen stemming</span><span class="muted">{outcomeCounts.g}</span></label>
+            </fieldset>
 
-        <div>
-          <h2 id="filters-title" class="eyebrow">Filters</h2>
-          <p class="hint">Alle 250 zijn moties; het type is daardoor geen filter.</p>
-          <div class="filters">
-            <fieldset class="filter-group">
-              <legend>Afgedaan</legend>
-              <div class="filter-options">
-                <label><input type="checkbox" data-filter="afgedaan" value="no" checked> Nee</label>
-                <label><input type="checkbox" data-filter="afgedaan" value="yes" checked> Afgedaan</label>
-              </div>
-            </fieldset>
-            <fieldset class="filter-group">
-              <legend>Kabinetappreciatie</legend>
-              <div class="filter-options">
-                <label><input type="checkbox" data-filter="cabinet" value="unknown" checked> Nog niet bekend</label>
-                <label><input type="checkbox" data-filter="cabinet" value="not-available" checked> Niet beschikbaar</label>
-              </div>
-            </fieldset>
-            <fieldset class="filter-group">
-              <legend>Stemming</legend>
-              <div class="filter-options">
-                <label><input type="checkbox" data-filter="stemming" value="yes" checked> Met stemming</label>
-                <label><input type="checkbox" data-filter="stemming" value="no" checked> Zonder stemming</label>
-              </div>
-            </fieldset>
+            <div class="filter">
+              <label for="fractie">Hoe stemde een fractie?</label>
+              <select id="fractie" name="fractie">
+                <option value="">Kies een fractie</option>
+                {allFracties.map((name) => <option value={name}>{name}</option>)}
+              </select>
+              <label for="kant" id="kant-label" hidden>Deze fractie was</label>
+              <select id="kant" name="kant" hidden>
+                <option value="voor">Voor</option>
+                <option value="tegen">Tegen</option>
+              </select>
+            </div>
+
+            <div class="filter">
+              <label for="kabinet">Advies van het kabinet</label>
+              <select id="kabinet" name="kabinet">
+                <option value="">Alle adviezen</option>
+                <option value="oordeel">{cabinetGroupLabel.oordeel} ({cabinetCounts.oordeel})</option>
+                <option value="ontraden">{cabinetGroupLabel.ontraden} ({cabinetCounts.ontraden})</option>
+                <option value="ontijdig">{cabinetGroupLabel.ontijdig} ({cabinetCounts.ontijdig})</option>
+                <option value="anders">{cabinetGroupLabel.anders} ({cabinetCounts.anders})</option>
+              </select>
+            </div>
+
+            <div class="filter">
+              <label for="debat">Debat</label>
+              <select id="debat" name="debat">
+                <option value="">Alle debatten</option>
+                {debates.map((d) => <option value={d.value}>{d.label} ({d.count})</option>)}
+              </select>
+            </div>
           </div>
-        </div>
+        </aside>
 
-        <div class="toolbar-footer">
-          <div class="chips" id="active-filters" role="group" aria-label="Actieve filters"></div>
-          <button class="clear" id="clear" type="button">Filters en zoekopdracht wissen</button>
-        </div>
-      </section>
-
-      <noscript>
-        <p class="noscript">
-          De zoek- en filterfuncties vereisen JavaScript. De volledige lijst staat
-          hieronder; je kunt alle moties bekijken en de TK-documenten openen.
-        </p>
-      </noscript>
-
-      <section class="results" aria-labelledby="results-title">
-        <div class="results-head">
-          <div>
-            <h2 id="results-title">Recente moties</h2>
-            <p class="results-meta">Snapshot {fetchedShort} · {itemCount} van {sourceCount} moties · documenten en stemmingen</p>
+        <section class="results" aria-labelledby="count">
+          <div class="results-head">
+            <h2 id="count" tabindex="-1"><span role="status" id="count-status">{totalItems} moties</span></h2>
+            <div class="sort">
+              <label for="volgorde">Sorteer op</label>
+              <select id="volgorde" name="volgorde">
+                <option value="nieuw">Nieuwste</option>
+                <option value="krap">Krapste uitslag</option>
+              </select>
+            </div>
           </div>
-          <p id="count" role="status" aria-live="polite">250 van 250 moties</p>
-        </div>
 
-        <div class="empty" id="empty" hidden>
-          <h3>Geen resultaten</h3>
-          <p id="empty-text">Er vallen geen moties aan deze zoekopdracht en filters tevoren.</p>
-          <button id="empty-clear" type="button">Filters en zoekopdracht wissen</button>
-        </div>
+          <div id="chips" class="chips" hidden></div>
 
-        <ul class="list" id="list" tabindex="-1">
-          <Fragment set:html={itemMarkup} />
-        </ul>
-      </section>
+          <ul id="list" class="motion-list">
+            {items.map((it) => (
+              <li
+                class="motion-list__row"
+                data-nummer={it.nummer}
+                data-uitslag={it.outcome}
+                data-cabinet={it.cabinetGroup}
+                data-debat={it.debat}
+                data-voor={it.voorFracties.join("|")}
+                data-tegen={it.tegenFracties.join("|")}
+                data-search={it.search}
+                data-voor-count={it.voor}
+                data-tegen-count={it.tegen}
+                data-niet-count={it.niet}
+                data-has-vote={it.hasVote ? "yes" : "no"}
+                data-diff={it.diff === Number.POSITIVE_INFINITY ? "" : it.diff}
+                data-date={it.dateIso}
+                data-order={it.dateOrder}
+              >
+                <div class="motion-list__result">
+                  <p class="motion-list__verdict">{it.outcomeWord}</p>
+                  {it.hasVote ? (
+                    <VoteBar voor={it.voor} tegen={it.tegen} nietDeelgenomen={it.niet} />
+                  ) : null}
+                  <p class="motion-list__count">
+                    {it.hasVote ? `${it.voor} voor, ${it.tegen} tegen` : "Zegt niets over de uitkomst"}
+                  </p>
+                </div>
+                <div class="motion-list__body">
+                  <h3><a href={`/moties/${it.nummer}/`}>{it.subject}</a></h3>
+                  <p class="muted">
+                    {it.submitter || "Indiener onbekend"}
+                    {it.debatLabel ? `, bij ${it.debatLabel}` : ""}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          <div id="empty" class="empty-state" hidden>
+            <p class="empty-title">Geen motie gevonden</p>
+            <p>Je zoekt in de {totalItems} recentste moties. Een oudere motie vind je op de site van de Tweede Kamer.</p>
+            <button type="button" id="clear-all-empty" class="button button--primary">Wis zoekopdracht en filters</button>
+          </div>
+
+          <button type="button" id="show-more" class="button button--ghost show-more" hidden>Toon meer</button>
+          <p class="footnote">De {totalItems} recentste van {data.count.toLocaleString("nl-NL")} moties, opgehaald op {fetchedLabel}.</p>
+        </section>
+      </div>
     </main>
 
-    <dialog id="detail" aria-labelledby="detail-title">
-      <div class="dialog-inner">
-        <div class="dialog-head">
-          <div>
-            <p class="eyebrow" id="detail-type">Motie</p>
-            <h2 id="detail-title">Motie</h2>
-          </div>
-          <button class="close-btn" id="close-detail" type="button" aria-label="Sluiten">×</button>
-        </div>
-        <dl class="dl-grid" id="detail-meta"></dl>
-        <p id="detail-summary"></p>
-        <div id="detail-stemming" class="stemming" role="group" aria-label="Stemming"></div>
-        <p class="provenance">
-          <strong>Bron:</strong> Tweede Kamer ODATA, snapshot {fetchedLabel}. Dit is een motierecord; stemmingensummen staan mee waar
-          beschikbaar, behandeling en uitvoering staan niet in deze snapshot.
-        </p>
-        <div class="dialog-actions">
-          <a class="button secondary" id="detail-page-link" href="#">Naar de detailpagina</a>
-          <a class="button" id="detail-link" href="#" target="_blank" rel="noopener">Open TK-document</a>
-          <button class="button secondary" id="detail-close2" type="button">Sluiten</button>
-        </div>
-      </div>
-    </dialog>
+    <Footer />
 
-    <footer>
-      <p>
-        Bron: <a href="https://gegevensmagazijn.tweedekamer.nl/OData/v4/2.0/Zaak" rel="noopener">Tweede Kamer ODATA</a>,
-        snapshot {fetchedLabel}. {sourceCount} moties in de bron; deze pagina toont de
-        250 meest recente. Dit is geen officieel parlementair registratiesysteem en
-        geen marktvalidatie.
-      </p>
-      <p>
-        <a href="/privacy/">Privacy en cookies</a>
-      </p>
-    </footer>
+    <script>
+      const INITIAL_SHOW = 12;
+      const STEP = 25;
+      const params = new URLSearchParams(location.search);
+      const state = {
+        q: (params.get("q") || "").toLowerCase(),
+        uitslag: params.get("uitslag") || "",
+        fractie: params.get("fractie") || "",
+        kant: params.get("kant") || "voor",
+        kabinet: params.get("kabinet") || "",
+        debat: params.get("debat") || "",
+        volgorde: params.get("volgorde") || "nieuw",
+        max: INITIAL_SHOW,
+        filtersOpen: window.matchMedia("(min-width: 48rem)").matches,
+      };
 
-    <script is:inline>
-      (() => {
-        const items = [...document.querySelectorAll(".item")];
-        const search = document.getElementById("search");
-        const clear = document.getElementById("clear");
-        const count = document.getElementById("count");
-        const empty = document.getElementById("empty");
-        const emptyText = document.getElementById("empty-text");
-        const emptyClear = document.getElementById("empty-clear");
-        const active = document.getElementById("active-filters");
-        const dialog = document.getElementById("detail");
-        const detailType = document.getElementById("detail-type");
-        const detailTitle = document.getElementById("detail-title");
-        const detailMeta = document.getElementById("detail-meta");
-        const detailStemingen = document.getElementById("detail-stemming");
-        const detailSummary = document.getElementById("detail-summary");
-        const detailLink = document.getElementById("detail-link");
-        const detailPageLink = document.getElementById("detail-page-link");
-        let lastTrigger = null;
-        let searchTimer = null;
+      const $ = (sel) => document.querySelector(sel);
+      const $$ = (sel) => [...document.querySelectorAll(sel)];
+      const searchEl = $("#search");
+      const list = $("#list");
+      const rows = $$("#list .motion-list__row");
+      const countStatus = $("#count-status");
+      const countHeading = $("#count");
+      const chips = $("#chips");
+      const emptyEl = $("#empty");
+      const showMoreBtn = $("#show-more");
+      const filtersBody = $("#filters-body");
+      const filtersToggle = $("#filters-toggle");
+      const kantSelect = $("#kant");
+      const kantLabel = $("#kant-label");
 
-        const afgedaanLabels = { no: "Nee", yes: "Afgedaan" };
-        const cabinetLabels = { unknown: "Nog niet bekend", "not-available": "Niet beschikbaar" };
-        const stemmingLabels = { yes: "Met stemming", no: "Zonder stemming" };
+      const totalItems = rows.length;
 
-        function checkedValues(filter) {
-          return [...document.querySelectorAll(`input[data-filter="${filter}"]:checked`)].map((input) => input.value);
+      const outcomeLabels = { a: "Aangenomen", v: "Verworpen", g: "Geen stemming" };
+      const cabinetLabels = {
+        oordeel: "Oordeel aan de Kamer",
+        ontraden: "Ontraden",
+        ontijdig: "Ontijdig",
+        anders: "Anders of onbekend",
+      };
+
+      const setURL = () => {
+        const next = new URLSearchParams();
+        if (state.q) next.set("q", state.q);
+        if (state.uitslag) next.set("uitslag", state.uitslag);
+        if (state.fractie) {
+          next.set("fractie", state.fractie);
+          next.set("kant", state.kant);
         }
+        if (state.kabinet) next.set("kabinet", state.kabinet);
+        if (state.debat) next.set("debat", state.debat);
+        if (state.volgorde && state.volgorde !== "nieuw") next.set("volgorde", state.volgorde);
+        const qs = next.toString();
+        const path = qs ? "?" + qs : location.pathname;
+        history.replaceState(null, "", qs ? "?" + qs : location.pathname);
+      };
 
-        function addChip(text, onRemove) {
-          const chip = document.createElement("span");
-          chip.className = "chip";
-          const label = document.createElement("span");
-          label.textContent = text;
-          const button = document.createElement("button");
-          button.type = "button";
-          button.textContent = "Verwijderen";
-          button.setAttribute("aria-label", `${text} filter verwijderen`);
-          button.addEventListener("click", onRemove);
-          chip.append(label, button);
-          active.append(chip);
+      const matches = (row) => {
+        const data = row.dataset;
+        if (state.uitslag && data.uitslag !== state.uitslag) return false;
+        if (state.kabinet && data.cabinet !== state.kabinet) return false;
+        if (state.debat && data.debat !== state.debat) return false;
+        if (state.fractie) {
+          const side = state.kant === "tegen" ? data.tegen : data.voor;
+          const list = side ? side.split("|") : [];
+          if (!list.includes(state.fractie)) return false;
         }
+        if (state.q && !data.search.includes(state.q)) return false;
+        return true;
+      };
 
-        function labelFor(filter, value) {
-          const input = document.querySelector(`input[data-filter="${filter}"][value="${value}"]`);
-          return input?.closest("label")?.textContent.trim() || value;
+      const applySort = (visible) => {
+        if (state.volgorde === "krap") {
+          visible = visible.filter((r) => r.dataset.diff !== "");
+          visible.sort((a, b) => Number(a.dataset.diff) - Number(b.dataset.diff));
+        } else {
+          visible.sort((a, b) => Number(b.dataset.order) - Number(a.dataset.order));
         }
+        return visible;
+      };
 
-        function update() {
-          const query = search.value.trim().toLowerCase();
-          const afgedaan = checkedValues("afgedaan");
-          const cabinets = checkedValues("cabinet");
-          const stemmings = checkedValues("stemming");
-          const visible = items.filter((item) => {
-            if (afgedaan.length && !afgedaan.includes(item.dataset.afgedaan)) return false;
-            if (cabinets.length && !cabinets.includes(item.dataset.cabinet)) return false;
-            if (stemmings.length && !stemmings.includes(item.dataset.stemming)) return false;
-            if (query && !(item.dataset.search || "").toLowerCase().includes(query)) return false;
-            return true;
+      const buildChips = (filtered) => {
+        chips.textContent = "";
+        const add = (label, onRemove) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip";
+          btn.setAttribute("aria-label", "Verwijder filter: " + label);
+          btn.innerHTML = `<span>${label}</span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="2"/></svg>`;
+          btn.addEventListener("click", () => {
+            onRemove();
+            update();
           });
-
-          items.forEach((item) => {
-            item.hidden = !visible.includes(item);
-          });
-
-          empty.hidden = visible.length !== 0;
-          count.textContent = `${visible.length} van ${items.length} moties`;
-
-          active.replaceChildren();
-          afgedaan.forEach((value) => {
-            addChip(afgedaanLabels[value] || value, () => {
-              document.querySelector(`input[data-filter="afgedaan"][value="${value}"]`).checked = false;
-              update();
-            });
-          });
-          cabinets.forEach((value) => {
-            addChip(cabinetLabels[value] || value, () => {
-              document.querySelector(`input[data-filter="cabinet"][value="${value}"]`).checked = false;
-              update();
-            });
-          });
-          stemmings.forEach((value) => {
-            addChip(stemmingLabels[value] || value, () => {
-              document.querySelector(`input[data-filter="stemming"][value="${value}"]`).checked = false;
-              update();
-            });
-          });
-
-          if (visible.length === 0) {
-            const parts = [];
-            if (query) parts.push(`Je zoekopdracht: “${search.value.trim()}”`);
-            if (afgedaan.length) parts.push(`Afgedaan: ${afgedaan.map((value) => afgedaanLabels[value] || value).join(", ")}`);
-            if (cabinets.length) parts.push(`Kabinetappreciatie: ${cabinets.map((value) => cabinetLabels[value] || value).join(", ")}`);
-            if (stemmings.length) parts.push(`Stemming: ${stemmings.map((value) => stemmingLabels[value] || value).join(", ")}`);
-            emptyText.textContent = `Geen moties die aan deze filters voldoen.${parts.length ? " " + parts.join(" · ") : ""} Dit is een selectie van ${items.length} recente moties; het zegt niets over de hele Kamer.`;
-          }
-
-          const params = new URLSearchParams();
-          if (query) params.set("q", query);
-          const afgedaanOptions = [...document.querySelectorAll('input[data-filter="afgedaan"]')].map((input) => input.value);
-          const cabinetOptions = [...document.querySelectorAll('input[data-filter="cabinet"]')].map((input) => input.value);
-          const stemmingOptions = [...document.querySelectorAll('input[data-filter="stemming"]')].map((input) => input.value);
-          if (afgedaan.length < afgedaanOptions.length) {
-            afgedaan.forEach((value) => params.append("afgedaan", value));
-          }
-          if (cabinets.length < cabinetOptions.length) {
-            cabinets.forEach((value) => params.append("cabinet", value));
-          }
-          if (stemmings.length < stemmingOptions.length) {
-            stemmings.forEach((value) => params.append("stemming", value));
-          }
-          const qs = params.toString();
-          history.replaceState(null, "", qs ? `?${qs}` : location.pathname);
+          chips.appendChild(btn);
+        };
+        if (state.q) add(`Zoek: "${state.q}"`, () => { state.q = ""; searchEl.value = ""; });
+        if (state.uitslag) add(outcomeLabels[state.uitslag] || state.uitslag, () => { state.uitslag = ""; });
+        if (state.fractie) add(`${state.fractie} ${state.kant}`, () => { state.fractie = ""; });
+        if (state.kabinet) add(cabinetLabels[state.kabinet] || state.kabinet, () => { state.kabinet = ""; });
+        if (state.debat) {
+          const option = document.querySelector(`#debat option[value="${CSS.escape(state.debat)}"]`);
+          add(option ? option.textContent.replace(/ \(\d+\)$/, "") : "Debat", () => { state.debat = ""; });
         }
-
-        function reset() {
-          search.value = "";
-          document.querySelectorAll('input[type="checkbox"]').forEach((input) => {
-            input.checked = true;
+        const active = chips.children.length > 0;
+        if (active) {
+          const wisAlles = document.createElement("button");
+          wisAlles.type = "button";
+          wisAlles.className = "chip chip--clear";
+          wisAlles.textContent = "Wis alles";
+          wisAlles.addEventListener("click", () => {
+            state.q = "";
+            state.uitslag = "";
+            state.fractie = "";
+            state.kabinet = "";
+            state.debat = "";
+            searchEl.value = "";
+            update({ focus: countHeading });
           });
+          chips.appendChild(wisAlles);
+        }
+        chips.hidden = !active;
+      };
+
+      const update = ({ focus } = {}) => {
+        const visible = applySort(rows.filter(matches));
+        const visibleSet = new Set(visible);
+        for (const row of rows) {
+          const show = visibleSet.has(row);
+          row.hidden = !show;
+          row.classList.remove("motion-list__row--extra");
+        }
+        visible.forEach((row, index) => {
+          if (index >= state.max) row.classList.add("motion-list__row--extra");
+          // Re-order DOM to match sort
+          if (row.parentNode === list) list.appendChild(row);
+        });
+        const shown = Math.min(visible.length, state.max);
+        if (visible.length === totalItems) {
+          countStatus.textContent = `${visible.length} moties`;
+        } else {
+          countStatus.textContent = `${visible.length} van ${totalItems} moties`;
+        }
+        emptyEl.hidden = visible.length !== 0;
+        showMoreBtn.hidden = visible.length <= state.max;
+        if (!showMoreBtn.hidden) {
+          const next = Math.min(STEP, visible.length - state.max);
+          showMoreBtn.textContent = visible.length - state.max > STEP ? `Toon ${STEP} meer` : `Toon alle ${visible.length - state.max} overige`;
+        }
+        buildChips(visible);
+        setURL();
+        if (focus && focus.focus) focus.focus();
+      };
+
+      const setInput = (el, value) => {
+        if (el) el.value = value;
+      };
+      setInput(searchEl, state.q);
+      setInput($("#fractie"), state.fractie);
+      setInput($("#kant"), state.kant);
+      setInput($("#kabinet"), state.kabinet);
+      setInput($("#debat"), state.debat);
+      setInput($("#volgorde"), state.volgorde);
+      $$('input[name="uitslag"]').forEach((el) => {
+        el.checked = el.value === state.uitslag;
+      });
+
+      const syncKant = () => {
+        const show = Boolean(state.fractie);
+        kantSelect.hidden = !show;
+        kantLabel.hidden = !show;
+      };
+      syncKant();
+
+      let debounce;
+      searchEl.addEventListener("input", () => {
+        clearTimeout(debounce);
+        debounce = setTimeout(() => {
+          state.q = searchEl.value.trim().toLowerCase();
+          state.max = INITIAL_SHOW;
           update();
-        }
-
-        function addDetail(label, value) {
-          const wrapper = document.createElement("div");
-          wrapper.className = "dl-item";
-          const dt = document.createElement("dt");
-          dt.textContent = label;
-          const dd = document.createElement("dd");
-          dd.textContent = value;
-          wrapper.append(dt, dd);
-          detailMeta.append(wrapper);
-        }
-
-        function openDetail(id, trigger) {
-          const item = items.find((entry) => entry.dataset.id === id);
-          if (!item) return;
-          lastTrigger = trigger;
-          if (trigger) trigger.focus();
-          detailMeta.replaceChildren();
-          detailStemingen.replaceChildren();
-          detailType.textContent = item.dataset.typeLabel;
-          detailTitle.textContent = item.dataset.title;
-          addDetail("Nummer", item.dataset.number);
-          addDetail("Documentnummer", item.dataset.documentNumber);
-          addDetail("Datum", item.dataset.dateLabel);
-          addDetail("Vergaderjaar", item.dataset.year);
-          addDetail("Documentstatus", item.dataset.statusLabel);
-          addDetail("Behandeling", "Niet beschikbaar in deze snapshot");
-          addDetail("Kabinetappreciatie", item.dataset.cabinetLabel);
-          addDetail("Afgedaan", item.dataset.afgedaanLabel);
-          addDetail("Laatst gewijzigd", item.dataset.changedLabel);
-
-          let stemmingen = [];
-          try {
-            stemmingen = JSON.parse(item.dataset.stemmingData || "[]");
-          } catch {
-            stemmingen = [];
-          }
-          addDetail(
-            "Stemming",
-            stemmingen.length > 0
-              ? `${stemmingen.length} stemmingbesluit(en)`
-              : "Geen stemming gevonden",
-          );
-
-          if (stemmingen.length === 0) {
-            const empty = document.createElement("p");
-            empty.className = "stemming-empty";
-            empty.textContent =
-              "Geen stemming gevonden in deze snapshot. Dat is niet hetzelfde als verworpen.";
-            detailStemingen.append(empty);
-          } else {
-            const heading = document.createElement("h3");
-            heading.textContent = "Stemming";
-            detailStemingen.append(heading);
-
-            const list = document.createElement("div");
-            list.className = "stemming-list";
-
-            for (const stemming of stemmingen) {
-              const row = document.createElement("div");
-              row.className = "stemming-row";
-
-              const title = document.createElement("div");
-              title.className = "stemming-title";
-              const decision = document.createElement("strong");
-              decision.textContent = stemming.besluitSoort || "Stemming";
-              const agenda = document.createElement("span");
-              agenda.textContent = [
-                stemming.stemmingSoort,
-                stemming.besluitTekst
-              ]
-                .filter(Boolean)
-                .join(" · ");
-              title.append(decision, agenda);
-
-              const fracties = Array.isArray(stemming.fracties)
-                ? stemming.fracties.length
-                : stemming.total;
-              const zetels =
-                (stemming.zetelsVoor || 0) +
-                (stemming.zetelsTegen || 0) +
-                (stemming.zetelsNietDeelgenomen || 0) +
-                (stemming.zetelsOverig || 0);
-
-              const counts = document.createElement("p");
-              counts.className = "stemming-counts";
-              counts.textContent = `${fracties} fracties · Voor ${stemming.zetelsVoor || 0} · Tegen ${stemming.zetelsTegen || 0} · Niet deelgenomen ${stemming.zetelsNietDeelgenomen || 0}${
-                stemming.zetelsOverig ? ` · Overig ${stemming.zetelsOverig}` : ""
-              }`;
-
-              const total = document.createElement("p");
-              total.className = "stemming-total";
-              total.textContent = `${stemming.total} stemregels · ${zetels} zetels`;
-
-              row.append(title, counts, total);
-              list.append(row);
-            }
-
-            detailStemingen.append(list);
-          }
-
-          detailSummary.textContent = `${item.dataset.summary} “Afgedaan” is een vlag uit de bron; het zegt niet of de motie is aangenomen of verworpen.`;
-          detailLink.href = item.dataset.url;
-          detailPageLink.href = `/moties/${item.dataset.number}/`;
-          detailPageLink.hidden = false;
-          dialog.showModal();
-        }
-
-        document.getElementById("list").addEventListener("click", (event) => {
-          const button = event.target.closest(".open-btn[data-id]");
-          if (button) openDetail(button.dataset.id, button);
+        }, 180);
+      });
+      $$('input[name="uitslag"]').forEach((el) => {
+        el.addEventListener("change", () => {
+          state.uitslag = el.value;
+          state.max = INITIAL_SHOW;
+          update();
         });
-
-        document.querySelectorAll('input[data-filter]').forEach((input) => {
-          input.addEventListener("change", update);
-        });
-
-        search.addEventListener("input", () => {
-          window.clearTimeout(searchTimer);
-          searchTimer = window.setTimeout(update, 200);
-        });
-
-        clear.addEventListener("click", reset);
-        emptyClear.addEventListener("click", reset);
-
-        document.getElementById("close-detail").addEventListener("click", () => dialog.close());
-        document.getElementById("detail-close2").addEventListener("click", () => dialog.close());
-
-        dialog.addEventListener("click", (event) => {
-          if (event.target === dialog) dialog.close();
-        });
-        dialog.addEventListener("close", () => {
-          const trigger = lastTrigger;
-          lastTrigger = null;
-          if (trigger) window.requestAnimationFrame(() => trigger.focus());
-        });
-
-        const params = new URLSearchParams(location.search);
-        search.value = params.get("q") || "";
-        if (params.has("afgedaan")) {
-          document.querySelectorAll('input[data-filter="afgedaan"]').forEach((input) => {
-            input.checked = params.getAll("afgedaan").includes(input.value);
-          });
-        }
-        if (params.has("cabinet")) {
-          document.querySelectorAll('input[data-filter="cabinet"]').forEach((input) => {
-            input.checked = params.getAll("cabinet").includes(input.value);
-          });
-        }
-        if (params.has("stemming")) {
-          document.querySelectorAll('input[data-filter="stemming"]').forEach((input) => {
-            input.checked = params.getAll("stemming").includes(input.value);
-          });
-        }
+      });
+      $("#fractie").addEventListener("change", (ev) => {
+        state.fractie = ev.target.value;
+        state.max = INITIAL_SHOW;
+        syncKant();
         update();
-      })();
+      });
+      $("#kant").addEventListener("change", (ev) => {
+        state.kant = ev.target.value || "voor";
+        update();
+      });
+      $("#kabinet").addEventListener("change", (ev) => {
+        state.kabinet = ev.target.value;
+        state.max = INITIAL_SHOW;
+        update();
+      });
+      $("#debat").addEventListener("change", (ev) => {
+        state.debat = ev.target.value;
+        state.max = INITIAL_SHOW;
+        update();
+      });
+      $("#volgorde").addEventListener("change", (ev) => {
+        state.volgorde = ev.target.value || "nieuw";
+        state.max = INITIAL_SHOW;
+        update();
+      });
+      showMoreBtn.addEventListener("click", () => {
+        const prevMax = state.max;
+        state.max += STEP;
+        const visible = applySort(rows.filter(matches));
+        update();
+        const nextRow = visible[prevMax];
+        const link = nextRow?.querySelector("h3 a");
+        if (link) link.focus();
+      });
+      $("#clear-all-empty").addEventListener("click", () => {
+        state.q = "";
+        state.uitslag = "";
+        state.fractie = "";
+        state.kabinet = "";
+        state.debat = "";
+        searchEl.value = "";
+        $$('input[name="uitslag"]').forEach((el) => { el.checked = el.value === ""; });
+        $("#fractie").value = "";
+        $("#kabinet").value = "";
+        $("#debat").value = "";
+        syncKant();
+        update({ focus: countHeading });
+      });
+
+      const setFiltersOpen = (open) => {
+        state.filtersOpen = open;
+        filtersBody.hidden = !open;
+        filtersToggle.setAttribute("aria-expanded", open ? "true" : "false");
+        filtersToggle.textContent = open ? "Verberg filters" : "Toon filters";
+      };
+      setFiltersOpen(state.filtersOpen);
+      filtersToggle.addEventListener("click", () => setFiltersOpen(!state.filtersOpen));
+
+      window.addEventListener("popstate", () => {
+        const p = new URLSearchParams(location.search);
+        state.q = (p.get("q") || "").toLowerCase();
+        state.uitslag = p.get("uitslag") || "";
+        state.fractie = p.get("fractie") || "";
+        state.kant = p.get("kant") || "voor";
+        state.kabinet = p.get("kabinet") || "";
+        state.debat = p.get("debat") || "";
+        state.volgorde = p.get("volgorde") || "nieuw";
+        state.max = INITIAL_SHOW;
+        setInput(searchEl, state.q);
+        setInput($("#fractie"), state.fractie);
+        setInput($("#kant"), state.kant);
+        setInput($("#kabinet"), state.kabinet);
+        setInput($("#debat"), state.debat);
+        setInput($("#volgorde"), state.volgorde);
+        $$('input[name="uitslag"]').forEach((el) => { el.checked = el.value === state.uitslag; });
+        syncKant();
+        update();
+      });
+
+      update();
     </script>
+
+    <style>
+      .hero { background: var(--band); }
+      .hero-inner {
+        padding-top: 40px;
+        padding-bottom: 44px;
+      }
+      .hero h1 {
+        margin: 0 0 22px;
+        font-size: clamp(min(2.25rem, 14vw), 5vw, 3.75rem);
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.045em;
+      }
+      .hero label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 700;
+      }
+      #search {
+        width: 100%;
+        max-width: 47.5rem;
+        box-sizing: border-box;
+        height: 3.5rem;
+        padding: 0 18px;
+        border: 2px solid var(--ink);
+        border-radius: var(--radius);
+        background: var(--page);
+        color: var(--ink);
+        font: inherit;
+        font-size: 1.125rem;
+      }
+
+      .layout {
+        padding-top: 36px;
+        padding-bottom: 72px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: 24px 64px;
+      }
+
+      .filters { flex: 1 1 15.625rem; max-width: 100%; min-width: 0; }
+      .filters-toggle { width: 100%; }
+      .filters-body {
+        display: flex;
+        flex-direction: column;
+        gap: 26px;
+        padding-top: 24px;
+      }
+      @media (min-width: 48rem) {
+        .filters-toggle { display: none; }
+        .filters-body[hidden] { display: flex; }
+      }
+
+      .filter fieldset {
+        margin: 0;
+        padding: 0;
+        border: 0;
+      }
+      .filter legend {
+        padding: 0;
+        margin-bottom: 4px;
+        font-weight: 700;
+      }
+      .filter-uitslag label,
+      .filter label {
+        font-weight: 700;
+      }
+      .filter-uitslag label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: var(--control-min);
+        cursor: pointer;
+        font-weight: 400;
+      }
+      .filter-uitslag label span:first-of-type { flex: 1; font-weight: 400; }
+      .filter-uitslag input[type="radio"] {
+        width: 20px;
+        height: 20px;
+        margin: 0;
+        accent-color: var(--ink);
+      }
+      .filter select {
+        width: 100%;
+        box-sizing: border-box;
+        height: 3rem;
+        margin-top: 6px;
+        padding: 0 12px;
+        border: 2px solid var(--ink);
+        border-radius: var(--radius);
+        background: var(--page);
+        color: var(--ink);
+        font: inherit;
+        font-size: 1rem;
+      }
+
+      .results { flex: 999 1 35rem; max-width: 100%; min-width: min(100%, 18.75rem); }
+      .results-head {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px 24px;
+        padding-bottom: 14px;
+        border-bottom: 2px solid var(--ink);
+      }
+      .results h2 {
+        margin: 0;
+        font-size: 1.875rem;
+        font-weight: 800;
+        line-height: 1.15;
+        letter-spacing: -0.03em;
+      }
+      .sort {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .sort label {
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .sort select {
+        box-sizing: border-box;
+        height: 3rem;
+        padding: 0 12px;
+        border: 2px solid var(--ink);
+        border-radius: var(--radius);
+        background: var(--page);
+        color: var(--ink);
+        font: inherit;
+        font-size: 1rem;
+      }
+
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 14px 0 2px;
+      }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        min-height: var(--control-min);
+        padding: 0 14px;
+        border: 0;
+        border-radius: var(--radius);
+        background: var(--band);
+        color: var(--ink);
+        font: inherit;
+        font-size: 0.9375rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .chip--clear {
+        background: none;
+        padding: 0 10px;
+        text-decoration: underline;
+        text-underline-offset: 0.18em;
+        font-weight: 700;
+      }
+
+      .motion-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .motion-list__row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 36px;
+        padding: 20px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .motion-list__row--extra { display: none; }
+      .motion-list__row[hidden] { display: none; }
+
+      .motion-list__body {
+        flex: 1 1 16.25rem;
+        max-width: 100%;
+        min-width: 0;
+        order: 2;
+      }
+      .motion-list__body h3 {
+        margin: 0;
+        max-width: 47.5rem;
+        font-size: 1.25rem;
+        font-weight: 600;
+        line-height: 1.3;
+        letter-spacing: -0.01em;
+        text-wrap: pretty;
+      }
+      .motion-list__body p { margin: 6px 0 0; font-size: 0.9375rem; }
+
+      .motion-list__result {
+        flex: 0 0 11.875rem;
+        max-width: 100%;
+        order: 1;
+      }
+      .motion-list__verdict {
+        margin: 0;
+        font-size: 1.1875rem;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+      }
+      .motion-list__count {
+        margin: 7px 0 0;
+        font-size: 0.9375rem;
+        color: var(--muted);
+      }
+
+      .empty-state {
+        padding: 40px 0;
+      }
+      .empty-title {
+        margin: 0;
+        font-size: 1.375rem;
+        font-weight: 700;
+      }
+      .empty-state p:nth-child(2) {
+        margin: 8px 0 20px;
+        max-width: 32.5rem;
+      }
+
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 48px;
+        padding: 0 24px;
+        border: 2px solid var(--ink);
+        border-radius: var(--radius);
+        font: inherit;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      .button--primary { background: var(--ink); color: var(--page); }
+      .button--ghost { background: var(--page); color: var(--ink); }
+
+      .show-more { margin-top: 24px; }
+      .footnote {
+        margin: 28px 0 0;
+        font-size: 0.9375rem;
+        color: var(--muted);
+      }
+
+      [hidden] { display: none !important; }
+    </style>
   </body>
 </html>
