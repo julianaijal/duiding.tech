@@ -81,6 +81,22 @@ const isUnanimousAgainst = hasVote && zetelsVoor === 0 && zetelsTegen > 0;
 const kabinetRaw = (item.kabinetsappreciatie || "").trim();
 const cabinetOntraden = kabinetRaw === "Ontraden";
 
+const buildMotionDescription = () => {
+  const DESCRIPTION_BUDGET = 160;
+  const outcomeClause = hasVote
+    ? `${outcomeWord} met ${zetelsVoor} voor en ${zetelsTegen} tegen.`
+    : "Geen directe stemming in deze snapshot.";
+  const submitterPart = submitter ? `van ${submitter} ` : "";
+  const prefix = `Motie ${submitterPart}over `;
+  const suffix = `. ${outcomeClause}`;
+  const subjectBudget = Math.max(20, DESCRIPTION_BUDGET - prefix.length - suffix.length);
+  const trimmedSubject = subject.length > subjectBudget
+    ? `${subject.slice(0, subjectBudget - 1).trimEnd()}…`
+    : subject;
+  return `${prefix}${trimmedSubject}${suffix}`;
+};
+const motionDescription = buildMotionDescription();
+
 const facties = Array.isArray(stemming?.fracties) ? stemming.fracties : [];
 
 const seatsOn = (fractie, side) => {
@@ -205,7 +221,7 @@ const creativeWorkData = {
   "@id": `${canonicalUrl}#motie`,
   name: `Motie ${item.nummer}`,
   headline: rawTitle,
-  description: `Motie ${item.nummer}: ${rawTitle}`,
+  description: motionDescription,
   url: canonicalUrl,
   inLanguage: "nl-NL",
   isPartOf: { "@type": "WebSite", "@id": "https://politiek.duiding.tech/#website" },
@@ -218,12 +234,12 @@ const creativeWorkData = {
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content={`Motie ${item.nummer}: ${rawTitle}`}>
+    <meta name="description" content={motionDescription}>
     <meta name="robots" content="index,follow">
     <link rel="canonical" href={canonicalUrl}>
     <meta property="og:type" content="article">
-    <meta property="og:title" content={`Motie ${item.nummer} — ${rawTitle}`}>
-    <meta property="og:description" content={`Stemming en details van motie ${item.nummer} uit een snapshot van de Tweede Kamer open data.`}>
+    <meta property="og:title" content={`Motie ${item.nummer} — ${subject}`}>
+    <meta property="og:description" content={motionDescription}>
     <meta property="og:url" content={canonicalUrl}>
     <meta name="twitter:card" content="summary">
     <meta name="theme-color" content="#ECEDEE">
