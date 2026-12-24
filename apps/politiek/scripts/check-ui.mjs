@@ -178,23 +178,40 @@ async function main() {
     try {
       const root = await page.evaluate(() => ({
         title: document.title,
-        pathname: location.pathname,
-        links: [...document.querySelectorAll("main a[href]")].map((link) => link.getAttribute("href")),
-        text: document.body.innerText
+        h1: document.querySelector("h1")?.textContent?.trim() || "",
+        searchAction: document.querySelector("form.search-form")?.getAttribute("action") || "",
+        statLinks: [...document.querySelectorAll(".stat")].map((el) => el.getAttribute("href")),
+        navLinks: [...document.querySelectorAll(".site-header a")].map((link) => link.getAttribute("href")),
+        hasLatestSection: Boolean(document.querySelector('[aria-labelledby="latest-title"]')),
+        hasDebates: document.querySelectorAll('.debates-grid a').length,
+        closestHref: document.querySelector('.closest-head h2 a')?.getAttribute("href") || "",
       }));
-      if (!root.title.includes("Duiding.tech")) {
+      if (!root.title.includes("Duiding politiek")) {
         failures.push(`/ root: unexpected title ${JSON.stringify(root.title)}`);
       }
-      const looksLikeRoot =
-        root.pathname === "/" || root.pathname.endsWith("/index.html");
-      if (!looksLikeRoot) {
-        failures.push(`/ root: unexpected pathname ${JSON.stringify(root.pathname)}`);
+      if (!root.h1.includes("Wat besloot de Tweede Kamer?")) {
+        failures.push(`/ root: unexpected h1 ${JSON.stringify(root.h1)}`);
       }
-      if (!root.links.includes("/overzicht/") || !root.links.includes("/actueel/")) {
-        failures.push(`/ root: missing page links ${JSON.stringify(root.links)}`);
+      if (root.searchAction !== "/overzicht/") {
+        failures.push(`/ root: search form action ${JSON.stringify(root.searchAction)}, expected /overzicht/`);
       }
-      if (!root.text.includes("Wat je nu kunt openen")) {
-        failures.push("/ root: missing explanation section");
+      const expectedStats = ["/overzicht/?uitslag=a", "/overzicht/?uitslag=v", "/overzicht/?uitslag=g"];
+      for (const href of expectedStats) {
+        if (!root.statLinks.includes(href)) {
+          failures.push(`/ root: missing stat link ${href}`);
+        }
+      }
+      if (!root.navLinks.includes("/overzicht/") || !root.navLinks.includes("/actueel/")) {
+        failures.push(`/ root: shared Header is missing expected links ${JSON.stringify(root.navLinks)}`);
+      }
+      if (!root.hasLatestSection) {
+        failures.push("/ root: missing Laatst ingediend section");
+      }
+      if (!root.hasDebates) {
+        failures.push("/ root: missing debates grid");
+      }
+      if (!root.closestHref.startsWith("/moties/")) {
+        failures.push(`/ root: krapste stemming does not link to a motion, got ${JSON.stringify(root.closestHref)}`);
       }
     } finally {
       await browser.close();
@@ -210,140 +227,85 @@ async function main() {
       if (robots !== "index,follow") {
         failures.push(`/actueel: robots is ${JSON.stringify(robots)}, expected index,follow`);
       }
-      await expectState(
-        "/actueel initial",
-        await readState(page, "#filter-count", "#started-list .item"),
-        expectedFor()
-      );
 
-      const detailHref = await page.evaluate(() =>
-        document.querySelector("#started-list .item a[href^='/moties/']")?.getAttribute("href") || ""
-      );
-      if (!detailHref.startsWith("/moties/")) {
-        failures.push(`/actueel: missing motion detail link, got ${JSON.stringify(detailHref)}`);
+      const snapshot = await page.evaluate(() => {
+        const days = [...document.querySelectorAll(".day")];
+        const first = days[0];
+        return {
+          title: document.querySelector("h1")?.textContent?.trim() || "",
+          dayCount: days.length,
+          firstDayTotal: first ? Number(first.dataset.total) : 0,
+          firstDayVisible: first
+            ? [...first.querySelectorAll(".day-row")].filter(
+                (row) => !row.classList.contains("day-row--extra"),
+              ).length
+            : 0,
+          firstToonShortLabel: first?.querySelector("[data-toon-for]")?.dataset.shortLabel || "",
+          firstRowHref:
+            first?.querySelector('.day-row:not(.day-row--extra) h3 a')?.getAttribute("href") || "",
+          externalCount: document.querySelectorAll('.day-row a[rel~="noopener"]').length,
+          hasOpentBij: document.body.innerText.includes("opent bij de Tweede Kamer"),
+        };
+      });
+
+      if (!snapshot.title.includes("Laatst gewijzigd")) {
+        failures.push(`/actueel: unexpected h1 ${JSON.stringify(snapshot.title)}`);
+      }
+      if (snapshot.dayCount === 0) {
+        failures.push("/actueel: no day groups rendered");
+      }
+      if (snapshot.firstDayTotal > 4 && snapshot.firstDayVisible !== 4) {
+        failures.push(
+          `/actueel: first day visible ${snapshot.firstDayVisible}, expected 4 of ${snapshot.firstDayTotal}`,
+        );
+      }
+      if (snapshot.firstDayTotal <= 4 && snapshot.firstDayVisible !== snapshot.firstDayTotal) {
+        failures.push(
+          `/actueel: first day (${snapshot.firstDayTotal} rows) should show all when ≤4`,
+        );
+      }
+      if (snapshot.firstDayTotal > 4 && !snapshot.firstToonShortLabel) {
+        failures.push("/actueel: first day missing Toon-alle button short label");
+      }
+      if (!snapshot.firstRowHref) {
+        failures.push("/actueel: first visible row has no link");
+      }
+      if (noDetailItem && !snapshot.hasOpentBij) {
+        failures.push("/actueel: 'opent bij de Tweede Kamer' label is missing for an external motion");
       }
 
-      await setSearch(page, "#motie-search", searchNumber);
-      await expectState(
-        "/actueel match",
-        await readState(page, "#filter-count", "#started-list .item"),
-        expectedFor({ query: searchNumber.toLowerCase() })
-      );
-
-      await setSearch(page, "#motie-search", "zzzz");
-      await expectState(
-        "/actueel no match",
-        await readState(page, "#filter-count", "#started-list .item"),
-        { count: `0 van ${totalItems} moties`, visible: 0, hidden: totalItems }
-      );
-
-      await setSearch(page, "#motie-search", "");
-      await expectState(
-        "/actueel cleared",
-        await readState(page, "#filter-count", "#started-list .item"),
-        expectedFor()
-      );
-
-      await page.evaluate(() =>
-        document.querySelector('[data-dataset="changes"]').click()
-      );
-      await expectState(
-        "/actueel changes initial",
-        await readState(page, "#filter-count", "#changes-list .item"),
-        { count: `250 van ${totalChanges} moties`, visible: 250, hidden: 0 }
-      );
-      const changesNotice = await page.evaluate(
-        () => document.body.innerText.includes("vallen buiten die set")
-      );
-      if (!changesNotice) {
-        failures.push("/actueel: missing detail-scope notice for motions without a detail page");
-      }
-      if (noDetailItem) {
-        const row = await page.evaluate((nummer) => {
-          const item = [...document.querySelectorAll("#changes-list .item")].find((el) =>
-            el.innerText.includes(nummer),
-          );
-          if (!item) return null;
+      if (snapshot.firstDayTotal > 4) {
+        await page.evaluate(() => {
+          const first = document.querySelector(".day");
+          first?.querySelector("[data-toon-for]")?.click();
+        });
+        await new Promise((resolve) => setTimeout(resolve, 60));
+        const expanded = await page.evaluate(() => {
+          const first = document.querySelector(".day");
           return {
-            text: item.innerText,
-            detailLink:
-              item.querySelector("a[href^='/moties/']")?.getAttribute("href") || "",
+            visible: first
+              ? [...first.querySelectorAll(".day-row")].filter(
+                  (row) => !row.classList.contains("day-row--extra"),
+                ).length
+              : 0,
+            buttonGone: !first?.querySelector("[data-toon-for]"),
+            focused: document.activeElement?.closest(".day-row")?.getAttribute("data-index") || "",
           };
-        }, noDetailItem.nummer);
-        if (!row) {
-          failures.push(`/actueel: missing row for ${noDetailItem.nummer}`);
-        } else {
-          if (!row.text.includes("Geen deelpagina")) {
-            failures.push(`/actueel: ${noDetailItem.nummer} missing 'Geen deelpagina'`);
-          }
-          if (row.detailLink) {
-            failures.push(`/actueel: ${noDetailItem.nummer} still links to ${row.detailLink}`);
-          }
+        });
+        if (expanded.visible !== snapshot.firstDayTotal) {
+          failures.push(
+            `/actueel Toon alle: visible ${expanded.visible}, expected ${snapshot.firstDayTotal}`,
+          );
+        }
+        if (!expanded.buttonGone) {
+          failures.push("/actueel Toon alle: button did not disappear after click");
+        }
+        if (expanded.focused !== "4") {
+          failures.push(
+            `/actueel Toon alle: focus moved to row ${JSON.stringify(expanded.focused)}, expected index 4`,
+          );
         }
       }
-      await expectState(
-        "/actueel changes hides started",
-        await readList(page, "started-list", "#filter-count"),
-        { count: `250 van ${totalChanges} moties`, hidden: true, visible: 0, total: 250 }
-      );
-
-      const changeDetailHref = await page.evaluate(() =>
-        document.querySelector("#changes-list .item a[href^='/moties/']")?.getAttribute("href") || ""
-      );
-      if (!changeDetailHref.startsWith("/moties/")) {
-        failures.push(`/actueel: missing changes detail link, got ${JSON.stringify(changeDetailHref)}`);
-      }
-
-      await setSearch(page, "#motie-search", firstChange.nummer);
-      await expectState(
-        "/actueel changes match",
-        await readState(page, "#filter-count", "#changes-list .item"),
-        { count: `1 van ${totalChanges} moties`, visible: 1, hidden: totalChanges - 1 }
-      );
-
-      await setSearch(page, "#motie-search", "");
-      await expectState(
-        "/actueel changes cleared",
-        await readState(page, "#filter-count", "#changes-list .item"),
-        { count: `250 van ${totalChanges} moties`, visible: 250, hidden: 0 }
-      );
-
-      await page.evaluate(() =>
-        document.querySelector('[data-dataset="started"]').click()
-      );
-      await expectState(
-        "/actueel back to started",
-        await readList(page, "started-list", "#filter-count"),
-        { count: `250 van ${totalItems} moties`, hidden: false, visible: 250, total: 250 }
-      );
-      await expectState(
-        "/actueel started hides changes",
-        await readList(page, "changes-list", "#filter-count"),
-        { count: `250 van ${totalChanges} moties`, hidden: true, visible: 0, total: 250 }
-      );
-    } finally {
-      await browser.close();
-    }
-  }
-
-  {
-    const { browser, page } = await open(appPath);
-    try {
-      await page.focus('[data-dataset="changes"]');
-      await page.keyboard.press("Enter");
-      await expectState(
-        "/actueel keyboard changes",
-        await readList(page, "changes-list", "#filter-count"),
-        { count: `250 van ${totalChanges} moties`, hidden: false, visible: 250, total: 250 }
-      );
-
-      await page.focus('[data-dataset="started"]');
-      await page.keyboard.press("Enter");
-      await expectState(
-        "/actueel keyboard started",
-        await readList(page, "started-list", "#filter-count"),
-        { count: `250 van ${totalItems} moties`, hidden: false, visible: 250, total: 250 }
-      );
     } finally {
       await browser.close();
     }
@@ -608,7 +570,7 @@ async function main() {
   }
 
   console.log(
-      "UI check passed: / explanation links, /actueel search, /overzicht filters + sort + Toon meer with URL state, motion detail pages with site header/footer, large VoteBar and citation copy.",
+      "UI check passed: / home hero + stat grid + Krapste + debates, /actueel day groups with Toon alle, /overzicht filters + sort + Toon meer with URL state, motion detail pages with site header/footer, large VoteBar and citation copy.",
     );
 }
 
