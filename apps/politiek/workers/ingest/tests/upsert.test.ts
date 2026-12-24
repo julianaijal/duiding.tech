@@ -165,4 +165,39 @@ describe("upsertBatch", () => {
     expect(voteCount.c).toBe(250);
     expect(factionCount.c).toBe(500); // 2 factions per vote
   });
+
+  // Regression: issue #57, second symptom. After chunking SELECTs below the
+  // per-statement bind limit, the pilot still failed at offset 264 because
+  // the single db.batch(statements) call bundled ~250 motion statements +
+  // ~250 vote statements + ~250 faction-deletes + ~4,000 faction-inserts in
+  // one call, and D1 enforces an additional cap on the number of statements
+  // (or cumulative bound variables) per batch. The fix chunks the write
+  // batch at D1_BATCH_LIMIT (50) statements per db.batch() call.
+  it("upserts a 250-motion batch under D1's per-batch statement limit", async () => {
+    const { db, raw } = createTestDb({
+      maxBindParams: 100,
+      // Tight-but-realistic cap: production fired at offset 250/264, so any
+      // value in that range reproduces the bug. Pick 100 so the test fails
+      // on the pre-fix code at the very first batch of ~500 motion+vote
+      // statements, not somewhere subtly later.
+      maxBatchStatements: 100,
+    });
+    const motions = Array.from({ length: 250 }, (_, i) =>
+      makeStandardMotion({ id: `m-${String(i).padStart(3, "0")}` }),
+    );
+    const batch = normalizeMotions(motions);
+
+    const result = await upsertBatch(db, batch);
+
+    expect(result.fetched).toBe(250);
+    expect(result.inserted).toBe(500);
+    expect(result.updated).toBe(0);
+
+    const motionCount = raw.prepare("SELECT COUNT(*) AS c FROM motions").get() as { c: number };
+    const voteCount = raw.prepare("SELECT COUNT(*) AS c FROM votes").get() as { c: number };
+    const factionCount = raw.prepare("SELECT COUNT(*) AS c FROM factions_per_vote").get() as { c: number };
+    expect(motionCount.c).toBe(250);
+    expect(voteCount.c).toBe(250);
+    expect(factionCount.c).toBe(500);
+  });
 });

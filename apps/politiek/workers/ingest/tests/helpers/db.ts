@@ -20,6 +20,11 @@ export interface CreateTestDbOptions {
   // Cap on the number of bound parameters per prepared statement. Mirrors
   // Cloudflare D1's documented per-statement limit (100). Unset = no cap.
   maxBindParams?: number;
+  // Cap on the number of statements passed to a single db.batch() call.
+  // Mirrors D1's per-batch "too many SQL variables" ceiling from issue #57,
+  // which fired at offset 250–264 on a ~4,500-statement write batch even
+  // when every single statement stayed under maxBindParams. Unset = no cap.
+  maxBatchStatements?: number;
 }
 
 export function createTestDb(opts: CreateTestDbOptions = {}): TestHarness {
@@ -35,6 +40,14 @@ function wrap(raw: Database.Database, opts: CreateTestDbOptions): IngestDB {
       return makeStatement(raw, sql, [], opts.maxBindParams);
     },
     async batch<T>(statements: PreparedStatement[]): Promise<D1Result<T>[]> {
+      if (
+        opts.maxBatchStatements !== undefined &&
+        statements.length > opts.maxBatchStatements
+      ) {
+        throw new Error(
+          `D1_ERROR: too many SQL variables at offset ${opts.maxBatchStatements}`,
+        );
+      }
       const run = raw.transaction(() => {
         const out: D1Result<T>[] = [];
         for (const st of statements) {
