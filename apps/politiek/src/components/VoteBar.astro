@@ -1,0 +1,137 @@
+---
+interface FactionBlock {
+  name: string;
+  seats: number;
+}
+
+interface LargeProps {
+  variant: 'large';
+  voor: FactionBlock[];
+  tegen: FactionBlock[];
+  nietDeelgenomen?: number;
+  ariaLabel: string;
+  heightRem?: number;
+}
+
+interface SmallProps {
+  variant?: 'small';
+  voor: number;
+  tegen: number;
+  nietDeelgenomen?: number;
+}
+
+type Props = LargeProps | SmallProps;
+
+const props = Astro.props;
+const variant = props.variant ?? 'small';
+
+const TOTAL_SEATS = 150;
+
+let largeBlocks: Array<{ side: 'voor' | 'tegen' | 'empty'; name: string; seats: number }> = [];
+let largeLabel = '';
+let largeHeight = '5.5rem';
+let smallVoor = 0;
+let smallTegen = 0;
+let smallEmpty = 0;
+
+if (variant === 'large') {
+  const p = props as LargeProps;
+  const totalVoor = p.voor.reduce((s, b) => s + b.seats, 0);
+  const totalTegen = p.tegen.reduce((s, b) => s + b.seats, 0);
+  const trailing = Math.max(0, TOTAL_SEATS - totalVoor - totalTegen - (p.nietDeelgenomen ?? 0));
+  const absent = (p.nietDeelgenomen ?? 0) + trailing;
+  largeBlocks = [
+    ...p.voor.map((b) => ({ side: 'voor' as const, name: b.name, seats: b.seats })),
+    ...p.tegen.map((b) => ({ side: 'tegen' as const, name: b.name, seats: b.seats })),
+    ...(absent > 0 ? [{ side: 'empty' as const, name: '', seats: absent }] : []),
+  ];
+  largeLabel = p.ariaLabel;
+  if (p.heightRem) largeHeight = `${p.heightRem}rem`;
+} else {
+  const p = props as SmallProps;
+  smallVoor = Math.max(0, Math.min(TOTAL_SEATS, p.voor));
+  smallTegen = Math.max(0, Math.min(TOTAL_SEATS - smallVoor, p.tegen));
+  smallEmpty = Math.max(0, TOTAL_SEATS - smallVoor - smallTegen);
+}
+---
+
+{variant === 'large' ? (
+  <div class="votebar votebar--large" role="img" aria-label={largeLabel} style={`--votebar-height: ${largeHeight}`}>
+    {largeBlocks.map((block) => (
+      <span
+        class:list={["votebar__block", `votebar__block--${block.side}`]}
+        style={`flex: ${block.seats} 1 0; background-size: calc(100% / ${block.seats}) 100%`}
+      />
+    ))}
+  </div>
+) : (
+  <div class="votebar votebar--small" aria-hidden="true">
+    {smallVoor > 0 && (
+      <span class="votebar__small-block votebar__small-block--voor" style={`width: ${smallVoor}px`} />
+    )}
+    {smallTegen > 0 && (
+      <span class="votebar__small-block votebar__small-block--tegen" style={`width: ${smallTegen}px`} />
+    )}
+    {smallEmpty > 0 && (
+      <span class="votebar__small-block votebar__small-block--empty" style={`width: ${smallEmpty}px`} />
+    )}
+  </div>
+)}
+
+<style>
+  .votebar {
+    forced-color-adjust: none;
+    print-color-adjust: exact;
+  }
+
+  .votebar--large {
+    display: flex;
+    align-items: end;
+    gap: 3px;
+    height: var(--votebar-height, 5.5rem);
+    width: 100%;
+  }
+
+  .votebar__block {
+    display: block;
+    height: 100%;
+    forced-color-adjust: none;
+    print-color-adjust: exact;
+  }
+
+  .votebar__block--voor {
+    background-image: linear-gradient(90deg, var(--voor) 70%, transparent 70%);
+  }
+
+  .votebar__block--tegen {
+    background-image: linear-gradient(90deg, var(--tegen) 70%, transparent 70%);
+  }
+
+  .votebar__block--empty {
+    background: transparent;
+  }
+
+  .votebar--small {
+    display: flex;
+    align-items: stretch;
+    width: 150px;
+    height: 18px;
+  }
+
+  .votebar__small-block {
+    display: block;
+    height: 100%;
+    forced-color-adjust: none;
+    print-color-adjust: exact;
+  }
+
+  .votebar__small-block--voor { background: var(--voor); }
+
+  .votebar__small-block--tegen {
+    background: var(--tegen);
+    border-left: 2px solid var(--page);
+    box-sizing: border-box;
+  }
+
+  .votebar__small-block--empty { background: transparent; }
+</style>
