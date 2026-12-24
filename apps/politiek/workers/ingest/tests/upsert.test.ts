@@ -139,4 +139,30 @@ describe("upsertBatch", () => {
     const result = await upsertBatch(db, batch);
     expect(result.watermark).toBe("2026-12-22T10:00:00.000+01:00");
   });
+
+  // Regression: issue #57. A 250-motion batch built a WHERE id IN (?,?,...)
+  // with 250 placeholders, which exceeds D1's per-statement bind limit (100)
+  // and crashed every production run with
+  //   D1_ERROR: too many SQL variables at offset 250
+  it("upserts a 250-motion batch under D1's per-statement bind limit", async () => {
+    const { db, raw } = createTestDb({ maxBindParams: 100 });
+    const motions = Array.from({ length: 250 }, (_, i) =>
+      makeStandardMotion({ id: `m-${String(i).padStart(3, "0")}` }),
+    );
+    const batch = normalizeMotions(motions);
+
+    const result = await upsertBatch(db, batch);
+
+    expect(result.fetched).toBe(250);
+    expect(result.inserted).toBe(500); // 250 motions + 250 votes
+    expect(result.updated).toBe(0);
+    expect(result.unchanged).toBe(0);
+
+    const motionCount = raw.prepare("SELECT COUNT(*) AS c FROM motions").get() as { c: number };
+    const voteCount = raw.prepare("SELECT COUNT(*) AS c FROM votes").get() as { c: number };
+    const factionCount = raw.prepare("SELECT COUNT(*) AS c FROM factions_per_vote").get() as { c: number };
+    expect(motionCount.c).toBe(250);
+    expect(voteCount.c).toBe(250);
+    expect(factionCount.c).toBe(500); // 2 factions per vote
+  });
 });
