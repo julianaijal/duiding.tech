@@ -61,8 +61,11 @@ required — solo-dev model. Automated help beside CI:
 
 - `agent-review` posts a sticky deterministic summary on every PR (see
   `.github/workflows/agent-review.yml`).
-- CodeRabbit (GitHub App) posts an inline LLM-authored review on each PR;
-  config in `.coderabbit.yaml`.
+- Sourcery (GitHub App) posts an inline LLM-authored review on every PR; the
+  `coderabbit.ai/oss` tier would do the same but silently gates automatic
+  review below 10 repo stars, and its 1/hour quota bans workflow-authored
+  manual triggers — see `.coderabbit.yaml` (kept dormant for manual
+  `@coderabbitai review` fallback from the owner's account).
 - Renovate (GitHub App) proposes weekly grouped dependency bumps and
   security-advisory PRs outside the schedule; config in `.github/renovate.json`.
 - `data-refresh` auto-merges a data-only snapshot PR once CI is green
