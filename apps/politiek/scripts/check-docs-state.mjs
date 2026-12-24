@@ -244,7 +244,7 @@ check("detail with a vote", () => {
     throw new Error("detail page lacks the per-side faction list");
   }
   if (!html.includes("76")) throw new Error("detail page lacks the majority-threshold context");
-  if (!html.includes('class="votebar votebar--large"')) {
+  if (!/class="votebar votebar--large votebar--h\d+"/.test(html)) {
     throw new Error("detail page lacks the large VoteBar");
   }
   counts.detailVote = item.nummer;
