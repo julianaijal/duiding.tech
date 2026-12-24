@@ -139,24 +139,30 @@ check("readme counts block", () => {
   return `${files.length} readme block(s) in sync`;
 });
 
+// 404.html is a real static error page served by Cloudflare Pages with HTTP
+// 404 for any unknown URL. It must be noindex and has no canonical — the
+// opposite of every indexable page — so skip it in both counts below.
+const isErrorPage = (relPath) => relPath === "404.html";
+
 check("build output", () => {
   if (!fs.existsSync(distPath)) throw new Error("dist/ missing; run npm run build first");
-  const pages = walkHtml(distPath);
-  if (pages.length !== 254) throw new Error(`expected 254 HTML pages, found ${pages.length}`);
+  const pages = walkHtml(distPath).filter((p) => !isErrorPage(path.relative(distPath, p)));
+  if (pages.length !== 254) throw new Error(`expected 254 indexable HTML pages, found ${pages.length}`);
   for (const required of ["index.html",
     "actueel/index.html",
     "overzicht/index.html",
-    "privacy/index.html"]) {
+    "privacy/index.html",
+    "404.html"]) {
     if (!fs.existsSync(path.join(distPath, required))) {
       throw new Error(`missing dist/${required}`);
     }
   }
   counts.pages = pages.length;
-  return `${pages.length} HTML pages`;
+  return `${pages.length} indexable HTML pages, 404.html present`;
 });
 
 check("indexability and canonicals", () => {
-  const pages = walkHtml(distPath);
+  const pages = walkHtml(distPath).filter((p) => !isErrorPage(path.relative(distPath, p)));
   const problems = [];
   for (const file of pages) {
     const html = fs.readFileSync(file, "utf8");
@@ -172,7 +178,14 @@ check("indexability and canonicals", () => {
     }
   }
   if (problems.length) throw new Error(`${problems.length} page(s) failed: ${problems.slice(0, 5).join("; ")}`);
-  return `${pages.length} pages indexable with canonical`;
+  const errorPage = fs.readFileSync(path.join(distPath, "404.html"), "utf8");
+  if (!/name=["']robots["'][^>]*noindex/i.test(errorPage)) {
+    throw new Error("404.html is missing robots=noindex");
+  }
+  if (/rel=["']canonical["']/i.test(errorPage)) {
+    throw new Error("404.html must not carry a canonical link");
+  }
+  return `${pages.length} pages indexable with canonical; 404.html noindex`;
 });
 
 check("sitemap and robots", () => {

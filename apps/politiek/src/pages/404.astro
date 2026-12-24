@@ -1,0 +1,92 @@
+---
+import tokensCss from "../styles/tokens.css?raw";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+---
+
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Deze pagina bestaat niet op Duiding politiek. Ga terug naar de recente moties of het motie-overzicht.">
+    <meta name="robots" content="noindex">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Pagina niet gevonden — Duiding politiek">
+    <meta name="theme-color" content="#ECEDEE">
+    <link rel="preload" href="/fonts/SchibstedGrotesk-Latin.woff2" as="font" type="font/woff2" crossorigin>
+    <title>Pagina niet gevonden — Duiding politiek</title>
+    <style set:html={tokensCss}></style>
+  </head>
+  <body>
+    <Header />
+
+    <main id="inhoud" tabindex="-1">
+      <section class="hero">
+        <div class="container hero-inner">
+          <p class="eyebrow">Fout 404</p>
+          <h1>Deze pagina bestaat niet</h1>
+          <p class="dek">
+            De URL die je hebt gevolgd leidt nergens heen. Misschien is de
+            motie van naam veranderd, of was de link een typfout.
+          </p>
+        </div>
+      </section>
+
+      <div class="container links">
+        <ul>
+          <li><a href="/overzicht/">Alle moties met filters</a></li>
+          <li><a href="/actueel/">Laatst gewijzigde moties per dag</a></li>
+          <li><a href="/">Terug naar de home</a></li>
+        </ul>
+        <p class="muted">
+          Zoek je een specifieke motie? Op <a href="/overzicht/">het overzicht</a>
+          kun je zoeken op nummer, onderwerp of indiener.
+        </p>
+      </div>
+    </main>
+
+    <Footer />
+
+    <style>
+      .hero { background: var(--band); }
+      .hero-inner {
+        padding-top: 56px;
+        padding-bottom: 64px;
+      }
+      .eyebrow {
+        margin: 0 0 10px;
+        font-weight: 600;
+        color: var(--muted);
+      }
+      .hero h1 {
+        margin: 0;
+        max-width: 47.5rem;
+        font-size: clamp(min(2.25rem, 14vw), 5vw, 3.75rem);
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.045em;
+      }
+      .dek {
+        margin: 18px 0 0;
+        max-width: 41.25rem;
+        font-size: 1.1875rem;
+        line-height: 1.45;
+      }
+      .links {
+        padding-top: 40px;
+        padding-bottom: 72px;
+      }
+      .links ul {
+        margin: 0 0 20px;
+        padding: 0;
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .links li { font-size: 1.125rem; font-weight: 600; }
+      .links p { margin: 0; max-width: 32.5rem; }
+    </style>
+  </body>
+</html>
