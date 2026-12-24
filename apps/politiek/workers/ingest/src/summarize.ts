@@ -2,7 +2,7 @@
 // persoonsstemming). Ported from apps/politiek/scripts/fetch-recent-moties.mjs
 // so the D1 output matches the daily snapshot's shape exactly.
 
-import type { ODataBesluit, ODataStemming, FactionRow } from "./types.js";
+import type { ODataBesluit, ODataStemming, FactionRow, Verdeling } from "./types.js";
 
 export interface SummarizedVote {
   fracties: FactionRow[];
@@ -25,6 +25,10 @@ function stemToKey(stem: string | null): StemKey {
   return "overig";
 }
 
+function emptyVerdeling(): Verdeling {
+  return { voor: 0, tegen: 0, nietDeelgenomen: 0, overig: 0 };
+}
+
 /**
  * Returns null when the besluit is not a "stemmen" decision or has no
  * non-deleted votes. In those cases the caller should skip this besluit.
@@ -40,9 +44,16 @@ export function summarizeBesluit(
   );
   if (votes.length === 0) return null;
 
-  const isPersoonsstemming = votes.some(
-    (s) => Boolean(s.Persoon_Id) && !s.ActorFractie,
-  );
+  // A hoofdelijke stemming is one row per member, every row carrying both
+  // ActorFractie and Persoon_Id. We cannot rely on `!ActorFractie` to tell
+  // us that: StemmingsSoort is the only stable signal.
+  const isRollCall = besluit.StemmingsSoort === "Hoofdelijk";
+
+  // Pre-existing per-member grouping path, for sources that genuinely have
+  // no faction on a vote (older persoonsstemming rows). Suppressed for a
+  // roll call so the fraction-level verdeling can carry the split instead.
+  const isPersoonsstemming =
+    !isRollCall && votes.some((s) => Boolean(s.Persoon_Id) && !s.ActorFractie);
 
   interface Group {
     id: string;
@@ -51,6 +62,7 @@ export function summarizeBesluit(
     stem: string;
     vergissing: boolean;
     persoons: boolean;
+    verdeling: Verdeling | null;
   }
 
   const groups = new Map<string, Group>();
@@ -62,7 +74,7 @@ export function summarizeBesluit(
 
     const existing = groups.get(key);
     if (!existing) {
-      groups.set(key, {
+      const group: Group = {
         id: vote.Fractie_Id ?? vote.Persoon_Id ?? vote.Id ?? "",
         naam: isPersoonsstemming
           ? (vote.ActorNaam ?? vote.ActorFractie ?? "Onbekend")
@@ -71,11 +83,15 @@ export function summarizeBesluit(
         stem: vote.Soort ?? "Overig",
         vergissing: vote.Vergissing === true,
         persoons: isPersoonsstemming,
-      });
+        verdeling: isRollCall ? emptyVerdeling() : null,
+      };
+      if (group.verdeling) group.verdeling[stemToKey(vote.Soort)] += 1;
+      groups.set(key, group);
     } else {
       if (existing.stem !== (vote.Soort ?? "Overig")) existing.stem = "Meerdere";
       existing.vergissing = existing.vergissing || vote.Vergissing === true;
       existing.persoons = existing.persoons || isPersoonsstemming;
+      if (existing.verdeling) existing.verdeling[stemToKey(vote.Soort)] += 1;
     }
   }
 
@@ -85,14 +101,23 @@ export function summarizeBesluit(
 
   const voteCounts = { voor: 0, tegen: 0, nietDeelgenomen: 0, overig: 0 };
   for (const v of votes) {
-    const key = stemToKey(v.Soort);
-    voteCounts[key] += 1;
+    voteCounts[stemToKey(v.Soort)] += 1;
   }
 
   const zetelCounts = { voor: 0, tegen: 0, nietDeelgenomen: 0, overig: 0 };
   for (const g of sortedGroups) {
-    const key = stemToKey(g.stem);
-    zetelCounts[key] += g.persoons ? 1 : g.zetels;
+    if (g.verdeling) {
+      // Roll call: one seat per member, from the per-faction verdeling.
+      // Works for unanimous and split factions alike and always sums to
+      // totalVotes.
+      zetelCounts.voor += g.verdeling.voor;
+      zetelCounts.tegen += g.verdeling.tegen;
+      zetelCounts.nietDeelgenomen += g.verdeling.nietDeelgenomen;
+      zetelCounts.overig += g.verdeling.overig;
+    } else {
+      const key = stemToKey(g.stem);
+      zetelCounts[key] += g.persoons ? 1 : g.zetels;
+    }
   }
 
   const fracties: FactionRow[] = sortedGroups.map((g) => ({
@@ -103,6 +128,7 @@ export function summarizeBesluit(
     stem: g.stem,
     vergissing: g.vergissing ? 1 : 0,
     persoons: g.persoons ? 1 : 0,
+    verdeling: g.verdeling,
   }));
 
   return {

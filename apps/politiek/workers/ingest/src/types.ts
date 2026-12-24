@@ -115,6 +115,17 @@ export interface FactionRow {
   stem: string;
   vergissing: number;
   persoons: number;
+  // Member-level split. Set for a Hoofdelijk roll call, null for a show of
+  // hands where each faction casts one vote. For a split faction (stem =
+  // 'Meerdere') this is the only way the four seat totals add up to 150.
+  verdeling: Verdeling | null;
+}
+
+export interface Verdeling {
+  voor: number;
+  tegen: number;
+  nietDeelgenomen: number;
+  overig: number;
 }
 
 export interface NormalizedBatch {
