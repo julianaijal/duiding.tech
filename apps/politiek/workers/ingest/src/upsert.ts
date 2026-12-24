@@ -20,6 +20,17 @@ import type {
 // placeholders in one statement. Chunk at 100 — the documented ceiling.
 const D1_BIND_LIMIT = 100;
 
+// D1 also fails a db.batch() call with "too many SQL variables" when the
+// total parameters across all statements in the batch cross an undocumented
+// ceiling. In the pilot, a 250-motion run produced ~4,500 statements in one
+// batch and fell over at offset 250 (and later 264) with
+//   D1_ERROR: too many SQL variables at offset 264
+// even after every single statement stayed under D1_BIND_LIMIT. Chunk the
+// write batch at a conservative 50 statements per db.batch() call so the
+// cumulative variable count per batch stays well under any plausible limit
+// (50 * max 20 binds = 1,000 variables per batch).
+const D1_BATCH_LIMIT = 50;
+
 function chunk<T>(xs: T[], size: number): T[][] {
   if (size <= 0) throw new Error(`chunk size must be > 0, got ${size}`);
   const out: T[][] = [];
@@ -217,8 +228,12 @@ export async function upsertBatch(
     );
   }
 
-  if (statements.length > 0) {
-    await db.batch(statements);
+  // Preserve ordering across chunks: motions precede votes (FK target) and
+  // faction-deletes precede faction-inserts for the same vote_id. chunk()
+  // preserves input order, and each sub-batch commits before the next runs,
+  // so a later chunk always sees the previous chunk's writes.
+  for (const group of chunk(statements, D1_BATCH_LIMIT)) {
+    await db.batch(group);
   }
 
   return {
