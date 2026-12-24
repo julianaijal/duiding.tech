@@ -123,11 +123,12 @@ jobs:
             grep -q "<title>" /tmp/site.html
           done
           curl -fsSL --retry 3 --retry-delay 2 "${SITE_URL}/overzicht" -o /tmp/overzicht.html
-          grep -q "250 van 250 moties" /tmp/overzicht.html
+          grep -q "Alle moties" /tmp/overzicht.html
+          grep -q "250 moties" /tmp/overzicht.html
           curl -fsSL --retry 3 --retry-delay 2 "${SITE_URL}/actueel" -o /tmp/actueel.html
-          grep -qi "meest recente moties" /tmp/actueel.html
+          grep -q "Laatst gewijzigd" /tmp/actueel.html
           curl -fsSL --retry 3 --retry-delay 2 "${SITE_URL}/" -o /tmp/root.html
-          grep -q "Wat je nu kunt openen" /tmp/root.html
+          grep -q "Wat besloot de Tweede Kamer?" /tmp/root.html
           grep -q '"@type":"WebSite"' /tmp/root.html
           curl -fsSL --retry 3 --retry-delay 2 "${SITE_URL}/moties/2026Z29096/" -o /tmp/detail.html
           grep -q 'Motie 2026Z29096' /tmp/detail.html

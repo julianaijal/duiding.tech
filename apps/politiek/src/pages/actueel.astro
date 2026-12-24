@@ -1,591 +1,333 @@
 ---
 import data from "../data/recent-moties.json";
 import changes from "../data/recent-changes.json";
-
-export const prerender = true;
-
-const formatter = new Intl.DateTimeFormat("nl-NL", {
-  day: "numeric",
-  month: "short",
-  year: "numeric"
-});
-
-const items = data.items.map((item) => {
-  const date = item.gestartOp ? new Date(item.gestartOp) : null;
-  return {
-    ...item,
-    displayTitle: item.onderwerp || item.titel || item.citeertitel || item.nummer,
-    dateLabel: date && !Number.isNaN(date.getTime())
-      ? formatter.format(date)
-      : "datum onbekend",
-    documentNumber: item.document?.DocumentNummer || "",
-    search: [
-      item.nummer,
-      item.displayTitle,
-      item.soort,
-      item.status,
-      item.kabinetsappreciatie
-    ].filter(Boolean).join(" ").toLowerCase()
-  };
-});
+import tokensCss from "../styles/tokens.css?raw";
+import StructuredData from "../components/StructuredData.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import VoteBar from "../components/VoteBar.astro";
+import { splitSubject, debateName } from "../lib/motion-text.mjs";
 
 const mainNumbers = new Set(data.items.map((item) => item.nummer));
-
-const changeItems = changes.items.map((item) => {
-  const date = item.gewijzigdOp ? new Date(item.gewijzigdOp) : null;
-  return {
-    ...item,
-    hasDetail: mainNumbers.has(item.nummer),
-    displayTitle: item.onderwerp || item.titel || item.citeertitel || item.nummer,
-    dateLabel: date && !Number.isNaN(date.getTime())
-      ? formatter.format(date)
-      : "datum onbekend",
-    documentNumber: item.document?.DocumentNummer || "",
-    search: [
-      item.nummer,
-      item.displayTitle,
-      item.soort,
-      item.status,
-      item.kabinetsappreciatie
-    ].filter(Boolean).join(" ").toLowerCase()
-  };
-});
-
-const fetchedLabel = new Intl.DateTimeFormat("nl-NL", {
-  dateStyle: "long",
-  timeStyle: "short"
-}).format(new Date(data.fetchedAt));
 const changesFetchedLabel = new Intl.DateTimeFormat("nl-NL", {
-  dateStyle: "long",
-  timeStyle: "short"
+  day: "numeric",
+  month: "long",
+  year: "numeric",
 }).format(new Date(changes.fetchedAt));
 
-const detailNumbers = new Set(data.items.map((item) => item.nummer));
-const changesWithoutDetail = changeItems.filter((item) => !detailNumbers.has(item.nummer));
+const outcomeOf = (bs) => {
+  const s = (bs || "").toLowerCase();
+  if (s.includes("aangenomen")) return "a";
+  if (s.includes("verworpen")) return "v";
+  return "g";
+};
+const outcomeWord = { a: "Aangenomen", v: "Verworpen", g: "Geen stemming" };
+
+const dayFormatter = new Intl.DateTimeFormat("nl-NL", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+const timeFormatter = new Intl.DateTimeFormat("nl-NL", {
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+const rows = changes.items
+  .map((item) => {
+    const parsed = item.gewijzigdOp ? new Date(item.gewijzigdOp) : null;
+    if (!parsed || Number.isNaN(parsed.getTime())) return null;
+    const stemming = Array.isArray(item.stemmingen) ? item.stemmingen[0] : null;
+    const outcome = outcomeOf(stemming?.besluitSoort);
+    const voor = stemming?.zetelsVoor ?? 0;
+    const tegen = stemming?.zetelsTegen ?? 0;
+    const niet = stemming?.zetelsNietDeelgenomen ?? 0;
+    const hasVote = Boolean(stemming) && (voor + tegen) > 0;
+    const { subject, submitter } = splitSubject({
+      onderwerp: item.onderwerp,
+      titel: item.titel,
+      nummer: item.nummer,
+    });
+    const hasDetail = mainNumbers.has(item.nummer);
+    const dayKey = parsed.toISOString().slice(0, 10);
+    return {
+      dayKey,
+      dayOrder: parsed.getTime(),
+      time: timeFormatter.format(parsed),
+      nummer: item.nummer,
+      subject: subject || item.nummer,
+      submitter,
+      debatLabel: debateName(item),
+      href: hasDetail ? `/moties/${item.nummer}/` : item.url || "",
+      external: !hasDetail && Boolean(item.url),
+      outcome,
+      voor,
+      tegen,
+      niet,
+      hasVote,
+    };
+  })
+  .filter(Boolean)
+  .sort((a, b) => b.dayOrder - a.dayOrder);
+
+const dayMap = new Map();
+for (const row of rows) {
+  if (!dayMap.has(row.dayKey)) {
+    dayMap.set(row.dayKey, {
+      key: row.dayKey,
+      label: dayFormatter.format(new Date(row.dayOrder)),
+      shortLabel: new Intl.DateTimeFormat("nl-NL", { day: "numeric", month: "long" }).format(new Date(row.dayOrder)),
+      rows: [],
+    });
+  }
+  dayMap.get(row.dayKey).rows.push(row);
+}
+const days = [...dayMap.values()];
+const INITIAL_ROWS = 4;
+const totalRows = rows.length;
+
+const canonical = "https://politiek.duiding.tech/actueel/";
 ---
 
 <!doctype html>
 <html lang="nl">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="De meest recente moties uit de Tweede Kamer, gebaseerd op open data van de Tweede Kamer.">
-  <meta name="robots" content="index,follow">
-  <link rel="canonical" href="https://politiek.duiding.tech/actueel/">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Meest recente moties — duiding.tech">
-  <meta property="og:description" content="De meest recente Tweede Kamer-moties in een eenvoudige lijst, gebaseerd op open data.">
-  <meta property="og:url" content="https://politiek.duiding.tech/actueel/">
-  <meta name="twitter:card" content="summary">
-  <meta name="theme-color" content="#f6f3ec">
-  <title>Meest recente moties — duiding.tech</title>
-  <style>
-    :root {
-      color-scheme: light;
-      --paper: #f6f3ec;
-      --paper-2: #ece7dc;
-      --surface: #fffdf8;
-      --ink: #171512;
-      --muted: #5f594f;
-      --line: #d8d0c2;
-      --line-strong: #6f675c;
-      --accent: #1f4e79;
-      --accent-soft: #e6edf4;
-      --ok: #2f5d46;
-      --ok-soft: #e9efea;
-      --open: #8a5a1f;
-      --open-soft: #f7efdf;
-      --bad: #9b2c2c;
-      --bad-soft: #f6e9e7;
-      --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
-      --sans: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
-    }
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content={`De ${totalRows} Tweede Kamer-moties die de Kamer het laatst heeft bijgewerkt, gegroepeerd per dag.`}>
+    <meta name="robots" content="index,follow">
+    <link rel="canonical" href={canonical}>
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Laatst gewijzigd — Duiding politiek">
+    <meta property="og:description" content="De moties die de Kamer het laatst heeft bijgewerkt. De data zegt wanneer dat gebeurde, niet wat er veranderde.">
+    <meta property="og:url" content={canonical}>
+    <meta name="twitter:card" content="summary">
+    <meta name="theme-color" content="#ECEDEE">
+    <link rel="preload" href="/fonts/SchibstedGrotesk-Latin.woff2" as="font" type="font/woff2" crossorigin>
+    <title>Laatst gewijzigd — Duiding politiek</title>
+    <StructuredData data={{
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      name: "Laatst gewijzigd",
+      url: canonical,
+      inLanguage: "nl-NL",
+      numberOfItems: totalRows,
+    }} />
+    <style set:html={tokensCss}></style>
+  </head>
+  <body>
+    <Header current="actueel" />
 
-    * { box-sizing: border-box; }
-    html { color-scheme: light; scroll-padding-top: 96px; }
-    body {
-      margin: 0;
-      background: var(--paper);
-      color: var(--ink);
-      font-family: var(--sans);
-      font-size: 1rem;
-      line-height: 1.5;
-    }
-    a { color: inherit; }
-    :focus-visible {
-      outline: 3px solid var(--accent);
-      outline-offset: 2px;
-    }
-    .wrap {
-      width: min(1120px, calc(100% - 32px));
-      margin-inline: auto;
-    }
-    .skip-link {
-      position: absolute;
-      left: 12px;
-      top: -100px;
-      z-index: 100;
-      padding: 12px 16px;
-      border-radius: 8px;
-      background: var(--ink);
-      color: var(--paper);
-      text-decoration: none;
-    }
-    .skip-link:focus { top: 12px; }
+    <main id="inhoud" tabindex="-1">
+      <section class="hero">
+        <div class="container hero-inner">
+          <h1>Laatst gewijzigd</h1>
+          <p class="dek">
+            De {totalRows} moties die de Kamer het laatst heeft bijgewerkt. De
+            data zegt wanneer dat gebeurde, niet wat er veranderde.
+          </p>
+        </div>
+      </section>
 
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      border-bottom: 1px solid var(--line);
-      background: rgba(246, 243, 236, 0.97);
-    }
-    .topbar-inner {
-      min-height: 64px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-      padding-block: 10px;
-    }
-    .brand {
-      display: flex;
-      align-items: baseline;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .brand strong {
-      font-family: var(--serif);
-      font-size: 1.3rem;
-    }
-    .brand span {
-      color: var(--muted);
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-    }
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      border: 1px solid var(--accent);
-      border-radius: 999px;
-      padding: 7px 11px;
-      color: var(--accent);
-      font-size: 0.8rem;
-      font-weight: 700;
-    }
-    .badge::before {
-      content: "";
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--accent);
-    }
-
-    .hero {
-      padding-block: 42px 22px;
-    }
-    .eyebrow {
-      margin: 0 0 10px;
-      color: var(--accent);
-      font-size: 0.8rem;
-      font-weight: 750;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-    }
-    h1 {
-      margin: 0;
-      max-width: 950px;
-      font-family: var(--serif);
-      font-size: clamp(2.35rem, 5.6vw, 4.4rem);
-      line-height: 0.98;
-      letter-spacing: -0.035em;
-      font-weight: 500;
-      text-wrap: balance;
-    }
-    .dek {
-      margin: 18px 0 0;
-      max-width: 820px;
-      color: var(--muted);
-      font-size: clamp(1.02rem, 1.5vw, 1.18rem);
-    }
-    .notice {
-      margin: 22px 0 0;
-      max-width: 960px;
-      padding: 14px 16px;
-      border-left: 5px solid var(--accent);
-      background: var(--paper-2);
-      font-size: 0.96rem;
-    }
-    .meta-row {
-      display: flex;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-      margin-top: 18px;
-      color: var(--muted);
-      font-size: 0.88rem;
-    }
-    .dataset-switch {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 20px;
-    }
-    .dataset-switch button {
-      min-height: 42px;
-      border: 1px solid var(--line-strong);
-      border-radius: 9px;
-      padding: 9px 13px;
-      background: var(--surface);
-      color: var(--ink);
-      font: inherit;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .dataset-switch button[aria-pressed="true"] {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-
-    .list {
-      list-style: none;
-      margin: 22px 0 0;
-      padding: 0;
-      border-top: 1px solid var(--line);
-    }
-    .item {
-      display: grid;
-      grid-template-columns: 150px minmax(0, 1fr) 190px;
-      gap: 18px;
-      align-items: start;
-      padding-block: 22px;
-      border-bottom: 1px solid var(--line);
-    }
-    .item-date {
-      color: var(--muted);
-      font-size: 0.86rem;
-      line-height: 1.4;
-    }
-    .item-date strong {
-      display: block;
-      color: var(--ink);
-      font-size: 0.92rem;
-    }
-    .item-body h2 {
-      margin: 0 0 6px;
-      font-family: var(--serif);
-      font-size: clamp(1.15rem, 2vw, 1.5rem);
-      line-height: 1.14;
-      font-weight: 600;
-      letter-spacing: -0.015em;
-      text-wrap: balance;
-    }
-    .item-meta {
-      margin: 0;
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-    .item-side {
-      display: grid;
-      gap: 10px;
-      justify-items: start;
-      font-size: 0.9rem;
-    }
-    .status {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      border: 1px solid var(--line-strong);
-      border-radius: 999px;
-      padding: 5px 9px;
-      font-size: 0.8rem;
-      font-weight: 700;
-    }
-    .status::before {
-      content: "";
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: currentColor;
-    }
-    .status.vrijgegeven { color: var(--ok); background: var(--ok-soft); border-color: #8fae99; }
-    .status.nog-niet-bekend { color: var(--open); background: var(--open-soft); border-color: #b8915f; }
-    .item-link {
-      min-height: 44px;
-      display: inline-flex;
-      align-items: center;
-      border: 1px solid var(--line-strong);
-      border-radius: 9px;
-      padding: 9px 12px;
-      text-decoration: none;
-      font-size: 0.92rem;
-      font-weight: 700;
-    }
-    .item-link:hover { background: var(--accent-soft); }
-    .item-link:focus-visible {
-      outline: 3px solid var(--accent);
-      outline-offset: 2px;
-    }
-    .muted {
-      color: var(--muted);
-      font-size: 0.88rem;
-    }
-    .toolbar {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 14px 18px;
-      align-items: end;
-      margin-top: 22px;
-      padding: 14px;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-    }
-    .field {
-      display: grid;
-      gap: 6px;
-    }
-    .field label {
-      font-size: 0.82rem;
-      font-weight: 750;
-    }
-    .field input {
-      width: 100%;
-      min-height: 44px;
-      padding: 10px 12px;
-      border: 1px solid var(--line-strong);
-      border-radius: 9px;
-      background: #fff;
-      color: var(--ink);
-      font: inherit;
-    }
-    .count {
-      margin: 0;
-      color: var(--muted);
-      font-size: 0.9rem;
-      white-space: nowrap;
-    }
-    [hidden] { display: none !important; }
-    .noscript {
-      margin: 14px 0 0;
-      padding: 12px 14px;
-      border: 1px dashed var(--line-strong);
-      border-radius: 10px;
-      color: var(--muted);
-    }
-
-    footer {
-      margin-top: 40px;
-      padding-block: 24px 40px;
-      border-top: 1px solid var(--line);
-      color: var(--muted);
-      font-size: 0.88rem;
-    }
-    footer p { max-width: 900px; }
-
-    @media (max-width: 900px) {
-      .item {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 10px;
-      }
-      .item-side {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        justify-items: stretch;
-      }
-    }
-    @media (max-width: 580px) {
-      .hero { padding-block: 30px 20px; }
-      .item-side { grid-template-columns: minmax(0, 1fr); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      * { scroll-behavior: auto !important; }
-    }
-  </style>
-</head>
-<body>
-  <a class="skip-link" href="#started-list">Ga naar de moties</a>
-
-  <header class="topbar">
-    <div class="wrap topbar-inner">
-      <div class="brand">
-        <strong>Duiding</strong>
-        <span>politiek / echte data</span>
+      <div class="container page">
+        {days.map((day) => (
+          <section id={`dag-${day.key}`} class="day" data-day={day.key} data-total={day.rows.length}>
+            <div class="day-head">
+              <h2>{day.label}</h2>
+              <p class="muted">{day.rows.length} moties</p>
+            </div>
+            <ol class="day-rows">
+              {day.rows.map((row, index) => (
+                <li class={`day-row${index >= INITIAL_ROWS ? " day-row--extra" : ""}`} data-index={index}>
+                  <p class="day-row__time">{row.time}</p>
+                  <div class="day-row__body">
+                    <h3>
+                      {row.href ? (
+                        <a href={row.href} rel={row.external ? "noopener" : undefined}>{row.subject}</a>
+                      ) : (
+                        <span>{row.subject}</span>
+                      )}
+                    </h3>
+                    <p class="muted">
+                      {row.submitter || "Indiener onbekend"}
+                      {row.debatLabel ? `, bij ${row.debatLabel}` : ""}
+                      {row.external ? ", opent bij de Tweede Kamer" : ""}
+                    </p>
+                  </div>
+                  <div class="day-row__result">
+                    <p class="day-row__verdict">{outcomeWord[row.outcome]}</p>
+                    {row.hasVote ? (
+                      <>
+                        <VoteBar voor={row.voor} tegen={row.tegen} nietDeelgenomen={row.niet} />
+                        <p class="day-row__count">{row.voor} voor, {row.tegen} tegen</p>
+                      </>
+                    ) : (
+                      <p class="day-row__count">Zegt niets over de uitkomst</p>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ol>
+            {day.rows.length > INITIAL_ROWS && (
+              <button
+                type="button"
+                class="button button--ghost day-toon"
+                data-toon-for={day.key}
+                data-total-rows={day.rows.length}
+                data-short-label={day.shortLabel}
+              >
+                Toon alle {day.rows.length} van {day.shortLabel}
+              </button>
+            )}
+          </section>
+        ))}
+        <p class="footnote">
+          De {totalRows} laatst gewijzigde moties uit de open data van de Tweede
+          Kamer, opgehaald op {changesFetchedLabel}.
+        </p>
       </div>
-      <div class="badge">Tweede Kamer / OData</div>
-    </div>
-  </header>
+    </main>
 
-  <main class="wrap">
-    <section class="hero">
-      <p class="eyebrow">Actuele moties</p>
-      <h1>De meest recente moties</h1>
-      <p class="dek">
-        {items.length} moties uit de Tweede Kamer, gesorteerd op startdatum.
-        Via de schakel hierboven kun je ook de {changeItems.length} meest gewijzigde moties bekijken.
-        Dit is een snapshot uit de open data; de bron kan later zijn aangepast.
-      </p>
-      <p class="notice">
-        <strong>Echte TK-data.</strong> Deze pagina gebruikt geen fictieve
-        voorbeelden. Status en uitvoering kunnen achterlopen; controleer altijd
-        het Kamerstuk voor de exacte stand.
-      </p>
-      <div class="meta-row">
-        <span>Laatste extract (start): {fetchedLabel}</span>
-        <span>Laatste extract (wijziging): {changesFetchedLabel}</span>
-        <span>Alle moties in de bron: {data.count ? data.count.toLocaleString("nl-NL") : "onbekend"}</span>
-      </div>
-    </section>
+    <Footer />
 
-    <div class="dataset-switch" role="group" aria-label="Kies welke lijst">
-      <button type="button" data-dataset="started" aria-pressed="true">Meest gestart</button>
-      <button type="button" data-dataset="changes" aria-pressed="false">Laatst gewijzigd</button>
-    </div>
-    {changesWithoutDetail.length > 0 ? (
-      <p class="notice">
-        <strong>Deelpagina's.</strong> De {data.items.length} deelpagina's horen bij
-        de meest gestarte moties. {changesWithoutDetail.length} van de
-        {changeItems.length} moties in “laatst gewijzigd” vallen buiten die set en
-        hebben geen deelpagina; open die moties via “Bekijk Kamerstuk”.
-      </p>
-    ) : (
-      <p class="notice">
-        <strong>Deelpagina's.</strong> De {data.items.length} deelpagina's horen bij
-        de meest gestarte moties; in “laatst gewijzigd” hebben alle moties een
-        deelpagina.
-      </p>
-    )}
-
-    <section class="toolbar" aria-label="Moties filteren">
-      <div class="field">
-        <label for="motie-search">Zoeken</label>
-        <input id="motie-search" type="search" placeholder="Nummer, titel of onderwerp" autocomplete="off">
-      </div>
-      <p class="count" id="filter-count" aria-live="polite">{items.length} van {items.length} moties</p>
-    </section>
-    <noscript>
-      <p class="noscript">Zet JavaScript aan om moties te filteren; alle moties blijven anders zichtbaar.</p>
-    </noscript>
-
-    <ul class="list" id="started-list">
-      {items.map((item) => (
-        <li class="item" data-search={item.search}>
-          <div class="item-date">
-            <strong>{item.dateLabel}</strong>
-            {item.vergadertjaar ? item.vergadertjaar : "—"}
-          </div>
-          <div class="item-body">
-            <h2>{item.displayTitle}</h2>
-            <p class="item-meta">
-              {item.nummer} · {item.soort || "Motie"} · {item.status || "status onbekend"}
-              {item.kabinetsappreciatie ? ` · appreciatie: ${item.kabinetsappreciatie}` : ""}
-            </p>
-          </div>
-          <div class="item-side">
-            <span class={`status ${item.status === "Vrijgegeven" ? "vrijgegeven" : "nog-niet-bekend"}`}>
-              {item.status || "Onbekend"}
-            </span>
-            {item.url
-              ? <>
-                  <a class="item-link" href={`/moties/${item.nummer}/`}>Open detail</a>
-                  <a class="item-link" href={item.url} target="_blank" rel="noopener">Bekijk Kamerstuk</a>
-                </>
-              : <span class="muted">Bronrecord niet beschikbaar</span>}
-          </div>
-        </li>
-      ))}
-    </ul>
-
-    <ul class="list" id="changes-list">
-      {changeItems.map((item) => (
-        <li class="item" data-search={item.search}>
-          <div class="item-date">
-            <strong>{item.dateLabel}</strong>
-            {item.vergadertjaar ? item.vergadertjaar : "—"}
-          </div>
-          <div class="item-body">
-            <h2>{item.displayTitle}</h2>
-            <p class="item-meta">
-              {item.nummer} · {item.soort || "Motie"} · {item.status || "status onbekend"}
-              {item.kabinetsappreciatie ? ` · appreciatie: ${item.kabinetsappreciatie}` : ""}
-            </p>
-          </div>
-          <div class="item-side">
-            <span class={`status ${item.status === "Vrijgegeven" ? "vrijgegeven" : "nog-niet-bekend"}`}>
-              {item.status || "Onbekend"}
-            </span>
-            {item.url
-              ? <>
-{item.hasDetail
-                    ? <a class="item-link" href={`/moties/${item.nummer}/`}>Open detail</a>
-                    : <span class="muted">Geen deelpagina</span>}
-                  <a class="item-link" href={item.url} target="_blank" rel="noopener">Bekijk Kamerstuk</a>
-                </>
-              : <span class="muted">Bronrecord niet beschikbaar</span>}
-          </div>
-        </li>
-      ))}
-    </ul>
-
-    <footer>
-      <p>
-        Bron: Tweede Kamer open data, OData v4/2.0 (Zaak, met Document).
-        Twee snapshots van 250 moties: gesorteerd op GestartOp (start) en
-        GewijzigdOp (wijziging). Dit is een build-time snapshot, geen live feed.
-        Deelpagines staan voor de 250 meest gestarte moties; in de lijst
-        "laatst gewijzigd" kan een motie buiten die set vallen.
-        Laatste extract: start {fetchedLabel}; wijziging {changesFetchedLabel}.
-        De pagina is indexeerbaar; de v2-design staat op
-        <a href="/overzicht">/overzicht</a>.
-      </p>
-      <p>
-        <a href="/privacy/">Privacy en cookies</a>
-      </p>
-    </footer>
-  </main>
-
-  <script>
-    const search = document.getElementById("motie-search");
-    const count = document.getElementById("filter-count");
-    const lists = {
-      started: [...document.querySelectorAll("#started-list .item")],
-      changes: [...document.querySelectorAll("#changes-list .item")]
-    };
-    const buttons = [...document.querySelectorAll("[data-dataset]")];
-    let active = "started";
-
-    const applyFilter = () => {
-      const query = search?.value.trim().toLowerCase() || "";
-      for (const [name, items] of Object.entries(lists)) {
-        const activeList = name === active;
-        for (const item of items) {
-          item.hidden = !activeList || !item.dataset.search.includes(query);
-        }
-      }
-      if (count) {
-        const visible = lists[active].filter((item) => item.dataset.search.includes(query));
-        count.textContent = `${visible.length} van ${lists[active].length} moties`;
-      }
-    };
-
-    const activate = (name) => {
-      active = name;
-      document.getElementById("started-list").hidden = name !== "started";
-      document.getElementById("changes-list").hidden = name !== "changes";
-      buttons.forEach((button) => {
-        button.setAttribute("aria-pressed", String(button.dataset.dataset === name));
+    <script>
+      document.querySelectorAll("[data-toon-for]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const key = button.getAttribute("data-toon-for");
+          const section = document.getElementById(`dag-${key}`);
+          if (!section) return;
+          section.querySelectorAll(".day-row--extra").forEach((row) => {
+            row.classList.remove("day-row--extra");
+          });
+          const firstNew = section.querySelector('[data-index="4"] h3 a');
+          if (firstNew) firstNew.focus();
+          button.remove();
+        });
       });
-      applyFilter();
-    };
+    </script>
 
-    buttons.forEach((button) => {
-      button.addEventListener("click", () => activate(button.dataset.dataset));
-    });
-    search?.addEventListener("input", applyFilter);
-    activate("started");
-  </script>
-</body>
+    <style>
+      .hero { background: var(--band); }
+      .hero-inner {
+        padding-top: 40px;
+        padding-bottom: 44px;
+      }
+      .hero h1 {
+        margin: 0;
+        font-size: clamp(min(2.25rem, 14vw), 5vw, 3.75rem);
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.045em;
+      }
+      .dek {
+        margin: 18px 0 0;
+        max-width: 41.25rem;
+        font-size: 1.1875rem;
+        line-height: 1.45;
+      }
+
+      .page {
+        padding-top: 12px;
+        padding-bottom: 72px;
+      }
+
+      .day {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 48px;
+        padding: 36px 0 24px;
+        border-bottom: 2px solid var(--ink);
+      }
+      .day-head {
+        flex: 0 0 12.5rem;
+        max-width: 100%;
+      }
+      .day-head h2 {
+        margin: 0;
+        font-size: 1.875rem;
+        font-weight: 800;
+        line-height: 1.1;
+        letter-spacing: -0.03em;
+      }
+      .day-head p { margin: 6px 0 0; }
+
+      .day-rows,
+      .day-rows li {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .day-rows {
+        flex: 1 1 18.75rem;
+        max-width: 100%;
+        min-width: 0;
+      }
+      .day-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 24px;
+        padding: 14px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .day-row--extra { display: none; }
+
+      .day-row__time {
+        flex: 0 0 3rem;
+        max-width: 100%;
+        margin: 0;
+        color: var(--muted);
+      }
+      .day-row__body {
+        flex: 1 1 15rem;
+        max-width: 100%;
+        min-width: 0;
+      }
+      .day-row__body h3 {
+        margin: 0;
+        font-size: 1.125rem;
+        font-weight: 600;
+        line-height: 1.35;
+        text-wrap: pretty;
+      }
+      .day-row__body p { margin: 4px 0 0; font-size: 0.9375rem; }
+
+      .day-row__result {
+        flex: 0 0 10.625rem;
+        max-width: 100%;
+      }
+      .day-row__verdict {
+        margin: 0;
+        font-weight: 700;
+      }
+      .day-row__count {
+        margin: 4px 0 0;
+        font-size: 0.9375rem;
+        color: var(--muted);
+      }
+
+      .day-toon { margin: 18px 0 14px; }
+
+      .footnote {
+        margin: 36px 0 0;
+        font-size: 0.9375rem;
+        color: var(--muted);
+      }
+
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 48px;
+        padding: 0 24px;
+        border: 2px solid var(--ink);
+        border-radius: var(--radius);
+        font: inherit;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      .button--ghost { background: var(--page); color: var(--ink); }
+    </style>
+  </body>
 </html>

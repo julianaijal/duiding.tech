@@ -26,13 +26,14 @@ const props = Astro.props;
 const variant = props.variant ?? 'small';
 
 const TOTAL_SEATS = 150;
+const BLOCK_GAP = 0.5;
 
-let largeBlocks: Array<{ side: 'voor' | 'tegen' | 'empty'; name: string; seats: number }> = [];
+let largeBlocks: Array<{ side: 'voor' | 'tegen' | 'empty'; name: string; seats: number; start: number }> = [];
+let largeViewWidth = TOTAL_SEATS;
 let largeLabel = '';
-let largeHeight = '5.5rem';
+let heightClass = '';
 let smallVoor = 0;
 let smallTegen = 0;
-let smallEmpty = 0;
 
 if (variant === 'large') {
   const p = props as LargeProps;
@@ -40,30 +41,56 @@ if (variant === 'large') {
   const totalTegen = p.tegen.reduce((s, b) => s + b.seats, 0);
   const trailing = Math.max(0, TOTAL_SEATS - totalVoor - totalTegen - (p.nietDeelgenomen ?? 0));
   const absent = (p.nietDeelgenomen ?? 0) + trailing;
-  largeBlocks = [
+  const blocks = [
     ...p.voor.map((b) => ({ side: 'voor' as const, name: b.name, seats: b.seats })),
     ...p.tegen.map((b) => ({ side: 'tegen' as const, name: b.name, seats: b.seats })),
     ...(absent > 0 ? [{ side: 'empty' as const, name: '', seats: absent }] : []),
   ];
+  let cursor = 0;
+  largeBlocks = blocks.map((b) => {
+    const entry = { ...b, start: cursor };
+    cursor += b.seats + BLOCK_GAP;
+    return entry;
+  });
+  largeViewWidth = Math.max(TOTAL_SEATS, cursor - BLOCK_GAP);
   largeLabel = p.ariaLabel;
-  if (p.heightRem) largeHeight = `${p.heightRem}rem`;
+  heightClass = p.heightRem ? `votebar--h${Math.round(p.heightRem * 10)}` : 'votebar--h55';
 } else {
   const p = props as SmallProps;
   smallVoor = Math.max(0, Math.min(TOTAL_SEATS, p.voor));
   smallTegen = Math.max(0, Math.min(TOTAL_SEATS - smallVoor, p.tegen));
-  smallEmpty = Math.max(0, TOTAL_SEATS - smallVoor - smallTegen);
 }
 ---
 
 {variant === 'large' ? (
-  <div class="votebar votebar--large" role="img" aria-label={largeLabel} style={`--votebar-height: ${largeHeight}`}>
-    {largeBlocks.map((block) => (
-      <span
-        class:list={["votebar__block", `votebar__block--${block.side}`]}
-        style={`flex: ${block.seats} 1 0; background-size: calc(100% / ${block.seats}) 100%`}
-      />
+  <svg
+    class:list={["votebar", "votebar--large", heightClass]}
+    viewBox={`0 0 ${largeViewWidth} 20`}
+    preserveAspectRatio="none"
+    role="img"
+    aria-label={largeLabel}
+  >
+    <defs>
+      <pattern id="vb-voor-stripes" patternUnits="userSpaceOnUse" width="1" height="20">
+        <rect class="votebar__stripe--voor" x="0" y="0" width="0.7" height="20" />
+      </pattern>
+      <pattern id="vb-tegen-stripes" patternUnits="userSpaceOnUse" width="1" height="20">
+        <rect class="votebar__stripe--tegen" x="0" y="0" width="0.7" height="20" />
+      </pattern>
+    </defs>
+    {largeBlocks.map((b) => (
+      b.side === 'empty' ? null : (
+        <rect
+          class={`votebar__fill--${b.side}`}
+          x={b.start}
+          y="0"
+          width={b.seats}
+          height="20"
+          fill={b.side === 'voor' ? 'url(#vb-voor-stripes)' : 'url(#vb-tegen-stripes)'}
+        />
+      )
     ))}
-  </div>
+  </svg>
 ) : (
   <svg class="votebar votebar--small" width="150" height="18" viewBox="0 0 150 18" aria-hidden="true">
     {smallVoor > 0 && (
@@ -85,31 +112,18 @@ if (variant === 'large') {
   }
 
   .votebar--large {
-    display: flex;
-    align-items: end;
-    gap: 3px;
-    height: var(--votebar-height, 5.5rem);
-    width: 100%;
-  }
-
-  .votebar__block {
     display: block;
-    height: 100%;
-    forced-color-adjust: none;
-    print-color-adjust: exact;
+    width: 100%;
+    height: 5.5rem;
   }
 
-  .votebar__block--voor {
-    background-image: linear-gradient(90deg, var(--voor) 70%, transparent 70%);
-  }
+  .votebar--h55 { height: 5.5rem; }
+  .votebar--h60 { height: 6rem; }
+  .votebar--h65 { height: 6.5rem; }
+  .votebar--h70 { height: 7rem; }
 
-  .votebar__block--tegen {
-    background-image: linear-gradient(90deg, var(--tegen) 70%, transparent 70%);
-  }
-
-  .votebar__block--empty {
-    background: transparent;
-  }
+  .votebar__stripe--voor { fill: var(--voor); }
+  .votebar__stripe--tegen { fill: var(--tegen); }
 
   .votebar--small {
     display: block;
