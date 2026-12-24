@@ -15,6 +15,18 @@ import type {
   RunResult,
 } from "./types.js";
 
+// D1 caps bound parameters per prepared statement. The pilot (issue #57)
+// hit this with 250-item batches whose WHERE id IN (?,?,...) bound 250
+// placeholders in one statement. Chunk at 100 — the documented ceiling.
+const D1_BIND_LIMIT = 100;
+
+function chunk<T>(xs: T[], size: number): T[][] {
+  if (size <= 0) throw new Error(`chunk size must be > 0, got ${size}`);
+  const out: T[][] = [];
+  for (let i = 0; i < xs.length; i += size) out.push(xs.slice(i, i + size));
+  return out;
+}
+
 interface UpsertCounts {
   inserted: number;
   updated: number;
@@ -22,17 +34,19 @@ interface UpsertCounts {
 }
 
 // Load existing (id -> gewijzigd_op) for the given motion IDs so we can decide
-// insert vs. update vs. skip without a round-trip per row.
+// insert vs. update vs. skip without a round-trip per row. Chunks the IN list
+// so no single statement exceeds D1_BIND_LIMIT.
 async function loadExistingMotions(
   db: IngestDB,
   ids: string[],
 ): Promise<Map<string, string>> {
-  if (ids.length === 0) return new Map();
-  const placeholders = ids.map(() => "?").join(",");
-  const sql = `SELECT id, gewijzigd_op FROM motions WHERE id IN (${placeholders})`;
-  const res = await db.prepare(sql).bind(...ids).all<{ id: string; gewijzigd_op: string }>();
   const out = new Map<string, string>();
-  for (const row of res.results ?? []) out.set(row.id, row.gewijzigd_op);
+  for (const group of chunk(ids, D1_BIND_LIMIT)) {
+    const placeholders = group.map(() => "?").join(",");
+    const sql = `SELECT id, gewijzigd_op FROM motions WHERE id IN (${placeholders})`;
+    const res = await db.prepare(sql).bind(...group).all<{ id: string; gewijzigd_op: string }>();
+    for (const row of res.results ?? []) out.set(row.id, row.gewijzigd_op);
+  }
   return out;
 }
 
@@ -40,12 +54,13 @@ async function loadExistingVotes(
   db: IngestDB,
   ids: string[],
 ): Promise<Map<string, string>> {
-  if (ids.length === 0) return new Map();
-  const placeholders = ids.map(() => "?").join(",");
-  const sql = `SELECT besluit_id, gewijzigd_op FROM votes WHERE besluit_id IN (${placeholders})`;
-  const res = await db.prepare(sql).bind(...ids).all<{ besluit_id: string; gewijzigd_op: string }>();
   const out = new Map<string, string>();
-  for (const row of res.results ?? []) out.set(row.besluit_id, row.gewijzigd_op);
+  for (const group of chunk(ids, D1_BIND_LIMIT)) {
+    const placeholders = group.map(() => "?").join(",");
+    const sql = `SELECT besluit_id, gewijzigd_op FROM votes WHERE besluit_id IN (${placeholders})`;
+    const res = await db.prepare(sql).bind(...group).all<{ besluit_id: string; gewijzigd_op: string }>();
+    for (const row of res.results ?? []) out.set(row.besluit_id, row.gewijzigd_op);
+  }
   return out;
 }
 

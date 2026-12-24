@@ -16,17 +16,23 @@ export interface TestHarness {
   raw: Database.Database;
 }
 
-export function createTestDb(): TestHarness {
+export interface CreateTestDbOptions {
+  // Cap on the number of bound parameters per prepared statement. Mirrors
+  // Cloudflare D1's documented per-statement limit (100). Unset = no cap.
+  maxBindParams?: number;
+}
+
+export function createTestDb(opts: CreateTestDbOptions = {}): TestHarness {
   const raw = new Database(":memory:");
   raw.pragma("foreign_keys = ON");
   raw.exec(readFileSync(MIGRATION_PATH, "utf8"));
-  return { db: wrap(raw), raw };
+  return { db: wrap(raw, opts), raw };
 }
 
-function wrap(raw: Database.Database): IngestDB {
+function wrap(raw: Database.Database, opts: CreateTestDbOptions): IngestDB {
   return {
     prepare(sql: string): PreparedStatement {
-      return makeStatement(raw, sql, []);
+      return makeStatement(raw, sql, [], opts.maxBindParams);
     },
     async batch<T>(statements: PreparedStatement[]): Promise<D1Result<T>[]> {
       const run = raw.transaction(() => {
@@ -51,13 +57,19 @@ function makeStatement(
   raw: Database.Database,
   sql: string,
   args: unknown[],
+  maxBindParams: number | undefined,
 ): InternalStatement {
+  if (maxBindParams !== undefined && args.length > maxBindParams) {
+    throw new Error(
+      `D1_ERROR: too many SQL variables at offset ${args.length}`,
+    );
+  }
   const st: InternalStatement = {
     __sql: sql,
     __args: args,
     __raw: raw,
     bind(...bindArgs: unknown[]) {
-      return makeStatement(raw, sql, [...args, ...bindArgs]);
+      return makeStatement(raw, sql, [...args, ...bindArgs], maxBindParams);
     },
     async run() {
       return syncRun(st);
