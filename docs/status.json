@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T20:35:26.395Z",
+  "generatedAt": "2026-12-24T21:16:26.210Z",
   "overall": "pass",
   "counts": {
     "items": 250,
@@ -7,7 +7,7 @@
     "withDecisions": 227,
     "withoutDecisions": 23,
     "factionRows": 3859,
-    "checksum": "b1552181c02cf69f95614bc4dff0e6d19c7d3cb059eaeaf643933e04d0ea7a13",
+    "checksum": "6475a81e41586a7f2381b2679ab56e9af267e540316ebed231b99ab91fcbb20b",
     "pages": 254,
     "sitemapUrls": 254,
     "structuredDetailPages": 250,
