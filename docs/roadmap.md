@@ -4,7 +4,7 @@ Goal: reliable public tools about political and societal issues, starting with T
 
 Current phase: 1 — political MVP (in progress). The foundation is largely done; the MVP has a working data page but is not yet a product.
 
-## Current status — 22 December 2026
+## Current status — 24 December 2026
 
 What is live:
 
@@ -25,7 +25,8 @@ What was checked on this date:
 - `check:a11y` (axe): 0 violations and 0 incomplete on `/`, `/actueel`, `/overzicht`, `/privacy` and two detail pages (with and without a vote).
 - `check:web-vitals`: 5 pages in real Chrome, with LCP/FCP/CLS/TTFB and INP where available; thresholds LCP 2500 ms, FCP 1800 ms, CLS 0.1, TTFB 800 ms and INP 500 ms.
 - `check:docs`: 6/6 pass, including 250 detail pages with BreadcrumbList + CreativeWork and the home page with WebSite/Organization.
-- Phase 1 OData live poll: `npm run test:odata-live` is green (6 tests); live poll 250 items -> 472 entities, second run 0/0/472, watermark `2026-12-22T10:10+01:00`. No Cloudflare/worker/queue/publication yet.
+- Phase 1 OData live poll (local prototype): `npm run test:odata-live` is green (6 tests); last live run 2026-12-22, 250 items -> 472 entities, rerun 0/0/472, watermark `2026-12-22T10:10+01:00`. The scheduled poll now lives in the Cloudflare Worker (phase 2 below); the local script stays as a reference prototype.
+- Phase 2 Cloudflare ingest (deployed 23-12-2026): D1 schema, scheduled Worker and `GET /status` are live on `duiding-politiek-ingest-production.julian-aijal.workers.dev`; `cf-ingest-build-deploy` (every 5 min) and `cf-ingest-monitor` (every 15 min) run on schedule from `main`. Pilot (D6) is running but has not yet produced a successful ingest: every scheduled run since 23-12 has failed with `D1_ERROR: too many SQL variables at offset 250` (SQLite's bound-parameter limit, hit by the 250-row batch upsert). `watermark` and `lastSuccessAt` are still `null`, `stale=true`; the monitor correctly opened [issue #57](https://github.com/julianaijal/duiding.tech/issues/57). Next concrete fix: chunk the D1 upsert in `apps/politiek/workers/ingest/src/upsert.ts` below the parameter ceiling.
 
 What is not done yet:
 
@@ -33,7 +34,7 @@ What is not done yet:
 - Deploy review: `npm run check:deploy` after every deploy compares live with the build, checks detail links, sitemap, redirects and headers and notes the rollback path. The deploy itself remains human.
 - Data refresh works up to PR creation: `data:fetch` -> `update:data-counts` -> `check:data` -> build -> `check:docs` -> PR. Merge remains human. The repo must allow Actions PR creation or have a `DATA_REFRESH_TOKEN`. Otherwise the branch `data/latest` stays visible but no PR is made.
 - SyncFeed prototype: `fetch-syncfeed.mjs` is a dry run with checkpoint and resume; `sync-feed-db.mjs` is a local SQLite mirror with seed, idempotency and transactions. `npm run test:syncfeed` is green (12 tests) for new entries, rerun, deleted placeholders, new GUIDs, the 250 limit with and without `next`, resume without `next`, a failing half feed, 429 (transient and persistent), timeout and malformed XML. Live check: the feed ends around 2021/2022 (default 2021-03-04, `category=Zaak` 2022-02-16), not 2026. No publication/monitoring. OData is needed for the recent bootstrap and is the incremental route for 2026; after that, an idempotent merge first.
-- Route phase 2 (Cloudflare Worker/queue/D1, publication, monitoring) is being prepared. The user now creates two scoped API tokens and adds them as GitHub Secrets. The local OData-polling prototype is there (route phase 1, 22-12-2026): `npm run test:odata-live` is green (6 tests), live 250 items/472 entities, rerun 0/0/472. See `docs/near-real-time-ingestion.md`.
+- Route phase 2 (Cloudflare Worker + D1 + publication + monitoring): D1 schema, scheduled Worker, `/status` endpoint, `cf-ingest-build-deploy` and `cf-ingest-monitor` are shipped on `main` and deployed to Cloudflare (23-12-2026). The two scoped tokens and three GitHub Secrets are in place; `INGEST_D1_DATABASE_ID` and `INGEST_WORKER_URL` are set as repo variables. Pilot (D6) is running but blocked on the D1 batch-size bug (issue #57) — see phase-2 bullet above. See `docs/near-real-time-ingestion.md` (architecture) and `docs/d6-pilot-plan.md` (pilot plan).
 - No Pagefind search index, no accounts/alerts; the privacy/cookie page exists but has not had a legal review yet.
 - No LLM review via API or auto-PR/auto-merge; only deterministic checks and read-only comments. The swarm documentation is in `docs/agent-swarm.md`.
 - No user research. The market analysis is desk-based; that is not validation of demand or willingness to pay.
@@ -77,7 +78,7 @@ Still to do:
 
 - Daily refresh PR: `data:fetch` -> `update:data-counts` -> `check:data` -> build -> `check:docs` -> PR. Merge remains human; data-only changes may deploy automatically after the deterministic checks (user, 22-12-2026). Code/feature changes remain human. No auto-merge of code.
 - SyncFeed prototype: read-only `check:syncfeed` for categories/skiptokens; then checkpoint/client and idempotent merge. First decide the goal: metadata/votes within 5 minutes, documents/OCR within hours-days.
-- OData live-poll prototype (phase 1): `scripts/odata-live-poll.mjs` + `npm run test:odata-live` (6 tests) are in place; live 250 items/472 entities, rerun 0/0/472. Cloudflare Workers has been chosen; data-only deploy after checks is allowed. Route A: the user makes two scoped tokens and puts them in GitHub Secrets; I write the workflow and test. Still: worker/queue, D1/R2, publication and monitoring. See `docs/near-real-time-ingestion.md`.
+- OData live-poll — phase 1 local prototype, now phase 2 Cloudflare Worker: `scripts/odata-live-poll.mjs` + `npm run test:odata-live` (6 tests) remain the reference prototype. The scheduled poll now lives in the Worker at `apps/politiek/workers/ingest/`, deployed 23-12-2026 with D1 schema, `/status` endpoint, `cf-ingest-build-deploy` and `cf-ingest-monitor` on `main`. R2 is deferred. Pilot (D6) is running on workers.dev but blocked by a D1 batch-size bug (issue #57); a first successful ingest is the next concrete milestone. See `docs/near-real-time-ingestion.md` and `docs/d6-pilot-plan.md`.
 - Agent documentation: `AGENTS.md`, `docs/agent-swarm.md`, `check:docs`, `docs/status.json`/`.md` and read-only workflows are in place; LLM review, auto-PR and continuous alerting remain open.
 - Pagefind search index; then legal review of the privacy/cookie page, analytics and cookie context. Sitemap/robots, structured data and the web-vitals smoke are in place.
 - Usability test with 5–8 people on `/`, `/overzicht` and `/actueel` before new features are built.
@@ -102,30 +103,39 @@ This is a separate, phased route under the MVP, not a realtime promise:
 
 Success for this sub-phase: the phase-1 poll processes a new motion idempotently, only advances the checkpoint after a successful write and loses nothing on a rerun or crash. End-to-end latency to the site is not measured yet and will only be promised after route phase 2 and a pilot; after that, a new motion appearing in the TK source should be visible within the agreed minutes without a manual step.
 
-### Status, execution and cost (22 December 2026)
+### Status, execution and cost (24 December 2026)
 
 #### Route phase 1 — done (local prototype)
 
 - `scripts/odata-live-poll.mjs` and `npm run test:odata-live` (6 tests) are in place. Live: 250 items -> 472 entities; first run 472 insert/0/0; second run 0/0/472; watermark `2026-12-22T10:10:07.207+01:00`.
 - Proven: idempotent, checkpoint after successful write, older version not overwritten, withdrawn soft-delete with active votes, lag and heartbeat separated, stale heartbeat.
-- Not yet: no Cloudflare/worker/queue/D1, no publication, no end-to-end latency to the site. Limitations: no hard deletion placeholders, top-250 limit, full fetch ~30s, no lock.
+- What this prototype itself does not provide (now owned by phase 2): Cloudflare runtime, D1, publication, end-to-end latency to the site. Limitations of the script itself remain: no hard deletion placeholders, top-250 limit, full fetch ~30s, no lock.
 
-#### Route phase 2 — planned (Cloudflare/pilot)
+#### Route phase 2 — in progress (Cloudflare pilot, blocked)
 
-- Cloudflare Workers/Queues + D1 (R2 optional for raw data); GitHub Actions for build/deploy.
-- Flow: Cron/worker every 1–5 min -> OData top 250 -> idempotent to D1 -> checksum/watermark comparison. Only on change: build and data-only deploy to Pages; no build if nothing changes. Then `check:deploy` and the rollback path.
-- Monitoring: heartbeat, lag, entries per run, 429/403/5xx, failed runs. Alerts on dead heartbeat/regression or two errors. Who gets alerts is still open.
-- Pilot first on a preview or parallel name, 1 week plus measurement period; then switch `/actueel/` to near-real-time metadata. The daily snapshot remains fallback.
-- Planning: route phase 2 1–2 weeks, pilot 1 week plus measurement period, public switch after; about 3–4 weeks from start, if access and decisions are ready. That is a plan, not a guarantee. Scope: metadata first; documents/OCR later.
+Shipped on `main` and deployed 23-12-2026:
+
+- Cloudflare Worker `duiding-politiek-ingest` in `apps/politiek/workers/ingest/`, cron every 5 minutes, writing idempotently to D1 (bindings via the `INGEST_D1_DATABASE_ID` repo variable). `GET /status` returns the pipeline-health JSON (watermark, heartbeat, lag, stale).
+- D1 database `politiek-ingest` with `migrations/0001_initial.sql` (motions, votes, factions_per_vote, pipeline_state).
+- `.github/workflows/cf-ingest-build-deploy.yml` — every 5 min, polls `/status`, compares `watermark` with the committed `PIPELINE_WATERMARK` repo variable, and on change exports a D1 snapshot → rebuilds Astro → deploys. No build if the watermark did not move; concurrency-serialized.
+- `.github/workflows/cf-ingest-monitor.yml` — every 15 min, polls `/status`, opens a deduped `pipeline-alert` issue on `stale=true` or on two consecutive errors, and auto-closes on recovery.
+
+Not yet working:
+
+- The scheduled Worker has failed on every run since 23-12 with `D1_ERROR: too many SQL variables at offset 250` — SQLite's bound-parameter limit (default 999), hit by the 250-row batch upsert. `watermark` and `lastSuccessAt` are still `null`; `stale=true`. The monitor correctly opened [issue #57](https://github.com/julianaijal/duiding.tech/issues/57); `cf-ingest-build-deploy` is correctly no-op'ing because the watermark has not moved.
+- Fix path: chunk the D1 upsert in `apps/politiek/workers/ingest/src/upsert.ts` below the parameter ceiling, and extend `tests/upsert.test.ts` with a 250-row batch end-to-end.
+
+Then D6 proper:
+
+- Pilot the Worker on a preview URL for one week plus a measurement period (five acceptance criteria in `docs/d6-pilot-plan.md`). On success, flip `/actueel/` to the near-real-time path; the daily snapshot stays as fallback.
 - Success: a new motion visible without a manual step within the agreed minutes, rerun/crash loses nothing, monitoring/rollback work and costs stay within the free limits.
 
-#### Access — route A (22-12-2026)
+#### Access — route A (done 23-12-2026)
 
-- The user makes two scoped Cloudflare API tokens: `duiding-politiek-ingest` (Workers Scripts, Queues, D1 and optionally R2: Edit; Account Settings: Read) and `duiding-politiek-pages` (Pages: Edit), 90 days, account `5aef37b3d97ead7e2b2449f53faa7afc`.
-- Adds them as GitHub repository secrets: `CLOUDFLARE_INGEST_TOKEN`, `CLOUDFLARE_DEPLOY_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`. Token values are not in chat, repo or docs; the workflow uses the secrets.
-- The existing Cloudflare MCP sees the account, but Queues/D1 give 403; write work goes through the GitHub workflow. The MCP may remain readable.
-- If a token leaks: remove it directly in Cloudflare and create a new one. No Global API Key.
-- The user runs this step now; afterwards I write the workflow/Worker code and do a small test.
+- Two scoped Cloudflare API tokens created and stored as GitHub repository secrets: `CLOUDFLARE_INGEST_TOKEN` (`duiding-politiek-ingest`: Workers Scripts, D1: Edit; Account Settings: Read) and `CLOUDFLARE_DEPLOY_TOKEN` (`duiding-politiek-pages`: Pages: Edit), plus `CLOUDFLARE_ACCOUNT_ID`. Tokens expire 2027-03-23; values are not in chat, repo or docs.
+- Repo variables wired: `INGEST_D1_DATABASE_ID`, `INGEST_WORKER_URL`, `SITE_URL` (plus `PIPELINE_WATERMARK` managed by `cf-ingest-build-deploy`).
+- The existing Cloudflare MCP sees the account read-only; D1 writes still return 403, so write work goes through the GitHub workflow.
+- If a token leaks: revoke it in Cloudflare and create a new one. No Global API Key.
 
 #### Costs (prices checked 22-12-2026)
 
@@ -155,10 +165,10 @@ Success for this sub-phase: the phase-1 poll processes a new motion idempotently
 
 #### Next actions
 
-1. User: create two tokens, add three GitHub Secrets and say "tokens ready" (without values).
-2. I: route phase 2 Worker/queue/D1 schema and GitHub Actions workflow (ingest, change-detection, build/deploy only on change, monitoring) as a PR.
-3. Test: small run, permissions/403, cost/usage; preview/parallel deploy; `check:deploy`; rollback.
-4. Pilot: 1 week plus measurement period; compare with the daily snapshot; then decide on live switching.
+1. ~~User: create two tokens, add three GitHub Secrets and say "tokens ready" (without values).~~ Done 23-12-2026.
+2. ~~Route phase 2 Worker/queue/D1 schema and GitHub Actions workflow (ingest, change-detection, build/deploy only on change, monitoring) as a PR.~~ Shipped — D1..D5 are on `main` and deployed.
+3. **Unblock the pilot: chunk the D1 upsert in `apps/politiek/workers/ingest/src/upsert.ts` so `/status` leaves `stale=true`, and close [issue #57](https://github.com/julianaijal/duiding.tech/issues/57).** Without this, D4 never sees a watermark change and the pilot cannot start measuring.
+4. Pilot (D6): preview-URL run per `docs/d6-pilot-plan.md`, 1 week plus measurement period; compare with the daily snapshot; then decide on the `/actueel/` switch.
 5. Usability/validation: run the existing tests; publication only when that is the agreement.
 
 ## Phase 2 — Deeper layer (after the MVP)
@@ -187,7 +197,7 @@ This phase depends on reliable version and decision data. Those are not always u
 ## Next steps (tentative order)
 
 1. **SyncFeed pilot.** The client, checkpoint and logging exist; `npm run test:syncfeed` is green (12 tests). Live check shows a feed ending around 2021/2022, so no "new changes" for 2026; OData is on the other hand current (latest motion `2026Z27442`, 2026-12-18T09:37). Monitoring is implemented: a daily GitHub Actions run bootstraps/merges/syncs and `check:odata-sync` checks freshness, counts, checksum and database; the manifest and the database are uploaded as an artifact. Publication of "new motions" is implemented: `/actueel/` has a switch to the 250 most recently changed motions (date, source, last extraction), and the daily refresh fetches and checks both snapshots. Only usability tests remain; categories/filters on the SyncFeed feed have been checked and end around 2021/2022. Still test a feed with exactly 250 and without `next`, a `resume` without `next`, and a feed that fails halfway — those tests are now in place (12/12).
-1b. **OData live-poll prototype (phase 1).** `scripts/odata-live-poll.mjs` and `npm run test:odata-live` (6 tests) are in place; live 250/472, rerun 0/0/472, watermark 2026-12-22T10:10+01:00. Still: Cloudflare Worker/queue, D1/R2, publication and monitoring. The user has chosen Cloudflare Workers and allowed data-only deploy after checks.
+1b. **OData live-poll (phase 1 prototype → phase 2 Worker).** `scripts/odata-live-poll.mjs` + `npm run test:odata-live` (6 tests) remain as reference prototype (last live run 2026-12-22, 250/472, rerun 0/0/472). The scheduled poll now runs in the Cloudflare Worker, deployed 23-12-2026 with D1, `/status`, `cf-ingest-build-deploy` and `cf-ingest-monitor` on `main`. Blocked: D1 batch-size bug (issue #57) — see §"Status, execution and cost" above. R2 remains deferred.
 2. **User testing.** The self-test/pilot (n=1, not representative) has been done and four copy/UX fixes have been fixed. Those fixes are merged and live (commit b6455cf); `check:deploy` is green. Now the 2-person retest per `docs/usability-retest-2.md`, then 5–8 people test `/`, `/overzicht` and `/actueel` with a real task: find a motion, open details, go to the TK source. The protocol is in `docs/usability-test.md`, the results in `docs/usability-results-self.md`.
 
 Check whether they understand the limitations. No new features upfront.
@@ -228,4 +238,4 @@ Renovate PR.
 
 ## What this roadmap does not prove
 
-This is a build and validation plan, not market validation. No users have been interviewed, there is no paid pilot and there are no retention or conversion figures. The 250 motions are a snapshot, not a complete case-file system. The SyncFeed pilot is a design and test plan; the OData phase-1 poll is a local prototype without measured end-to-end latency to the site. Route phase 2 is still a plan: the Cloudflare worker/queue/D1, publication and monitoring are not implemented. The cost estimate is based on published prices on 22-12-2026; actual usage and invoicing may differ.
+This is a build and validation plan, not market validation. No users have been interviewed, there is no paid pilot and there are no retention or conversion figures. The 250 motions are a snapshot, not a complete case-file system. The SyncFeed pilot is a design and test plan; the OData phase-1 poll is a local prototype without measured end-to-end latency to the site. Route phase 2 is deployed but not yet proven: the Worker, D1, publication workflow and monitor are running, but every scheduled ingest since 23-12 has failed on the D1 batch-size bug (issue #57), so end-to-end latency is still unmeasured. The cost estimate is based on published prices on 22-12-2026; actual usage and invoicing may differ.
