@@ -1,8 +1,12 @@
 ---
 import data from "../../data/recent-moties.json";
-import detailCss from "../../styles/detail.css?raw";
+import tokensCss from "../../styles/tokens.css?raw";
 import StructuredData from "../../components/StructuredData.astro";
+import Header from "../../components/Header.astro";
+import Footer from "../../components/Footer.astro";
+import VoteBar from "../../components/VoteBar.astro";
 import { getMotionTitle } from "../../lib/motion-title.mjs";
+import { splitSubject, debateName } from "../../lib/motion-text.mjs";
 
 export const prerender = true;
 
@@ -15,15 +19,11 @@ export function getStaticPaths() {
 
 const { item } = Astro.props;
 
-const formatter = new Intl.DateTimeFormat("nl-NL", {
+const SEATS_FOR_MAJORITY = 76;
+
+const longFormatter = new Intl.DateTimeFormat("nl-NL", {
   day: "numeric",
   month: "long",
-  year: "numeric"
-});
-
-const shortFormatter = new Intl.DateTimeFormat("nl-NL", {
-  day: "numeric",
-  month: "short",
   year: "numeric"
 });
 
@@ -33,14 +33,13 @@ const dateOnly = (value) => {
   return Number.isNaN(date.getTime()) ? null : date;
 };
 
-const formatDate = (value, withShort = false) => {
+const formatDate = (value) => {
   const date = dateOnly(value);
-  if (!date) return "onbekend";
-  return (withShort ? shortFormatter : formatter).format(date);
+  return date ? longFormatter.format(date) : null;
 };
 
 const formatBytes = (bytes) => {
-  if (!Number.isFinite(bytes)) return "";
+  if (!Number.isFinite(bytes)) return null;
   const units = ["B", "KB", "MB", "GB"];
   let value = bytes;
   let index = 0;
@@ -51,53 +50,153 @@ const formatBytes = (bytes) => {
   return `${value.toLocaleString("nl-NL", { maximumFractionDigits: 1 })} ${units[index]}`;
 };
 
-const title = getMotionTitle(item);
-const headTitle = title.length > 70 ? `${title.slice(0, 67).trimEnd()}…` : title;
-const document = item.document;
-const documentNumber = document?.DocumentNummer || "Documentnummer onbekend";
-const documentTitle = document?.Titel || "";
-const status = item.status || "Status onbekend";
-const statusClass =
-  status === "Vrijgegeven"
-    ? "vrijgegeven"
-    : status === "Nog niet bekend"
-      ? "unknown"
-      : "other";
-const cabinet = item.kabinetsappreciatie || "Niet beschikbaar";
-const stemmingen = item.stemmingen || [];
-const startedLabel = formatDate(item.gestartOp);
-const changedLabel = formatDate(item.gewijzigdOp);
-const documentDateLabel = formatDate(document?.Datum);
-const documentType = document?.ContentType || "onbekend";
-const documentSize = formatBytes(document?.ContentLength);
-const fetchedLabel = new Intl.DateTimeFormat("nl-NL", {
-  dateStyle: "long",
-  timeStyle: "short"
-}).format(new Date(data.fetchedAt));
+const rawTitle = getMotionTitle(item);
+const { subject, submitter } = splitSubject({
+  onderwerp: item.onderwerp,
+  titel: rawTitle,
+  nummer: item.nummer
+});
+const headTitle = subject.length > 70 ? `${subject.slice(0, 67).trimEnd()}…` : subject;
+const debate = debateName(item) || "Overzicht";
+
+const stemming = Array.isArray(item.stemmingen) ? item.stemmingen[0] : null;
+const besluitSoort = (stemming?.besluitSoort || "").toLowerCase();
+const outcome =
+  besluitSoort.includes("aangenomen")
+    ? "aangenomen"
+    : besluitSoort.includes("verworpen")
+      ? "verworpen"
+      : null;
+const outcomeWord = outcome ? outcome.charAt(0).toUpperCase() + outcome.slice(1) : "Geen stemming";
+
+const zetelsVoor = stemming?.zetelsVoor ?? 0;
+const zetelsTegen = stemming?.zetelsTegen ?? 0;
+const zetelsNietDeelgenomen = stemming?.zetelsNietDeelgenomen ?? 0;
+const totalCast = zetelsVoor + zetelsTegen;
+const isRollCall = stemming?.stemmingSoort === "Hoofdelijk";
+const hasVote = Boolean(stemming) && totalCast > 0;
+const isUnanimousFor = hasVote && zetelsTegen === 0 && zetelsVoor > 0;
+const isUnanimousAgainst = hasVote && zetelsVoor === 0 && zetelsTegen > 0;
+
+const kabinetRaw = (item.kabinetsappreciatie || "").trim();
+const cabinetOntraden = kabinetRaw === "Ontraden";
+
+const facties = Array.isArray(stemming?.fracties) ? stemming.fracties : [];
+
+const seatsOn = (fractie, side) => {
+  if (isRollCall && fractie.verdeling) return fractie.verdeling[side] || 0;
+  if (!isRollCall) {
+    if (side === "voor" && fractie.stem === "Voor") return fractie.zetels || 0;
+    if (side === "tegen" && fractie.stem === "Tegen") return fractie.zetels || 0;
+    if (side === "nietDeelgenomen" && fractie.stem === "Niet deelgenomen") return fractie.zetels || 0;
+  }
+  return 0;
+};
+
+const voorBlocks = facties
+  .map((fractie) => ({ name: fractie.naam, seats: seatsOn(fractie, "voor") }))
+  .filter((block) => block.seats > 0)
+  .sort((a, b) => b.seats - a.seats);
+
+const tegenBlocks = facties
+  .map((fractie) => ({ name: fractie.naam, seats: seatsOn(fractie, "tegen") }))
+  .filter((block) => block.seats > 0)
+  .sort((a, b) => b.seats - a.seats);
+
+const vergissingen = facties.filter((fractie) => fractie.vergissing);
+
+const splitFacties = isRollCall
+  ? facties.filter(
+      (fractie) =>
+        fractie.verdeling &&
+        [fractie.verdeling.voor, fractie.verdeling.tegen, fractie.verdeling.nietDeelgenomen]
+          .filter((n) => (n || 0) > 0).length > 1
+    )
+  : [];
+
+const barLabel = hasVote
+  ? `${zetelsVoor} zetels voor en ${zetelsTegen} zetels tegen, verdeeld over ${voorBlocks.length + tegenBlocks.length} fracties${zetelsNietDeelgenomen > 0 ? `, ${zetelsNietDeelgenomen} zetels niet deelgenomen` : ""}.`
+  : "";
+
+const outcomeNarrative = (() => {
+  if (!hasVote) return "Deze motie is niet via een stemming afgedaan. Dat zegt op zich niets over het inhoudelijke standpunt.";
+  const pieces = [];
+  if (zetelsVoor === SEATS_FOR_MAJORITY) pieces.push(`Voor een meerderheid zijn ${SEATS_FOR_MAJORITY} zetels nodig. Deze motie haalde er precies zoveel.`);
+  else if (outcome === "aangenomen") pieces.push(`Voor een meerderheid zijn ${SEATS_FOR_MAJORITY} zetels nodig.`);
+  else if (outcome === "verworpen") pieces.push(`Voor een meerderheid zijn ${SEATS_FOR_MAJORITY} zetels nodig; die kwamen hier niet samen.`);
+  if (cabinetOntraden) pieces.push("Het kabinet had de motie ontraden.");
+  return pieces.join(" ");
+})();
+
+const readingHints = (() => {
+  if (!hasVote) return "";
+  if (isRollCall) return "Elk streepje is een zetel, elk blok een fractie. De Kamer stemde hoofdelijk, dus de uitslag is per lid bekend.";
+  const total = voorBlocks.length + tegenBlocks.length;
+  const trailer = vergissingen.length > 0
+    ? ` Vergissing bij ${vergissingen.map((f) => f.naam).join(", ")}; die rij telt niet mee in de uitslag.`
+    : "";
+  return `Elk streepje is een zetel, elk blok een fractie. Alle ${total} fracties stemden.${trailer}`;
+})();
+
+const totals = data.items.reduce(
+  (acc, m) => {
+    const s = Array.isArray(m.stemmingen) ? m.stemmingen[0] : null;
+    const bs = (s?.besluitSoort || "").toLowerCase();
+    if (bs.includes("aangenomen")) {
+      acc.aangenomen += 1;
+      if ((m.kabinetsappreciatie || "").trim() === "Ontraden") acc.aangenomenOntraden += 1;
+    }
+    return acc;
+  },
+  { aangenomen: 0, aangenomenOntraden: 0 }
+);
+
+const otherInDebate = data.items
+  .filter((m) => m.nummer !== item.nummer && (m.titel || "").trim() === (item.titel || "").trim())
+  .map((m) => {
+    const other = splitSubject({ onderwerp: m.onderwerp, titel: m.titel, nummer: m.nummer });
+    const s = Array.isArray(m.stemmingen) ? m.stemmingen[0] : null;
+    const bs = (s?.besluitSoort || "").toLowerCase();
+    const result = bs.includes("aangenomen")
+      ? "Aangenomen"
+      : bs.includes("verworpen")
+        ? "Verworpen"
+        : "Geen stemming";
+    return {
+      nummer: m.nummer,
+      subject: other.subject,
+      submitter: other.submitter || "Indiener onbekend",
+      result,
+      voor: s?.zetelsVoor ?? 0,
+      tegen: s?.zetelsTegen ?? 0,
+      hasVote: Boolean(s) && (s.zetelsVoor + s.zetelsTegen) > 0
+    };
+  });
+const otherPreview = otherInDebate.slice(0, 5);
+
+const documentData = item.document;
+const documentNumber = documentData?.DocumentNummer || "";
+const documentSize = formatBytes(documentData?.ContentLength);
+const submittedLabel = formatDate(item.gestartOp);
+const fetchedLabel = longFormatter.format(new Date(data.fetchedAt));
+
+const citation = (() => {
+  const who = submitter || "onbekende indiener";
+  const did = documentNumber ? `, document ${documentNumber}` : "";
+  const resultPhrase = hasVote
+    ? `${outcomeWord.toLowerCase()} met ${zetelsVoor} zetels voor en ${zetelsTegen} tegen`
+    : "zonder stemming in deze snapshot";
+  return `Motie ${who} (${item.nummer}${did}), ${resultPhrase}. Bron: open data Tweede Kamer, opgehaald op ${fetchedLabel}.`;
+})();
 
 const canonicalUrl = `https://politiek.duiding.tech/moties/${item.nummer}/`;
 const breadcrumbData = {
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
   itemListElement: [
-    {
-      "@type": "ListItem",
-      position: 1,
-      name: "Alle moties",
-      item: "https://politiek.duiding.tech/actueel/"
-    },
-    {
-      "@type": "ListItem",
-      position: 2,
-      name: "Overzicht",
-      item: "https://politiek.duiding.tech/overzicht/"
-    },
-    {
-      "@type": "ListItem",
-      position: 3,
-      name: `Motie ${item.nummer}`,
-      item: canonicalUrl
-    }
+    { "@type": "ListItem", position: 1, name: "Alle moties", item: "https://politiek.duiding.tech/actueel/" },
+    { "@type": "ListItem", position: 2, name: "Overzicht", item: "https://politiek.duiding.tech/overzicht/" },
+    { "@type": "ListItem", position: 3, name: `Motie ${item.nummer}`, item: canonicalUrl }
   ]
 };
 const creativeWorkData = {
@@ -105,8 +204,8 @@ const creativeWorkData = {
   "@type": "CreativeWork",
   "@id": `${canonicalUrl}#motie`,
   name: `Motie ${item.nummer}`,
-  headline: title,
-  description: `Motie ${item.nummer}: ${title}`,
+  headline: rawTitle,
+  description: `Motie ${item.nummer}: ${rawTitle}`,
   url: canonicalUrl,
   inLanguage: "nl-NL",
   isPartOf: { "@type": "WebSite", "@id": "https://politiek.duiding.tech/#website" },
@@ -119,248 +218,547 @@ const creativeWorkData = {
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta
-      name="description"
-      content={`Motie ${item.nummer}: ${title}`}
-    >
+    <meta name="description" content={`Motie ${item.nummer}: ${rawTitle}`}>
     <meta name="robots" content="index,follow">
-    <link rel="canonical" href={`https://politiek.duiding.tech/moties/${item.nummer}/`}>
+    <link rel="canonical" href={canonicalUrl}>
     <meta property="og:type" content="article">
-    <meta property="og:title" content={`Motie ${item.nummer} — ${title}`}>
+    <meta property="og:title" content={`Motie ${item.nummer} — ${rawTitle}`}>
     <meta property="og:description" content={`Stemming en details van motie ${item.nummer} uit een snapshot van de Tweede Kamer open data.`}>
-    <meta property="og:url" content={`https://politiek.duiding.tech/moties/${item.nummer}/`}>
+    <meta property="og:url" content={canonicalUrl}>
     <meta name="twitter:card" content="summary">
-    <meta name="theme-color" content="#f6f3ec">
+    <meta name="theme-color" content="#ECEDEE">
+    <link rel="preload" href="/fonts/SchibstedGrotesk-Latin.woff2" as="font" type="font/woff2" crossorigin>
     <title>Motie {item.nummer} — {headTitle}</title>
     <StructuredData data={breadcrumbData} />
     <StructuredData data={creativeWorkData} />
-    <style set:html={detailCss}></style>
+    <style set:html={tokensCss}></style>
   </head>
   <body>
-    <a class="skip-link" href="#main">Ga naar de motie</a>
+    <Header />
 
-    <header class="topbar">
-      <div class="wrap topbar-inner">
-        <div class="brand">
-          <strong>Duiding</strong>
-          <span>politiek / echte data</span>
-        </div>
-        <div class="badge">Motie {item.nummer}</div>
-      </div>
-    </header>
-
-    <main id="main" class="wrap">
-      <nav class="breadcrumb" aria-label="Kruimelpad">
-        <a href="/actueel/">Alle moties</a>
-        <span aria-hidden="true">/</span>
-        <a href="/overzicht/">Overzicht</a>
-        <span aria-hidden="true">/</span>
-        <span>Motie {item.nummer}</span>
-      </nav>
-
-      <section class="detail-hero">
-        <p class="eyebrow">
-          Motie{item.vergaderjaar ? ` · ${item.vergaderjaar}` : " · vergaderjaar onbekend"}
-        </p>
-        <h1>{title}</h1>
-        <div class="meta-row">
-          <span class={`status ${statusClass}`}>{status}</span>
-          <span>Gestart: {startedLabel}</span>
-          {item.gewijzigdOp ? <span>Laatst gewijzigd: {changedLabel}</span> : null}
-        </div>
-      </section>
-
-      <dl class="meta-grid" aria-label="Motiegegevens">
-        <div class="meta-card">
-          <dt>Afgedaan</dt>
-          <dd>{item.afgedaan ? "Ja" : "Nee"}</dd>
-        </div>
-        <div class="meta-card">
-          <dt>Kabinetappreciatie</dt>
-          <dd>{cabinet}</dd>
-        </div>
-        <div class="meta-card">
-          <dt>Documentnummer</dt>
-          <dd>{documentNumber}</dd>
-        </div>
-        <div class="meta-card">
-          <dt>Vergaderjaar</dt>
-          <dd>{item.vergaderjaar || "Onbekend"}</dd>
-        </div>
-        <div class="meta-card">
-          <dt>Gestoart</dt>
-          <dd>{startedLabel}</dd>
-        </div>
-        <div class="meta-card">
-          <dt>Laatst gewijzigd</dt>
-          <dd>{item.gewijzigdOp ? changedLabel : "Niet bekend"}</dd>
-        </div>
-        <div class="meta-card">
-          <dt>Behandeling</dt>
-          <dd>{item.behandelstatus || "Niet beschikbaar in deze snapshot"}</dd>
-        </div>
-        <div class="meta-card">
-          <dt>Bron</dt>
-          <dd>Tweede Kamer ODATA</dd>
-        </div>
-      </dl>
-      <p class="section-note">
-        “Afgedaan” is een vlag uit de bron; het zegt niet of de motie is
-        aangenomen of verworpen.
-      </p>
-
-      <section class="section" aria-labelledby="document-title">
-        <div class="section-head">
-          <h2 id="document-title">Document</h2>
-          <p class="section-note">Kamerstukpagina in de officiële bron</p>
-        </div>
-        <div class="document-panel">
-          <div>
-            <h2>{documentTitle || title}</h2>
-            <p class="section-note">
-              Documentnummer {documentNumber} · {documentDateLabel}
-            </p>
-            <dl class="document-meta">
-              <div><dt>Type</dt><dd>{documentType}</dd></div>
-              <div><dt>Omvang</dt><dd>{documentSize || "Onbekend"}</dd></div>
-              <div><dt>Soort</dt><dd>{document?.Soort || "Motie"}</dd></div>
-              <div><dt>Datum</dt><dd>{documentDateLabel}</dd></div>
-            </dl>
-          </div>
-          <div>
-            {item.url
-              ? <a class="button" href={item.url} target="_blank" rel="noopener">Open TK-document</a>
-              : <p class="empty-note">Het documentlinkje is niet beschikbaar in deze snapshot.</p>}
-          </div>
-        </div>
-      </section>
-
-      <section class="section" aria-labelledby="stemmingen-title">
-        <div class="section-head">
-          <h2 id="stemmingen-title">Stemming</h2>
-          <p class="section-note">
-            {stemmingen.length > 0
-              ? `${stemmingen.length} stemmingbesluit(en) met een directe stemming`
-              : "Geen directe stemming gevonden in deze snapshot"}
+    <main id="inhoud" tabindex="-1">
+      <section class="hero">
+        <div class="container hero-inner">
+          <nav class="breadcrumb" aria-label="Kruimelpad">
+            <a href="/overzicht/">Alle moties</a>
+            <span aria-hidden="true">/</span>
+            <span>{debate}</span>
+          </nav>
+          <h1>{subject}</h1>
+          <p class="hero-meta">
+            Motie van {submitter || "onbekende indiener"}
+            {submittedLabel ? `, ingediend op ${submittedLabel}` : ""}
           </p>
         </div>
+      </section>
 
-        {stemmingen.length > 0
-          ? <div class="stemming-list">
-              {stemmingen.map((stemming) => {
-                const fracties = Array.isArray(stemming.fracties)
-                  ? stemming.fracties
-                  : [];
-                const zetels =
-                  (stemming.zetelsVoor || 0) +
-                  (stemming.zetelsTegen || 0) +
-                  (stemming.zetelsNietDeelgenomen || 0) +
-                  (stemming.zetelsOverig || 0);
-                const vergissingen = fracties.filter((fractie) => fractie.vergissing);
-                const vergissingTekst =
-                  vergissingen.length > 0
-                    ? ` Regels met vergissing: ${vergissingen.map((fractie) => fractie.naam).join(", ")}. Die staan niet als definitieve uitslag in.`
-                    : "";
+      <section class="uitslag" aria-labelledby="uitslag-kop">
+        <div class="container">
+          <h2 id="uitslag-kop">{outcomeWord}</h2>
+          {outcomeNarrative ? <p class="uitslag-narrative">{outcomeNarrative}</p> : null}
 
-                return (
-                  <article class="stemming-card">
-                    <div class="stemming-card-head">
-                      <div>
-                        <h3>{stemming.besluitSoort || "Stemming"}</h3>
-                        <p class="stemming-meta">
-                          {stemming.stemmingSoort || "Stemming"}
-                          {stemming.besluitTekst ? ` · ${stemming.besluitTekst}` : ""}
-                        </p>
-                      </div>
-                      <p class="stemming-summary">
-                        {stemming.zetelsVoor || 0} van {zetels} zetels voor ·{" "}
-                        {stemming.zetelsTegen || 0} tegen ·{" "}
-                        {stemming.zetelsNietDeelgenomen || 0} niet deelgenomen
-                      </p>
-                    </div>
+          {hasVote ? (
+            <>
+              <div class="counts">
+                <p>
+                  <span class="count-num">{zetelsVoor}</span>
+                  <span class="count-lbl">voor</span>
+                </p>
+                <p>
+                  <span class="count-lbl">tegen</span>
+                  <span class="count-num">{zetelsTegen}</span>
+                </p>
+              </div>
+              <VoteBar variant="large" voor={voorBlocks} tegen={tegenBlocks} nietDeelgenomen={zetelsNietDeelgenomen} ariaLabel={barLabel} heightRem={5.5} />
+              {readingHints ? <p class="muted">{readingHints}</p> : null}
 
-                    <div class="table-wrap stemming-table-wrap">
-                      <table class="stemming-table">
-                        <caption class="sr-only">
-                          Stemgeving per fractie of persoon bij {stemming.besluitSoort}
-                        </caption>
-                        <thead>
-                          <tr>
-                            <th scope="col">Fractie / persoon</th>
-                            <th scope="col">Zetels</th>
-                            <th scope="col">Stem</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {fracties.map((fractie) => (
-                            <tr>
-                              <th scope="row">{fractie.naam}</th>
-                              <td>{fractie.zetels}</td>
-                              <td>{fractie.stem}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
+              <div class="facties">
+                {!isUnanimousAgainst && voorBlocks.length > 0 ? (
+                  <div>
+                    <h3>{voorBlocks.length} fracties voor</h3>
+                    <ul>
+                      {voorBlocks.map((block) => (
+                        <li>
+                          <span class="faction-name">{block.name}</span>
+                          <span class="faction-strip" aria-hidden="true" style={`--strip-seats: ${block.seats}`}></span>
+                          <span class="faction-seats">
+                            {block.seats}<span class="visually-hidden"> {block.seats === 1 ? "zetel" : "zetels"}</span>
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
 
-                    <p class="stemming-note">
-                      {fracties.some((fractie) => fractie.persoons)
-                        ? "Persoonsstemming. Zetels = één per lid."
-                        : stemming.stemmingSoort === "Hoofdelijk"
-                          ? "De Kamer stemde hoofdelijk; elke stem is per lid bekend."
-                          : "Fractieuitslag, geen persoonsstemmen. Bij een hand opsteken is de stem per lid niet bekend."}{" "}
-                      Zetels = zetels van de fractie of persoon op dat moment. Bij twijfel
-                      is de Kamer leidend.
-                      {vergissingTekst}
-                      {" "}
-                      Bron: Tweede Kamer open data, snapshot {fetchedLabel}.
-                    </p>
-                  </article>
-                );
-              })}
+                {!isUnanimousFor && tegenBlocks.length > 0 ? (
+                  <div>
+                    <h3>{tegenBlocks.length} fracties tegen</h3>
+                    <ul>
+                      {tegenBlocks.map((block) => (
+                        <li class="tegen">
+                          <span class="faction-name">{block.name}</span>
+                          <span class="faction-strip faction-strip--tegen" aria-hidden="true" style={`--strip-seats: ${block.seats}`}></span>
+                          <span class="faction-seats">
+                            {block.seats}<span class="visually-hidden"> {block.seats === 1 ? "zetel" : "zetels"}</span>
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
+              </div>
+
+              {splitFacties.length > 0 ? (
+                <p class="muted split-note">
+                  Fracties met een verdeeld lidmaatschap:
+                  {" "}
+                  {splitFacties.map((f) => `${f.naam} (${f.verdeling.voor} voor, ${f.verdeling.tegen} tegen${f.verdeling.nietDeelgenomen ? `, ${f.verdeling.nietDeelgenomen} niet` : ""})`).join("; ")}.
+                </p>
+              ) : null}
+
+              {vergissingen.length > 0 ? (
+                <p class="muted">
+                  Vergissing gemeld bij {vergissingen.map((f) => f.naam).join(", ")}; die rij telt niet mee in de uitslag.
+                </p>
+              ) : null}
+            </>
+          ) : (
+            <p class="muted no-vote">Zegt niets over de uitkomst.</p>
+          )}
+        </div>
+      </section>
+
+      <section class="lezen" aria-labelledby="lezen-kop">
+        <div class="container">
+          <h2 id="lezen-kop">Zo lees je deze uitslag</h2>
+          <dl class="lezen-list">
+            <div>
+              <dt>Aangenomen is nog niet uitgevoerd</dt>
+              <dd>Een motie is een oproep, geen wet. Wat het kabinet ermee doet, staat niet in deze data.</dd>
             </div>
-          : <p class="empty-note">
-              Er staat geen directe stemming in deze snapshot. Dat betekent niet dat de
-              motie is verworpen of afgewezen; het veldt is gewoon niet gevonden.
-            </p>}
+            {totals.aangenomenOntraden > 0 ? (
+              <div>
+                <dt>Het kabinet kan ontraden hebben</dt>
+                <dd>Dat is een advies aan de Kamer. Van de {totals.aangenomen} aangenomen moties in deze set had het kabinet er {totals.aangenomenOntraden} ontraden.</dd>
+              </div>
+            ) : null}
+            <div>
+              <dt>De reden achter een stem ontbreekt</dt>
+              <dd>Een fractie kan het doel steunen en toch tegen stemmen. Lees de motie en het debat voor de argumenten.</dd>
+            </div>
+          </dl>
+        </div>
       </section>
 
-      <section class="section" aria-labelledby="scope-title">
-        <h2 id="scope-title">Wat er niet in zit</h2>
-        <p>
-          Dit is een motierecord uit een build-time snapshot, geen volledig dossiersysteem.
-          Behandeling, uitvoering, de officiële beslisversie en eerdere versies staan niet
-          in deze snapshot. De kabinetsappreciatie kan "Nog niet bekend" zijn; dat is geen
-          nee. Een ontbrekende stemming of een onbekende status is ook geen oordeel over de
-          uitkomst.
-        </p>
+      <section class="document-citation">
+        <div class="container document-grid">
+          <div>
+            <h2>Lees de motie zelf</h2>
+            <p>
+              De officiële tekst staat bij de Tweede Kamer
+              {documentSize ? `, als pdf van ${documentSize}` : ""}.
+            </p>
+            {item.url ? (
+              <a class="button button--primary" href={item.url} rel="noopener">Open bij de Tweede Kamer</a>
+            ) : (
+              <p class="muted">Het documentlinkje staat niet in deze snapshot.</p>
+            )}
+          </div>
+          <div>
+            <h2>Verwijs ernaar</h2>
+            <p id="bronregel">{citation}</p>
+            <button type="button" id="copy-citation" class="button button--ghost" data-copy-target="bronregel">Kopieer deze regel</button>
+            <p role="status" id="copy-status" class="muted copy-status" aria-live="polite"></p>
+          </div>
+        </div>
       </section>
 
-      <div class="actions">
-        <a class="button-secondary-link" href="/actueel/">← Alle moties</a>
-        <a class="button-secondary-link" href="/overzicht/">Overzicht met filters</a>
-        {item.url
-          ? <a class="button" href={item.url} target="_blank" rel="noopener">Bekijk in de TK</a>
-          : null}
-      </div>
-
-      <p class="provenance">
-        <strong>Bron en scope:</strong> Tweede Kamer open data, OData v4/2.0 (Zaak,
-        met Document), snapshot {fetchedLabel}. Filter: Soort eq 'Motie';
-        sortering: GestartOp descending. Dit is een build-time snapshot; de bron
-        kan later zijn aangepast. De pagina is indexeerbaar; bron en scope blijven
-        zichtbaar.
-      </p>
+      {otherPreview.length > 0 ? (
+        <section class="other-debate" aria-labelledby="meer-kop">
+          <div class="container">
+            <h2 id="meer-kop">Andere moties bij dit debat</h2>
+            <ul class="motion-list">
+              {otherPreview.map((other) => (
+                <li>
+                  <div class="motion-list__result">
+                    <p class="motion-list__verdict">{other.result}</p>
+                    {other.hasVote ? (
+                      <VoteBar voor={other.voor} tegen={other.tegen} nietDeelgenomen={150 - other.voor - other.tegen} />
+                    ) : null}
+                    <p class="motion-list__count">
+                      {other.hasVote ? `${other.voor} voor, ${other.tegen} tegen` : "Zegt niets over de uitkomst"}
+                    </p>
+                  </div>
+                  <div class="motion-list__body">
+                    <h3><a href={`/moties/${other.nummer}/`}>{other.subject}</a></h3>
+                    <p class="muted">{other.submitter}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            {otherInDebate.length > otherPreview.length ? (
+              <a class="button button--ghost" href={`/overzicht/?debat=${encodeURIComponent(item.titel || "")}`}>
+                Alle {otherInDebate.length + 1} moties bij dit debat
+              </a>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
     </main>
 
-    <footer>
-      <p>
-        Duiding is een onafhankelijke laag ernaast. De officiële bron is de
-        Tweede Kamer; deze pagina voegt geen uitspraak toe over behandeling of uitvoering.
-      </p>
-      <p>
-        <a href="/privacy/">Privacy en cookies</a>
-      </p>
-    </footer>
+    <Footer />
+
+    <script>
+      const button = document.getElementById("copy-citation");
+      const statusEl = document.getElementById("copy-status");
+      if (button && statusEl) {
+        button.addEventListener("click", async () => {
+          const targetId = button.getAttribute("data-copy-target") || "";
+          const source = document.getElementById(targetId);
+          const text = source?.textContent?.trim() || "";
+          if (!text) return;
+          try {
+            await navigator.clipboard.writeText(text);
+            statusEl.textContent = "Gekopieerd";
+          } catch {
+            statusEl.textContent = "Kopiëren lukt hier niet. Selecteer de regel zelf.";
+          }
+        });
+      }
+    </script>
+
+    <style>
+      .hero {
+        background: var(--band);
+      }
+
+      .hero-inner {
+        padding-top: 28px;
+        padding-bottom: 48px;
+      }
+
+      .breadcrumb {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 10px;
+        font-size: 0.9375rem;
+      }
+
+      .breadcrumb a,
+      .breadcrumb span {
+        display: flex;
+        align-items: center;
+        min-height: 32px;
+      }
+
+      .breadcrumb a {
+        text-decoration: none;
+      }
+
+      .breadcrumb a:hover {
+        text-decoration: underline;
+      }
+
+      .hero h1 {
+        margin: 24px 0 0;
+        max-width: 61.25rem;
+        font-size: clamp(min(1.875rem, 11vw), 4.6vw, 3.375rem);
+        font-weight: 800;
+        line-height: 1.06;
+        letter-spacing: -0.035em;
+        text-wrap: balance;
+      }
+
+      .hero-meta {
+        margin: 20px 0 0;
+        font-size: 1.125rem;
+      }
+
+      .uitslag .container {
+        padding-top: 48px;
+        padding-bottom: 64px;
+      }
+
+      .uitslag h2 {
+        margin: 0;
+        font-size: clamp(min(2.5rem, 14vw), 6vw, 4.25rem);
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.045em;
+      }
+
+      .uitslag-narrative {
+        margin: 14px 0 0;
+        max-width: 40rem;
+        font-size: 1.25rem;
+        line-height: 1.45;
+      }
+
+      .counts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px 12px;
+        justify-content: space-between;
+        align-items: end;
+        margin-top: 40px;
+      }
+
+      .counts p {
+        margin: 0;
+        line-height: 0.82;
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+      }
+
+      .count-num {
+        font-size: clamp(min(4rem, 17vw), 11vw, 8rem);
+        font-weight: 800;
+        letter-spacing: -0.065em;
+      }
+
+      .count-lbl {
+        font-size: 1.25rem;
+        font-weight: 700;
+      }
+
+      .muted {
+        color: var(--muted);
+      }
+
+      .no-vote {
+        margin: 24px 0 0;
+        font-size: 1.125rem;
+      }
+
+      .facties {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(23.75rem, 100%), 1fr));
+        gap: 40px 64px;
+        margin-top: 48px;
+      }
+
+      .facties h3 {
+        margin: 0;
+        padding-bottom: 10px;
+        border-bottom: 2px solid var(--ink);
+        font-size: 1.25rem;
+        font-weight: 800;
+      }
+
+      .facties ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .facties li {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0 16px;
+        min-height: 46px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .faction-name {
+        flex: 1 1 auto;
+        font-weight: 600;
+      }
+
+      .faction-strip {
+        flex: 0 0 auto;
+        width: calc(var(--strip-seats) * 5px);
+        height: 22px;
+        margin-left: auto;
+        background-image: linear-gradient(90deg, var(--voor) 60%, transparent 60%);
+        background-size: 5px 100%;
+        forced-color-adjust: none;
+        print-color-adjust: exact;
+      }
+
+      .faction-strip--tegen {
+        background-image: linear-gradient(90deg, var(--tegen) 60%, transparent 60%);
+      }
+
+      .faction-seats {
+        flex: 0 0 1.75rem;
+        max-width: 100%;
+        text-align: right;
+        font-weight: 700;
+      }
+
+      .split-note {
+        margin-top: 24px;
+        max-width: 45rem;
+      }
+
+      .lezen {
+        background: var(--band);
+      }
+
+      .lezen .container {
+        padding-top: 56px;
+        padding-bottom: 60px;
+      }
+
+      .lezen h2 {
+        margin: 0;
+        font-size: 1.875rem;
+        font-weight: 800;
+        line-height: 1.15;
+        letter-spacing: -0.03em;
+      }
+
+      .lezen-list {
+        margin: 26px 0 0;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(18.75rem, 100%), 1fr));
+        gap: 28px 48px;
+      }
+
+      .lezen-list div { margin: 0; }
+      .lezen-list dt {
+        font-size: 1.1875rem;
+        font-weight: 700;
+      }
+      .lezen-list dd {
+        margin: 6px 0 0;
+      }
+
+      .document-citation .container {
+        padding-top: 60px;
+        padding-bottom: 60px;
+      }
+
+      .document-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 36px 72px;
+      }
+
+      .document-grid > div {
+        flex: 1 1 23.75rem;
+        max-width: 100%;
+        min-width: 0;
+      }
+
+      .document-grid h2 {
+        margin: 0;
+        font-size: 1.875rem;
+        font-weight: 800;
+        line-height: 1.15;
+        letter-spacing: -0.03em;
+      }
+
+      .document-grid p {
+        margin: 12px 0 22px;
+        max-width: 32.5rem;
+      }
+
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 48px;
+        padding: 0 24px;
+        border: 2px solid var(--ink);
+        border-radius: var(--radius);
+        font: inherit;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+      }
+
+      .button--primary {
+        background: var(--ink);
+        color: var(--page);
+      }
+
+      .button--ghost {
+        background: var(--page);
+        color: var(--ink);
+      }
+
+      .copy-status {
+        margin-top: 10px;
+        min-height: 1.5em;
+        font-weight: 600;
+      }
+
+      .other-debate .container {
+        padding-top: 0;
+        padding-bottom: 72px;
+      }
+
+      .other-debate h2 {
+        margin: 0;
+        padding-bottom: 14px;
+        border-bottom: 2px solid var(--ink);
+        font-size: 1.875rem;
+        font-weight: 800;
+        line-height: 1.15;
+        letter-spacing: -0.03em;
+      }
+
+      .motion-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .motion-list > li {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 36px;
+        padding: 20px 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .motion-list__body {
+        flex: 1 1 16.25rem;
+        max-width: 100%;
+        min-width: 0;
+        order: 2;
+      }
+
+      .motion-list__body h3 {
+        margin: 0;
+        max-width: 47.5rem;
+        font-size: 1.25rem;
+        font-weight: 600;
+        line-height: 1.3;
+        letter-spacing: -0.01em;
+        text-wrap: pretty;
+      }
+
+      .motion-list__body p {
+        margin: 6px 0 0;
+        font-size: 0.9375rem;
+      }
+
+      .motion-list__result {
+        flex: 0 0 11.875rem;
+        max-width: 100%;
+        order: 1;
+      }
+
+      .motion-list__verdict {
+        margin: 0;
+        font-size: 1.1875rem;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+      }
+
+      .motion-list__count {
+        margin: 7px 0 0;
+        font-size: 0.9375rem;
+        color: var(--muted);
+      }
+
+      .other-debate a.button {
+        margin-top: 24px;
+      }
+    </style>
   </body>
 </html>
