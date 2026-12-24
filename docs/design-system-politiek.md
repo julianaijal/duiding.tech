@@ -66,38 +66,130 @@ and repeated near data/print.
   sources and limitations. Dialog only as a shortcut.
 - **Footer:** methodology, corrections/updates, accessibility, contact, owner.
 
-## 4. Design tokens (prototype direction)
+## 3b. December 2026 handoff ("v4") — what actually shipped
 
-Use a small system, not a rainbow.
+The sections above remain the design brief (what we were aiming for). This
+subsection is a plain summary of what was built on top of it in the December
+2026 redesign (HANDOFF.md). When the two disagree about current production
+behaviour, this subsection wins; the brief above stays for the reasoning.
 
-| Role | Hex | Use |
+**Pages.** `/` (home), `/overzicht/` (all motions with filters), `/actueel/`
+(laatst gewijzigd grouped by day), `/moties/[nummer]/` (motion detail), and
+`/privacy/`. All five use the same Header (`current=` picks the underlined
+nav item), Footer, and tokens.
+
+**Shared surface.** One main landmark with `tabindex="-1"` and `id="inhoud"`;
+a skip link to it; one canonical column at `--page-max` (72.5rem) with 24px
+side padding. A hero band sits in `var(--band)`; the rest of the page is
+`var(--page)` (white). Branding is a 5-bar SVG mark plus the "duiding" +
+"politiek" wordmark. The nav shows "Alle moties", "Laatst gewijzigd" and
+"Over de data"; the current page keeps a 3px underline via `aria-current`.
+
+**Tokens.** The old paper/ink palette is gone. The production tokens live in
+`apps/politiek/src/styles/tokens.css`; they are the authoritative set and
+section 4's table reflects them.
+
+**Typography.** Schibsted Grotesk Variable, self-hosted as two woff2 subsets
+(Latin, Latin-Extended) in `apps/politiek/public/fonts/`, preloaded on each
+page. The old Source-Serif direction is deprecated; the design is now
+sans-only. Headings use `clamp()` for fluid scale and `text-wrap: balance`;
+body sits around 1.0625rem/1.5.
+
+**Components.**
+- `Header.astro` — brand, SVG mark, three nav links. Accepts
+  `current?: 'home' | 'overzicht' | 'actueel' | 'over'`.
+- `Footer.astro` — independence line and two links (duiding.tech, /privacy/).
+- `VoteBar.astro` — two SVG variants. `small` is a 150x18 bar (two rects +
+  2-unit white divider) used in every list row. `large` uses a
+  `userSpaceOnUse` pattern per side so each faction is one `<rect>` filled
+  with that pattern; height picks from four preset classes (h55 / h60 / h65 /
+  h70). SVG is deliberate: it avoids `style=` attributes and so clears
+  html-validate's `no-inline-style` rule even at 250 rows per page.
+
+**Overview (`/overzicht/`).** All rows are rendered at build time as
+`<li>` with data attributes (`data-uitslag`, `data-cabinet`, `data-debat`,
+`data-voor`, `data-tegen`, `data-search`, `data-diff`, `data-order`).
+JavaScript reads the URL (`q`, `uitslag`, `fractie`, `kant`, `kabinet`,
+`debat`, `volgorde`), shows 12 rows by default, grows by 25 per "Toon meer"
+click, and moves focus to the first newly visible row's link. "Wis alles"
+clears every filter and focuses the count h2. Defaults are kept out of the
+URL; back/forward restore state via `popstate`.
+
+**Actueel (`/actueel/`).** A single list grouped by day of `gewijzigdOp`;
+each day shows four rows by default with a "Toon alle N van D december"
+button to reveal the rest. Rows outside the 250-row snapshot link out to
+the TK document with a ", opent bij de Tweede Kamer" tail.
+
+**Home (`/`).** Hero with a search form that GETs `/overzicht/?q=...`, the
+closest-margin stemming with a large VoteBar, six most-recent motions with
+small bars, three dark stat tiles linking to `/overzicht/?uitslag={a|v|g}`,
+eight top debates linking to `/overzicht/?debat=<exact item.titel>`, and
+"Wat deze site niet weet".
+
+**Motion page (`/moties/[nummer]/`).** Breadcrumb + h1 (subject only, not the
+whole "motie van ... over ..." string), outcome word, zetels-voor /
+zetels-tegen counts, large VoteBar with aria-label, list of factions grouped
+by side, kabinetsadvies — "Het kabinet had deze motie ontraden" only when
+`kabinetsappreciatie === "Ontraden"` exactly. A `role=status` copy-citation
+button writes the citation line into the clipboard and reports "Gekopieerd"
+through a polite live region; the citation is also always visible on the
+page so the feature degrades gracefully without JavaScript.
+
+**Roll-call stemmingen.** `stemming.stemmingSoort === "Hoofdelijk"` switches
+the per-faction side derivation from `fractie.stem` to `fractie.verdeling`:
+all-voor → voor, all-tegen → tegen, both > 0 → "split". Split factions match
+neither side in the overview's fractie filter, and the motion page renders a
+muted "verdeeld lidmaatschap" line beneath the per-side list.
+
+**What was removed on purpose.** The old `#detail` dialog on `/overzicht/`
+and its `.open-btn` triggers; the `afgedaan` filter; the
+with-vote / without-vote checkbox filter; the `/actueel/` dataset toggle
+(Meest gestart vs Laatst gewijzigd — "Meest gestart" lives in `/overzicht/`
+now); the per-page `landing.css`, `overzicht.css`, `detail.css`. Anything in
+the brief above that references those is historical.
+
+## 4. Design tokens
+
+The production tokens live in `apps/politiek/src/styles/tokens.css`. Every
+page inlines that file via `set:html={tokensCss}`.
+
+| Token | Hex | Use |
 |---|---|---|
-| paper | #f6f3ec | page background |
-| surface | #fffdf8 | cards/inputs/dialog |
-| surface-2 | #ece7dc | subtle fills |
-| ink | #171512 | body/text |
-| muted | #5f594f | metadata/secondary text |
-| line | #d8d0c2 | decorative separators only |
-| line-strong | #6f675c | input/filter/close borders, control boundaries |
-| accent | #1f4e79 | links, primary action, eyebrow/focus |
-| accent-soft | #e6edf4 | selected/blue tint |
-| adopted | #2f5d46 on #e9efea | adopted/fulfilled |
-| open | #8a5a1f on #f7efdf | in treatment/open/overdue amber |
-| rejected | #9b2c2c on #f6e9e7 | rejected/verstreken red |
+| `--page` | #FFFFFF | page background |
+| `--band` | #ECEDEE | hero / "Over de data" band |
+| `--ink` | #0E1B2A | text, borders, primary button background |
+| `--muted` | #44525F | metadata/secondary text |
+| `--line` | #C5CFD9 | row and divider rules |
+| `--voor` | #0E1B2A | voor (same hue as ink) |
+| `--tegen` | #A66A00 | tegen (deep amber) |
 
-Rules: text 4.5:1 minimum (7:1 where practical); large text/UI boundaries 3:1;
-never colour alone. The old oxblood brand accent collides with rejected red; use
-deep blue for brand actions and reserve red for negative status. The old light
-`#d2c9ba` border is ~1.45–1.61:1 and fails 3:1; use `#6f675c` or stronger.
+In forced colours with a dark colour scheme, `--voor` becomes `#FFFFFF` and
+`--tegen` becomes `#E0A030`; the small VoteBar's divider stays `--page` so
+the two sides keep visible separation on high-contrast backgrounds. Every
+coloured mark also has `forced-color-adjust: none` and
+`print-color-adjust: exact`, so the stripes keep carrying meaning when the
+browser overrides colour or the page prints.
 
-Typography: two families maximum. Recommended production: Source Serif 4 +
-Source Sans 3 (or Newsreader + Public Sans), self-hosted with Dutch diacritics
-and real 400/600/700 weights. Prototype fallback: a readable serif for display
-and titles, a neutral sans for UI/body. Do not use system-ui by default when a
-stronger editorial choice is available. Minimum essential text 14px; body
-16px/1.5; metadata 14px; micro labels 12.5–13px only for short labels. Use
-tabular numerals for votes/dates/counts. Headings use `text-wrap: balance` where
-supported; long words/URLs use `overflow-wrap: anywhere`.
+Non-colour tokens: `--page-max: 72.5rem`, `--radius: 4px`,
+`--control-min: 44px`. Spacing is on the 4px scale; rows are 20–24px tall;
+the hero is 40–64px top / 44–72px bottom; dark stat band is 60/64px.
+
+Rules: body text clears 7:1 on `--page`; muted text clears 4.5:1; `--ink`
+borders and primary buttons clear 3:1 even at 2px; never colour alone.
+Status words are always spelled out in plain Dutch ("Aangenomen",
+"Verworpen", "Geen stemming"); the colour is a reinforcement, not the
+signal.
+
+Typography (v4): one family only — Schibsted Grotesk Variable, self-hosted
+from `apps/politiek/public/fonts/` as two subsets (Latin, Latin-Extended)
+with `unicode-range` so the Latin file loads first and the Extended one only
+on diacritics-heavy strings. Each page `<link rel="preload">`s the Latin
+file. Body is 1.0625rem / 1.5; metadata 0.9375rem; hero headings use
+`clamp(min(2.25rem, 14vw), 5vw, 3.75rem)` so they shrink before they wrap;
+section headings sit around 1.875rem / 800. Headings use
+`text-wrap: balance`; long titles and URLs use `overflow-wrap: anywhere`.
+Earlier directions toward a serif (Source Serif / Newsreader) are
+historical.
 
 Spacing: 4px base; 4/8/12/16/24/32/48/64. Rows 20–24px vertical padding;
 dialog padding 24–32px; max-height with internal scroll; radius 8–10px. Motion
@@ -269,7 +361,13 @@ Prototype is separate from the Astro build until it is intentionally deployed.
 - If real interviews remain impossible, keep all findings desk-based/design
   hypotheses and do not present them as validated demand or usability.
 
-## 10. Verification status (2026-12-16, v3 and real-data overview)
+## 10. Historical verification log (v3, pre-handoff)
+
+Everything below describes the v3 prototype and early real-data overview
+from the December 16, 2026 cut. Section 3b summarises what the December
+2026 handoff shipped on top of this log. When the two disagree, 3b wins.
+
+### 10.0 Verification status (2026-12-16, v3 and real-data overview)
 
 Created `prototype/overzicht-v3.html` with the design above: A, sober/editorial, with the calm of B. `overzicht-v2.html` remains the predecessor in the repo. The v3 uses:
 
