@@ -38,14 +38,16 @@ for (const file of htmlFiles) {
 }
 
 function resolveInternal(value) {
-  if (value.startsWith("/")) {
-    let candidate = path.join(dist, value);
+  const path_only = value.split(/[?#]/)[0];
+  if (!path_only) return null;
+  if (path_only.startsWith("/")) {
+    let candidate = path.join(dist, path_only);
     if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) return candidate;
     if (fs.existsSync(`${candidate}.html`)) return `${candidate}.html`;
     if (fs.existsSync(path.join(candidate, "index.html"))) return path.join(candidate, "index.html");
     return null;
   }
-  const file = path.resolve(dist, value);
+  const file = path.resolve(dist, path_only);
   if (fs.existsSync(file) && fs.statSync(file).isFile()) return file;
   if (fs.existsSync(`${file}.html`)) return `${file}.html`;
   return null;

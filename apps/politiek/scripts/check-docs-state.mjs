@@ -240,8 +240,13 @@ check("detail with a vote", () => {
   const file = path.join(distPath, "moties", item.nummer, "index.html");
   if (!fs.existsSync(file)) throw new Error(`missing dist/moties/${item.nummer}/index.html`);
   const html = fs.readFileSync(file, "utf8");
-  if (!html.includes("Fractie / persoon")) throw new Error("detail page lacks the faction table");
-  if (!html.includes("150")) throw new Error("detail page lacks the 150-seat context");
+  if (!/fracties voor|fracties tegen/.test(html)) {
+    throw new Error("detail page lacks the per-side faction list");
+  }
+  if (!html.includes("76")) throw new Error("detail page lacks the majority-threshold context");
+  if (!html.includes('class="votebar votebar--large"')) {
+    throw new Error("detail page lacks the large VoteBar");
+  }
   counts.detailVote = item.nummer;
   return `checked ${item.nummer}`;
 });
