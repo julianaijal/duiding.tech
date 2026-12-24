@@ -352,29 +352,28 @@ async function main() {
   {
     const { browser, page } = await open(designPath);
     try {
-      await page.focus("#list .open-btn");
+      // The redesigned overzicht no longer opens a dialog: the title itself
+      // is the link to /moties/<nummer>/. Keyboard reaches it through the
+      // normal tab order.
+      await page.evaluate(() => {
+        document.querySelector('#list .motion-list__row:not([hidden]) h3 a')?.focus();
+      });
       await page.keyboard.press("Enter");
-      await page.waitForFunction(() => document.querySelector("#detail")?.open);
-      await page.keyboard.press("Tab");
-      await page.keyboard.press("Tab");
-      const focused = await page.evaluate(() => document.activeElement?.id || "");
-      if (focused !== "detail-page-link") {
-        failures.push(`/overzicht keyboard: expected detail-page-link, got ${JSON.stringify(focused)}`);
-      }
-      await page.keyboard.press("Enter");
-      await page.waitForFunction(
-        (nummer) => location.pathname.startsWith(`/moties/${nummer}/`),
-        {},
-        firstItem.nummer
-      );
+      await page.waitForFunction(() => location.pathname.startsWith("/moties/"));
       const h1 = await page.evaluate(() => document.querySelector("h1")?.innerText || "");
-      const expectedH1 = splitSubject({
-        onderwerp: firstItem.onderwerp,
-        titel: firstItem.titel,
-        nummer: firstItem.nummer,
-      }).subject;
-      if (expectedH1 && !h1.includes(expectedH1.slice(0, 40))) {
-        failures.push(`/overzicht keyboard: unexpected detail title ${JSON.stringify(h1.slice(0, 120))}`);
+      const nummer = await page.evaluate(() => location.pathname.split("/")[2] || "");
+      const expected = snapshot.items.find((item) => item.nummer === nummer);
+      if (expected) {
+        const expectedSubject = splitSubject({
+          onderwerp: expected.onderwerp,
+          titel: expected.titel,
+          nummer: expected.nummer,
+        }).subject;
+        if (expectedSubject && !h1.includes(expectedSubject.slice(0, 40))) {
+          failures.push(`/overzicht keyboard: unexpected detail title ${JSON.stringify(h1.slice(0, 120))}`);
+        }
+      } else {
+        failures.push(`/overzicht keyboard: landed on unknown motion ${JSON.stringify(nummer)}`);
       }
     } finally {
       await browser.close();
@@ -384,187 +383,138 @@ async function main() {
   {
     const { browser, page } = await open(designPath);
     try {
+      const readOverzicht = () =>
+        page.evaluate(() => {
+          const count = document.getElementById("count-status")?.textContent?.trim() || "";
+          const rows = [...document.querySelectorAll("#list .motion-list__row")];
+          return {
+            count,
+            visible: rows.filter((row) => !row.hidden && !row.classList.contains("motion-list__row--extra")).length,
+            matched: rows.filter((row) => !row.hidden).length,
+            emptyShown: !document.getElementById("empty").hidden,
+            query: location.search,
+          };
+        });
+      const setUitslag = (value) =>
+        page.evaluate((v) => {
+          const el = document.querySelector(`input[name="uitslag"][value="${v}"]`);
+          el.checked = true;
+          el.dispatchEvent(new Event("change", { bubbles: true }));
+        }, value);
+      const setSelect = (id, value) =>
+        page.evaluate(
+          ({ id, value }) => {
+            const el = document.getElementById(id);
+            el.value = value;
+            el.dispatchEvent(new Event("change", { bubbles: true }));
+          },
+          { id, value },
+        );
+      const typeSearch = async (value) => {
+        await setSearch(page, "#search", value);
+        await new Promise((resolve) => setTimeout(resolve, 260));
+      };
+      const clickShowMore = () => page.click("#show-more");
+      const clickClearAll = () =>
+        page.evaluate(() => {
+          document.querySelector("#chips .chip--clear")?.click();
+        });
+
       const robots = await page.evaluate(
         () => document.querySelector('meta[name="robots"]')?.content || "",
       );
       if (robots !== "index,follow") {
         failures.push(`/overzicht: robots is ${JSON.stringify(robots)}, expected index,follow`);
       }
-      await expectState(
-        "/overzicht initial",
-        await readState(page, "#count", "#list .item"),
-        expectedFor()
-      );
+
+      const initial = await readOverzicht();
+      if (initial.count !== `${totalItems} moties`) {
+        failures.push(`/overzicht initial: count expected "${totalItems} moties", got ${JSON.stringify(initial.count)}`);
+      }
+      if (initial.visible !== 12) {
+        failures.push(`/overzicht initial: expected 12 visible rows, got ${initial.visible}`);
+      }
+      if (initial.matched !== totalItems) {
+        failures.push(`/overzicht initial: expected ${totalItems} matched rows, got ${initial.matched}`);
+      }
+      if (initial.query) {
+        failures.push(`/overzicht initial: unexpected query string ${JSON.stringify(initial.query)}`);
+      }
 
       const detailHref = await page.evaluate(() =>
-        document.querySelector("#list .item a.detail-link")?.getAttribute("href") || ""
+        document.querySelector('#list .motion-list__row:not([hidden]) h3 a')?.getAttribute("href") || "",
       );
       if (!detailHref.startsWith("/moties/")) {
         failures.push(`/overzicht: missing motion detail link, got ${JSON.stringify(detailHref)}`);
       }
 
-      const initialSearch = await page.evaluate(() => location.search);
-      if (initialSearch) {
-        failures.push(`/overzicht initial: unexpected query string ${JSON.stringify(initialSearch)}`);
+      await setUitslag("a");
+      const aangenomenExpected = snapshot.items.filter((item) => {
+        const bs = (item.stemmingen?.[0]?.besluitSoort || "").toLowerCase();
+        return bs.includes("aangenomen");
+      }).length;
+      const aangenomen = await readOverzicht();
+      if (aangenomen.matched !== aangenomenExpected) {
+        failures.push(`/overzicht uitslag=a: matched ${aangenomen.matched}, expected ${aangenomenExpected}`);
+      }
+      if (aangenomen.count !== `${aangenomenExpected} van ${totalItems} moties`) {
+        failures.push(`/overzicht uitslag=a: count ${JSON.stringify(aangenomen.count)}`);
+      }
+      const uitslagQuery = await page.evaluate(() => location.search);
+      if (!uitslagQuery.includes("uitslag=a")) {
+        failures.push(`/overzicht uitslag=a: URL missing uitslag param, got ${JSON.stringify(uitslagQuery)}`);
       }
 
-      await page.click("#list .open-btn");
-      await page.waitForFunction(() => document.querySelector("#detail")?.open);
-      const detail = await page.evaluate(() => ({
-        title: document.querySelector("#detail-title")?.textContent || "",
-        meta: document.querySelector("#detail-meta")?.textContent || "",
-        href: document.querySelector("#detail-link")?.href || "",
-        pageHref: document.querySelector("#detail-page-link")?.href || "",
-        summary: document.querySelector("#detail-summary")?.textContent || ""
-      }));
-      const expectedItem = snapshot.items[0];
-      if (!detail.title.includes(itemLabel(expectedItem))) {
-        failures.push(`/overzicht dialog: unexpected title ${JSON.stringify(detail.title)}`);
-      }
-      if (!detail.meta.includes("Niet beschikbaar in deze snapshot")) {
-        failures.push("/overzicht dialog: missing honest 'not available' state");
-      }
-      if (!detail.pageHref.includes(`/moties/${expectedItem.nummer}/`)) {
-        failures.push(`/overzicht dialog: missing detail page link, got ${JSON.stringify(detail.pageHref)}`);
-      }
-      if (!detail.summary.includes("vlag uit de bron")) {
-        failures.push("/overzicht dialog: missing 'afgedaan' explanation");
-      }
-      if (
-        !detail.href.includes(expectedItem.nummer) ||
-        !detail.href.includes(expectedItem.document?.DocumentNummer || "")
-      ) {
-        failures.push(`/overzicht dialog: unexpected document link ${detail.href}`);
-      }
-      await page.keyboard.press("Escape");
-      await new Promise((resolve) => setTimeout(resolve, 150));
-      const focus = await page.evaluate(() => document.activeElement?.className || "");
-      if (!focus.includes("open-btn")) {
-        failures.push(`/overzicht dialog: focus did not return, got ${JSON.stringify(focus)}`);
+      await clickShowMore();
+      const afterShowMore = await readOverzicht();
+      if (afterShowMore.visible <= initial.visible) {
+        failures.push(`/overzicht Toon meer: visible did not grow (${initial.visible} -> ${afterShowMore.visible})`);
       }
 
-      await setChecked(page, 'input[data-filter="afgedaan"][value="no"]', false);
-      await expectState(
-        "/overzicht afgedaan Ja",
-        await readState(page, "#count", "#list .item"),
-        expectedFor({ afgedaan: ["yes"] })
-      );
-
-      await setChecked(page, 'input[data-filter="cabinet"][value="unknown"]', false);
-      await setChecked(page, 'input[data-filter="cabinet"][value="not-available"]', true);
-      await expectState(
-        "/overzicht afgedaan Ja + kabinet niet beschikbaar",
-        await readState(page, "#count", "#list .item"),
-        expectedFor({ afgedaan: ["yes"], cabinets: ["not-available"] })
-      );
-
-      await setChecked(page, 'input[data-filter="cabinet"][value="unknown"]', true);
-      await setChecked(page, 'input[data-filter="cabinet"][value="not-available"]', false);
-      await expectState(
-        "/overzicht afgedaan Ja + kabinet nog niet bekend",
-        await readState(page, "#count", "#list .item"),
-        expectedFor({ afgedaan: ["yes"], cabinets: ["unknown"] })
-      );
-
-      await setChecked(page, 'input[data-filter="cabinet"][value="unknown"]', false);
-      await expectState(
-        "/overzicht afgedaan Ja zonder kabinetfilter",
-        await readState(page, "#count", "#list .item"),
-        expectedFor({ afgedaan: ["yes"] })
-      );
-
-      await clearFilters(page);
-      await expectState(
-        "/overzicht reset",
-        await readState(page, "#count", "#list .item"),
-        expectedFor()
-      );
-
-      await setChecked(page, 'input[data-filter="stemming"][value="no"]', false);
-      await expectState(
-        "/overzicht stemming met",
-        await readState(page, "#count", "#list .item"),
-        expectedFor({ stemmings: ["yes"] })
-      );
-
-      await setChecked(page, 'input[data-filter="stemming"][value="yes"]', false);
-      await setChecked(page, 'input[data-filter="stemming"][value="no"]', true);
-      await expectState(
-        "/overzicht stemming zonder",
-        await readState(page, "#count", "#list .item"),
-        expectedFor({ stemmings: ["no"] })
-      );
-
-      await clearFilters(page);
-
-      await setChecked(page, 'input[data-filter="cabinet"][value="unknown"]', false);
-      await expectState(
-        "/overzicht kabinet niet beschikbaar",
-        await readState(page, "#count", "#list .item"),
-        expectedFor({ cabinets: ["not-available"] })
-      );
-
-      await clearFilters(page);
-      await setSearch(page, "#search", searchNumber);
-      await new Promise((resolve) => setTimeout(resolve, 600));
-      await expectState(
-        "/overzicht search",
-        await readState(page, "#count", "#list .item"),
-        expectedFor({ query: searchNumber.toLowerCase() })
-      );
-
-      await setSearch(page, "#search", "zzzz");
-      await new Promise((resolve) => setTimeout(resolve, 600));
-      await expectState(
-        "/overzicht no match",
-        await readState(page, "#count", "#list .item"),
-        { count: `0 van ${totalItems} moties`, visible: 0, hidden: totalItems }
-      );
-
-      await clearFilters(page);
-      await expectState(
-        "/overzicht cleared",
-        await readState(page, "#count", "#list .item"),
-        expectedFor()
-      );
-      const clearedSearch = await page.evaluate(() => location.search);
-      if (clearedSearch) {
-        failures.push(`/overzicht cleared: unexpected query string ${JSON.stringify(clearedSearch)}`);
+      await clickClearAll();
+      await new Promise((resolve) => setTimeout(resolve, 60));
+      const cleared = await readOverzicht();
+      if (cleared.count !== `${totalItems} moties`) {
+        failures.push(`/overzicht Wis alles: count ${JSON.stringify(cleared.count)}`);
+      }
+      if (cleared.query) {
+        failures.push(`/overzicht Wis alles: unexpected query ${JSON.stringify(cleared.query)}`);
       }
 
-      const voteId = await page.evaluate(() =>
-        document.querySelector('#list .item[data-stemming="yes"]')?.dataset.id || ""
-      );
-      if (!voteId) {
-        failures.push("/overzicht dialog: no item with stemming found");
-      } else {
-        await page.evaluate((id) => {
-          document.querySelector(`#list .item[data-id="${id}"] .open-btn`).click();
-        }, voteId);
-        await page.waitForFunction(() => document.querySelector("#detail")?.open);
-        const voteDetail = await page.evaluate(() => ({
-          rows: document.querySelectorAll("#detail-stemming .stemming-row").length,
-          text: document.querySelector("#detail-stemming")?.textContent || "",
-          meta: document.querySelector("#detail-meta")?.textContent || ""
-        }));
-        if (voteDetail.rows === 0) {
-          failures.push("/overzicht dialog: no stemming rows rendered");
-        }
-        if (!voteDetail.text.includes("fracties") || !voteDetail.text.includes("zetels")) {
-          failures.push("/overzicht dialog: missing faction/seat counts");
-        }
-        if (!voteDetail.text.includes("Voor") || !voteDetail.text.includes("Tegen")) {
-          failures.push("/overzicht dialog: missing vote counts");
-        }
-        if (!voteDetail.meta.includes("stemmingbesluit")) {
-          failures.push("/overzicht dialog: missing stemming count in meta");
-        }
-        await page.keyboard.press("Escape");
-        await new Promise((resolve) => setTimeout(resolve, 150));
-        const voteFocus = await page.evaluate(() => document.activeElement?.className || "");
-        if (!voteFocus.includes("open-btn")) {
-          failures.push(`/overzicht dialog: focus did not return, got ${JSON.stringify(voteFocus)}`);
-        }
+      await typeSearch("zzzzzzzz");
+      const noMatch = await readOverzicht();
+      if (noMatch.matched !== 0) {
+        failures.push(`/overzicht no match: matched ${noMatch.matched}`);
+      }
+      if (!noMatch.emptyShown) {
+        failures.push("/overzicht no match: empty state not shown");
+      }
+      if (noMatch.count !== `0 van ${totalItems} moties`) {
+        failures.push(`/overzicht no match: count ${JSON.stringify(noMatch.count)}`);
+      }
+
+      await page.click("#clear-all-empty");
+      await new Promise((resolve) => setTimeout(resolve, 60));
+      const cleared2 = await readOverzicht();
+      if (cleared2.count !== `${totalItems} moties`) {
+        failures.push(`/overzicht clear empty: count ${JSON.stringify(cleared2.count)}`);
+      }
+
+      await typeSearch(searchNumber);
+      const searched = await readOverzicht();
+      if (searched.matched !== 1) {
+        failures.push(`/overzicht search ${searchNumber}: expected 1 match, got ${searched.matched}`);
+      }
+      const searchQuery = await page.evaluate(() => location.search);
+      if (!searchQuery.includes(`q=${searchNumber.toLowerCase()}`)) {
+        failures.push(`/overzicht search: URL missing q param, got ${JSON.stringify(searchQuery)}`);
+      }
+
+      await typeSearch("");
+      await setSelect("volgorde", "krap");
+      const krapQuery = await page.evaluate(() => location.search);
+      if (!krapQuery.includes("volgorde=krap")) {
+        failures.push(`/overzicht volgorde=krap: URL missing param, got ${JSON.stringify(krapQuery)}`);
       }
     } finally {
       await browser.close();
@@ -658,7 +608,7 @@ async function main() {
   }
 
   console.log(
-      "UI check passed: / explanation links, /actueel search, /overzicht 250-item filters, stemming filter, vote dialog, motion detail pages with site header/footer, large VoteBar and citation copy.",
+      "UI check passed: / explanation links, /actueel search, /overzicht filters + sort + Toon meer with URL state, motion detail pages with site header/footer, large VoteBar and citation copy.",
     );
 }
 
