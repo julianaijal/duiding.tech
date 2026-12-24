@@ -200,4 +200,37 @@ describe("upsertBatch", () => {
     expect(voteCount.c).toBe(250);
     expect(factionCount.c).toBe(500);
   });
+
+  // Regression: issue #57, third symptom. After chunking the write batch at
+  // 50 statements the deployed Worker still failed with
+  //   D1_ERROR: too many SQL variables at offset 250: SQLITE_ERROR
+  // because D1's per-batch limit is on cumulative bound-parameters across
+  // all statements in the batch, not on statement count. 50 statements with
+  // 15 binds each is 750 cumulative binds — well over the 250 ceiling the
+  // error offset reports. Fix: chunk by cumulative bind count.
+  it("upserts a 250-motion batch under D1's cumulative per-batch bind limit", async () => {
+    const { db, raw } = createTestDb({
+      maxBindParams: 100,
+      // Production observed the error at offset 250. Use 250 here so the
+      // test fails on a pre-fix build that only chunks by statement count.
+      maxBatchBindParams: 250,
+    });
+    const motions = Array.from({ length: 250 }, (_, i) =>
+      makeStandardMotion({ id: `m-${String(i).padStart(3, "0")}` }),
+    );
+    const batch = normalizeMotions(motions);
+
+    const result = await upsertBatch(db, batch);
+
+    expect(result.fetched).toBe(250);
+    expect(result.inserted).toBe(500);
+    expect(result.updated).toBe(0);
+
+    const motionCount = raw.prepare("SELECT COUNT(*) AS c FROM motions").get() as { c: number };
+    const voteCount = raw.prepare("SELECT COUNT(*) AS c FROM votes").get() as { c: number };
+    const factionCount = raw.prepare("SELECT COUNT(*) AS c FROM factions_per_vote").get() as { c: number };
+    expect(motionCount.c).toBe(250);
+    expect(voteCount.c).toBe(250);
+    expect(factionCount.c).toBe(500);
+  });
 });
