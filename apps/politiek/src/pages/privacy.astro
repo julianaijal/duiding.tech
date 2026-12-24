@@ -1,4 +1,8 @@
 ---
+import tokensCss from "../styles/tokens.css?raw";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+
 const updated = "23 december 2026";
 ---
 
@@ -21,115 +25,16 @@ const updated = "23 december 2026";
     >
     <meta property="og:url" content="https://politiek.duiding.tech/privacy/">
     <meta name="twitter:card" content="summary">
-    <meta name="theme-color" content="#f6f3ec">
-    <title>Privacy en cookies — duiding.tech</title>
-    <style>
-      :root {
-        color-scheme: light;
-        --paper: #f6f3ec;
-        --surface: #fffdf8;
-        --ink: #171512;
-        --muted: #5f594f;
-        --line: #d8d0c2;
-        --accent: #1f4e79;
-      }
-
-      * { box-sizing: border-box; }
-
-      body {
-        margin: 0;
-        background: var(--paper);
-        color: var(--ink);
-        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-        line-height: 1.65;
-      }
-
-      a { color: var(--accent); }
-
-      .wrap {
-        width: min(100% - 2rem, 54rem);
-        margin-inline: auto;
-      }
-
-      .topbar {
-        border-bottom: 1px solid var(--line);
-        padding-block: 1rem;
-      }
-
-      .topbar-inner {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 1rem;
-        align-items: baseline;
-        justify-content: space-between;
-      }
-
-      .brand {
-        font-family: Georgia, "Palatino Linotype", serif;
-        font-size: 1.2rem;
-        font-weight: 700;
-        text-decoration: none;
-        color: var(--ink);
-      }
-
-      main {
-        padding-block: 2rem 4rem;
-      }
-
-      article {
-        background: var(--surface);
-        border: 1px solid var(--line);
-        padding: clamp(1.25rem, 4vw, 2.5rem);
-      }
-
-      h1 {
-        font-family: Georgia, "Palatino Linotype", serif;
-        font-size: clamp(1.9rem, 5vw, 3rem);
-        line-height: 1.1;
-        margin: 0 0 0.5rem;
-      }
-
-      h2 {
-        font-size: 1.25rem;
-        margin: 2rem 0 0.5rem;
-      }
-
-      p,
-      li { max-width: 68ch; }
-
-      .meta {
-        color: var(--muted);
-        margin-top: 0;
-      }
-
-      .rule {
-        border: 0;
-        border-top: 1px solid var(--line);
-        margin: 2rem 0;
-      }
-
-      footer {
-        border-top: 1px solid var(--line);
-        padding-block: 1.5rem 3rem;
-        color: var(--muted);
-        font-size: 0.92rem;
-      }
-
-      footer p {
-        margin: 0.25rem 0;
-      }
-    </style>
+    <meta name="theme-color" content="#ECEDEE">
+    <link rel="preload" href="/fonts/SchibstedGrotesk-Latin.woff2" as="font" type="font/woff2" crossorigin>
+    <title>Privacy en cookies — Duiding politiek</title>
+    <style set:html={tokensCss}></style>
   </head>
   <body>
-    <header class="topbar">
-      <div class="wrap topbar-inner">
-        <a class="brand" href="/">Duiding</a>
-        <p>politiek / privacy</p>
-      </div>
-    </header>
+    <Header />
 
-    <main id="main" class="wrap">
-      <article>
+    <main id="inhoud" tabindex="-1">
+      <article class="container privacy">
         <h1>Privacy en cookies</h1>
         <p class="meta">Laatste update: {updated}.</p>
 
@@ -197,7 +102,7 @@ const updated = "23 december 2026";
         <p>
           Als je cookies blokkeert, moet de site nog steeds werken. Sommige
           security- of botpreventiefunctionaliteiten kunnen dan minder goed
-          fonctioneren.
+          werken.
         </p>
 
         <h2>Externe links</h2>
@@ -228,25 +133,42 @@ const updated = "23 december 2026";
           Deze verklaring kan wijzigen wanneer de site of de hoster verandert.
           De datum bovenaan aangeeft wanneer de laatste versie is gepubliceerd.
         </p>
-
-        <hr class="rule">
-        <p>
-          <a href="/">Home</a> ·
-          <a href="/overzicht/">Overzicht</a> ·
-          <a href="/actueel/">Recente moties</a>
-        </p>
       </article>
     </main>
 
-    <footer>
-      <div class="wrap">
-        <p>Duiding.tech · een onafhankelijke laag ernaast.</p>
-        <p>
-          <a href="/privacy/">Privacy en cookies</a> ·
-          <a href="/overzicht/">Overzicht</a> ·
-          <a href="/actueel/">Recente moties</a>
-        </p>
-      </div>
-    </footer>
+    <Footer />
+
+    <style>
+      .privacy {
+        padding-top: 48px;
+        padding-bottom: 72px;
+        max-width: 48rem;
+      }
+      .privacy h1 {
+        margin: 0;
+        font-size: clamp(min(2.25rem, 14vw), 5vw, 3.75rem);
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.045em;
+      }
+      .privacy .meta {
+        margin: 12px 0 28px;
+        color: var(--muted);
+      }
+      .privacy h2 {
+        margin: 32px 0 10px;
+        font-size: 1.375rem;
+        font-weight: 700;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+      }
+      .privacy p,
+      .privacy ul {
+        margin: 12px 0;
+      }
+      .privacy ul {
+        padding-left: 1.25rem;
+      }
+    </style>
   </body>
 </html>
