@@ -70,8 +70,8 @@ Pages root is `apps/politiek`, build `npm run build`, output `dist`,
 
 - Merge, deploy, DNS, payments/subscriptions, analytics/GTM and production
   secrets need explicit human approval unless an approved workflow says otherwise.
-  The agreed exception: a data-only deploy after deterministic checks, with no
-  code/feature, no auto-merge and a human merge.
+  The agreed exception: a data-only refresh, with no code/feature, may
+  auto-merge once the deterministic checks and the PR review are green.
 - No secrets in prompts, logs or commits; use GitHub Secrets/secret store. No
   Global API Key. Browser login only via `browser_vault` with permission. If a
   token is needed, stop and point to the secret store.
@@ -100,7 +100,8 @@ Pages root is `apps/politiek`, build `npm run build`, output `dist`,
   `apps/politiek/src/data/recent-moties.manifest.json` and are checked by
   `check:data`/`check:docs`. A daily refresh may change them; read the manifest
   and do not hardcode counts as constants.
-- A data refresh opens a PR; merge and deploy remain human. After a deploy run
+- A data refresh opens a PR with auto-merge enabled; it merges only after the
+  deterministic checks and the PR review are green. After a deploy run
   `npm --prefix apps/politiek run check:deploy`; on FAIL restore the previous
   Cloudflare Pages deployment and rerun. DNS/certificate changes stay human.
   Cloudflare Pages MCP may read but return 403 for writes; use a scoped
