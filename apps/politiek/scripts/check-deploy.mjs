@@ -157,12 +157,21 @@ async function checkHeaders() {
   }
 }
 
-await checkPage("/", "/", ["Wat je nu kunt openen", '"@type":"WebSite"', '"@type":"Organization"']);
-await checkPage("/overzicht/", "/overzicht/", ["250 van 250 moties", "250 recente moties"]);
+await checkPage("/", "/", [
+  "Wat besloot de Tweede Kamer?",
+  "Laatst ingediend",
+  "Kies een debat",
+  '"@type":"WebSite"',
+  '"@type":"Organization"'
+]);
+await checkPage("/overzicht/", "/overzicht/", [
+  "Alle moties",
+  "250 moties",
+  "Toon meer"
+]);
 await checkPage("/actueel/", "/actueel/", [
-  "Meest gestart",
   "Laatst gewijzigd",
-  "250 van 250 moties"
+  "opent bij de Tweede Kamer"
 ]);
 await checkPage("/privacy/", "/privacy/", ["geen accounts"]);
 await checkPage(`/moties/${sampleMotion}/`, `/moties/${sampleMotion}/`, [
