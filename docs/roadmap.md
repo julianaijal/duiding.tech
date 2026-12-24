@@ -70,7 +70,7 @@ Now:
 
 The fetcher now fetches the direct `Besluit`/`Stemming` records per motion, not the votes of the entire agenda item. That means there are 227 motions with one direct vote decision and 23 without. Each decision has 17 faction rows and 150 seats; the for/against/did-not-participate counts are correct. That is 3859 faction rows in total. The exact counts are in `recent-moties.manifest.json` with a sha256 of the snapshot; a daily refresh may deviate from that, but then the manifest and the check must change with it.
 
-All these votes are show of hands. Therefore the result is known per faction but not per member. Per-member data exists only for roll-call votes; those belong to bills and amendments, not these motions. The UI says this explicitly and shows no logos or individual members.
+Most of these votes are by show of hands, with the result known per faction but not per member. A small share are roll calls ("Hoofdelijk"), where each seat is bound to one member's vote and the per-faction split is recorded in `fractie.verdeling`. The UI says per decision which of the two it was and shows no logos or individual members.
 
 Not yet: party logos. They are trademarks and have their own licensing/consent trail. Then start with text plus colour or a small, permitted logo set; first test whether faction results are worth more than the totals.
 
@@ -86,7 +86,7 @@ Still to do:
 
 Success: a visitor finds a motion, sees date, source and status, and can go to the official source. The data is dated and sourced and the limitations are visible.
 
-Note: the TK-odata delivers metadata and files, no full-text search; 250 records per request; no First Chamber. For this snapshot all votes are show of hands: known per faction, not per member. Per-member data exists only for roll-call votes, not these motions. A "no vote found" is not the same as "rejected".
+Note: the TK-odata delivers metadata and files, no full-text search; 250 records per request; no First Chamber. The snapshot holds both show-of-hands votes (known per faction) and roll calls (known per member, with a per-faction split). A "no vote found" is not the same as "rejected".
 
 ### New entries almost as fast as the API
 
