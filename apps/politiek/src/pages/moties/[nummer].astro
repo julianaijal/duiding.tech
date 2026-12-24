@@ -306,7 +306,9 @@ const creativeWorkData = {
                     <p class="stemming-note">
                       {fracties.some((fractie) => fractie.persoons)
                         ? "Persoonsstemming. Zetels = één per lid."
-                        : "Fractieuitslag, geen persoonsstemmen. Bij een hand opsteken is de stem per lid niet bekend."}{" "}
+                        : stemming.stemmingSoort === "Hoofdelijk"
+                          ? "De Kamer stemde hoofdelijk; elke stem is per lid bekend."
+                          : "Fractieuitslag, geen persoonsstemmen. Bij een hand opsteken is de stem per lid niet bekend."}{" "}
                       Zetels = zetels van de fractie of persoon op dat moment. Bij twijfel
                       is de Kamer leidend.
                       {vergissingTekst}

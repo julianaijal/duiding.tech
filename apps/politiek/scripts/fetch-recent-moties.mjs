@@ -69,6 +69,21 @@ async function fetchJson(url, attempts = 3) {
   throw lastError;
 }
 
+const STEM_KEY_MAP = {
+  Voor: "Voor",
+  Tegen: "Tegen",
+  "Niet deelgenomen": "Niet deelgenomen"
+};
+
+const stemToKey = (soort) => STEM_KEY_MAP[soort] || "Overig";
+
+const emptyVerdeling = () => ({
+  Voor: 0,
+  Tegen: 0,
+  "Niet deelgenomen": 0,
+  Overig: 0
+});
+
 const summarizeStemingen = (zaak) => {
   const stemmingen = [];
 
@@ -81,7 +96,15 @@ const summarizeStemingen = (zaak) => {
 
     if (votes.length === 0) continue;
 
-    const isPersoonsstemming = votes.some(
+    // A hoofdelijke stemming is one row per member, each row carrying both
+    // ActorFractie and Persoon_Id. The `!ActorFractie` heuristic is unreliable
+    // for that case; StemmingsSoort is the only stable signal.
+    const isRollCall = besluit.StemmingsSoort === "Hoofdelijk";
+
+    // Pre-existing per-member grouping path, for sources that genuinely have
+    // no faction on a vote (older persoonsstemming rows). Suppressed for a
+    // roll call so the fraction-level verdeling can carry the split instead.
+    const isPersoonsstemming = !isRollCall && votes.some(
       (stemming) => stemming.Persoon_Id && !stemming.ActorFractie,
     );
 
@@ -103,19 +126,37 @@ const summarizeStemingen = (zaak) => {
           zetels: isPersoonsstemming ? 1 : vote.FractieGrootte || 0,
           stem: vote.Soort || "Overig",
           vergissing: vote.Vergissing === true,
-          persoons: isPersoonsstemming
+          persoons: isPersoonsstemming,
+          verdeling: isRollCall ? emptyVerdeling() : null
         };
+        if (group.verdeling) group.verdeling[stemToKey(vote.Soort)] += 1;
         groups.set(key, group);
       } else {
         if (group.stem !== (vote.Soort || "Overig")) group.stem = "Meerdere";
         group.vergissing = group.vergissing || vote.Vergissing === true;
         group.persoons = group.persoons || isPersoonsstemming;
+        if (group.verdeling) group.verdeling[stemToKey(vote.Soort)] += 1;
       }
     }
 
     const fracties = [...groups.values()].sort(
       (a, b) => b.zetels - a.zetels || a.naam.localeCompare(b.naam, "nl-NL"),
-    );
+    ).map((group) => ({
+      id: group.id,
+      naam: group.naam,
+      zetels: group.zetels,
+      stem: group.stem,
+      vergissing: group.vergissing,
+      persoons: group.persoons,
+      verdeling: group.verdeling
+        ? {
+            voor: group.verdeling.Voor,
+            tegen: group.verdeling.Tegen,
+            nietDeelgenomen: group.verdeling["Niet deelgenomen"],
+            overig: group.verdeling.Overig,
+          }
+        : null,
+    }));
 
     const counts = {
       Voor: 0,
@@ -131,13 +172,19 @@ const summarizeStemingen = (zaak) => {
     };
 
     for (const vote of votes) {
-      const type = vote.Soort || "Overig";
-      counts[type] = (counts[type] || 0) + 1;
+      counts[stemToKey(vote.Soort)] += 1;
     }
 
     for (const fractie of fracties) {
-      zetels[fractie.stem] =
-        (zetels[fractie.stem] || 0) + (fractie.persoons ? 1 : fractie.zetels);
+      if (fractie.verdeling) {
+        // Roll call: one seat per member, from the per-faction verdeling.
+        zetels.Voor += fractie.verdeling.voor;
+        zetels.Tegen += fractie.verdeling.tegen;
+        zetels["Niet deelgenomen"] += fractie.verdeling.nietDeelgenomen;
+        zetels.Overig += fractie.verdeling.overig;
+      } else {
+        zetels[stemToKey(fractie.stem)] += fractie.persoons ? 1 : fractie.zetels;
+      }
     }
 
     stemmingen.push({
