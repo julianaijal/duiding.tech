@@ -25,6 +25,13 @@ export interface CreateTestDbOptions {
   // which fired at offset 250–264 on a ~4,500-statement write batch even
   // when every single statement stayed under maxBindParams. Unset = no cap.
   maxBatchStatements?: number;
+  // Cap on the cumulative bound-parameter count across every statement in
+  // a single db.batch() call. This is what production actually enforces —
+  // the first chunking fix for issue #57 used a per-batch statement count
+  // (50 statements) but still hit "too many SQL variables at offset 250"
+  // because 50 * 15 binds overflowed the real cap, which is on cumulative
+  // binds, not on statement count. Unset = no cap.
+  maxBatchBindParams?: number;
 }
 
 export function createTestDb(opts: CreateTestDbOptions = {}): TestHarness {
@@ -47,6 +54,17 @@ function wrap(raw: Database.Database, opts: CreateTestDbOptions): IngestDB {
         throw new Error(
           `D1_ERROR: too many SQL variables at offset ${opts.maxBatchStatements}`,
         );
+      }
+      if (opts.maxBatchBindParams !== undefined) {
+        let cumulative = 0;
+        for (const st of statements) {
+          cumulative += (st as InternalStatement).__args.length;
+          if (cumulative > opts.maxBatchBindParams) {
+            throw new Error(
+              `D1_ERROR: too many SQL variables at offset ${opts.maxBatchBindParams}`,
+            );
+          }
+        }
       }
       const run = raw.transaction(() => {
         const out: D1Result<T>[] = [];

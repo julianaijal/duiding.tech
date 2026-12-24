@@ -21,20 +21,54 @@ import type {
 const D1_BIND_LIMIT = 100;
 
 // D1 also fails a db.batch() call with "too many SQL variables" when the
-// total parameters across all statements in the batch cross an undocumented
-// ceiling. In the pilot, a 250-motion run produced ~4,500 statements in one
-// batch and fell over at offset 250 (and later 264) with
-//   D1_ERROR: too many SQL variables at offset 264
-// even after every single statement stayed under D1_BIND_LIMIT. Chunk the
-// write batch at a conservative 50 statements per db.batch() call so the
-// cumulative variable count per batch stays well under any plausible limit
-// (50 * max 20 binds = 1,000 variables per batch).
-const D1_BATCH_LIMIT = 50;
+// cumulative bound-parameter count across every statement in the batch
+// crosses an undocumented ceiling. The pilot (issue #57) observed
+//   D1_ERROR: too many SQL variables at offset 250: SQLITE_ERROR
+// (and later 264) on a ~4,500-statement write batch even after every
+// single statement stayed under D1_BIND_LIMIT and even after chunking
+// into groups of 50 statements (50 * 15 binds = 750 cumulative binds, far
+// over 250). Treat the offset as the cumulative bind position, and chunk
+// the write batch so the running total of binds per db.batch() call stays
+// under D1_BATCH_BIND_LIMIT. Keep well below 250 for safety.
+const D1_BATCH_BIND_LIMIT = 90;
 
 function chunk<T>(xs: T[], size: number): T[][] {
   if (size <= 0) throw new Error(`chunk size must be > 0, got ${size}`);
   const out: T[][] = [];
   for (let i = 0; i < xs.length; i += size) out.push(xs.slice(i, i + size));
+  return out;
+}
+
+interface SizedStatement {
+  stmt: PreparedStatement;
+  binds: number;
+}
+
+// Group statements into batches whose cumulative bind count stays under
+// the per-batch limit. Preserves input order (so motions precede votes
+// precede faction-deletes precede faction-inserts across chunks).
+function chunkByBinds(
+  sized: SizedStatement[],
+  limit: number,
+): PreparedStatement[][] {
+  const out: PreparedStatement[][] = [];
+  let current: PreparedStatement[] = [];
+  let currentBinds = 0;
+  for (const s of sized) {
+    if (s.binds > limit) {
+      throw new Error(
+        `single statement has ${s.binds} binds, exceeds per-batch limit ${limit}`,
+      );
+    }
+    if (currentBinds + s.binds > limit) {
+      if (current.length > 0) out.push(current);
+      current = [];
+      currentBinds = 0;
+    }
+    current.push(s.stmt);
+    currentBinds += s.binds;
+  }
+  if (current.length > 0) out.push(current);
   return out;
 }
 
@@ -171,18 +205,26 @@ export async function upsertBatch(
 
   const motionCounts: UpsertCounts = { inserted: 0, updated: 0, unchanged: 0 };
   const voteCounts: UpsertCounts = { inserted: 0, updated: 0, unchanged: 0 };
-  const statements: PreparedStatement[] = [];
+  const statements: SizedStatement[] = [];
 
   // Motions: insert new, update newer, skip older/equal.
   const motionsToWrite = new Set<string>();
   for (const row of batch.motions) {
     const existing = existingMotions.get(row.id);
     if (existing === undefined) {
-      statements.push(db.prepare(MOTION_INSERT_SQL).bind(...motionInsertBinds(row)));
+      const binds = motionInsertBinds(row);
+      statements.push({
+        stmt: db.prepare(MOTION_INSERT_SQL).bind(...binds),
+        binds: binds.length,
+      });
       motionCounts.inserted += 1;
       motionsToWrite.add(row.id);
     } else if (row.gewijzigd_op > existing) {
-      statements.push(db.prepare(MOTION_UPDATE_SQL).bind(...motionUpdateBinds(row)));
+      const binds = motionUpdateBinds(row);
+      statements.push({
+        stmt: db.prepare(MOTION_UPDATE_SQL).bind(...binds),
+        binds: binds.length,
+      });
       motionCounts.updated += 1;
       motionsToWrite.add(row.id);
     } else {
@@ -197,11 +239,19 @@ export async function upsertBatch(
   for (const row of batch.votes) {
     const existing = existingVotes.get(row.besluit_id);
     if (existing === undefined) {
-      statements.push(db.prepare(VOTE_INSERT_SQL).bind(...voteInsertBinds(row)));
+      const binds = voteInsertBinds(row);
+      statements.push({
+        stmt: db.prepare(VOTE_INSERT_SQL).bind(...binds),
+        binds: binds.length,
+      });
       voteCounts.inserted += 1;
       voteUpdates.add(row.besluit_id);
     } else if (row.gewijzigd_op > existing) {
-      statements.push(db.prepare(VOTE_UPDATE_SQL).bind(...voteUpdateBinds(row)));
+      const binds = voteUpdateBinds(row);
+      statements.push({
+        stmt: db.prepare(VOTE_UPDATE_SQL).bind(...binds),
+        binds: binds.length,
+      });
       voteCounts.updated += 1;
       voteUpdates.add(row.besluit_id);
     } else {
@@ -211,28 +261,33 @@ export async function upsertBatch(
 
   // Faction rewrite for every changed vote: delete then insert.
   for (const voteId of voteUpdates) {
-    statements.push(db.prepare(FACTION_DELETE_SQL).bind(voteId));
+    statements.push({
+      stmt: db.prepare(FACTION_DELETE_SQL).bind(voteId),
+      binds: 1,
+    });
   }
   for (const faction of batch.factions) {
     if (!voteUpdates.has(faction.vote_id)) continue;
-    statements.push(
-      db.prepare(FACTION_INSERT_SQL).bind(
-        faction.vote_id,
-        faction.fractie_id,
-        faction.fractie_naam,
-        faction.zetels,
-        faction.stem,
-        faction.vergissing,
-        faction.persoons,
-      ),
-    );
+    const binds = [
+      faction.vote_id,
+      faction.fractie_id,
+      faction.fractie_naam,
+      faction.zetels,
+      faction.stem,
+      faction.vergissing,
+      faction.persoons,
+    ];
+    statements.push({
+      stmt: db.prepare(FACTION_INSERT_SQL).bind(...binds),
+      binds: binds.length,
+    });
   }
 
   // Preserve ordering across chunks: motions precede votes (FK target) and
-  // faction-deletes precede faction-inserts for the same vote_id. chunk()
-  // preserves input order, and each sub-batch commits before the next runs,
-  // so a later chunk always sees the previous chunk's writes.
-  for (const group of chunk(statements, D1_BATCH_LIMIT)) {
+  // faction-deletes precede faction-inserts for the same vote_id.
+  // chunkByBinds preserves input order, and each sub-batch commits before
+  // the next runs, so a later chunk always sees the previous chunk's writes.
+  for (const group of chunkByBinds(statements, D1_BATCH_BIND_LIMIT)) {
     await db.batch(group);
   }
 
