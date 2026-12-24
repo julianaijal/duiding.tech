@@ -1,0 +1,85 @@
+---
+type NavKey = 'overzicht' | 'actueel' | 'over';
+
+interface Props {
+  current?: NavKey | 'home';
+}
+
+const { current } = Astro.props;
+
+const items: { key: NavKey; href: string; label: string }[] = [
+  { key: 'overzicht', href: '/overzicht/', label: 'Alle moties' },
+  { key: 'actueel', href: '/actueel/', label: 'Laatst gewijzigd' },
+  { key: 'over', href: '/#over', label: 'Over de data' },
+];
+---
+
+<a class="skip-link" href="#inhoud">Ga naar de inhoud</a>
+<header class="site-header">
+  <div class="container site-header__row">
+    <a class="site-header__brand" href="/" aria-current={current === 'home' ? 'page' : undefined}>
+      <svg width="25" height="24" viewBox="0 0 25 24" aria-hidden="true" focusable="false">
+        <path d="M0 2h3v20H0zM5.5 2h3v20h-3zM11 2h3v20h-3z" fill="var(--ink)" />
+        <path d="M16.5 2h3v20h-3zM22 2h3v20h-3z" fill="var(--tegen)" />
+      </svg>
+      <span><strong>duiding</strong> politiek</span>
+    </a>
+    <nav aria-label="Hoofdmenu" class="site-header__nav">
+      {items.map(({ key, href, label }) => (
+        <a
+          href={href}
+          aria-current={current === key ? 'page' : undefined}
+        >{label}</a>
+      ))}
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    background: var(--band);
+    margin-bottom: -1px;
+  }
+
+  .site-header__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 32px;
+    padding-block: 14px;
+  }
+
+  .site-header__brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: var(--control-min);
+    text-decoration: none;
+    font-size: 1.3125rem;
+    letter-spacing: -0.02em;
+  }
+
+  .site-header__brand strong { font-weight: 800; }
+
+  .site-header__nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 clamp(18px, 2.2vw, 28px);
+    font-weight: 600;
+    font-size: clamp(min(0.9375rem, 11vw), 1.3vw, 1rem);
+  }
+
+  .site-header__nav a {
+    display: flex;
+    align-items: center;
+    min-height: var(--control-min);
+    text-decoration: none;
+  }
+
+  .site-header__nav a[aria-current="page"] {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.3em;
+  }
+</style>
