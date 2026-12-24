@@ -65,17 +65,17 @@ if (variant === 'large') {
     ))}
   </div>
 ) : (
-  <div class="votebar votebar--small" aria-hidden="true">
+  <svg class="votebar votebar--small" width="150" height="18" viewBox="0 0 150 18" aria-hidden="true">
     {smallVoor > 0 && (
-      <span class="votebar__small-block votebar__small-block--voor" style={`width: ${smallVoor}px`} />
+      <rect class="votebar__small-fill--voor" x="0" y="0" width={smallVoor} height="18" />
     )}
     {smallTegen > 0 && (
-      <span class="votebar__small-block votebar__small-block--tegen" style={`width: ${smallTegen}px`} />
+      <rect class="votebar__small-fill--tegen" x={smallVoor} y="0" width={smallTegen} height="18" />
     )}
-    {smallEmpty > 0 && (
-      <span class="votebar__small-block votebar__small-block--empty" style={`width: ${smallEmpty}px`} />
+    {smallVoor > 0 && smallTegen > 0 && (
+      <rect class="votebar__small-divider" x={smallVoor} y="0" width="2" height="18" />
     )}
-  </div>
+  </svg>
 )}
 
 <style>
@@ -112,26 +112,12 @@ if (variant === 'large') {
   }
 
   .votebar--small {
-    display: flex;
-    align-items: stretch;
+    display: block;
     width: 150px;
     height: 18px;
   }
 
-  .votebar__small-block {
-    display: block;
-    height: 100%;
-    forced-color-adjust: none;
-    print-color-adjust: exact;
-  }
-
-  .votebar__small-block--voor { background: var(--voor); }
-
-  .votebar__small-block--tegen {
-    background: var(--tegen);
-    border-left: 2px solid var(--page);
-    box-sizing: border-box;
-  }
-
-  .votebar__small-block--empty { background: transparent; }
+  .votebar__small-fill--voor { fill: var(--voor); }
+  .votebar__small-fill--tegen { fill: var(--tegen); }
+  .votebar__small-divider { fill: var(--page); }
 </style>
