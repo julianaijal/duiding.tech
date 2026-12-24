@@ -74,7 +74,12 @@ for (const [index, item] of items.entries()) {
         return;
       }
       const hasMeerdere = stemming.fracties.some((fractie) => fractie.stem === "Meerdere");
-      if (!hasMeerdere && stemming.total !== stemming.fracties.length) {
+      const isRollCall = stemming.stemmingSoort === "Hoofdelijk";
+      // A roll call collapses to one fractie row per fractie, like a hand
+      // vote, with the member-level split in fractie.verdeling. A hand vote
+      // without any 'Meerdere' is also one row per fractie. In both cases
+      // the fractie row count is unrelated to the member total.
+      if (!hasMeerdere && !isRollCall && stemming.total !== stemming.fracties.length) {
         errors.push(`${stemLabel}: total must equal the number of vote rows`);
       }
       if (!Number.isInteger(stemming.total) || stemming.total < 1) {
@@ -112,6 +117,24 @@ for (const [index, item] of items.entries()) {
         } else {
           seen.add(fractie.id);
         }
+
+        if (isRollCall) {
+          const v = fractie.verdeling;
+          if (!v || typeof v !== "object") {
+            errors.push(`${stemLabel}: fractie ${fractie.id} needs a verdeling on a Hoofdelijk vote`);
+          } else {
+            const members = ["voor", "tegen", "nietDeelgenomen", "overig"];
+            if (members.some((key) => !Number.isInteger(v[key]) || v[key] < 0)) {
+              errors.push(`${stemLabel}: fractie ${fractie.id} verdeling must be non-negative integers`);
+            }
+            const verdelingSum = members.reduce((n, key) => n + (v[key] || 0), 0);
+            if (verdelingSum !== fractie.zetels) {
+              errors.push(`${stemLabel}: fractie ${fractie.id} verdeling sums to ${verdelingSum}, expected ${fractie.zetels}`);
+            }
+          }
+        } else if (fractie.verdeling !== null && fractie.verdeling !== undefined) {
+          errors.push(`${stemLabel}: fractie ${fractie.id} verdeling must be null outside a Hoofdelijk vote`);
+        }
         return sum + fractie.zetels;
       }, 0);
 
@@ -127,10 +150,35 @@ for (const [index, item] of items.entries()) {
       if (seatParts.some((part) => !Number.isInteger(part) || part < 0)) {
         errors.push(`${stemLabel}: seat counts must be non-negative integers`);
       }
-      if (!hasMeerdere) {
-        if (seatParts.reduce((sum, part) => sum + part, 0) !== zetelSum) {
-          errors.push(`${stemLabel}: seat counts do not match the fractie zetels`);
+      // Seat totals must always add up, 'Meerdere' and Hoofdelijk included.
+      // For a roll call the fix lands the split-faction seats via verdeling;
+      // for a hand vote without 'Meerdere' this is the simple sum.
+      if (seatParts.reduce((sum, part) => sum + part, 0) !== zetelSum) {
+        errors.push(`${stemLabel}: seat counts do not match the fractie zetels`);
+      }
+
+      if (isRollCall) {
+        // Member tallies are the sum of per-faction verdeling.
+        const verdelingTotals = stemming.fracties.reduce(
+          (acc, fractie) => {
+            const v = fractie.verdeling || {};
+            acc.voor += v.voor || 0;
+            acc.tegen += v.tegen || 0;
+            acc.nietDeelgenomen += v.nietDeelgenomen || 0;
+            acc.overig += v.overig || 0;
+            return acc;
+          },
+          { voor: 0, tegen: 0, nietDeelgenomen: 0, overig: 0 },
+        );
+        if (
+          verdelingTotals.voor !== stemming.voor ||
+          verdelingTotals.tegen !== stemming.tegen ||
+          verdelingTotals.nietDeelgenomen !== stemming.nietDeelgenomen ||
+          verdelingTotals.overig !== stemming.overig
+        ) {
+          errors.push(`${stemLabel}: Hoofdelijk counts do not match the verdeling totals`);
         }
+      } else if (!hasMeerdere) {
         const stemCounts = stemming.fracties.reduce(
           (counts, fractie) => {
             counts[fractie.stem] = (counts[fractie.stem] || 0) + 1;

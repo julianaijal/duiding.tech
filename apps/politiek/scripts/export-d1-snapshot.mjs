@@ -76,6 +76,21 @@ async function queryD1(sql) {
 // Duplicated instead of extracted to a shared module to keep this PR
 // atomic; extract once a third consumer appears.
 
+const STEM_KEY_MAP = {
+  Voor: "Voor",
+  Tegen: "Tegen",
+  "Niet deelgenomen": "Niet deelgenomen",
+};
+
+const stemToKey = (soort) => STEM_KEY_MAP[soort] || "Overig";
+
+const emptyVerdeling = () => ({
+  Voor: 0,
+  Tegen: 0,
+  "Niet deelgenomen": 0,
+  Overig: 0,
+});
+
 const summarizeStemingen = (zaak) => {
   const stemmingen = [];
   for (const besluit of zaak.Besluit || []) {
@@ -84,7 +99,8 @@ const summarizeStemingen = (zaak) => {
       (stemming) => stemming.Verwijderd !== true,
     );
     if (votes.length === 0) continue;
-    const isPersoonsstemming = votes.some(
+    const isRollCall = besluit.StemmingsSoort === "Hoofdelijk";
+    const isPersoonsstemming = !isRollCall && votes.some(
       (stemming) => stemming.Persoon_Id && !stemming.ActorFractie,
     );
     const groups = new Map();
@@ -103,26 +119,49 @@ const summarizeStemingen = (zaak) => {
           stem: vote.Soort || "Overig",
           vergissing: vote.Vergissing === true,
           persoons: isPersoonsstemming,
+          verdeling: isRollCall ? emptyVerdeling() : null,
         };
+        if (group.verdeling) group.verdeling[stemToKey(vote.Soort)] += 1;
         groups.set(key, group);
       } else {
         if (group.stem !== (vote.Soort || "Overig")) group.stem = "Meerdere";
         group.vergissing = group.vergissing || vote.Vergissing === true;
         group.persoons = group.persoons || isPersoonsstemming;
+        if (group.verdeling) group.verdeling[stemToKey(vote.Soort)] += 1;
       }
     }
     const fracties = [...groups.values()].sort(
       (a, b) => b.zetels - a.zetels || a.naam.localeCompare(b.naam, "nl-NL"),
-    );
+    ).map((group) => ({
+      id: group.id,
+      naam: group.naam,
+      zetels: group.zetels,
+      stem: group.stem,
+      vergissing: group.vergissing,
+      persoons: group.persoons,
+      verdeling: group.verdeling
+        ? {
+            voor: group.verdeling.Voor,
+            tegen: group.verdeling.Tegen,
+            nietDeelgenomen: group.verdeling["Niet deelgenomen"],
+            overig: group.verdeling.Overig,
+          }
+        : null,
+    }));
     const counts = { Voor: 0, Tegen: 0, "Niet deelgenomen": 0, Overig: 0 };
     const zetels = { Voor: 0, Tegen: 0, "Niet deelgenomen": 0, Overig: 0 };
     for (const vote of votes) {
-      const type = vote.Soort || "Overig";
-      counts[type] = (counts[type] || 0) + 1;
+      counts[stemToKey(vote.Soort)] += 1;
     }
     for (const fractie of fracties) {
-      zetels[fractie.stem] =
-        (zetels[fractie.stem] || 0) + (fractie.persoons ? 1 : fractie.zetels);
+      if (fractie.verdeling) {
+        zetels.Voor += fractie.verdeling.voor;
+        zetels.Tegen += fractie.verdeling.tegen;
+        zetels["Niet deelgenomen"] += fractie.verdeling.nietDeelgenomen;
+        zetels.Overig += fractie.verdeling.overig;
+      } else {
+        zetels[stemToKey(fractie.stem)] += fractie.persoons ? 1 : fractie.zetels;
+      }
     }
     stemmingen.push({
       besluitId: besluit.Id || "",
