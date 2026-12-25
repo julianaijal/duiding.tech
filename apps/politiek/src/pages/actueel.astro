@@ -55,6 +55,7 @@ const rows = changes.items
       dayKey,
       dayOrder: parsed.getTime(),
       time: timeFormatter.format(parsed),
+      timeIso: parsed.toISOString(),
       nummer: item.nummer,
       subject: subject || item.nummer,
       submitter,
@@ -134,13 +135,13 @@ const canonical = "https://politiek.duiding.tech/actueel/";
         {days.map((day) => (
           <section id={`dag-${day.key}`} class="day" data-day={day.key} data-total={day.rows.length}>
             <div class="day-head">
-              <h2>{day.label}</h2>
+              <h2><time datetime={day.key}>{day.label}</time></h2>
               <p class="muted">{day.rows.length} moties</p>
             </div>
             <ol class="day-rows">
               {day.rows.map((row, index) => (
                 <li class={`day-row${index >= INITIAL_ROWS ? " day-row--extra" : ""}`} data-index={index}>
-                  <p class="day-row__time">{row.time}</p>
+                  <p class="day-row__time"><time datetime={row.timeIso}>{row.time}</time></p>
                   <div class="day-row__body">
                     <h3>
                       {row.href ? (

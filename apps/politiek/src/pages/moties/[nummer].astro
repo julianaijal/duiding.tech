@@ -194,7 +194,9 @@ const documentData = item.document;
 const documentNumber = documentData?.DocumentNummer || "";
 const documentSize = formatBytes(documentData?.ContentLength);
 const submittedLabel = formatDate(item.gestartOp);
+const submittedIso = item.gestartOp ? String(item.gestartOp).slice(0, 10) : "";
 const fetchedLabel = longFormatter.format(new Date(data.fetchedAt));
+const fetchedIso = new Date(data.fetchedAt).toISOString();
 
 const citation = (() => {
   const who = submitter || "onbekende indiener";
@@ -276,7 +278,9 @@ const creativeWorkData = {
           <h1>{subject}</h1>
           <p class="hero-meta">
             Motie van {submitter || "onbekende indiener"}
-            {submittedLabel ? `, ingediend op ${submittedLabel}` : ""}
+            {submittedLabel ? (
+              <>, ingediend op <time datetime={submittedIso}>{submittedLabel}</time></>
+            ) : null}
           </p>
         </div>
       </section>
