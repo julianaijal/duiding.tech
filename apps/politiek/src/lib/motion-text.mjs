@@ -44,3 +44,16 @@ export const debateSlug = (label) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, 80);
+
+/**
+ * URL slug for a fractie archive page. Same rules as debateSlug, with
+ * a shorter cap since fractie names are short.
+ */
+export const factionSlug = (naam) =>
+  (naam || "")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60);
