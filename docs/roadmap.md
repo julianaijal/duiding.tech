@@ -1,6 +1,6 @@
 # Roadmap for duiding.tech
 
-Goal: reliable public tools about political and societal issues, starting with Tweede Kamer motions.
+Goal: a reliable public lens on **Dutch political decision-making**. Phase 1 starts with Tweede Kamer motions; Phase 3 (new, see below) broadens the frame by joining TK data with Eerste Kamer, gemeenteraden, verkiezingsuitslagen, wetgeving in Staatsblad, CBS indicators and jurisprudentie — each as context *inside* the motion story, not as a separate site.
 
 Current phase: 1 — political MVP (in progress). The foundation is largely done; the MVP has a working data page but is not yet a product.
 
@@ -188,7 +188,67 @@ Then D6 proper:
 
 This phase depends on reliable version and decision data. Those are not always unambiguous in the API; first work out the data quality and the semantics of "withdrawn" and "mistake".
 
-## Phase 3 — Expansion
+## Phase 3 — Cross-source context (new, December 2026)
+
+Agent-swarm research (three parallel runs, see commit history for the PR) surfaced eight public Dutch data sources that join cleanly to TK moties and would surface insights that today only exist by hand-correlating multiple sites. This phase adds them *as context under a TK motion*, not as separate sections — the TK-motion page remains the unit of narrative; everything else is sidebars, bands and cross-links.
+
+### Scope decision (26-12-2026)
+
+- **Broader surface** (user decision): Phase 3 expands the scope from "TK-moties" to "politieke besluitvorming in NL". This changes what the site is *about*, so the tagline and hero copy will need a follow-up PR in Phase 3.A.
+- **No separate app**: everything stays inside politiek.duiding.tech; a second subject per the old Phase 3 moves to Phase 4.
+- **"We build because we can"** (user decision): this phase does NOT gate on user research. The Backlog gates for user research + alerts + email stay in place for *other* work; this phase runs on engineering-risk gates only.
+
+### The eight sources
+
+| # | Source | Access | Licence | Effort | Unique join with TK moties |
+|---|---|---|---|---|---|
+| 1 | KOOP SRU — Staatsblad + EK Handelingen | SRU/XML, public | CC0 | M | Motie → wetsvoorstel → publicatie → inwerkingtreding; EK-afwikkeling |
+| 2 | CBS StatLine (OData, SDMX-migratie loopt) | OData v4 | CC-BY | S | Motie-thema → gemeten reality per regio |
+| 3 | PDOK + CBS regio-polygons | WFS/static GeoJSON | public | S | Choropleth-ruggengraat (alleen zinvol met #2 of #7) |
+| 4 | Kiesraad (TK/EK/EU/PS/GR uitslagen) | ZIP/EML XML, CC0 | public | M | Zetels bij verkiezing vs. motie-activiteit per fractie |
+| 5 | Manifesto Project (MARPOR) | REST/bulk, account | onderzoek | L | Fractie-manifest-categorieën vs. ingediende moties |
+| 6 | Open Raadsinformatie | REST/JSON | public | M | TK-motie thema ↔ gelijktijdige gemeenteraad-moties |
+| 7 | RIVM data.rivm.nl + statline.rivm.nl | OData/ATOM/bulk | public | M | Gezondheids/milieu-indicator per regio bij een stem |
+| 8 | Rechtspraak.nl + LiDO | REST/ATOM | public-domain | L | ECLI-tokens uit motie-fulltext → uitspraak |
+
+### Three waves
+
+**Wave 3.A — Ship nu (no gate, no new pipeline infra)**
+
+Three small additions on top of the existing TK snapshot. Each is a standalone PR, each works off data that is already open and CC0, no auth needed. None introduce a new background pipeline — the data is pulled at build time.
+
+- A1. **Motie → Staatsblad lifecycle-balk** per motie-detailpagina (bron #1). "Deze motie werd wet X, van kracht sinds Y."
+- A2. **Mandate-balk op elke fractie-pagina** (bron #4). Zetels bij laatste verkiezing + aandeel moties = over/under-representation.
+- A3. **ECLI-links uit motie-fulltext** (bron #8). Regex op de 245 extracted PDFs; directe link naar Rechtspraak.nl per gevonden uitspraak.
+
+Trigger to start: none — ready now.
+
+**Wave 3.B — Daarna (needs D6 pilot green)**
+
+Two larger features. Each introduces a real background ingest pipeline alongside the TK Worker, so monitoring and quota-ceilings need a second look.
+
+- B1. **Lokale weerklank-bridge**: op elke TK-motie een lijst van ~5 gerelateerde gemeenteraads-moties uit Open Raadsinformatie (bron #6).
+- B2. **Kaart-band onder elke motie**: thema → CBS indicator → choropleth per gemeente/provincie via PDOK (bronnen #2 + #3).
+
+Trigger to start: the D6 pilot must have produced at least one measured end-to-end latency figure (gate currently at ~7 January 2027 when TK resumes). Reason: stacking two more pipelines on an unmeasured near-real-time path multiplies the monitoring surface. Not a user-research gate — a pipeline-stability gate.
+
+**Wave 3.C — Later or never**
+
+- C1. **Belofte-check** — Manifesto Project (bron #5). Unique story, but needs account approval + the data lags 6–12 months after an election. Trigger: Wave 3.B is shipped and the account is active.
+- C2. **RIVM/KNMI topic-specific context** (bron #7). Narrow applicability; only ~15% of moties are in-domain. Trigger: 3.B is in use and a specific policy topic surfaces as a request.
+- C3. **EK structured vote outcomes** (bron #1 beyond identifier). EK Handelingen have no `Stemming` entity; vote outcomes are prose. Parsing is bewerkelijk. Trigger: user asks for EK vote-level detail, not just "wet treated by EK on date X".
+
+### Scaling implications
+
+Current pipeline count: 1 (TK OData → Worker → D1 → site). After Wave 3.B that becomes 3. Beyond that: 5+. Above 3 pipelines the monitoring design starts to matter — a single `pipeline-alert` issue per source is fine, but the `cf-ingest-monitor` workflow's single `stale` check needs to become per-source. Add this to the Scaling thresholds table as a new row before shipping Wave 3.B.
+
+### Explicitly out of scope for Phase 3
+
+- A second subject (gezondheid? energie? education?) — moves to Phase 4.
+- Alerts/email based on cross-source triggers — stays in Backlog with the existing user-research gate.
+- Realtime cross-source correlation — all cross-source data is snapshot-at-build-time until a motie-pagina needs it.
+
+## Phase 4 — A second subject (expansion, after Phase 3)
 
 - A second subject with its own sources; reuse of design and, where sensible, data packages.
 - Possibly own brand or domain if the public asks for it.
@@ -199,9 +259,17 @@ This phase depends on reliable version and decision data. Those are not always u
 1. **SyncFeed pilot.** The client, checkpoint and logging exist; `npm run test:syncfeed` is green (12 tests). Live check shows a feed ending around 2021/2022, so no "new changes" for 2026; OData is on the other hand current (latest motion `2026Z27442`, 2026-12-18T09:37). Monitoring is implemented: a daily GitHub Actions run bootstraps/merges/syncs and `check:odata-sync` checks freshness, counts, checksum and database; the manifest and the database are uploaded as an artifact. Publication of "new motions" is implemented: `/actueel/` has a switch to the 250 most recently changed motions (date, source, last extraction), and the daily refresh fetches and checks both snapshots. Only usability tests remain; categories/filters on the SyncFeed feed have been checked and end around 2021/2022. Still test a feed with exactly 250 and without `next`, a `resume` without `next`, and a feed that fails halfway — those tests are now in place (12/12).
 1b. **OData live-poll (phase 1 prototype → phase 2 Worker).** `scripts/odata-live-poll.mjs` + `npm run test:odata-live` (6 tests) remain as reference prototype (last live run 2026-12-22, 250/472, rerun 0/0/472). The scheduled poll now runs in the Cloudflare Worker, deployed 23-12-2026 with D1, `/status`, `cf-ingest-build-deploy` and `cf-ingest-monitor` on `main`. Blocked: D1 batch-size bug (issue #57) — see §"Status, execution and cost" above. R2 remains deferred.
 2. **Data.** The daily refresh PR works; keep `check:data` and `check:docs` green, read the summary and merge deliberately. Then optionally add a separate source-version check if the refresh often runs.
-3. **Deeper layer.** Pagefind is live at `/zoeken/`. Legal review of `/privacy/` remains open. Sitemap/robots and structured data are in place. Detail pages can still be simplified where the data warrants it.
-4. **Domain and monitoring.** The custom domain `politiek.duiding.tech` is active and `politiek-duiding.pages.dev` redirects 301 to it. Run `npm run check:deploy` after every deploy and check the rollback path. This remains human-approved.
-5. **Backlog items (deferred).** User research (usability test with 5–8 people, R1 interviews per `docs/validation-plan-r1-r2.md`) and user-facing alerts/email are in the Backlog section below. Picked up when there is a route to recruit people, not before.
+3. **Phase 3 Wave A — Cross-source context (small).** Ships three standalone PRs on the existing TK snapshot — no new pipelines, no auth needed.
+   - A1. Motie → Staatsblad lifecycle-balk (KOOP SRU).
+   - A2. Mandate-balk op elke fractie-pagina (Kiesraad TK 2025).
+   - A3. ECLI-links uit motie-fulltext (Rechtspraak.nl).
+
+   Picked up next. Each is one atomic PR; order doesn't matter.
+4. **Scope-copy rewrite.** Tagline, hero copy, `/privacy/`, `llms.txt` and `/about`-equivalents need a pass once Phase 3.A ships: the site is now "politieke besluitvorming in NL", not "TK-moties".
+5. **Deeper layer.** Pagefind is live at `/zoeken/` and motion full-text is indexed. Legal review of `/privacy/` remains open. Sitemap/robots and structured data are in place. Detail pages can still be simplified where the data warrants it.
+6. **Domain and monitoring.** The custom domain `politiek.duiding.tech` is active and `politiek-duiding.pages.dev` redirects 301 to it. Run `npm run check:deploy` after every deploy and check the rollback path. This remains human-approved.
+7. **Phase 3 Wave B — Lokale weerklank + choropleth.** Open Raadsinformatie bridge + CBS/PDOK kaart. Blocked on the D6 pilot producing at least one measured end-to-end latency figure (~7 January 2027). Reason: stacking two more pipelines on an unmeasured near-real-time path multiplies the monitoring surface.
+8. **Backlog items (deferred).** User research (usability test with 5–8 people, R1 interviews per `docs/validation-plan-r1-r2.md`) and user-facing alerts/email are in the Backlog section below. Picked up when there is a route to recruit people, not before.
 
 ## Dependency upgrades
 
@@ -269,6 +337,7 @@ The snapshot cap of 250 motions is a tunable knob in `scripts/fetch-recent-motie
 | D1 ingest batch | 250-row batches | 999 cumulative binds per `db.batch()` | Already chunked at 90 binds per batch; stays safe at any snapshot size. |
 | OData poll window | top-250 | top-N, with reconciliation | The Worker polls `$top=250` and advances on `gewijzigdOp`. A quiet period is fine; a busy day that generates >250 changes in 5 minutes would miss some. Add a date-delta reconciliation pass before relying on live latency. |
 | Cloudflare Pages build | 500 builds / month (free) | >16 / day sustained | The current pipeline builds only on watermark change, so a quiet Kamer day costs 0 builds and a busy day costs ~15. |
+| External data pipelines (Phase 3) | 1 (TK OData only) | 3+ background pipelines running simultaneously | The current `cf-ingest-monitor` tracks one source's `stale` status. Phase 3 Wave B adds Open Raadsinformatie + CBS + PDOK. Before the second pipeline ships, make the monitor per-source so a stale ORI doesn't shout about TK and vice versa. |
 
 ### Hidden single points of failure already removed
 
