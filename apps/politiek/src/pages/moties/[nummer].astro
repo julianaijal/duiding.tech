@@ -5,6 +5,7 @@ import StructuredData from "../../components/StructuredData.astro";
 import Header from "../../components/Header.astro";
 import Footer from "../../components/Footer.astro";
 import VoteBar from "../../components/VoteBar.astro";
+import Timeline from "../../components/Timeline.astro";
 import { getMotionTitle } from "../../lib/motion-title.mjs";
 import { splitSubject, debateName, debateSlug } from "../../lib/motion-text.mjs";
 
@@ -365,6 +366,8 @@ const creativeWorkData = {
           )}
         </div>
       </section>
+
+      <Timeline item={item} />
 
       <section class="lezen" aria-labelledby="lezen-kop">
         <div class="container">

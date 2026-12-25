@@ -1,0 +1,243 @@
+---
+interface MotionLike {
+  nummer: string;
+  gestartOp?: string | null;
+  gewijzigdOp?: string | null;
+  afgedaan?: boolean;
+  kabinetsappreciatie?: string | null;
+  stemmingen?: Array<{
+    besluitTekst?: string;
+    besluitSoort?: string;
+    besluitGewijzigdOp?: string | null;
+    voor?: number;
+    tegen?: number;
+    zetelsVoor?: number;
+    zetelsTegen?: number;
+  }>;
+}
+
+interface Props {
+  item: MotionLike;
+}
+
+const { item } = Astro.props;
+
+const formatDate = (iso: string | null | undefined): string => {
+  if (!iso) return "";
+  try {
+    return new Intl.DateTimeFormat("nl-NL", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      timeZone: "Europe/Amsterdam",
+    }).format(new Date(iso));
+  } catch {
+    return "";
+  }
+};
+
+const isoDay = (iso: string | null | undefined): string =>
+  iso ? String(iso).slice(0, 10) : "";
+
+const stemming = Array.isArray(item.stemmingen) ? item.stemmingen[0] : null;
+const hasVote = !!stemming;
+const besluitTekst = stemming?.besluitTekst?.trim() || "";
+
+// Besluit date: prefer the Besluit's own GewijzigdOp (added to the fetcher
+// 26-12-2026). On older snapshots the field is null, so fall back to the
+// motion's gewijzigdOp as a proxy — it's typically close to the besluit
+// for motions that are afgedaan, and it's at least never in the future.
+const besluitDate = stemming?.besluitGewijzigdOp || item.gewijzigdOp || null;
+
+const kabinet = (item.kabinetsappreciatie || "").trim();
+
+// Chronological events. "Ingediend" is always first; "Afgehandeld" (if the
+// motion is afgedaan) is last. Kabinet opinion sits in the middle without a
+// date — the source doesn't carry one — so we show it as a status note
+// between Ingediend and Besluit. Besluit only exists if there's a stemming.
+type EventKind = "ingediend" | "kabinet" | "besluit" | "afgehandeld";
+interface TimelineEvent {
+  kind: EventKind;
+  label: string;
+  detail?: string;
+  dateIso?: string | null;
+  dateLabel?: string;
+}
+
+const events: TimelineEvent[] = [];
+
+if (item.gestartOp) {
+  events.push({
+    kind: "ingediend",
+    label: "Ingediend",
+    dateIso: item.gestartOp,
+    dateLabel: formatDate(item.gestartOp),
+  });
+}
+
+if (kabinet) {
+  events.push({
+    kind: "kabinet",
+    label: "Kabinetsappreciatie",
+    detail: kabinet,
+  });
+}
+
+if (hasVote && besluitTekst) {
+  events.push({
+    kind: "besluit",
+    label: besluitTekst.replace(/\.$/, ""),
+    detail: stemming?.besluitSoort || "",
+    dateIso: besluitDate,
+    dateLabel: besluitDate ? formatDate(besluitDate) : "",
+  });
+} else if (!hasVote && item.afgedaan) {
+  events.push({
+    kind: "besluit",
+    label: "Afgehandeld zonder stemming",
+    detail: "Geen hoofdelijke of handopsteken-stemming in de bron.",
+    dateIso: item.gewijzigdOp,
+    dateLabel: formatDate(item.gewijzigdOp),
+  });
+}
+
+if (item.afgedaan && hasVote) {
+  events.push({
+    kind: "afgehandeld",
+    label: "Afgehandeld",
+    detail: "Het dossier is formeel gesloten in de TK-administratie.",
+  });
+}
+---
+
+<section class="timeline" aria-labelledby="timeline-kop">
+  <div class="container">
+    <h2 id="timeline-kop">Looproute</h2>
+    <p class="dek">Wat de open data toont over de weg van deze motie, in volgorde.</p>
+    <ol class="timeline__list">
+      {events.map((event, index) => (
+        <li class={`timeline__item timeline__item--${event.kind}`}>
+          <div class="timeline__marker" aria-hidden="true">
+            <span class="timeline__dot"></span>
+            {index < events.length - 1 ? <span class="timeline__line"></span> : null}
+          </div>
+          <div class="timeline__body">
+            <div class="timeline__head">
+              <span class="timeline__label">{event.label}</span>
+              {event.dateLabel ? (
+                <time class="timeline__date" datetime={isoDay(event.dateIso)}>
+                  {event.dateLabel}
+                </time>
+              ) : (
+                <span class="timeline__date timeline__date--undated">
+                  datum niet in bron
+                </span>
+              )}
+            </div>
+            {event.detail ? <p class="timeline__detail">{event.detail}</p> : null}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .timeline {
+    padding: 36px 0 12px;
+    background: var(--page);
+  }
+  .timeline h2 {
+    margin: 0 0 6px;
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .dek {
+    margin: 0 0 20px;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+  .timeline__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .timeline__item {
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    gap: 14px;
+    align-items: start;
+    padding: 0 0 20px;
+    position: relative;
+  }
+  .timeline__item:last-child {
+    padding-bottom: 0;
+  }
+  .timeline__marker {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    min-height: 44px;
+  }
+  .timeline__dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--ink);
+    margin-top: 6px;
+    flex-shrink: 0;
+    border: 2px solid var(--page);
+    box-shadow: 0 0 0 2px var(--ink);
+  }
+  .timeline__item--besluit .timeline__dot {
+    background: var(--voor);
+    box-shadow: 0 0 0 2px var(--voor);
+  }
+  .timeline__item--kabinet .timeline__dot {
+    background: var(--band);
+    box-shadow: 0 0 0 2px var(--muted);
+  }
+  .timeline__line {
+    flex: 1;
+    width: 2px;
+    background: var(--line);
+    margin-top: 4px;
+    min-height: 20px;
+  }
+  .timeline__body {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-top: 4px;
+  }
+  .timeline__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 16px;
+  }
+  .timeline__label {
+    font-weight: 700;
+    font-size: 1rem;
+  }
+  .timeline__date {
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+  .timeline__date--undated {
+    font-style: italic;
+  }
+  .timeline__detail {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+</style>
