@@ -88,9 +88,8 @@ Still to do:
 - SyncFeed prototype: read-only `check:syncfeed` for categories/skiptokens; then checkpoint/client and idempotent merge. First decide the goal: metadata/votes within 5 minutes, documents/OCR within hours-days.
 - OData live-poll — phase 1 local prototype, now phase 2 Cloudflare Worker: `scripts/odata-live-poll.mjs` + `npm run test:odata-live` (6 tests) remain the reference prototype. The scheduled poll now lives in the Worker at `apps/politiek/workers/ingest/`, deployed 23-12-2026 with D1 schema, `/status` endpoint, `cf-ingest-build-deploy` and `cf-ingest-monitor` on `main`. R2 is deferred. Pilot (D6) is running on workers.dev but blocked by a D1 batch-size bug (issue #57); a first successful ingest is the next concrete milestone. See `docs/near-real-time-ingestion.md` and `docs/d6-pilot-plan.md`.
 - Agent documentation: `AGENTS.md`, `docs/agent-swarm.md`, `check:docs`, `docs/status.json`/`.md` and read-only workflows are in place; LLM review, auto-PR and continuous alerting remain open.
-- Pagefind search index; then legal review of the privacy/cookie page, analytics and cookie context. Sitemap/robots, structured data and the web-vitals smoke are in place.
-- Usability test with 5–8 people on `/`, `/overzicht` and `/actueel` before new features are built.
-- Then, if the tests justify it: alerts as concierge/digest, not as a direct product decision.
+- Pagefind search index is live at `/zoeken/`. Still open: legal review of the privacy/cookie page, analytics and cookie context. Sitemap/robots, structured data and the web-vitals smoke are in place.
+- User research and user-facing alerts are deferred to the backlog (see "Backlog" below) — both are gated on recruiting people this project does not currently reach.
 
 Success: a visitor finds a motion, sees date, source and status, and can go to the official source. The data is dated and sourced and the limitations are visible.
 
@@ -189,15 +188,7 @@ Then D6 proper:
 
 This phase depends on reliable version and decision data. Those are not always unambiguous in the API; first work out the data quality and the semantics of "withdrawn" and "mistake".
 
-## Phase 3 — Alerts (after validation)
-
-- Subscribe to curated topics or user search queries; digest daily or weekly.
-- E-mail via a transactional provider; subscribe and unsubscribe via an edge function; subscribers in a small database.
-- Privacy: consent, purpose, retention period and simple unsubscribe; no more data than needed.
-- Success: users get updates without an account; unsubscribe works immediately.
-- Start only after R1/R2 and a small concierge pilot. Measure activation, retention, false alarms and unsubscribe; a firehose of all motions is not usable.
-
-## Phase 4 — Expansion
+## Phase 3 — Expansion
 
 - A second subject with its own sources; reuse of design and, where sensible, data packages.
 - Possibly own brand or domain if the public asks for it.
@@ -207,15 +198,10 @@ This phase depends on reliable version and decision data. Those are not always u
 
 1. **SyncFeed pilot.** The client, checkpoint and logging exist; `npm run test:syncfeed` is green (12 tests). Live check shows a feed ending around 2021/2022, so no "new changes" for 2026; OData is on the other hand current (latest motion `2026Z27442`, 2026-12-18T09:37). Monitoring is implemented: a daily GitHub Actions run bootstraps/merges/syncs and `check:odata-sync` checks freshness, counts, checksum and database; the manifest and the database are uploaded as an artifact. Publication of "new motions" is implemented: `/actueel/` has a switch to the 250 most recently changed motions (date, source, last extraction), and the daily refresh fetches and checks both snapshots. Only usability tests remain; categories/filters on the SyncFeed feed have been checked and end around 2021/2022. Still test a feed with exactly 250 and without `next`, a `resume` without `next`, and a feed that fails halfway — those tests are now in place (12/12).
 1b. **OData live-poll (phase 1 prototype → phase 2 Worker).** `scripts/odata-live-poll.mjs` + `npm run test:odata-live` (6 tests) remain as reference prototype (last live run 2026-12-22, 250/472, rerun 0/0/472). The scheduled poll now runs in the Cloudflare Worker, deployed 23-12-2026 with D1, `/status`, `cf-ingest-build-deploy` and `cf-ingest-monitor` on `main`. Blocked: D1 batch-size bug (issue #57) — see §"Status, execution and cost" above. R2 remains deferred.
-2. **User testing.** The self-test/pilot (n=1, not representative) has been done and four copy/UX fixes have been fixed. Those fixes are merged and live (commit b6455cf); `check:deploy` is green. Now the 2-person retest per `docs/usability-retest-2.md`, then 5–8 people test `/`, `/overzicht` and `/actueel` with a real task: find a motion, open details, go to the TK source. The protocol is in `docs/usability-test.md`, the results in `docs/usability-results-self.md`.
-
-Check whether they understand the limitations. No new features upfront.
-
-3. **Data.** The daily refresh PR works; keep `check:data` and `check:docs` green, read the summary and merge deliberately. Then optionally add a separate source-version check if the refresh often runs.
-4. **Deeper layer.** Pagefind and the legal/privacy pages; sitemap/robots and structured data are in place. The detail pages now exist; test them with users and possibly simplify the modal. Only after the usability test, unless the test shows a concrete problem.
-5. **Domain and monitoring.** The custom domain `politiek.duiding.tech` is active and `politiek-duiding.pages.dev` redirects 301 to it. Run `npm run check:deploy` after every deploy and check the rollback path. This remains human-approved.
-6. **Validation.** Start R1 interviews per `docs/validation-plan-r1-r2.md` as soon as people can be recruited. Mix organizations and include 2–4 negative/non-adopter cases; not only your own followers.
-7. **Alerts.** First a concierge pilot or digest for a small group, with agreed go/stop criteria. Then a product decision.
+2. **Data.** The daily refresh PR works; keep `check:data` and `check:docs` green, read the summary and merge deliberately. Then optionally add a separate source-version check if the refresh often runs.
+3. **Deeper layer.** Pagefind is live at `/zoeken/`. Legal review of `/privacy/` remains open. Sitemap/robots and structured data are in place. Detail pages can still be simplified where the data warrants it.
+4. **Domain and monitoring.** The custom domain `politiek.duiding.tech` is active and `politiek-duiding.pages.dev` redirects 301 to it. Run `npm run check:deploy` after every deploy and check the rollback path. This remains human-approved.
+5. **Backlog items (deferred).** User research (usability test with 5–8 people, R1 interviews per `docs/validation-plan-r1-r2.md`) and user-facing alerts/email are in the Backlog section below. Picked up when there is a route to recruit people, not before.
 
 ## Dependency upgrades
 
@@ -234,16 +220,29 @@ and introduce worse vulnerabilities (as happened when it pulled Astro back
 to 5.15.9 and exposed 11 critical CVEs). Prefer `overrides` or wait for the
 Renovate PR.
 
+## Backlog (deferred — needs a trigger before it moves to Next steps)
+
+Items in this section are not scheduled. They move to "Next steps" only when the trigger named with each item fires. Until then, no work is done on them; agents are told not to self-schedule them.
+
+- **User research** — usability test with 5–8 people on `/`, `/overzicht/` and `/actueel/` per `docs/usability-test.md`, and the 2-person retest per `docs/usability-retest-2.md`. Protocol and results from the n=1 self-test are in `docs/usability-results-self.md`.
+  - **Trigger**: a concrete recruitment path (five real people reachable for a 30-minute task) is in place.
+  - **Why deferred**: this project currently has no channel to recruit end-users; running a swarm of feature PRs without their input is still more useful than guessing at what research would say.
+- **R1/R2 validation interviews** — organization interviews per `docs/validation-plan-r1-r2.md`, mixed between organizations with 2–4 negative/non-adopter cases.
+  - **Trigger**: a budget line and a recruiter (self or paid), with 5–8 named organizations lined up.
+  - **Why deferred**: same reason as user research — no route to recruit yet.
+- **User-facing alerts / email digest** — subscribe to curated topics or user search queries; digest daily or weekly over e-mail via a transactional provider; subscribe/unsubscribe via an edge function; subscribers in a small database.
+  - **Trigger**: R1/R2 interviews surface a specific alert the research says 5+ people would actually use, AND a concierge pilot runs successfully with that group first.
+  - **Why deferred**: alerts without validation are a firehose nobody wants. Also: once e-mail is involved, the legal/privacy baseline needs a review the current site doesn't have.
+  - **Note**: internal pipeline alerts (the Worker's `/status` heartbeat, the monitor workflow, the deduped `pipeline-alert` issues) are a separate thing and stay live.
+
 ## Open decisions
 
-- Who recruits interviewees and pays for them? (you, I or a budget)
 - Analytics: none, privacy-friendly, or GA4/GTM with consent?
 - The GitHub workflow runs the Cloudflare deploy; the user adds the scoped tokens as Secrets. Transip DNS only if needed; who runs that?
-- Who keeps cost/usage and alerts in view, and who decides on overshoot or a failed run?
-- When do you start real interviews, and with which 5–8 organizations?
-- Cloudflare Workers/Queues has been chosen (22-12-2026); database D1 (R2 optional), the alert route/owner, the preview hostname and the deploy strategy are still open. Route A with scoped tokens/secrets has been agreed.
+- Who keeps cost/usage and ops alerts in view, and who decides on overshoot or a failed run?
+- Cloudflare Workers/Queues has been chosen (22-12-2026); database D1 (R2 optional), the ops-alert route/owner, the preview hostname and the deploy strategy are still open. Route A with scoped tokens/secrets has been agreed.
 - Ingest Worker URL: the `/status` endpoint is on `*.workers.dev` for the pilot (23-12-2026). Move it to a custom route on `ingest.duiding.tech` after the pilot once the switch is justified — own-brand subdomain, decouples from the Cloudflare account subdomain, lets us put the Worker behind Cloudflare Access later if the endpoint grows beyond read-only telemetry. Not blocking; a one-PR change when ready.
-- First Chamber, full-text or lifecycle later or now? Recommended: first MVP and validation, then these questions.
+- First Chamber, full-text or lifecycle later or now? Recommended: first MVP maturity, then these questions.
 
 ## Scaling thresholds
 
