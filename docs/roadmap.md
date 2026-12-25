@@ -4,29 +4,37 @@ Goal: reliable public tools about political and societal issues, starting with T
 
 Current phase: 1 — political MVP (in progress). The foundation is largely done; the MVP has a working data page but is not yet a product.
 
-## Current status — 24 December 2026
+## Current status — 25 December 2026
 
-What is live:
+What is live (305 indexable pages):
 
 - Cloudflare Pages project `politiek-duiding`; the canonical live URL is `https://politiek.duiding.tech` (HTTP 200). `politiek-duiding.pages.dev` redirects with 301 to the custom domain, including path and querystring.
-- `/` explains which pages exist.
-- `/overzicht/` shows 250 recent motions from a snapshot of 18 December 2026 at 11:37, with search, filters on withdrawn/cabinet appreciation/vote, vote totals per vote decision, and a link to the TK document.
-- `/actueel/` has two lists of 250 motions: the most started and the most recently changed. The 250 detail pages belong to the started set; motions outside that set get no detail link and go via the Kamerstuk to the source.
+- `/` explains which pages exist and surfaces top debates, outcome tiles and the "krapste uitslag" row.
+- `/overzicht/` shows 250 recent motions from the snapshot, with search, filters on withdrawn/cabinet appreciation/vote, vote totals per vote decision, and a link to the TK document.
+- `/overzicht/aangenomen/`, `/overzicht/verworpen/`, `/overzicht/zonder-stemming/` — three uitslag-landings (139/88/23 motions in the current snapshot), each a crawlable index of its outcome bucket.
+- `/debat/<slug>/` — 30 debate landings, one per unique debate in the snapshot, grouping the motions submitted together.
+- `/fractie/<slug>/` — 17 fractie archives, each with aggregate vote counts and the chronological list of every motion that fractie voted on.
+- `/moties/<nummer>/` — 250 motion detail pages, each with a tailored meta description, enriched CreativeWork JSON-LD, a per-motion OG SVG card (`/moties/<nummer>/og.svg`) and a link to the debat landing.
+- `/actueel/` has two lists of 250 motions: the most started and the most recently changed, with `<time datetime>` wrappers.
+- `/zoeken/` — Pagefind-powered full-text search over all 305 pages (index built at build time, lazy-loaded on this page only, no server calls).
 - `/privacy/` explains that the site uses no accounts, tracking or advertising; Cloudflare may have technical security logs/cookies.
+- `/404.html` — real static error page served by Cloudflare Pages with HTTP 404, `noindex`, no canonical.
 - Detail pages show, for each direct vote, which faction is for, against or did not participate; the result is at faction level, not individual level.
+- Sitemap carries per-URL `lastmod` (210+ unique values): motion details use the motion's own `gewijzigdOp` capped to `fetchedAt`; debate/fractie landings use the newest motion that feeds them; index pages use `fetchedAt`.
 - Source: Tweede Kamer ODATA. The source contains 67170 motions; this page shows the 250 most recent. Handling, execution and full version history are not in this snapshot.
+- `llms.txt` at the root advertises the site purpose, data source, refresh cadence and the machine-readable endpoints (sitemap, JSON manifest).
 
 What was checked on this date:
 
 - `npm run build` passes (Astro 7.5.2, Node 22.24.0).
 - `check:data`: 250 items, 227 with one direct vote decision and 23 without; 17 factions per decision, 150 seats and consistent for/against/did-not-participate counts; 67170 motions in the source. The manifest `recent-moties.manifest.json` is checked against the snapshot by sha256.
 - `check:ui`: search, filters, reset, vote filter and vote dialog work; focus returns to the button after closing.
-- `check:links`: 256 internal and 303 external links; 254 self-references on the own domain are ignored. 429/5xx is retried, persistent 429/403/5xx is a warning, and a real 4xx/5xx remains a failure.
-- `check:a11y` (axe): 0 violations and 0 incomplete on `/`, `/actueel`, `/overzicht`, `/privacy` and two detail pages (with and without a vote).
+- `check:links`: 296 internal and 306 external links; 305 self-references on the own domain are ignored. 429/5xx is retried, persistent 429/403/5xx is a warning, and a real 4xx/5xx remains a failure.
+- `check:a11y` (axe): 0 violations and 0 incomplete on `/`, `/actueel`, `/overzicht`, `/privacy` and two detail pages (with and without a vote). `/zoeken/`, `/debat/`, `/fractie/` and `/overzicht/<uitslag>/` not yet in the axe list; separate follow-up.
 - `check:web-vitals`: 5 pages in real Chrome, with LCP/FCP/CLS/TTFB and INP where available; thresholds LCP 2500 ms, FCP 1800 ms, CLS 0.1, TTFB 800 ms and INP 500 ms.
-- `check:docs`: 6/6 pass, including 250 detail pages with BreadcrumbList + CreativeWork and the home page with WebSite/Organization.
+- `check:docs`: 7/7 pass. Expected page and sitemap counts are now **derived from the snapshot** (static routes + unique debate slugs + unique fractie slugs + `data.items.length`) instead of hardcoded; adding a motion, a debate or a fractie does not require a code bump.
 - Phase 1 OData live poll (local prototype): `npm run test:odata-live` is green (6 tests); last live run 2026-12-22, 250 items -> 472 entities, rerun 0/0/472, watermark `2026-12-22T10:10+01:00`. The scheduled poll now lives in the Cloudflare Worker (phase 2 below); the local script stays as a reference prototype.
-- Phase 2 Cloudflare ingest (deployed 23-12-2026): D1 schema, scheduled Worker and `GET /status` are live on `duiding-politiek-ingest-production.julian-aijal.workers.dev`; `cf-ingest-build-deploy` (every 5 min) and `cf-ingest-monitor` (every 15 min) run on schedule from `main`. Pilot (D6) is running but has not yet produced a successful ingest: every scheduled run since 23-12 has failed with `D1_ERROR: too many SQL variables at offset 250` (SQLite's bound-parameter limit, hit by the 250-row batch upsert). `watermark` and `lastSuccessAt` are still `null`, `stale=true`; the monitor correctly opened [issue #57](https://github.com/julianaijal/duiding.tech/issues/57). Next concrete fix: chunk the D1 upsert in `apps/politiek/workers/ingest/src/upsert.ts` below the parameter ceiling.
+- Phase 2 Cloudflare ingest — **pilot unblocked 25-12-2026**: `.github/workflows/cf-ingest-worker-deploy.yml` now runs `wrangler deploy --env production` on every push under `apps/politiek/workers/ingest/`. The missing Worker-deploy step was the hidden single point of failure since 23-12. With it in place, PR #72 (chunked D1 upsert at a cumulative bind-ceiling of 90 per batch) deployed and the first successful ingest wrote 455 entries. `watermark=2026-12-22T10:10:07.207+01:00`, `lastSuccessAt=2026-12-25T11:55Z`, `stale=false`. Issue #57 auto-closed by the monitor on recovery.
 
 What is not done yet:
 
@@ -35,7 +43,7 @@ What is not done yet:
 - Data refresh works up to PR creation: `data:fetch` -> `update:data-counts` -> `check:data` -> build -> `check:docs` -> PR. Merge remains human. The repo must allow Actions PR creation or have a `DATA_REFRESH_TOKEN`. Otherwise the branch `data/latest` stays visible but no PR is made.
 - SyncFeed prototype: `fetch-syncfeed.mjs` is a dry run with checkpoint and resume; `sync-feed-db.mjs` is a local SQLite mirror with seed, idempotency and transactions. `npm run test:syncfeed` is green (12 tests) for new entries, rerun, deleted placeholders, new GUIDs, the 250 limit with and without `next`, resume without `next`, a failing half feed, 429 (transient and persistent), timeout and malformed XML. Live check: the feed ends around 2021/2022 (default 2021-03-04, `category=Zaak` 2022-02-16), not 2026. No publication/monitoring. OData is needed for the recent bootstrap and is the incremental route for 2026; after that, an idempotent merge first.
 - Route phase 2 (Cloudflare Worker + D1 + publication + monitoring): D1 schema, scheduled Worker, `/status` endpoint, `cf-ingest-build-deploy` and `cf-ingest-monitor` are shipped on `main` and deployed to Cloudflare (23-12-2026). The two scoped tokens and three GitHub Secrets are in place; `INGEST_D1_DATABASE_ID` and `INGEST_WORKER_URL` are set as repo variables. Pilot (D6) is running but blocked on the D1 batch-size bug (issue #57) — see phase-2 bullet above. See `docs/near-real-time-ingestion.md` (architecture) and `docs/d6-pilot-plan.md` (pilot plan).
-- No Pagefind search index, no accounts/alerts; the privacy/cookie page exists but has not had a legal review yet.
+- No accounts or alerts; the privacy/cookie page exists but has not had a legal review yet. Pagefind full-text search is live at `/zoeken/`.
 - No LLM review via API or auto-PR/auto-merge; only deterministic checks and read-only comments. The swarm documentation is in `docs/agent-swarm.md`.
 - No user research. The market analysis is desk-based; that is not validation of demand or willingness to pay.
 
@@ -120,14 +128,15 @@ Shipped on `main` and deployed 23-12-2026:
 - `.github/workflows/cf-ingest-build-deploy.yml` — every 5 min, polls `/status`, compares `watermark` with the committed `PIPELINE_WATERMARK` repo variable, and on change exports a D1 snapshot → rebuilds Astro → deploys. No build if the watermark did not move; concurrency-serialized.
 - `.github/workflows/cf-ingest-monitor.yml` — every 15 min, polls `/status`, opens a deduped `pipeline-alert` issue on `stale=true` or on two consecutive errors, and auto-closes on recovery.
 
-Not yet working:
+Unblocked 25-12-2026:
 
-- The scheduled Worker has failed on every run since 23-12 with `D1_ERROR: too many SQL variables at offset 250` — SQLite's bound-parameter limit (default 999), hit by the 250-row batch upsert. `watermark` and `lastSuccessAt` are still `null`; `stale=true`. The monitor correctly opened [issue #57](https://github.com/julianaijal/duiding.tech/issues/57); `cf-ingest-build-deploy` is correctly no-op'ing because the watermark has not moved.
-- Fix path: chunk the D1 upsert in `apps/politiek/workers/ingest/src/upsert.ts` below the parameter ceiling, and extend `tests/upsert.test.ts` with a 250-row batch end-to-end.
+- Root cause was two problems in a row. (1) D1 enforces a cumulative bind-count ceiling across a `db.batch()` of 250 placeholders — not just 999 per statement — so the 250-row batch upsert always hit it. Fix landed in PR #72: chunk by cumulative binds (`D1_BATCH_BIND_LIMIT = 90`) with a `SizedStatement` type and `chunkByBinds()` helper; `tests/upsert.test.ts` extended with `maxBatchBindParams: 250` that exercises the full 250-row path. (2) There was no workflow that ran `wrangler deploy` for the Worker: `cf-ingest-build-deploy` only polled `/status` and triggered site rebuilds on watermark change. PR #75 added `cf-ingest-worker-deploy.yml` (push under `apps/politiek/workers/ingest/**` + `workflow_dispatch`, runs typecheck → tests → `wrangler deploy --env production`).
+- With both in place, the first successful run wrote 455 entries and the pipeline is now healthy: `lastRunEntries=455` → settling into 0-entry quiet runs during the kerstreces (TK is in recess, no new motions since 2026-12-22).
 
 Then D6 proper:
 
 - Pilot the Worker on a preview URL for one week plus a measurement period (five acceptance criteria in `docs/d6-pilot-plan.md`). On success, flip `/actueel/` to the near-real-time path; the daily snapshot stays as fallback.
+- Earliest the latency path can be measured end-to-end: ~7 January 2027, when TK resumes and OData starts producing fresh records again.
 - Success: a new motion visible without a manual step within the agreed minutes, rerun/crash loses nothing, monitoring/rollback work and costs stay within the free limits.
 
 #### Access — route A (done 23-12-2026)
@@ -167,8 +176,8 @@ Then D6 proper:
 
 1. ~~User: create two tokens, add three GitHub Secrets and say "tokens ready" (without values).~~ Done 23-12-2026.
 2. ~~Route phase 2 Worker/queue/D1 schema and GitHub Actions workflow (ingest, change-detection, build/deploy only on change, monitoring) as a PR.~~ Shipped — D1..D5 are on `main` and deployed.
-3. **Unblock the pilot: chunk the D1 upsert in `apps/politiek/workers/ingest/src/upsert.ts` so `/status` leaves `stale=true`, and close [issue #57](https://github.com/julianaijal/duiding.tech/issues/57).** Without this, D4 never sees a watermark change and the pilot cannot start measuring.
-4. Pilot (D6): preview-URL run per `docs/d6-pilot-plan.md`, 1 week plus measurement period; compare with the daily snapshot; then decide on the `/actueel/` switch.
+3. ~~Unblock the pilot: chunk the D1 upsert in `apps/politiek/workers/ingest/src/upsert.ts` so `/status` leaves `stale=true`, and close [issue #57](https://github.com/julianaijal/duiding.tech/issues/57).~~ Done 25-12-2026 via PR #72 (chunking) + PR #75 (Worker-deploy workflow). First successful ingest wrote 455 entries; issue #57 auto-closed.
+4. Pilot (D6): preview-URL run per `docs/d6-pilot-plan.md`, measurement starts when TK resumes (~7 January 2027). Compare with the daily snapshot; then decide on the `/actueel/` switch.
 5. Usability/validation: run the existing tests; publication only when that is the agreement.
 
 ## Phase 2 — Deeper layer (after the MVP)
@@ -236,6 +245,38 @@ Renovate PR.
 - Ingest Worker URL: the `/status` endpoint is on `*.workers.dev` for the pilot (23-12-2026). Move it to a custom route on `ingest.duiding.tech` after the pilot once the switch is justified — own-brand subdomain, decouples from the Cloudflare account subdomain, lets us put the Worker behind Cloudflare Access later if the endpoint grows beyond read-only telemetry. Not blocking; a one-PR change when ready.
 - First Chamber, full-text or lifecycle later or now? Recommended: first MVP and validation, then these questions.
 
+## Scaling thresholds
+
+The snapshot cap of 250 motions is a tunable knob in `scripts/fetch-recent-moties.mjs` (`--top=250`), not a baked-in assumption. If the product decision is to show a larger window, this section is where to look before turning that knob.
+
+### What scales linearly without code changes
+
+- **Dynamic page/sitemap counts.** `scripts/check-docs-state.mjs` derives the expected indexable page count from the snapshot: 8 static routes (`/`, `/actueel/`, `/overzicht/`, `/privacy/`, `/zoeken/`, plus 3 uitslag-landings) + `unique(debateSlug)` + `unique(factionSlug)` + `data.items.length`. Growing the snapshot bumps the expected count automatically.
+- **Routes keyed off data.** `src/pages/moties/[nummer].astro`, `moties/[nummer]/og.svg.ts`, `debat/[slug].astro`, `fractie/[slug].astro` and `overzicht/[uitslag].astro` each use `getStaticPaths()` driven by the snapshot. No page list is hardcoded.
+- **Sitemap.** `src/pages/sitemap.xml.ts` builds from `data.items`, with per-URL `lastmod` derived from the item's own `gewijzigdOp` capped to `fetchedAt`. 50 000 URLs per sitemap is the sitemaps.org cap; one file is fine up to several thousand motions.
+- **Motion counts in UI copy.** `/overzicht/`, `/actueel/`, `/privacy/` and the home page all read `items.length` or `data.count`; no "250 moties" string is hardcoded.
+- **Deploy check.** `scripts/check-deploy.mjs` now reads `snapshot.items.length` for the expected "N moties" assertion.
+- **Pagefind index.** Grows roughly linearly with word count. Current 305 pages = 3379 indexed words = 2.4 MB index. 10× = ~24 MB, still fine for the lazy-loaded `/zoeken/` page.
+
+### Thresholds that need a design decision before crossing
+
+| Lever | Comfortable at | Needs rework beyond | What to change |
+|---|---|---|---|
+| Motion detail pages | 250 | ~5 000 | Astro build time starts to bite; move to on-demand SSR on Cloudflare or split builds. |
+| Debate landings | 30 | ~500 | `topDebates` on the home page (currently 10) becomes meaningless; add pagination or a `/debat/` index. |
+| Fractie archives | 17 | 17+ (party realignments only) | Not expected to grow; split by period when a fractie changes seat count significantly. |
+| Pagefind index | 2.4 MB | ~20 MB download | Split by section (motions / debates / fracties), each a separate Pagefind site. |
+| OG SVG cards | 250 | ~5 000 | Switch from per-page SVG endpoints to a shared Worker that renders on demand. |
+| D1 ingest batch | 250-row batches | 999 cumulative binds per `db.batch()` | Already chunked at 90 binds per batch; stays safe at any snapshot size. |
+| OData poll window | top-250 | top-N, with reconciliation | The Worker polls `$top=250` and advances on `gewijzigdOp`. A quiet period is fine; a busy day that generates >250 changes in 5 minutes would miss some. Add a date-delta reconciliation pass before relying on live latency. |
+| Cloudflare Pages build | 500 builds / month (free) | >16 / day sustained | The current pipeline builds only on watermark change, so a quiet Kamer day costs 0 builds and a busy day costs ~15. |
+
+### Hidden single points of failure already removed
+
+- **Worker deploy** was invisible until 25-12 (merged PRs reached `main` but not the running Worker). Fixed by PR #75; every change under `apps/politiek/workers/ingest/**` now auto-deploys.
+- **Hardcoded page counts** in `check:docs` were a per-PR trip wire. Removed 25-12 — counts derive from the snapshot.
+- **Snapshot-size coupling in UI copy** was per-PR too. Removed — `${items.length}` everywhere.
+
 ## What this roadmap does not prove
 
-This is a build and validation plan, not market validation. No users have been interviewed, there is no paid pilot and there are no retention or conversion figures. The 250 motions are a snapshot, not a complete case-file system. The SyncFeed pilot is a design and test plan; the OData phase-1 poll is a local prototype without measured end-to-end latency to the site. Route phase 2 is deployed but not yet proven: the Worker, D1, publication workflow and monitor are running, but every scheduled ingest since 23-12 has failed on the D1 batch-size bug (issue #57), so end-to-end latency is still unmeasured. The cost estimate is based on published prices on 22-12-2026; actual usage and invoicing may differ.
+This is a build and validation plan, not market validation. No users have been interviewed, there is no paid pilot and there are no retention or conversion figures. The 250 motions are a snapshot, not a complete case-file system. The SyncFeed pilot is a design and test plan; the OData phase-1 poll is a local prototype without measured end-to-end latency to the site. Route phase 2 is deployed and the ingest path is now green end-to-end (Worker → D1 → export → site rebuild), but the latency promise is still unmeasured: TK is in recess so no fresh motions have moved through the pipeline since recovery. End-to-end latency measurement starts when TK resumes (~7 January 2027). The cost estimate is based on published prices on 22-12-2026; actual usage and invoicing may differ.
