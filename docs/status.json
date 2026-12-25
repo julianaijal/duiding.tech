@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T11:37:07.746Z",
+  "generatedAt": "2026-12-25T12:17:45.625Z",
   "overall": "pass",
   "counts": {
     "items": 250,
@@ -8,8 +8,8 @@
     "withoutDecisions": 23,
     "factionRows": 3859,
     "checksum": "14f238da3d85be7fac5e562935efc11cfda64b355ea9c271535e886efd2418e9",
-    "pages": 287,
-    "sitemapUrls": 287,
+    "pages": 305,
+    "sitemapUrls": 305,
     "structuredDetailPages": 250,
     "detailVote": "2026Z29096"
   },
@@ -27,17 +27,17 @@
     {
       "name": "build output",
       "status": "pass",
-      "detail": "287 indexable HTML pages, 404.html present"
+      "detail": "305 indexable HTML pages (expected 305), 404.html present"
     },
     {
       "name": "indexability and canonicals",
       "status": "pass",
-      "detail": "287 pages indexable with canonical; 404.html noindex"
+      "detail": "305 pages indexable with canonical; 404.html noindex"
     },
     {
       "name": "sitemap and robots",
       "status": "pass",
-      "detail": "287 sitemap URLs"
+      "detail": "305 sitemap URLs"
     },
     {
       "name": "structured data",

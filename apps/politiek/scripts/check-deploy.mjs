@@ -4,9 +4,11 @@ import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const distRoot = path.resolve(here, "../dist");
-const sampleMotion = JSON.parse(
+const snapshot = JSON.parse(
   fs.readFileSync(path.resolve(here, "../src/data/recent-moties.json"), "utf8")
-).items[0].nummer;
+);
+const sampleMotion = snapshot.items[0].nummer;
+const snapshotItemCount = snapshot.items.length;
 const siteUrl = (process.env.SITE_URL || "https://politiek.duiding.tech").replace(/\/+$/, "");
 const pagesUrl = (process.env.PAGES_URL || "https://politiek-duiding.pages.dev").replace(/\/+$/, "");
 const redirectsEnabled = process.env.CHECK_REDIRECTS !== "0";
@@ -166,7 +168,7 @@ await checkPage("/", "/", [
 ]);
 await checkPage("/overzicht/", "/overzicht/", [
   "Alle moties",
-  "250 moties",
+  `${snapshotItemCount} moties`,
   "Toon meer"
 ]);
 await checkPage("/actueel/", "/actueel/", [
