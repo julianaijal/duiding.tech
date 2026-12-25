@@ -1,0 +1,66 @@
+name: cf-ingest-worker-deploy
+
+# Deploy the ingest Worker to Cloudflare whenever its source changes on
+# main. Before this workflow existed the Worker was hand-deployed, which
+# meant a merged fix (e.g. PR #60, #69, #72 for issue #57) never shipped
+# to production until someone opened their terminal and ran
+#   npm --prefix apps/politiek/workers/ingest run deploy
+# That is a quiet breakage mode for an agent-driven pipeline: the fix
+# merges, CI passes, and production keeps failing the next cron.
+#
+# This workflow runs `wrangler deploy --env production` on every push to
+# main that changes anything under apps/politiek/workers/ingest/ or
+# touches this workflow itself. workflow_dispatch stays available for
+# manual re-deploys of unchanged code (e.g. to retry after a transient
+# Cloudflare incident).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/politiek/workers/ingest/**"
+      - ".github/workflows/cf-ingest-worker-deploy.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cf-ingest-worker-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: apps/politiek/workers/ingest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/politiek/workers/ingest/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Deploy Worker
+        env:
+          # The ingest token was created with D1:Read for the Worker to
+          # query its own database via REST (cf-ingest-build-deploy uses
+          # it that way). If this step fails with a 10000-class permission
+          # error, extend the token's scope to include Workers Scripts:Edit
+          # on the same account.
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_INGEST_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npm run deploy
