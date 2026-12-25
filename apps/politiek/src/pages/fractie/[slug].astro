@@ -1,10 +1,24 @@
 ---
 import data from "../../data/recent-moties.json";
+import electionSeats from "../../data/election-seats.json";
 import tokensCss from "../../styles/tokens.css?raw";
 import Header from "../../components/Header.astro";
 import Footer from "../../components/Footer.astro";
 import { splitSubject, debateName, debateSlug, factionSlug } from "../../lib/motion-text.mjs";
 import { getMotionTitle } from "../../lib/motion-title.mjs";
+
+const SEATS_IN_KAMER = 150;
+
+// Resolve a current-snapshot fractie naam to its key in election-seats.json.
+// Returns null when the fractie did not exist at the 2025 election (e.g.
+// Groep Markuszower, a post-election split from PVV).
+const resolveElectionKey = (naam: string): string | null => {
+  if (!naam) return null;
+  if (electionSeats.seats[naam] !== undefined) return naam;
+  const aliased = electionSeats.aliases[naam];
+  if (aliased && electionSeats.seats[aliased] !== undefined) return aliased;
+  return null;
+};
 
 // One landing page per unique fractie in the current snapshot.
 // Shows aggregate voting behaviour + a chronological list of motions
@@ -67,6 +81,16 @@ export function getStaticPaths() {
 
 const { slug } = Astro.params;
 const { naam, zetels, rows: rawRows } = Astro.props;
+
+// Mandate-balk: compare current zetels (from snapshot) with 2025 election.
+const electionKey = resolveElectionKey(naam);
+const electionZ = electionKey ? electionSeats.seats[electionKey] : null;
+const splitFrom = electionSeats.splitFrom[naam] || null;
+const currentPct = zetels > 0 ? ((zetels / SEATS_IN_KAMER) * 100).toFixed(1).replace(".", ",") : "0";
+const mandateDelta =
+  electionZ !== null && zetels > 0
+    ? zetels - electionZ
+    : null;
 
 const rows = rawRows
   .map(({ item, side, stemming }) => {
@@ -191,6 +215,42 @@ const sideLabel = {
             {zetels ? <>{zetels} zetels. </> : null}
             Stemgedrag op {total} moties in de snapshot van <time datetime={new Date(data.fetchedAt).toISOString().slice(0, 10)}>{fetchedLabel}</time>.
           </p>
+          {zetels > 0 ? (
+            <aside class="mandate" aria-labelledby="mandate-kop">
+              <h2 id="mandate-kop" class="mandate__kop">Mandaat</h2>
+              <div class="mandate__bar" aria-hidden="true">
+                <span class={`mandate__fill mandate__fill--w${Math.max(1, Math.round((zetels / SEATS_IN_KAMER) * 100))}`}></span>
+              </div>
+              <p class="mandate__line">
+                <strong>{zetels} van {SEATS_IN_KAMER} zetels</strong>
+                <span class="mandate__pct"> ({currentPct}% van de Kamer)</span>
+              </p>
+              {electionZ !== null ? (
+                mandateDelta === 0 ? (
+                  <p class="mandate__source">
+                    Ongewijzigd sinds de Tweede Kamer-verkiezing van <time datetime="2025-10-29">29 oktober 2025</time>.
+                    <a href={electionSeats.source.sourceUrl} rel="noopener"> Kiesraad, definitieve uitslag TK 2025</a>.
+                  </p>
+                ) : (
+                  <p class="mandate__source">
+                    Kreeg {electionZ} zetels bij de Tweede Kamer-verkiezing van <time datetime="2025-10-29">29 oktober 2025</time>; sindsdien
+                    {" "}{mandateDelta > 0 ? `${mandateDelta} erbij` : `${Math.abs(mandateDelta)} eraf`} door afsplitsingen in de huidige Kamer.
+                    <a href={electionSeats.source.sourceUrl} rel="noopener"> Kiesraad, definitieve uitslag TK 2025</a>.
+                  </p>
+                )
+              ) : splitFrom ? (
+                <p class="mandate__source">
+                  Afgesplitst van <strong>{splitFrom}</strong> ná de Tweede Kamer-verkiezing van <time datetime="2025-10-29">29 oktober 2025</time>; niet opgericht als zelfstandige partij in die verkiezing.
+                  <a href={electionSeats.source.sourceUrl} rel="noopener"> Kiesraad, definitieve uitslag TK 2025</a>.
+                </p>
+              ) : (
+                <p class="mandate__source">
+                  Deze fractie komt niet voor in de definitieve uitslag van de Tweede Kamer-verkiezing van <time datetime="2025-10-29">29 oktober 2025</time>.
+                  <a href={electionSeats.source.sourceUrl} rel="noopener"> Kiesraad, definitieve uitslag TK 2025</a>.
+                </p>
+              )}
+            </aside>
+          ) : null}
           <dl class="stats">
             <div><dt>Voor</dt><dd>{stats.voor}</dd></div>
             <div><dt>Tegen</dt><dd>{stats.tegen}</dd></div>
@@ -288,6 +348,70 @@ const sideLabel = {
         font-weight: 800;
         line-height: 1;
         letter-spacing: -0.03em;
+      }
+      .mandate {
+        margin: 24px 0 0;
+        padding: 16px 20px;
+        background: var(--page);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+      }
+      .mandate__kop {
+        margin: 0 0 10px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+      }
+      .mandate__bar {
+        width: 100%;
+        height: 10px;
+        background: var(--band);
+        border-radius: 999px;
+        overflow: hidden;
+        margin-bottom: 10px;
+      }
+      .mandate__fill {
+        display: block;
+        height: 100%;
+        background: var(--ink);
+        border-radius: 999px;
+      }
+      .mandate__fill--w1  { width: 1%; }
+      .mandate__fill--w2  { width: 2%; }
+      .mandate__fill--w3  { width: 3%; }
+      .mandate__fill--w4  { width: 4%; }
+      .mandate__fill--w5  { width: 5%; }
+      .mandate__fill--w6  { width: 6%; }
+      .mandate__fill--w7  { width: 7%; }
+      .mandate__fill--w8  { width: 8%; }
+      .mandate__fill--w9  { width: 9%; }
+      .mandate__fill--w10 { width: 10%; }
+      .mandate__fill--w11 { width: 11%; }
+      .mandate__fill--w12 { width: 12%; }
+      .mandate__fill--w13 { width: 13%; }
+      .mandate__fill--w14 { width: 14%; }
+      .mandate__fill--w15 { width: 15%; }
+      .mandate__fill--w16 { width: 16%; }
+      .mandate__fill--w17 { width: 17%; }
+      .mandate__fill--w18 { width: 18%; }
+      .mandate__fill--w19 { width: 19%; }
+      .mandate__fill--w20 { width: 20%; }
+      .mandate__line {
+        margin: 0 0 6px;
+        font-size: 1.0625rem;
+      }
+      .mandate__pct {
+        color: var(--muted);
+      }
+      .mandate__source {
+        margin: 0;
+        font-size: 0.875rem;
+        color: var(--muted);
+      }
+      .mandate__source a {
+        color: var(--ink);
       }
       .list-wrap {
         padding-top: 32px;
