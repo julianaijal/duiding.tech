@@ -6,7 +6,7 @@ import Header from "../../components/Header.astro";
 import Footer from "../../components/Footer.astro";
 import VoteBar from "../../components/VoteBar.astro";
 import { getMotionTitle } from "../../lib/motion-title.mjs";
-import { splitSubject, debateName } from "../../lib/motion-text.mjs";
+import { splitSubject, debateName, debateSlug } from "../../lib/motion-text.mjs";
 
 export const prerender = true;
 
@@ -80,6 +80,22 @@ const isUnanimousAgainst = hasVote && zetelsVoor === 0 && zetelsTegen > 0;
 
 const kabinetRaw = (item.kabinetsappreciatie || "").trim();
 const cabinetOntraden = kabinetRaw === "Ontraden";
+
+const buildMotionDescription = () => {
+  const DESCRIPTION_BUDGET = 160;
+  const outcomeClause = hasVote
+    ? `${outcomeWord} met ${zetelsVoor} voor en ${zetelsTegen} tegen.`
+    : "Geen directe stemming in deze snapshot.";
+  const submitterPart = submitter ? `van ${submitter} ` : "";
+  const prefix = `Motie ${submitterPart}over `;
+  const suffix = `. ${outcomeClause}`;
+  const subjectBudget = Math.max(20, DESCRIPTION_BUDGET - prefix.length - suffix.length);
+  const trimmedSubject = subject.length > subjectBudget
+    ? `${subject.slice(0, subjectBudget - 1).trimEnd()}…`
+    : subject;
+  return `${prefix}${trimmedSubject}${suffix}`;
+};
+const motionDescription = buildMotionDescription();
 
 const facties = Array.isArray(stemming?.fracties) ? stemming.fracties : [];
 
@@ -178,7 +194,9 @@ const documentData = item.document;
 const documentNumber = documentData?.DocumentNummer || "";
 const documentSize = formatBytes(documentData?.ContentLength);
 const submittedLabel = formatDate(item.gestartOp);
+const submittedIso = item.gestartOp ? String(item.gestartOp).slice(0, 10) : "";
 const fetchedLabel = longFormatter.format(new Date(data.fetchedAt));
+const fetchedIso = new Date(data.fetchedAt).toISOString();
 
 const citation = (() => {
   const who = submitter || "onbekende indiener";
@@ -199,17 +217,30 @@ const breadcrumbData = {
     { "@type": "ListItem", position: 3, name: `Motie ${item.nummer}`, item: canonicalUrl }
   ]
 };
+const outcomeAbstract = hasVote
+  ? `${outcomeWord} met ${zetelsVoor} zetels voor en ${zetelsTegen} tegen${
+      kabinetRaw ? `. Kabinetsappreciatie: ${kabinetRaw.toLowerCase()}` : ""
+    }.`
+  : `Geen directe stemming in deze snapshot${
+      kabinetRaw ? `. Kabinetsappreciatie: ${kabinetRaw.toLowerCase()}` : ""
+    }.`;
+const debateTitle = debateName(item);
 const creativeWorkData = {
   "@context": "https://schema.org",
   "@type": "CreativeWork",
   "@id": `${canonicalUrl}#motie`,
   name: `Motie ${item.nummer}`,
-  headline: rawTitle,
-  description: `Motie ${item.nummer}: ${rawTitle}`,
+  headline: subject,
+  description: motionDescription,
+  abstract: outcomeAbstract,
   url: canonicalUrl,
   inLanguage: "nl-NL",
   isPartOf: { "@type": "WebSite", "@id": "https://politiek.duiding.tech/#website" },
-  ...(item.gestartOp ? { dateCreated: item.gestartOp } : {})
+  publisher: { "@id": "https://politiek.duiding.tech/#organization" },
+  ...(submitter ? { author: { "@type": "Person", name: submitter } } : {}),
+  ...(debateTitle ? { about: { "@type": "CreativeWork", name: debateTitle } } : {}),
+  ...(item.gestartOp ? { dateCreated: item.gestartOp, datePublished: item.gestartOp } : {}),
+  dateModified: data.fetchedAt,
 };
 ---
 
@@ -218,14 +249,19 @@ const creativeWorkData = {
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content={`Motie ${item.nummer}: ${rawTitle}`}>
+    <meta name="description" content={motionDescription}>
     <meta name="robots" content="index,follow">
     <link rel="canonical" href={canonicalUrl}>
     <meta property="og:type" content="article">
-    <meta property="og:title" content={`Motie ${item.nummer} — ${rawTitle}`}>
-    <meta property="og:description" content={`Stemming en details van motie ${item.nummer} uit een snapshot van de Tweede Kamer open data.`}>
+    <meta property="og:title" content={`Motie ${item.nummer} — ${subject}`}>
+    <meta property="og:description" content={motionDescription}>
     <meta property="og:url" content={canonicalUrl}>
-    <meta name="twitter:card" content="summary">
+    <meta property="og:image" content={`${canonicalUrl}og.svg`}>
+    <meta property="og:image:type" content="image/svg+xml">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content={`${canonicalUrl}og.svg`}>
     <meta name="theme-color" content="#ECEDEE">
     <link rel="preload" href="/fonts/SchibstedGrotesk-Latin.woff2" as="font" type="font/woff2" crossorigin>
     <title>Motie {item.nummer} — {headTitle}</title>
@@ -247,7 +283,9 @@ const creativeWorkData = {
           <h1>{subject}</h1>
           <p class="hero-meta">
             Motie van {submitter || "onbekende indiener"}
-            {submittedLabel ? `, ingediend op ${submittedLabel}` : ""}
+            {submittedLabel ? (
+              <>, ingediend op <time datetime={submittedIso}>{submittedLabel}</time></>
+            ) : null}
           </p>
         </div>
       </section>
@@ -396,8 +434,8 @@ const creativeWorkData = {
                 </li>
               ))}
             </ul>
-            {otherInDebate.length > otherPreview.length ? (
-              <a class="button button--ghost" href={`/overzicht/?debat=${encodeURIComponent(item.titel || "")}`}>
+            {otherInDebate.length > otherPreview.length && debateTitle && debateSlug(debateTitle) ? (
+              <a class="button button--ghost" href={`/debat/${debateSlug(debateTitle)}/`}>
                 Alle {otherInDebate.length + 1} moties bij dit debat
               </a>
             ) : null}

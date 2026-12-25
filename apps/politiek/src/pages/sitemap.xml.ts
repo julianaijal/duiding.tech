@@ -1,20 +1,78 @@
 import data from "../data/recent-moties.json";
+import { debateName, debateSlug } from "../lib/motion-text.mjs";
 
 const base = "https://politiek.duiding.tech";
-const paths = [
-  "/",
-  "/actueel/",
-  "/overzicht/",
-  "/privacy/",
-  ...data.items.map((item) => `/moties/${item.nummer}/`)
+const fetchedAtIso = new Date(data.fetchedAt).toISOString();
+
+// Per-URL honest lastmod: for a motion detail page, use the motion's own
+// gewijzigdOp (when it last changed in the TK source). For everything
+// else — home, index pages, landing pages — fall back to the snapshot's
+// fetchedAt, since those rebuild whenever any motion changes. This stops
+// Google from seeing all 287 URLs stamped with the same lastmod on
+// every daily refresh.
+const toLastmod = (value: string | null | undefined): string => {
+  if (!value) return fetchedAtIso;
+  try {
+    const iso = new Date(value).toISOString();
+    return iso || fetchedAtIso;
+  } catch {
+    return fetchedAtIso;
+  }
+};
+
+// Each motion's lastmod is its own gewijzigdOp capped to the snapshot
+// time (the snapshot can't vouch for anything newer than it fetched).
+const cappedLastmod = (value: string | null | undefined): string => {
+  const own = toLastmod(value);
+  return own > fetchedAtIso ? fetchedAtIso : own;
+};
+
+// Debate groups: the debate's lastmod is the newest gewijzigdOp among
+// its motions. Index pages (/overzicht/..., /, /actueel/) use fetchedAt.
+const debateGroups = new Map<string, string>();
+for (const item of data.items) {
+  const slug = debateSlug(debateName(item));
+  if (!slug) continue;
+  const own = cappedLastmod(item.gewijzigdOp ?? item.gestartOp);
+  const prev = debateGroups.get(slug);
+  if (!prev || own > prev) debateGroups.set(slug, own);
+}
+
+interface Url {
+  path: string;
+  lastmod: string;
+}
+
+const urls: Url[] = [
+  { path: "/", lastmod: fetchedAtIso },
+  { path: "/actueel/", lastmod: fetchedAtIso },
+  { path: "/overzicht/", lastmod: fetchedAtIso },
+  { path: "/overzicht/aangenomen/", lastmod: fetchedAtIso },
+  { path: "/overzicht/verworpen/", lastmod: fetchedAtIso },
+  { path: "/overzicht/zonder-stemming/", lastmod: fetchedAtIso },
+  { path: "/privacy/", lastmod: fetchedAtIso },
+  ...Array.from(debateGroups.entries()).map(([slug, lastmod]) => ({
+    path: `/debat/${slug}/`,
+    lastmod,
+  })),
+  ...data.items.map((item) => ({
+    path: `/moties/${item.nummer}/`,
+    lastmod: cappedLastmod(item.gewijzigdOp ?? item.gestartOp),
+  })),
 ];
-const uniquePaths = [...new Set(paths)];
+
+// Dedupe by path, keeping the newest lastmod.
+const uniqueUrls = new Map<string, string>();
+for (const u of urls) {
+  const prev = uniqueUrls.get(u.path);
+  if (!prev || u.lastmod > prev) uniqueUrls.set(u.path, u.lastmod);
+}
 
 const body = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${uniquePaths
+${Array.from(uniqueUrls.entries())
   .map(
-    (path) => `  <url><loc>${base}${path}</loc><lastmod>${new Date(data.fetchedAt).toISOString()}</lastmod></url>`,
+    ([path, lastmod]) => `  <url><loc>${base}${path}</loc><lastmod>${lastmod}</lastmod></url>`,
   )
   .join("\n")}
 </urlset>
