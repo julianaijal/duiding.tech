@@ -1,0 +1,39 @@
+{
+  "source": {
+    "election": "Tweede Kamer verkiezingen 2025",
+    "electionDate": "2025-10-29",
+    "officialResultsDate": "2025-11-07",
+    "sourceLabel": "Kiesraad, definitieve uitslag Tweede Kamer 2025",
+    "sourceUrl": "https://data.overheid.nl/dataset/verkiezingsuitslag-tweede-kamer-2025",
+    "verifiedAt": "2026-12-26"
+  },
+  "seats": {
+    "D66": 26,
+    "PVV": 26,
+    "VVD": 22,
+    "GroenLinks-PvdA": 20,
+    "CDA": 18,
+    "JA21": 9,
+    "FvD": 7,
+    "BBB": 4,
+    "DENK": 3,
+    "ChristenUnie": 3,
+    "SP": 3,
+    "SGP": 3,
+    "PvdD": 3,
+    "50PLUS": 2,
+    "Volt": 1
+  },
+  "aliases": {
+    "FVD": "FvD",
+    "GL-PvdA": "GroenLinks-PvdA",
+    "GroenLinks": "GroenLinks-PvdA",
+    "PvdA": "GroenLinks-PvdA",
+    "PRO": "GroenLinks-PvdA",
+    "Christenunie": "ChristenUnie"
+  },
+  "splitFrom": {
+    "Groep Markuszower": "PVV",
+    "Keijzer": "BBB"
+  }
+}
