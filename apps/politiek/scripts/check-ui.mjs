@@ -195,7 +195,7 @@ async function main() {
       if (root.searchAction !== "/overzicht/") {
         failures.push(`/ root: search form action ${JSON.stringify(root.searchAction)}, expected /overzicht/`);
       }
-      const expectedStats = ["/overzicht/?uitslag=a", "/overzicht/?uitslag=v", "/overzicht/?uitslag=g"];
+      const expectedStats = ["/overzicht/aangenomen/", "/overzicht/verworpen/", "/overzicht/zonder-stemming/"];
       for (const href of expectedStats) {
         if (!root.statLinks.includes(href)) {
           failures.push(`/ root: missing stat link ${href}`);

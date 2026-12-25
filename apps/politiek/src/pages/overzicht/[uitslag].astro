@@ -1,0 +1,284 @@
+---
+import data from "../../data/recent-moties.json";
+import tokensCss from "../../styles/tokens.css?raw";
+import Header from "../../components/Header.astro";
+import Footer from "../../components/Footer.astro";
+import VoteBar from "../../components/VoteBar.astro";
+import { splitSubject, debateName } from "../../lib/motion-text.mjs";
+import { getMotionTitle } from "../../lib/motion-title.mjs";
+
+// Three pre-rendered landing pages, one per vote outcome.
+// Each page gets its own crawlable URL, h1, meta description and
+// canonical so Google can index them separately from the filter-UI
+// view at /overzicht/?uitslag=<a|v|g>.
+export const outcomeConfig = {
+  aangenomen: {
+    slug: "aangenomen",
+    label: "Aangenomen",
+    h1: "Aangenomen moties",
+    dek: "Elke motie in deze snapshot die door de Tweede Kamer is aangenomen, met de stemverhouding per fractie en een link naar de bron.",
+    legendPhrase: "aangenomen",
+    filterQuery: "a",
+    match: (bs) => (bs || "").toLowerCase().includes("aangenomen"),
+  },
+  verworpen: {
+    slug: "verworpen",
+    label: "Verworpen",
+    h1: "Verworpen moties",
+    dek: "Elke motie in deze snapshot die door de Tweede Kamer is verworpen, met de stemverhouding per fractie en een link naar de bron.",
+    legendPhrase: "verworpen",
+    filterQuery: "v",
+    match: (bs) => (bs || "").toLowerCase().includes("verworpen"),
+  },
+  "zonder-stemming": {
+    slug: "zonder-stemming",
+    label: "Zonder stemming",
+    h1: "Moties zonder directe stemming",
+    dek: "Moties waarover in deze snapshot nog geen directe stemming is vastgelegd — ingetrokken, aangehouden, overgenomen, of nog openstaand.",
+    legendPhrase: "zonder stemming",
+    filterQuery: "g",
+    match: (bs) => {
+      const s = (bs || "").toLowerCase();
+      return !s.includes("aangenomen") && !s.includes("verworpen");
+    },
+  },
+};
+
+export function getStaticPaths() {
+  return Object.keys(outcomeConfig).map((slug) => ({ params: { uitslag: slug } }));
+}
+
+const { uitslag } = Astro.params;
+const config = outcomeConfig[uitslag];
+if (!config) throw new Error(`Unknown uitslag slug: ${uitslag}`);
+
+const items = data.items
+  .filter((item) => {
+    const stemming = Array.isArray(item.stemmingen) ? item.stemmingen[0] : null;
+    return config.match(stemming?.besluitSoort);
+  })
+  .map((item) => {
+    const stemming = Array.isArray(item.stemmingen) ? item.stemmingen[0] : null;
+    const voor = stemming?.zetelsVoor ?? 0;
+    const tegen = stemming?.zetelsTegen ?? 0;
+    const niet = stemming?.zetelsNietDeelgenomen ?? 0;
+    const hasVote = Boolean(stemming) && voor + tegen > 0;
+    const { subject, submitter } = splitSubject({
+      onderwerp: item.onderwerp,
+      titel: item.titel,
+      nummer: item.nummer,
+    });
+    const date = item.gestartOp
+      ? new Date(item.gestartOp.includes("T") ? item.gestartOp : `${item.gestartOp}T00:00:00`)
+      : null;
+    return {
+      nummer: item.nummer,
+      subject: subject || getMotionTitle(item) || item.nummer,
+      submitter,
+      voor,
+      tegen,
+      niet,
+      hasVote,
+      debatLabel: debateName(item),
+      dateOrder: date && !Number.isNaN(date.getTime()) ? date.getTime() : 0,
+    };
+  })
+  .sort((a, b) => b.dateOrder - a.dateOrder);
+
+const total = data.items.length;
+const canonicalUrl = `https://politiek.duiding.tech/overzicht/${config.slug}/`;
+const metaDescription = `${items.length} moties uit de laatste ${total} die ${config.legendPhrase} zijn, met stemverhouding per fractie en link naar het Kamerstuk.`;
+const fetchedLabel = new Intl.DateTimeFormat("nl-NL", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+}).format(new Date(data.fetchedAt));
+
+const dateFormatter = new Intl.DateTimeFormat("nl-NL", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+
+const breadcrumbData = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: "https://politiek.duiding.tech/" },
+    { "@type": "ListItem", position: 2, name: "Alle moties", item: "https://politiek.duiding.tech/overzicht/" },
+    { "@type": "ListItem", position: 3, name: config.label, item: canonicalUrl },
+  ],
+};
+---
+
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content={metaDescription}>
+    <meta name="robots" content="index,follow">
+    <link rel="canonical" href={canonicalUrl}>
+    <meta property="og:type" content="website">
+    <meta property="og:title" content={`${config.h1} — Duiding politiek`}>
+    <meta property="og:description" content={metaDescription}>
+    <meta property="og:url" content={canonicalUrl}>
+    <meta name="twitter:card" content="summary">
+    <meta name="theme-color" content="#ECEDEE">
+    <link rel="preload" href="/fonts/SchibstedGrotesk-Latin.woff2" as="font" type="font/woff2" crossorigin>
+    <title>{config.h1} — Duiding politiek</title>
+    <style set:html={tokensCss}></style>
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbData)} />
+  </head>
+  <body>
+    <Header />
+
+    <main id="inhoud" tabindex="-1">
+      <section class="hero">
+        <div class="container hero-inner">
+          <nav class="crumbs" aria-label="Kruimelpad">
+            <a href="/">Home</a>
+            <span aria-hidden="true">›</span>
+            <a href="/overzicht/">Alle moties</a>
+            <span aria-hidden="true">›</span>
+            <span aria-current="page">{config.label}</span>
+          </nav>
+          <h1>{config.h1}</h1>
+          <p class="dek">{config.dek}</p>
+          <p class="meta">
+            {items.length} van {total} moties in de snapshot van {fetchedLabel}.
+            <a href={`/overzicht/?uitslag=${config.filterQuery}`}>Open in het overzicht met filters →</a>
+          </p>
+        </div>
+      </section>
+
+      <div class="container list-wrap">
+        <ol class="rows" start="1">
+          {items.map((item) => (
+            <li class="row">
+              <article>
+                <h2 class="row__title">
+                  <a href={`/moties/${item.nummer}/`}>{item.subject}</a>
+                </h2>
+                <p class="row__meta">
+                  {item.submitter ? <><strong>{item.submitter}</strong> · </> : null}
+                  {item.debatLabel || "Overig"}
+                  {item.dateOrder ? <> · {dateFormatter.format(new Date(item.dateOrder))}</> : null}
+                </p>
+                {item.hasVote ? (
+                  <div class="row__vote">
+                    <VoteBar voor={item.voor} tegen={item.tegen} niet={item.niet} />
+                    <p class="row__tally">
+                      <span class="tally-voor">{item.voor} voor</span>
+                      <span aria-hidden="true"> · </span>
+                      <span class="tally-tegen">{item.tegen} tegen</span>
+                    </p>
+                  </div>
+                ) : (
+                  <p class="row__no-vote">Geen directe stemming in deze snapshot.</p>
+                )}
+              </article>
+            </li>
+          ))}
+        </ol>
+
+        {items.length === 0 ? (
+          <p class="empty">Geen moties in deze categorie in de huidige snapshot.</p>
+        ) : null}
+      </div>
+    </main>
+
+    <Footer />
+
+    <style>
+      .hero { background: var(--band); }
+      .hero-inner {
+        padding-top: 48px;
+        padding-bottom: 48px;
+      }
+      .crumbs {
+        margin: 0 0 14px;
+        font-size: 0.9375rem;
+        color: var(--muted);
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .crumbs a { color: inherit; }
+      .hero h1 {
+        margin: 0;
+        max-width: 47.5rem;
+        font-size: clamp(min(2rem, 12vw), 4.5vw, 3.25rem);
+        font-weight: 800;
+        line-height: 1.05;
+        letter-spacing: -0.04em;
+      }
+      .dek {
+        margin: 14px 0 0;
+        max-width: 47.5rem;
+        font-size: 1.125rem;
+        line-height: 1.45;
+      }
+      .meta {
+        margin: 18px 0 0;
+        font-size: 0.9375rem;
+        color: var(--muted);
+      }
+      .meta a { color: var(--ink); font-weight: 600; margin-left: 6px; }
+      .list-wrap {
+        padding-top: 32px;
+        padding-bottom: 72px;
+      }
+      .rows {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+      .row {
+        border-top: 1px solid var(--line);
+        padding-top: 18px;
+      }
+      .row:first-child { border-top: none; padding-top: 0; }
+      .row__title {
+        margin: 0 0 6px;
+        font-size: 1.1875rem;
+        font-weight: 700;
+        line-height: 1.3;
+      }
+      .row__title a { color: var(--ink); text-decoration: none; }
+      .row__title a:hover { text-decoration: underline; }
+      .row__meta {
+        margin: 0 0 10px;
+        font-size: 0.9375rem;
+        color: var(--muted);
+      }
+      .row__vote {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .row__tally {
+        margin: 0;
+        font-size: 0.9375rem;
+        color: var(--ink);
+      }
+      .tally-voor { color: var(--voor); font-weight: 600; }
+      .tally-tegen { color: var(--tegen); font-weight: 600; }
+      .row__no-vote {
+        margin: 0;
+        font-size: 0.9375rem;
+        color: var(--muted);
+        font-style: italic;
+      }
+      .empty {
+        margin: 40px 0 0;
+        text-align: center;
+        color: var(--muted);
+      }
+    </style>
+  </body>
+</html>
