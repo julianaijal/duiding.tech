@@ -1,6 +1,14 @@
 import data from "../data/recent-moties.json";
+import { debateName, debateSlug } from "../lib/motion-text.mjs";
 
 const base = "https://politiek.duiding.tech";
+const debateSlugs = [
+  ...new Set(
+    data.items
+      .map((item) => debateSlug(debateName(item)))
+      .filter(Boolean),
+  ),
+];
 const paths = [
   "/",
   "/actueel/",
@@ -9,6 +17,7 @@ const paths = [
   "/overzicht/verworpen/",
   "/overzicht/zonder-stemming/",
   "/privacy/",
+  ...debateSlugs.map((slug) => `/debat/${slug}/`),
   ...data.items.map((item) => `/moties/${item.nummer}/`)
 ];
 const uniquePaths = [...new Set(paths)];

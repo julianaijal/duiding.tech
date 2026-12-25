@@ -5,7 +5,7 @@ import StructuredData from "../components/StructuredData.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import VoteBar from "../components/VoteBar.astro";
-import { splitSubject, debateName } from "../lib/motion-text.mjs";
+import { splitSubject, debateName, debateSlug } from "../lib/motion-text.mjs";
 
 const baseUrl = "https://politiek.duiding.tech";
 const totalInSource = data.count;
@@ -121,7 +121,8 @@ for (const item of enriched) {
   debateMap.set(key, entry);
 }
 const topDebates = [...debateMap.entries()]
-  .map(([value, meta]) => ({ value, label: meta.label, count: meta.count }))
+  .map(([value, meta]) => ({ value, label: meta.label, count: meta.count, slug: debateSlug(meta.label) }))
+  .filter((d) => d.slug)
   .sort((a, b) => b.count - a.count)
   .slice(0, 8);
 
@@ -278,7 +279,7 @@ const websiteData = {
         <ul class="debates-grid">
           {topDebates.map((d) => (
             <li>
-              <a href={`/overzicht/?debat=${encodeURIComponent(d.value)}`}>
+              <a href={`/debat/${d.slug}/`}>
                 <span>{d.label}</span>
                 <span class="muted debates-count">{d.count} moties</span>
               </a>
