@@ -37,7 +37,7 @@ exacte tellingen en een sha256 vast.
 - Snapshot: 250 moties (van 67.170 in de bron)
 - Stemmingen: 227 moties met één direct stemmingbesluit, 23 zonder
 - Fractieregels: 3.859 (17 fracties per besluit, 150 zetels)
-- Snapshot-datum: 24 december 2026
+- Snapshot-datum: 25 december 2026
 <!-- counts:end -->
 
 Een geplande workflow `data-refresh` (dagelijks 04:17 UTC) ververst de
