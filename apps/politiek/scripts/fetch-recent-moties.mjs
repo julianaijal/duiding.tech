@@ -44,7 +44,7 @@ const params = new URLSearchParams({
   ].join(","),
   $expand:
     "Document($select=Id,DocumentNummer,Soort,Titel,Datum,ContentType,ContentLength)," +
-    "Besluit($select=Id,BesluitSoort,StemmingsSoort,BesluitTekst,Opmerking,Status,Agendapunt_Id;$expand=Stemming($select=Id,Soort,ActorNaam,ActorFractie,FractieGrootte,Fractie_Id,Vergissing,Verwijderd,Persoon_Id,SidActorLid))"
+    "Besluit($select=Id,BesluitSoort,StemmingsSoort,BesluitTekst,Opmerking,Status,Agendapunt_Id,GewijzigdOp;$expand=Stemming($select=Id,Soort,ActorNaam,ActorFractie,FractieGrootte,Fractie_Id,Vergissing,Verwijderd,Persoon_Id,SidActorLid))"
 });
 
 const url = `${base}?${params.toString()}`;
@@ -193,6 +193,7 @@ const summarizeStemingen = (zaak) => {
       besluitSoort: besluit.BesluitSoort || "",
       stemmingSoort: besluit.StemmingsSoort || "",
       besluitTekst: besluit.BesluitTekst || "",
+      besluitGewijzigdOp: besluit.GewijzigdOp || null,
       opmerking: besluit.Opmerking || "",
       status: besluit.Status || "",
       voor: counts.Voor,
