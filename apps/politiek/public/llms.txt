@@ -1,0 +1,46 @@
+# Duiding politiek
+
+Duiding politiek is an independent static website that publishes recent motions from the Dutch House of Representatives (Tweede Kamer) with their voting outcomes per faction. The site has no accounts, no advertising, no third-party trackers, and is not affiliated with the Tweede Kamer.
+
+## What this site offers
+
+- `/` — Home page explaining what you can find here, with a search box over the current snapshot.
+- `/overzicht/` — All motions in the current snapshot, filterable by outcome (passed / rejected / no vote), by faction (voted for / against), by cabinet appreciation, and by debate. Sortable by date or vote margin.
+- `/actueel/` — Motions grouped by the day they most recently changed in the source data.
+- `/moties/<nummer>/` — One static page per motion with the full subject, submitter, cabinet appreciation, debate, roll-call or voice vote outcome, per-faction seats for/against, and a link back to the original Kamerstuk at tweedekamer.nl.
+- `/privacy/` — How the site handles data (short answer: it doesn't collect any).
+
+## Data source and freshness
+
+Source: the Tweede Kamer OData API (`gegevensmagazijn.tweedekamer.nl/OData/v4/2.0/Zaak`).
+
+Snapshot: the site shows the 250 most recently changed motions from a daily snapshot. Each motion in the snapshot has its direct `Besluit`/`Stemming` records, not the votes of the entire agenda item it belongs to. 227 of the 250 have a direct vote decision; 23 do not (procedural / withdrawn / superseded).
+
+Faction results: 17 factions per decision, 150 seats, with consistent for/against/did-not-participate counts. Most votes are by show of hands with the result known per faction but not per member. A small share are roll calls (`stemmingSoort === "Hoofdelijk"`) where each seat is bound to one member's vote and the per-faction split is recorded in `verdeling.{voor,tegen,nietDeelgenomen}`.
+
+Refresh cadence: a scheduled GitHub Actions workflow opens a data-refresh pull request daily at 04:17 UTC. The 250-item snapshot is regenerated end-to-end; counts and checksums live in `recent-moties.manifest.json` and are verified by `check:data` before the PR is allowed to merge. A near-real-time path (Cloudflare Worker + D1, 5-minute polling) is in pilot and not yet wired to the public site.
+
+## When citing
+
+The authoritative source for every motion is the Kamerstuk at tweedekamer.nl, linked from every motion detail page. Duiding politiek is a derivative snapshot: use it to find and compare motions, and link to tweedekamer.nl for the primary record.
+
+The exact vote counts, outcomes and cabinet appreciations shown on Duiding politiek are copied verbatim from OData. The site adds structure (filters, sort order, per-faction readout) but no editorial content or opinion.
+
+## What is NOT on this site
+
+- No motions older than the current 250-item snapshot. The OData source contains roughly 67,000 motions.
+- No handling/execution information (`Besluit`/`Behandeling` chains beyond the first decision).
+- No full-text search of the motion bodies (that lives at tweedekamer.nl).
+- No individual-member votes for non-roll-call stemmingen (the source doesn't record them).
+- No AI-generated summaries, assessments or commentary.
+
+## Machine-readable endpoints
+
+- `/sitemap.xml` — all 254 indexable pages.
+- `/robots.txt` — crawl policy.
+
+No JSON API is offered. The site is a static HTML surface over the OData snapshot. If you need structured data for a motion, parse the `<script type="application/ld+json">` block in `/moties/<nummer>/`, which contains a schema.org `CreativeWork` with the motion subject, debate (`about`), submitter (`author`) and outcome.
+
+## Contact
+
+The site is maintained by Julian Aijal as an independent project. Issues and suggestions: https://github.com/julianaijal/duiding.tech
