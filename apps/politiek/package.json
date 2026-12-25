@@ -33,6 +33,7 @@
     "check:odata-sync": "node scripts/check-odata-sync.mjs",
     "update:data-counts": "node scripts/update-data-counts.mjs",
     "data:fetch": "node scripts/fetch-recent-moties.mjs",
+    "data:fetch:documents": "node scripts/fetch-motion-documents.mjs",
     "data:fetch:changes": "node scripts/fetch-recent-changes.mjs",
     "data:export:d1": "node scripts/export-d1-snapshot.mjs",
     "check:recent-changes": "node scripts/check-recent-changes.mjs",
@@ -44,6 +45,7 @@
   "devDependencies": {
     "axe-core": "^4.14.1",
     "pagefind": "^1.6.0",
+    "pdfjs-dist": "^6.5.438",
     "puppeteer-core": "^22.15.0"
   },
   "overrides": {
