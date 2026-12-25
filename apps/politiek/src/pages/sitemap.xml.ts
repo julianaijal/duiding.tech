@@ -5,6 +5,9 @@ const paths = [
   "/",
   "/actueel/",
   "/overzicht/",
+  "/overzicht/aangenomen/",
+  "/overzicht/verworpen/",
+  "/overzicht/zonder-stemming/",
   "/privacy/",
   ...data.items.map((item) => `/moties/${item.nummer}/`)
 ];
