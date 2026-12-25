@@ -192,9 +192,13 @@ This phase depends on reliable version and decision data. Those are not always u
 
 Agent-swarm research (three parallel runs, see commit history for the PR) surfaced eight public Dutch data sources that join cleanly to TK moties and would surface insights that today only exist by hand-correlating multiple sites. This phase adds them *as context under a TK motion*, not as separate sections — the TK-motion page remains the unit of narrative; everything else is sidebars, bands and cross-links.
 
-### Scope decision (26-12-2026)
+### Scope decision (26-12-2026, revised same day)
 
 - **Broader surface** (user decision): Phase 3 expands the scope from "TK-moties" to "politieke besluitvorming in NL". This changes what the site is *about*, so the tagline and hero copy will need a follow-up PR in Phase 3.A.
+- **Hybrid information architecture** (revised 26-12-2026 after a second pass): cross-source data gets **both** a canonical own page **and** a context-sidebar on the relevant TK-motie(s). One source of truth per data file; the sidebar is a view on the same data and links to the canonical URL. Rationale:
+  - Canonical URLs let a reader land on `/verkiezing/2025/`, `/wet/stb-2026-123/` or `/gemeente/nijmegen/` directly — SEO wins, Pagefind picks it up, cross-linking has a target.
+  - Sidebars on motion pages keep the TK-motie the primary narrative and add the cross-source context inline.
+  - No duplicate maintenance: both views read the same JSON data file.
 - **No separate app**: everything stays inside politiek.duiding.tech; a second subject per the old Phase 3 moves to Phase 4.
 - **"We build because we can"** (user decision): this phase does NOT gate on user research. The Backlog gates for user research + alerts + email stay in place for *other* work; this phase runs on engineering-risk gates only.
 
@@ -213,13 +217,22 @@ Agent-swarm research (three parallel runs, see commit history for the PR) surfac
 
 ### Three waves
 
+Each wave item is spelled out as *canonical page + context-sidebar* per the hybrid IA. Status updated after 26-12-2026 revision.
+
 **Wave 3.A — Ship nu (no gate, no new pipeline infra)**
 
-Three small additions on top of the existing TK snapshot. Each is a standalone PR, each works off data that is already open and CC0, no auth needed. None introduce a new background pipeline — the data is pulled at build time.
+Small additions on top of the existing TK snapshot. Each is a standalone PR, each works off data that is already open and CC0, no auth needed. None introduce a new background pipeline — the data is pulled at build time.
 
-- A1. **Motie → Staatsblad lifecycle-balk** per motie-detailpagina (bron #1). "Deze motie werd wet X, van kracht sinds Y."
-- A2. **Mandate-balk op elke fractie-pagina** (bron #4). Zetels bij laatste verkiezing + aandeel moties = over/under-representation.
-- A3. **ECLI-links uit motie-fulltext** (bron #8). Regex op de 245 extracted PDFs; directe link naar Rechtspraak.nl per gevonden uitspraak.
+- A1. **Staatsblad lifecycle** (bron #1).
+  - **Canonical**: `/wet/<stb-id>/` — one page per wet in Staatsblad, listing the moties that led up to it and the publicatiedatum/inwerkingtreding.
+  - **Sidebar**: on each motie-detailpagina, a lifecycle band "Deze motie werd wet X, van kracht sinds Y" linking to `/wet/<stb-id>/`.
+  - Status: pending.
+- A2. **Mandate** (bron #4).
+  - **Canonical**: `/verkiezing/2025/` — the full TK 2025 zetelverdeling with source attribution. Becomes the "wat gaf welke stem deze zetel-verdeling?" reference page.
+  - **Sidebar**: Mandaat-balk on each fractie-pagina. **Shipped 26-12-2026 as PR #90** — current zetels vs. 2025 election, with afsplitsingen narrative for PVV/Markuszower and BBB/Keijzer. Canonical page is the remaining open item.
+  - Status: half-shipped — sidebar live; `/verkiezing/2025/` canonical page is next.
+- A3. **ECLI-links uit motie-fulltext** (bron #8).
+  - Status: **skipped in this wave.** A regex against the 245 extracted motion PDFs found zero ECLI tokens — motions reference jurisprudentie in prose, not codes. Revisit if an older/broader snapshot shows density.
 
 Trigger to start: none — ready now.
 
@@ -227,14 +240,21 @@ Trigger to start: none — ready now.
 
 Two larger features. Each introduces a real background ingest pipeline alongside the TK Worker, so monitoring and quota-ceilings need a second look.
 
-- B1. **Lokale weerklank-bridge**: op elke TK-motie een lijst van ~5 gerelateerde gemeenteraads-moties uit Open Raadsinformatie (bron #6).
-- B2. **Kaart-band onder elke motie**: thema → CBS indicator → choropleth per gemeente/provincie via PDOK (bronnen #2 + #3).
+- B1. **Lokale weerklank** (bron #6).
+  - **Canonical**: `/gemeente/<slug>/` — one page per gemeente with Open Raadsinformatie coverage, listing that gemeente's recent moties/besluiten.
+  - **Sidebar**: on each TK-motie, "Lokaal ook" band linking to ~5 relevant gemeenteraad-moties and the per-gemeente canonical page.
+- B2. **Kaart + CBS-indicator** (bronnen #2 + #3).
+  - **Canonical**: `/indicator/<slug>/` — one page per CBS indicator we use, with choropleth, time series and source note.
+  - **Sidebar**: on each motie-detailpagina (where a topical match exists), a `<Choropleth>` band and a link to `/indicator/<slug>/`.
 
 Trigger to start: the D6 pilot must have produced at least one measured end-to-end latency figure (gate currently at ~7 January 2027 when TK resumes). Reason: stacking two more pipelines on an unmeasured near-real-time path multiplies the monitoring surface. Not a user-research gate — a pipeline-stability gate.
 
 **Wave 3.C — Later or never**
 
-- C1. **Belofte-check** — Manifesto Project (bron #5). Unique story, but needs account approval + the data lags 6–12 months after an election. Trigger: Wave 3.B is shipped and the account is active.
+- C1. **Belofte-check** — Manifesto Project (bron #5).
+  - **Canonical**: `/partij/<slug>/` extending the existing `/fractie/<slug>/` with a manifest-categorie breakdown.
+  - **Sidebar**: on each motie-detailpagina a one-liner "Past bij programma D66 cat. 503 (sociale rechtvaardigheid)" linking to the partij-page.
+  - Trigger: Wave 3.B is shipped and the Manifesto Project account is active.
 - C2. **RIVM/KNMI topic-specific context** (bron #7). Narrow applicability; only ~15% of moties are in-domain. Trigger: 3.B is in use and a specific policy topic surfaces as a request.
 - C3. **EK structured vote outcomes** (bron #1 beyond identifier). EK Handelingen have no `Stemming` entity; vote outcomes are prose. Parsing is bewerkelijk. Trigger: user asks for EK vote-level detail, not just "wet treated by EK on date X".
 
@@ -259,13 +279,11 @@ Current pipeline count: 1 (TK OData → Worker → D1 → site). After Wave 3.B 
 1. **SyncFeed pilot.** The client, checkpoint and logging exist; `npm run test:syncfeed` is green (12 tests). Live check shows a feed ending around 2021/2022, so no "new changes" for 2026; OData is on the other hand current (latest motion `2026Z27442`, 2026-12-18T09:37). Monitoring is implemented: a daily GitHub Actions run bootstraps/merges/syncs and `check:odata-sync` checks freshness, counts, checksum and database; the manifest and the database are uploaded as an artifact. Publication of "new motions" is implemented: `/actueel/` has a switch to the 250 most recently changed motions (date, source, last extraction), and the daily refresh fetches and checks both snapshots. Only usability tests remain; categories/filters on the SyncFeed feed have been checked and end around 2021/2022. Still test a feed with exactly 250 and without `next`, a `resume` without `next`, and a feed that fails halfway — those tests are now in place (12/12).
 1b. **OData live-poll (phase 1 prototype → phase 2 Worker).** `scripts/odata-live-poll.mjs` + `npm run test:odata-live` (6 tests) remain as reference prototype (last live run 2026-12-22, 250/472, rerun 0/0/472). The scheduled poll now runs in the Cloudflare Worker, deployed 23-12-2026 with D1, `/status`, `cf-ingest-build-deploy` and `cf-ingest-monitor` on `main`. Blocked: D1 batch-size bug (issue #57) — see §"Status, execution and cost" above. R2 remains deferred.
 2. **Data.** The daily refresh PR works; keep `check:data` and `check:docs` green, read the summary and merge deliberately. Then optionally add a separate source-version check if the refresh often runs.
-3. **Phase 3 Wave A — Cross-source context (small).** Ships three standalone PRs on the existing TK snapshot — no new pipelines, no auth needed.
-   - A1. Motie → Staatsblad lifecycle-balk (KOOP SRU).
-   - A2. Mandate-balk op elke fractie-pagina (Kiesraad TK 2025).
-   - A3. ECLI-links uit motie-fulltext (Rechtspraak.nl).
-
-   Picked up next. Each is one atomic PR; order doesn't matter.
-4. **Scope-copy rewrite.** Tagline, hero copy, `/privacy/`, `llms.txt` and `/about`-equivalents need a pass once Phase 3.A ships: the site is now "politieke besluitvorming in NL", not "TK-moties".
+3. **Phase 3 Wave A — Cross-source context.** Hybrid approach (canonical pages + context sidebars):
+   - A1. Staatsblad lifecycle — `/wet/<stb-id>/` canonical + lifecycle-band on motie-detail.
+   - A2. Mandate — sidebar shipped on fractie-pagina (PR #90); `/verkiezing/2025/` canonical remains.
+   - A3. ECLI-links — skipped (regex found 0 hits in current fulltext).
+4. **Scope-copy rewrite.** Tagline, hero copy, `/privacy/`, `llms.txt` and `/about`-equivalents need a pass once Wave 3.A canonical pages exist: the site is now "politieke besluitvorming in NL", not "TK-moties". Navigation also grows (`Verkiezingen`, `Wetten`, `Gemeenten` as new top-level items).
 5. **Deeper layer.** Pagefind is live at `/zoeken/` and motion full-text is indexed. Legal review of `/privacy/` remains open. Sitemap/robots and structured data are in place. Detail pages can still be simplified where the data warrants it.
 6. **Domain and monitoring.** The custom domain `politiek.duiding.tech` is active and `politiek-duiding.pages.dev` redirects 301 to it. Run `npm run check:deploy` after every deploy and check the rollback path. This remains human-approved.
 7. **Phase 3 Wave B — Lokale weerklank + choropleth.** Open Raadsinformatie bridge + CBS/PDOK kaart. Blocked on the D6 pilot producing at least one measured end-to-end latency figure (~7 January 2027). Reason: stacking two more pipelines on an unmeasured near-real-time path multiplies the monitoring surface.
