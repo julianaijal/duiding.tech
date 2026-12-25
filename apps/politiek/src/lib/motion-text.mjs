@@ -29,3 +29,18 @@ export const debateName = (item) => {
   const act = title.match(/\((Wet [^()]+)\)$/);
   return act ? act[1] : title;
 };
+
+/**
+ * URL slug for a debate landing page. Keeps Latin letters + digits,
+ * folds diacritics (ë → e), collapses every other run of characters
+ * into a single hyphen, and lowercases. Pure function of the label; a
+ * stable slug means the same debate keeps the same URL across snapshots.
+ */
+export const debateSlug = (label) =>
+  (label || "")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80);

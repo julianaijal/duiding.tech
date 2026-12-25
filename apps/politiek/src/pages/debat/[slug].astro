@@ -1,0 +1,287 @@
+---
+import data from "../../data/recent-moties.json";
+import tokensCss from "../../styles/tokens.css?raw";
+import Header from "../../components/Header.astro";
+import Footer from "../../components/Footer.astro";
+import VoteBar from "../../components/VoteBar.astro";
+import { splitSubject, debateName, debateSlug } from "../../lib/motion-text.mjs";
+import { getMotionTitle } from "../../lib/motion-title.mjs";
+
+// Group every motion in the snapshot by its debateName() label and emit one
+// landing page per unique label. The snapshot has ~30 unique debates for
+// 250 motions, so these are substantial pages (3–50 motions each) worth
+// crawling.
+export function getStaticPaths() {
+  const groups = new Map();
+  for (const item of data.items) {
+    const label = debateName(item);
+    if (!label) continue;
+    const slug = debateSlug(label);
+    if (!slug) continue;
+    if (!groups.has(slug)) {
+      groups.set(slug, { label, items: [] });
+    }
+    groups.get(slug).items.push(item);
+  }
+  return Array.from(groups.entries()).map(([slug, group]) => ({
+    params: { slug },
+    props: { label: group.label, items: group.items },
+  }));
+}
+
+const { slug } = Astro.params;
+const { label, items: rawItems } = Astro.props;
+
+const outcomeOf = (bs) => {
+  const s = (bs || "").toLowerCase();
+  if (s.includes("aangenomen")) return "aangenomen";
+  if (s.includes("verworpen")) return "verworpen";
+  return "geen";
+};
+const outcomeLabel = {
+  aangenomen: "Aangenomen",
+  verworpen: "Verworpen",
+  geen: "Geen stemming",
+};
+
+const items = rawItems
+  .map((item) => {
+    const stemming = Array.isArray(item.stemmingen) ? item.stemmingen[0] : null;
+    const voor = stemming?.zetelsVoor ?? 0;
+    const tegen = stemming?.zetelsTegen ?? 0;
+    const niet = stemming?.zetelsNietDeelgenomen ?? 0;
+    const hasVote = Boolean(stemming) && voor + tegen > 0;
+    const { subject, submitter } = splitSubject({
+      onderwerp: item.onderwerp,
+      titel: item.titel,
+      nummer: item.nummer,
+    });
+    const date = item.gestartOp
+      ? new Date(item.gestartOp.includes("T") ? item.gestartOp : `${item.gestartOp}T00:00:00`)
+      : null;
+    return {
+      nummer: item.nummer,
+      subject: subject || getMotionTitle(item) || item.nummer,
+      submitter,
+      outcome: outcomeOf(stemming?.besluitSoort),
+      voor,
+      tegen,
+      niet,
+      hasVote,
+      dateOrder: date && !Number.isNaN(date.getTime()) ? date.getTime() : 0,
+    };
+  })
+  .sort((a, b) => b.dateOrder - a.dateOrder);
+
+const total = items.length;
+const aangenomen = items.filter((it) => it.outcome === "aangenomen").length;
+const verworpen = items.filter((it) => it.outcome === "verworpen").length;
+const zonder = items.filter((it) => it.outcome === "geen").length;
+
+const canonicalUrl = `https://politiek.duiding.tech/debat/${slug}/`;
+const metaDescription = `${total} moties bij het debat "${label}" — ${aangenomen} aangenomen, ${verworpen} verworpen, ${zonder} zonder directe stemming. Bron: open data Tweede Kamer.`;
+const fetchedLabel = new Intl.DateTimeFormat("nl-NL", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+}).format(new Date(data.fetchedAt));
+
+const dateFormatter = new Intl.DateTimeFormat("nl-NL", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+
+const breadcrumbData = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: "https://politiek.duiding.tech/" },
+    { "@type": "ListItem", position: 2, name: "Alle moties", item: "https://politiek.duiding.tech/overzicht/" },
+    { "@type": "ListItem", position: 3, name: label, item: canonicalUrl },
+  ],
+};
+---
+
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content={metaDescription}>
+    <meta name="robots" content="index,follow">
+    <link rel="canonical" href={canonicalUrl}>
+    <meta property="og:type" content="website">
+    <meta property="og:title" content={`${label} — Duiding politiek`}>
+    <meta property="og:description" content={metaDescription}>
+    <meta property="og:url" content={canonicalUrl}>
+    <meta name="twitter:card" content="summary">
+    <meta name="theme-color" content="#ECEDEE">
+    <link rel="preload" href="/fonts/SchibstedGrotesk-Latin.woff2" as="font" type="font/woff2" crossorigin>
+    <title>{label} — Duiding politiek</title>
+    <style set:html={tokensCss}></style>
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbData)} />
+  </head>
+  <body>
+    <Header />
+
+    <main id="inhoud" tabindex="-1">
+      <section class="hero">
+        <div class="container hero-inner">
+          <nav class="crumbs" aria-label="Kruimelpad">
+            <a href="/">Home</a>
+            <span aria-hidden="true">›</span>
+            <a href="/overzicht/">Alle moties</a>
+            <span aria-hidden="true">›</span>
+            <span aria-current="page">{label}</span>
+          </nav>
+          <p class="eyebrow">Debat</p>
+          <h1>{label}</h1>
+          <p class="dek">
+            {total} moties bij dit debat in de snapshot van {fetchedLabel}
+            {total > 1 ? (
+              <>
+                : {aangenomen} aangenomen, {verworpen} verworpen
+                {zonder > 0 ? <>, {zonder} zonder directe stemming</> : null}.
+              </>
+            ) : <>.</>}
+          </p>
+        </div>
+      </section>
+
+      <div class="container list-wrap">
+        <ol class="rows" start="1">
+          {items.map((item) => (
+            <li class="row">
+              <article>
+                <p class="row__outcome" data-outcome={item.outcome}>
+                  {outcomeLabel[item.outcome]}
+                </p>
+                <h2 class="row__title">
+                  <a href={`/moties/${item.nummer}/`}>{item.subject}</a>
+                </h2>
+                <p class="row__meta">
+                  {item.submitter ? <><strong>{item.submitter}</strong> · </> : null}
+                  {item.dateOrder ? dateFormatter.format(new Date(item.dateOrder)) : null}
+                </p>
+                {item.hasVote ? (
+                  <div class="row__vote">
+                    <VoteBar voor={item.voor} tegen={item.tegen} niet={item.niet} />
+                    <p class="row__tally">
+                      <span class="tally-voor">{item.voor} voor</span>
+                      <span aria-hidden="true"> · </span>
+                      <span class="tally-tegen">{item.tegen} tegen</span>
+                    </p>
+                  </div>
+                ) : (
+                  <p class="row__no-vote">Geen directe stemming in deze snapshot.</p>
+                )}
+              </article>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </main>
+
+    <Footer />
+
+    <style>
+      .hero { background: var(--band); }
+      .hero-inner {
+        padding-top: 48px;
+        padding-bottom: 48px;
+      }
+      .crumbs {
+        margin: 0 0 14px;
+        font-size: 0.9375rem;
+        color: var(--muted);
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .crumbs a { color: inherit; }
+      .eyebrow {
+        margin: 0 0 6px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+      .hero h1 {
+        margin: 0;
+        max-width: 47.5rem;
+        font-size: clamp(min(2rem, 12vw), 4.5vw, 3.25rem);
+        font-weight: 800;
+        line-height: 1.05;
+        letter-spacing: -0.04em;
+      }
+      .dek {
+        margin: 14px 0 0;
+        max-width: 47.5rem;
+        font-size: 1.0625rem;
+        line-height: 1.5;
+        color: var(--ink);
+      }
+      .list-wrap {
+        padding-top: 32px;
+        padding-bottom: 72px;
+      }
+      .rows {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+      }
+      .row {
+        border-top: 1px solid var(--line);
+        padding-top: 22px;
+      }
+      .row:first-child { border-top: none; padding-top: 0; }
+      .row__outcome {
+        margin: 0 0 4px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+      .row__outcome[data-outcome="aangenomen"] { color: var(--voor); }
+      .row__outcome[data-outcome="verworpen"] { color: var(--tegen); }
+      .row__outcome[data-outcome="geen"] { color: var(--muted); }
+      .row__title {
+        margin: 0 0 6px;
+        font-size: 1.1875rem;
+        font-weight: 700;
+        line-height: 1.3;
+      }
+      .row__title a { color: var(--ink); text-decoration: none; }
+      .row__title a:hover { text-decoration: underline; }
+      .row__meta {
+        margin: 0 0 10px;
+        font-size: 0.9375rem;
+        color: var(--muted);
+      }
+      .row__vote {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .row__tally {
+        margin: 0;
+        font-size: 0.9375rem;
+        color: var(--ink);
+      }
+      .tally-voor { color: var(--voor); font-weight: 600; }
+      .tally-tegen { color: var(--tegen); font-weight: 600; }
+      .row__no-vote {
+        margin: 0;
+        font-size: 0.9375rem;
+        color: var(--muted);
+        font-style: italic;
+      }
+    </style>
+  </body>
+</html>

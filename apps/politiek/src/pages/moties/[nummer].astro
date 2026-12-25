@@ -6,7 +6,7 @@ import Header from "../../components/Header.astro";
 import Footer from "../../components/Footer.astro";
 import VoteBar from "../../components/VoteBar.astro";
 import { getMotionTitle } from "../../lib/motion-title.mjs";
-import { splitSubject, debateName } from "../../lib/motion-text.mjs";
+import { splitSubject, debateName, debateSlug } from "../../lib/motion-text.mjs";
 
 export const prerender = true;
 
@@ -425,8 +425,8 @@ const creativeWorkData = {
                 </li>
               ))}
             </ul>
-            {otherInDebate.length > otherPreview.length ? (
-              <a class="button button--ghost" href={`/overzicht/?debat=${encodeURIComponent(item.titel || "")}`}>
+            {otherInDebate.length > otherPreview.length && debateTitle && debateSlug(debateTitle) ? (
+              <a class="button button--ghost" href={`/debat/${debateSlug(debateTitle)}/`}>
                 Alle {otherInDebate.length + 1} moties bij dit debat
               </a>
             ) : null}
