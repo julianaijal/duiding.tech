@@ -1,0 +1,143 @@
+---
+import tokensCss from "../styles/tokens.css?raw";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+
+const canonicalUrl = "https://politiek.duiding.tech/zoeken/";
+const metaDescription = "Doorzoek elke motie, debat en fractie in de huidige snapshot. Resultaten op onderwerp, indiener, debat of fractienaam.";
+---
+
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content={metaDescription}>
+    <meta name="robots" content="index,follow">
+    <link rel="canonical" href={canonicalUrl}>
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Zoeken — Duiding politiek">
+    <meta property="og:description" content={metaDescription}>
+    <meta property="og:url" content={canonicalUrl}>
+    <meta name="twitter:card" content="summary">
+    <meta name="theme-color" content="#ECEDEE">
+    <link rel="preload" href="/fonts/SchibstedGrotesk-Latin.woff2" as="font" type="font/woff2" crossorigin>
+    <title>Zoeken — Duiding politiek</title>
+    <style set:html={tokensCss}></style>
+    <link href="/pagefind/pagefind-ui.css" rel="stylesheet">
+    <script src="/pagefind/pagefind-ui.js" defer></script>
+  </head>
+  <body>
+    <Header />
+
+    <main id="inhoud" tabindex="-1">
+      <section class="hero">
+        <div class="container hero-inner">
+          <h1>Zoeken</h1>
+          <p class="dek">
+            Doorzoek onderwerp, indiener, debat en fractie over elke motie,
+            elk debat en elke fractie in de huidige snapshot.
+          </p>
+        </div>
+      </section>
+
+      <div class="container search-wrap" data-pagefind-ignore>
+        <div id="search"></div>
+        <noscript>
+          <p class="no-js">
+            Zonder JavaScript werkt zoeken niet. Gebruik dan de filters op
+            <a href="/overzicht/">het overzicht</a>, de debat-landings op
+            <a href="/overzicht/">het overzicht</a>, of de fractie-archieven.
+          </p>
+        </noscript>
+      </div>
+    </main>
+
+    <Footer />
+
+    <script is:inline>
+      window.addEventListener("DOMContentLoaded", () => {
+        if (typeof PagefindUI !== "function") {
+          const container = document.getElementById("search");
+          if (container) {
+            container.innerHTML =
+              '<p class="search-unavailable">Zoekindex nog niet opgebouwd. Draai <code>npm --prefix apps/politiek run build</code>.</p>';
+          }
+          return;
+        }
+        new PagefindUI({
+          element: "#search",
+          showImages: false,
+          resetStyles: false,
+          excerptLength: 24,
+          translations: {
+            placeholder: "Zoek op onderwerp, indiener, debat…",
+            clear_search: "Wissen",
+            load_more: "Toon meer resultaten",
+            search_label: "Zoek op Duiding politiek",
+            filters_label: "Filters",
+            zero_results: "Geen resultaten voor [SEARCH_TERM]",
+            many_results: "[COUNT] resultaten voor [SEARCH_TERM]",
+            one_result: "1 resultaat voor [SEARCH_TERM]",
+            alt_search: "Geen resultaten voor [SEARCH_TERM]. Resultaten voor [DIFFERENT_TERM] in plaats:",
+            search_suggestion: "Geen resultaten voor [SEARCH_TERM]. Probeer een van deze zoekopdrachten:",
+            searching: "Zoeken naar [SEARCH_TERM]…",
+          },
+        });
+      });
+    </script>
+
+    <style>
+      .hero { background: var(--band); }
+      .hero-inner {
+        padding-top: 48px;
+        padding-bottom: 36px;
+      }
+      .hero h1 {
+        margin: 0;
+        font-size: clamp(min(2rem, 12vw), 4.5vw, 3.25rem);
+        font-weight: 800;
+        line-height: 1.05;
+        letter-spacing: -0.04em;
+      }
+      .dek {
+        margin: 14px 0 0;
+        max-width: 41.25rem;
+        font-size: 1.0625rem;
+        line-height: 1.5;
+      }
+      .search-wrap {
+        padding-top: 24px;
+        padding-bottom: 72px;
+      }
+      .search-unavailable,
+      .no-js {
+        font-size: 0.9375rem;
+        color: var(--muted);
+        padding: 16px;
+        border: 1px dashed var(--line);
+        border-radius: var(--radius);
+      }
+
+      /* Style overrides for PagefindUI to match the site. */
+      :global(.pagefind-ui) {
+        --pagefind-ui-scale: 1;
+        --pagefind-ui-primary: var(--ink);
+        --pagefind-ui-text: var(--ink);
+        --pagefind-ui-background: var(--page);
+        --pagefind-ui-border: var(--line);
+        --pagefind-ui-tag: var(--band);
+        --pagefind-ui-border-width: 1px;
+        --pagefind-ui-border-radius: var(--radius);
+        --pagefind-ui-font: "Schibsted Grotesk", system-ui, sans-serif;
+      }
+      :global(.pagefind-ui__search-input) {
+        min-height: var(--control-min);
+        font-size: 1.0625rem;
+      }
+      :global(.pagefind-ui__result-title a) {
+        color: var(--ink);
+      }
+    </style>
+  </body>
+</html>

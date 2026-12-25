@@ -67,6 +67,7 @@ const urls: Url[] = [
   { path: "/overzicht/verworpen/", lastmod: fetchedAtIso },
   { path: "/overzicht/zonder-stemming/", lastmod: fetchedAtIso },
   { path: "/privacy/", lastmod: fetchedAtIso },
+  { path: "/zoeken/", lastmod: fetchedAtIso },
   ...Array.from(debateGroups.entries()).map(([slug, lastmod]) => ({
     path: `/debat/${slug}/`,
     lastmod,

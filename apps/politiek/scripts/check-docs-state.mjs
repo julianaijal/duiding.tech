@@ -147,7 +147,7 @@ const isErrorPage = (relPath) => relPath === "404.html";
 check("build output", () => {
   if (!fs.existsSync(distPath)) throw new Error("dist/ missing; run npm run build first");
   const pages = walkHtml(distPath).filter((p) => !isErrorPage(path.relative(distPath, p)));
-  if (pages.length !== 304) throw new Error(`expected 304 indexable HTML pages, found ${pages.length}`);
+  if (pages.length !== 305) throw new Error(`expected 305 indexable HTML pages, found ${pages.length}`);
   for (const required of ["index.html",
     "actueel/index.html",
     "overzicht/index.html",
@@ -195,7 +195,7 @@ check("sitemap and robots", () => {
   if (!fs.existsSync(robotsPath)) throw new Error("missing dist/robots.txt");
   const sitemap = fs.readFileSync(sitemapPath, "utf8");
   const urls = (sitemap.match(/<url>/g) || []).length;
-  if (urls !== 304) throw new Error(`expected 304 sitemap URLs, found ${urls}`);
+  if (urls !== 305) throw new Error(`expected 305 sitemap URLs, found ${urls}`);
   const robots = fs.readFileSync(robotsPath, "utf8");
   if (!/Sitemap:\s*https:\/\/politiek\.duiding\.tech\/sitemap\.xml/i.test(robots)) {
     throw new Error("robots.txt does not point to the sitemap");
