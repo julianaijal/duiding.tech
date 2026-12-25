@@ -215,17 +215,30 @@ const breadcrumbData = {
     { "@type": "ListItem", position: 3, name: `Motie ${item.nummer}`, item: canonicalUrl }
   ]
 };
+const outcomeAbstract = hasVote
+  ? `${outcomeWord} met ${zetelsVoor} zetels voor en ${zetelsTegen} tegen${
+      kabinetRaw ? `. Kabinetsappreciatie: ${kabinetRaw.toLowerCase()}` : ""
+    }.`
+  : `Geen directe stemming in deze snapshot${
+      kabinetRaw ? `. Kabinetsappreciatie: ${kabinetRaw.toLowerCase()}` : ""
+    }.`;
+const debateTitle = debateName(item);
 const creativeWorkData = {
   "@context": "https://schema.org",
   "@type": "CreativeWork",
   "@id": `${canonicalUrl}#motie`,
   name: `Motie ${item.nummer}`,
-  headline: rawTitle,
+  headline: subject,
   description: motionDescription,
+  abstract: outcomeAbstract,
   url: canonicalUrl,
   inLanguage: "nl-NL",
   isPartOf: { "@type": "WebSite", "@id": "https://politiek.duiding.tech/#website" },
-  ...(item.gestartOp ? { dateCreated: item.gestartOp } : {})
+  publisher: { "@id": "https://politiek.duiding.tech/#organization" },
+  ...(submitter ? { author: { "@type": "Person", name: submitter } } : {}),
+  ...(debateTitle ? { about: { "@type": "CreativeWork", name: debateTitle } } : {}),
+  ...(item.gestartOp ? { dateCreated: item.gestartOp, datePublished: item.gestartOp } : {}),
+  dateModified: data.fetchedAt,
 };
 ---
 
