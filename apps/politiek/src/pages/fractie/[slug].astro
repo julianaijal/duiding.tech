@@ -1,0 +1,343 @@
+---
+import data from "../../data/recent-moties.json";
+import tokensCss from "../../styles/tokens.css?raw";
+import Header from "../../components/Header.astro";
+import Footer from "../../components/Footer.astro";
+import { splitSubject, debateName, debateSlug, factionSlug } from "../../lib/motion-text.mjs";
+import { getMotionTitle } from "../../lib/motion-title.mjs";
+
+// One landing page per unique fractie in the current snapshot.
+// Shows aggregate voting behaviour + a chronological list of motions
+// with this fractie's vote.
+//
+// Grouping is by fractie *naam*, not id — if a fractie renames it will
+// surface as two archive pages; worth it for deterministic URLs.
+//
+// Split-fraction note: in a hoofdelijke stemming a fractie's members
+// can vote differently (verdeling.voor > 0 AND verdeling.tegen > 0).
+// We mirror the overzicht and motion-page rule: a split vote counts
+// for neither side's tally.
+
+export function getStaticPaths() {
+  // getStaticPaths runs in a sandbox that doesn't see sibling
+  // frontmatter consts, so helpers it needs live inside the function.
+  const factionSide = (f) => {
+    if (f.verdeling) {
+      const v = f.verdeling.voor || 0;
+      const t = f.verdeling.tegen || 0;
+      if (v > 0 && t > 0) return "split";
+      if (v > 0 && t === 0) return "voor";
+      if (t > 0 && v === 0) return "tegen";
+      return "none";
+    }
+    if (f.stem === "Voor") return "voor";
+    if (f.stem === "Tegen") return "tegen";
+    return "none";
+  };
+
+  const groups = new Map();
+  for (const item of data.items) {
+    const stemming = Array.isArray(item.stemmingen) ? item.stemmingen[0] : null;
+    if (!stemming) continue;
+    const facties = Array.isArray(stemming.fracties) ? stemming.fracties : [];
+    for (const f of facties) {
+      const naam = f.naam;
+      if (!naam) continue;
+      const slug = factionSlug(naam);
+      if (!slug) continue;
+      if (!groups.has(slug)) {
+        groups.set(slug, { naam, zetels: f.zetels || 0, rows: [] });
+      }
+      const group = groups.get(slug);
+      // Trust the newest observed zetel count; the parliamentary period
+      // is short enough that one snapshot has a single value per fractie.
+      if (!group.zetels && f.zetels) group.zetels = f.zetels;
+      group.rows.push({ item, side: factionSide(f), stemming });
+    }
+  }
+  return Array.from(groups.entries()).map(([slug, group]) => ({
+    params: { slug },
+    props: {
+      naam: group.naam,
+      zetels: group.zetels,
+      rows: group.rows,
+    },
+  }));
+}
+
+const { slug } = Astro.params;
+const { naam, zetels, rows: rawRows } = Astro.props;
+
+const rows = rawRows
+  .map(({ item, side, stemming }) => {
+    const { subject, submitter } = splitSubject({
+      onderwerp: item.onderwerp,
+      titel: item.titel,
+      nummer: item.nummer,
+    });
+    const date = item.gestartOp
+      ? new Date(item.gestartOp.includes("T") ? item.gestartOp : `${item.gestartOp}T00:00:00`)
+      : null;
+    const bs = (stemming.besluitSoort || "").toLowerCase();
+    const outcome = bs.includes("aangenomen")
+      ? "aangenomen"
+      : bs.includes("verworpen")
+        ? "verworpen"
+        : "geen";
+    const totalVoor = stemming.zetelsVoor ?? 0;
+    const totalTegen = stemming.zetelsTegen ?? 0;
+    const sideWon = (side === "voor" && outcome === "aangenomen") ||
+      (side === "tegen" && outcome === "verworpen");
+    return {
+      nummer: item.nummer,
+      subject: subject || getMotionTitle(item) || item.nummer,
+      submitter,
+      side,
+      outcome,
+      sideWon,
+      totalVoor,
+      totalTegen,
+      dateOrder: date && !Number.isNaN(date.getTime()) ? date.getTime() : 0,
+      dateIso: date && !Number.isNaN(date.getTime()) ? date.toISOString().slice(0, 10) : "",
+      debatLabel: debateName(item),
+      debatSlug: debateSlug(debateName(item)),
+    };
+  })
+  .sort((a, b) => b.dateOrder - a.dateOrder);
+
+const total = rows.length;
+const stats = rows.reduce(
+  (acc, r) => {
+    acc[r.side] = (acc[r.side] || 0) + 1;
+    if (r.sideWon) acc.won += 1;
+    else if (r.side === "voor" || r.side === "tegen") acc.lost += 1;
+    return acc;
+  },
+  { voor: 0, tegen: 0, split: 0, none: 0, won: 0, lost: 0 },
+);
+
+const canonicalUrl = `https://politiek.duiding.tech/fractie/${slug}/`;
+const metaDescription = `Stemgedrag van ${naam}${
+  zetels ? ` (${zetels} zetels)` : ""
+} op ${total} recente moties: ${stats.voor} keer voor, ${stats.tegen} keer tegen${
+  stats.split ? `, ${stats.split} keer gesplit` : ""
+}${stats.none ? `, ${stats.none} keer niet-deelgenomen` : ""}.`;
+
+const fetchedLabel = new Intl.DateTimeFormat("nl-NL", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+}).format(new Date(data.fetchedAt));
+
+const dateFormatter = new Intl.DateTimeFormat("nl-NL", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+
+const breadcrumbData = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: "https://politiek.duiding.tech/" },
+    { "@type": "ListItem", position: 2, name: "Alle moties", item: "https://politiek.duiding.tech/overzicht/" },
+    { "@type": "ListItem", position: 3, name: naam, item: canonicalUrl },
+  ],
+};
+
+const sideLabel = {
+  voor: "Voor",
+  tegen: "Tegen",
+  split: "Gesplit",
+  none: "Niet deelgenomen",
+};
+---
+
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content={metaDescription}>
+    <meta name="robots" content="index,follow">
+    <link rel="canonical" href={canonicalUrl}>
+    <meta property="og:type" content="website">
+    <meta property="og:title" content={`${naam} — stemgedrag op recente moties`}>
+    <meta property="og:description" content={metaDescription}>
+    <meta property="og:url" content={canonicalUrl}>
+    <meta name="twitter:card" content="summary">
+    <meta name="theme-color" content="#ECEDEE">
+    <link rel="preload" href="/fonts/SchibstedGrotesk-Latin.woff2" as="font" type="font/woff2" crossorigin>
+    <title>{naam} — stemgedrag op recente moties — Duiding politiek</title>
+    <style set:html={tokensCss}></style>
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbData)} />
+  </head>
+  <body>
+    <Header />
+
+    <main id="inhoud" tabindex="-1">
+      <section class="hero">
+        <div class="container hero-inner">
+          <nav class="crumbs" aria-label="Kruimelpad">
+            <a href="/">Home</a>
+            <span aria-hidden="true">›</span>
+            <a href="/overzicht/">Alle moties</a>
+            <span aria-hidden="true">›</span>
+            <span aria-current="page">{naam}</span>
+          </nav>
+          <p class="eyebrow">Fractie</p>
+          <h1>{naam}</h1>
+          <p class="dek">
+            {zetels ? <>{zetels} zetels. </> : null}
+            Stemgedrag op {total} moties in de snapshot van <time datetime={new Date(data.fetchedAt).toISOString().slice(0, 10)}>{fetchedLabel}</time>.
+          </p>
+          <dl class="stats">
+            <div><dt>Voor</dt><dd>{stats.voor}</dd></div>
+            <div><dt>Tegen</dt><dd>{stats.tegen}</dd></div>
+            {stats.split > 0 ? <div><dt>Gesplit</dt><dd>{stats.split}</dd></div> : null}
+            {stats.none > 0 ? <div><dt>Niet deelgenomen</dt><dd>{stats.none}</dd></div> : null}
+          </dl>
+        </div>
+      </section>
+
+      <div class="container list-wrap">
+        <ol class="rows" start="1">
+          {rows.map((row) => (
+            <li class="row">
+              <article>
+                <p class="row__side" data-side={row.side}>{sideLabel[row.side]}</p>
+                <h2 class="row__title">
+                  <a href={`/moties/${row.nummer}/`}>{row.subject}</a>
+                </h2>
+                <p class="row__meta">
+                  {row.submitter ? <><strong>{row.submitter}</strong> · </> : null}
+                  {row.debatSlug ? (
+                    <a href={`/debat/${row.debatSlug}/`}>{row.debatLabel}</a>
+                  ) : (
+                    <span>{row.debatLabel}</span>
+                  )}
+                  {row.dateIso ? <> · <time datetime={row.dateIso}>{dateFormatter.format(new Date(row.dateOrder))}</time></> : null}
+                </p>
+                <p class="row__outcome">
+                  Motie <span data-outcome={row.outcome}>{row.outcome === "aangenomen" ? "aangenomen" : row.outcome === "verworpen" ? "verworpen" : "zonder stemming"}</span>
+                  {row.outcome !== "geen" ? <> met {row.totalVoor} voor en {row.totalTegen} tegen</> : null}.
+                </p>
+              </article>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </main>
+
+    <Footer />
+
+    <style>
+      .hero { background: var(--band); }
+      .hero-inner {
+        padding-top: 48px;
+        padding-bottom: 48px;
+      }
+      .crumbs {
+        margin: 0 0 14px;
+        font-size: 0.9375rem;
+        color: var(--muted);
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .crumbs a { color: inherit; }
+      .eyebrow {
+        margin: 0 0 6px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+      .hero h1 {
+        margin: 0;
+        max-width: 47.5rem;
+        font-size: clamp(min(2rem, 12vw), 4.5vw, 3.25rem);
+        font-weight: 800;
+        line-height: 1.05;
+        letter-spacing: -0.04em;
+      }
+      .dek {
+        margin: 14px 0 0;
+        max-width: 47.5rem;
+        font-size: 1.0625rem;
+        line-height: 1.5;
+      }
+      .stats {
+        margin: 24px 0 0;
+        display: flex;
+        gap: 36px;
+        flex-wrap: wrap;
+      }
+      .stats div { margin: 0; }
+      .stats dt {
+        margin: 0;
+        font-size: 0.875rem;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+      .stats dd {
+        margin: 2px 0 0;
+        font-size: 2.25rem;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.03em;
+      }
+      .list-wrap {
+        padding-top: 32px;
+        padding-bottom: 72px;
+      }
+      .rows {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+      }
+      .row {
+        border-top: 1px solid var(--line);
+        padding-top: 22px;
+      }
+      .row:first-child { border-top: none; padding-top: 0; }
+      .row__side {
+        margin: 0 0 4px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+      .row__side[data-side="voor"] { color: var(--voor); }
+      .row__side[data-side="tegen"] { color: var(--tegen); }
+      .row__side[data-side="split"] { color: var(--muted); }
+      .row__side[data-side="none"] { color: var(--muted); font-style: italic; }
+      .row__title {
+        margin: 0 0 6px;
+        font-size: 1.1875rem;
+        font-weight: 700;
+        line-height: 1.3;
+      }
+      .row__title a { color: var(--ink); text-decoration: none; }
+      .row__title a:hover { text-decoration: underline; }
+      .row__meta {
+        margin: 0 0 6px;
+        font-size: 0.9375rem;
+        color: var(--muted);
+      }
+      .row__meta a { color: inherit; }
+      .row__outcome {
+        margin: 0;
+        font-size: 0.9375rem;
+      }
+      .row__outcome [data-outcome="aangenomen"] { color: var(--voor); font-weight: 600; }
+      .row__outcome [data-outcome="verworpen"] { color: var(--tegen); font-weight: 600; }
+      .row__outcome [data-outcome="geen"] { color: var(--muted); font-style: italic; }
+    </style>
+  </body>
+</html>

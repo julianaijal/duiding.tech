@@ -1,5 +1,5 @@
 import data from "../data/recent-moties.json";
-import { debateName, debateSlug } from "../lib/motion-text.mjs";
+import { debateName, debateSlug, factionSlug } from "../lib/motion-text.mjs";
 
 const base = "https://politiek.duiding.tech";
 const fetchedAtIso = new Date(data.fetchedAt).toISOString();
@@ -38,6 +38,22 @@ for (const item of data.items) {
   if (!prev || own > prev) debateGroups.set(slug, own);
 }
 
+// Faction groups: one lastmod per unique fractie, equal to the newest
+// motion that recorded a vote from that fractie.
+const factionGroups = new Map<string, string>();
+for (const item of data.items) {
+  const stemming = Array.isArray(item.stemmingen) ? item.stemmingen[0] : null;
+  if (!stemming) continue;
+  const facties = Array.isArray(stemming.fracties) ? stemming.fracties : [];
+  const own = cappedLastmod(item.gewijzigdOp ?? item.gestartOp);
+  for (const f of facties) {
+    const slug = factionSlug(f.naam);
+    if (!slug) continue;
+    const prev = factionGroups.get(slug);
+    if (!prev || own > prev) factionGroups.set(slug, own);
+  }
+}
+
 interface Url {
   path: string;
   lastmod: string;
@@ -53,6 +69,10 @@ const urls: Url[] = [
   { path: "/privacy/", lastmod: fetchedAtIso },
   ...Array.from(debateGroups.entries()).map(([slug, lastmod]) => ({
     path: `/debat/${slug}/`,
+    lastmod,
+  })),
+  ...Array.from(factionGroups.entries()).map(([slug, lastmod]) => ({
+    path: `/fractie/${slug}/`,
     lastmod,
   })),
   ...data.items.map((item) => ({
