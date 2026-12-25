@@ -24,9 +24,9 @@ const write = args.write !== "false";
 const checks = [];
 const counts = {};
 
-function check(name, fn) {
+async function check(name, fn) {
   try {
-    const detail = fn();
+    const detail = await fn();
     checks.push({ name, status: "pass", detail: detail ?? "ok" });
   } catch (error) {
     checks.push({ name, status: "fail", detail: error.message });
@@ -52,7 +52,7 @@ function walkHtml(dir) {
   return result;
 }
 
-check("data snapshot", () => {
+await check("data snapshot", () => {
   if (!fs.existsSync(dataPath)) throw new Error("missing recent-moties.json");
   if (!fs.existsSync(manifestPath)) throw new Error("missing recent-moties.manifest.json");
   const data = readJson(dataPath);
@@ -101,7 +101,7 @@ check("data snapshot", () => {
   return `250 items, ${withDecisions}/${withoutDecisions} decisions, ${factionRows} faction rows`;
 });
 
-check("readme counts block", () => {
+await check("readme counts block", () => {
   const manifest = readJson(manifestPath);
   const data = readJson(dataPath);
   const withDecisions = data.items.filter((item) => item.stemmingen?.length).length;
@@ -144,24 +144,54 @@ check("readme counts block", () => {
 // opposite of every indexable page — so skip it in both counts below.
 const isErrorPage = (relPath) => relPath === "404.html";
 
-check("build output", () => {
+// Compute the expected number of indexable pages from the snapshot alone,
+// so this check stays green when the snapshot grows (250 → 500 → 5000
+// motions, more unique debates, more fracties) without a code edit.
+// Mirrors every route under src/pages/.
+async function expectedIndexableCount() {
+  const data = readJson(dataPath);
+  const { debateName, debateSlug, factionSlug } = await import(
+    `file://${path.resolve(appRoot, "src/lib/motion-text.mjs")}`
+  );
+  const debates = new Set(
+    data.items.map((item) => debateSlug(debateName(item))).filter(Boolean),
+  );
+  const fracties = new Set();
+  for (const item of data.items) {
+    const stemming = Array.isArray(item.stemmingen) ? item.stemmingen[0] : null;
+    if (!stemming) continue;
+    for (const f of stemming.fracties || []) {
+      const slug = factionSlug(f.naam);
+      if (slug) fracties.add(slug);
+    }
+  }
+  // Static page count = home, actueel, overzicht, privacy, zoeken,
+  // plus 3 uitslag landings. Update this literal only when a new
+  // site-level route is added; routes keyed off the data stay dynamic.
+  const staticPages = 5 + 3;
+  return staticPages + debates.size + fracties.size + data.items.length;
+}
+
+await check("build output", async () => {
   if (!fs.existsSync(distPath)) throw new Error("dist/ missing; run npm run build first");
   const pages = walkHtml(distPath).filter((p) => !isErrorPage(path.relative(distPath, p)));
-  if (pages.length !== 305) throw new Error(`expected 305 indexable HTML pages, found ${pages.length}`);
+  const expected = await expectedIndexableCount();
+  if (pages.length !== expected) throw new Error(`expected ${expected} indexable HTML pages, found ${pages.length}`);
   for (const required of ["index.html",
     "actueel/index.html",
     "overzicht/index.html",
     "privacy/index.html",
+    "zoeken/index.html",
     "404.html"]) {
     if (!fs.existsSync(path.join(distPath, required))) {
       throw new Error(`missing dist/${required}`);
     }
   }
   counts.pages = pages.length;
-  return `${pages.length} indexable HTML pages, 404.html present`;
+  return `${pages.length} indexable HTML pages (expected ${expected}), 404.html present`;
 });
 
-check("indexability and canonicals", () => {
+await check("indexability and canonicals", () => {
   const pages = walkHtml(distPath).filter((p) => !isErrorPage(path.relative(distPath, p)));
   const problems = [];
   for (const file of pages) {
@@ -188,14 +218,15 @@ check("indexability and canonicals", () => {
   return `${pages.length} pages indexable with canonical; 404.html noindex`;
 });
 
-check("sitemap and robots", () => {
+await check("sitemap and robots", async () => {
   const sitemapPath = path.join(distPath, "sitemap.xml");
   const robotsPath = path.join(distPath, "robots.txt");
   if (!fs.existsSync(sitemapPath)) throw new Error("missing dist/sitemap.xml");
   if (!fs.existsSync(robotsPath)) throw new Error("missing dist/robots.txt");
   const sitemap = fs.readFileSync(sitemapPath, "utf8");
   const urls = (sitemap.match(/<url>/g) || []).length;
-  if (urls !== 305) throw new Error(`expected 305 sitemap URLs, found ${urls}`);
+  const expected = await expectedIndexableCount();
+  if (urls !== expected) throw new Error(`expected ${expected} sitemap URLs, found ${urls}`);
   const robots = fs.readFileSync(robotsPath, "utf8");
   if (!/Sitemap:\s*https:\/\/politiek\.duiding\.tech\/sitemap\.xml/i.test(robots)) {
     throw new Error("robots.txt does not point to the sitemap");
@@ -204,7 +235,7 @@ check("sitemap and robots", () => {
   return `${urls} sitemap URLs`;
 });
 
-check("structured data", () => {
+await check("structured data", () => {
   const scripts = (html) =>
     [...html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/g)]
       .map((match) => {
@@ -246,7 +277,7 @@ check("structured data", () => {
   return `${detailPages.length} details with BreadcrumbList + CreativeWork`;
 });
 
-check("detail with a vote", () => {
+await check("detail with a vote", () => {
   const data = readJson(dataPath);
   const item = data.items.find((entry) => entry.stemmingen?.length);
   if (!item) throw new Error("no item with a direct decision");
