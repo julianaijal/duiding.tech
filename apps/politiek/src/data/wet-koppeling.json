@@ -1,0 +1,598 @@
+{
+  "fetchedAt": "2026-12-26T14:22:57.325Z",
+  "fetchedTopMoties": 2000,
+  "moties": {
+    "2026Z28755": {
+      "nummer": "2026Z28755",
+      "onderwerp": "Motie van het lid Maeijer over maatregelen om structureel lange aanrijtijden in specifieke gemeenten korter te maken ",
+      "titel": "Regels inzake de organisatie, beschikbaarheid en kwaliteit van ambulancevoorzieningen (Wet ambulancezorgvoorzieningen)",
+      "gestartOp": "2026-12-16T00:00:00+01:00"
+    },
+    "2026Z28754": {
+      "nummer": "2026Z28754",
+      "onderwerp": "Motie van het lid Wiersma over een pilot waarbij de ambulancecentralisten onder één werkgever als één gezamenlijk meldkamerteam functioneren ",
+      "titel": "Regels inzake de organisatie, beschikbaarheid en kwaliteit van ambulancevoorzieningen (Wet ambulancezorgvoorzieningen)",
+      "gestartOp": "2026-12-16T00:00:00+01:00"
+    },
+    "2026Z24981": {
+      "nummer": "2026Z24981",
+      "onderwerp": "Motie van de leden Struijs en Bikker over indien de amendementen onder 37 022 nr. 78 en nr. 80 beide worden aangenomen, alleen de modernisering van de waarderingsregels en de actualisering van de rekenrente inzake papieren schenkingen uitvoeren conform amendement nr. 78",
+      "titel": "Wijziging van enkele belastingwetten en enige andere wetten (Belastingplan 2027)",
+      "gestartOp": "2026-11-12T00:00:00+01:00"
+    },
+    "2026Z24975": {
+      "nummer": "2026Z24975",
+      "onderwerp": "Motie van het lid Jimmy Dijk over het opnemen van een jaarlijkse tandartscontrole voor iedereen in het basispakket ",
+      "titel": "Wijziging van enkele belastingwetten en enige andere wetten (Belastingplan 2027)",
+      "gestartOp": "2026-11-12T00:00:00+01:00"
+    },
+    "2026Z24974": {
+      "nummer": "2026Z24974",
+      "onderwerp": "Motie van het lid Jimmy Dijk over de studierente maximeren op 2,5 procent ",
+      "titel": "Wijziging van enkele belastingwetten en enige andere wetten (Belastingplan 2027)",
+      "gestartOp": "2026-11-12T00:00:00+01:00"
+    },
+    "2026Z24973": {
+      "nummer": "2026Z24973",
+      "onderwerp": "Motie van het lid Jimmy Dijk over de verruiming van de hypotheekrenteaftrek ongedaan maken ",
+      "titel": "Wijziging van enkele belastingwetten en enige andere wetten (Belastingplan 2027)",
+      "gestartOp": "2026-11-12T00:00:00+01:00"
+    },
+    "2026Z24984": {
+      "nummer": "2026Z24984",
+      "onderwerp": "Motie van de leden Keijzer en Stoffer over in de aangekondigde plannen Slagvaardige Overheid ook een plan opnemen over halvering van de hoeveelheid taken en fte's verbonden aan adviesorganen en adviescommissies rijksbreed ",
+      "titel": "Wijziging van enkele belastingwetten en enige andere wetten (Belastingplan 2027)",
+      "gestartOp": "2026-11-12T00:00:00+01:00"
+    },
+    "2026Z24749": {
+      "nummer": "2026Z24749",
+      "onderwerp": "Motie van de leden Grinwis en Stoffer over na stemming over het Belastingplan de resterende mogelijkheden en onmogelijkheden voor aanpassing van parameters bij de Belastingdienst uiteenzetten",
+      "titel": "Wijziging van enkele belastingwetten en enige andere wetten (Belastingplan 2027)",
+      "gestartOp": "2026-11-10T00:00:00+01:00"
+    },
+    "2026Z24739": {
+      "nummer": "2026Z24739",
+      "onderwerp": "Motie van het lid Van Eijk over een toets op durfkapitaalinvestering als afzonderlijke route voor een RVO-verklaring voor start- en scale-ups ",
+      "titel": "Wijziging van enkele belastingwetten en enige andere wetten (Belastingplan 2027)",
+      "gestartOp": "2026-11-10T00:00:00+01:00"
+    },
+    "2026Z24746": {
+      "nummer": "2026Z24746",
+      "onderwerp": "Motie van het lid Ergin over voorstellen doen voor het matigen van de torenhoge prijzen van bepaalde levensmiddelen in relatie tot onze buurlanden ",
+      "titel": "Wijziging van enkele belastingwetten en enige andere wetten (Belastingplan 2027)",
+      "gestartOp": "2026-11-10T00:00:00+01:00"
+    },
+    "2026Z24740": {
+      "nummer": "2026Z24740",
+      "onderwerp": "Motie van het lid Hoogeveen c.s. over het wetsvoorstel voor de volledige vermogenswinstbelasting uiterlijk met Prinsjesdag 2027 bij de Kamer indienen en die wet uiterlijk per 1 januari 2030 invoeren ",
+      "titel": "Wijziging van enkele belastingwetten en enige andere wetten (Belastingplan 2027)",
+      "gestartOp": "2026-11-10T00:00:00+01:00"
+    },
+    "2026Z24738": {
+      "nummer": "2026Z24738",
+      "onderwerp": "Motie van het lid Van Eijk over onderzoek naar het bepalen van het innovatieboxvoordeel aan de hand van het aantal Wbso-uren ten opzichte van het totale aantal werknemers ",
+      "titel": "Wijziging van enkele belastingwetten en enige andere wetten (Belastingplan 2027)",
+      "gestartOp": "2026-11-10T00:00:00+01:00"
+    },
+    "2026Z24750": {
+      "nummer": "2026Z24750",
+      "onderwerp": "Motie van het lid Vermeer c.s. over de btw-verhoging op sierteelt definitief schrappen ",
+      "titel": "Wijziging van enkele belastingwetten en enige andere wetten (Belastingplan 2027)",
+      "gestartOp": "2026-11-10T00:00:00+01:00"
+    },
+    "2026Z24744": {
+      "nummer": "2026Z24744",
+      "onderwerp": "Motie van het lid Ergin over voorstellen doen voor het matigen van de torenhoge brandstofprijzen in relatie tot onze buurlanden ",
+      "titel": "Wijziging van enkele belastingwetten en enige andere wetten (Belastingplan 2027)",
+      "gestartOp": "2026-11-10T00:00:00+01:00"
+    },
+    "2026Z24753": {
+      "nummer": "2026Z24753",
+      "onderwerp": "Motie van het lid Markuszower over het opzeggen van het vertrouwen in het kabinet over het opzeggen van het vertrouwen in het kabinet en een nieuwe verkenner aanwijzen ",
+      "titel": "Wijziging van enkele belastingwetten en enige andere wetten (Belastingplan 2027)",
+      "gestartOp": "2026-11-10T00:00:00+01:00"
+    },
+    "2026Z24741": {
+      "nummer": "2026Z24741",
+      "onderwerp": "Motie van de leden Inge van Dijk en Grinwis over zoeken naar praktische oplossingen voor belemmeringen die de voorwaarden voor de BOR en de DSR kunnen opwerpen voor vruchtwisseling ",
+      "titel": "Wijziging van enkele belastingwetten en enige andere wetten (Belastingplan 2027)",
+      "gestartOp": "2026-11-10T00:00:00+01:00"
+    },
+    "2026Z24745": {
+      "nummer": "2026Z24745",
+      "onderwerp": "Motie van het lid Ergin over de belastingen op boodschappen substantieel verlagen ",
+      "titel": "Wijziging van enkele belastingwetten en enige andere wetten (Belastingplan 2027)",
+      "gestartOp": "2026-11-10T00:00:00+01:00"
+    },
+    "2026Z24743": {
+      "nummer": "2026Z24743",
+      "onderwerp": "Motie van het lid Ergin over de belastingen op brandstof substantieel verlagen ",
+      "titel": "Wijziging van enkele belastingwetten en enige andere wetten (Belastingplan 2027)",
+      "gestartOp": "2026-11-10T00:00:00+01:00"
+    },
+    "2026Z24747": {
+      "nummer": "2026Z24747",
+      "onderwerp": "Motie van de leden Teunissen en Jimmy Dijk over de mogelijkheden inventariseren om overwinsten van olie- en gasbedrijven te belasten of af te romen ",
+      "titel": "Wijziging van enkele belastingwetten en enige andere wetten (Belastingplan 2027)",
+      "gestartOp": "2026-11-10T00:00:00+01:00"
+    },
+    "2026Z24737": {
+      "nummer": "2026Z24737",
+      "onderwerp": "Motie van het lid Van Eijk over een regeling waarmee dga's hun bestaande pensioen in eigen beheer alsnog fiscaal neutraal kunnen omzetten ",
+      "titel": "Wijziging van enkele belastingwetten en enige andere wetten (Belastingplan 2027)",
+      "gestartOp": "2026-11-10T00:00:00+01:00"
+    },
+    "2026Z24751": {
+      "nummer": "2026Z24751",
+      "onderwerp": "Motie van het lid Van Brenk c.s. over bepaalde toetsstenen meenemen bij fundamentele herzieningen van het belasting- en toeslagenstelsel ",
+      "titel": "Wijziging van enkele belastingwetten en enige andere wetten (Belastingplan 2027)",
+      "gestartOp": "2026-11-10T00:00:00+01:00"
+    },
+    "2026Z24742": {
+      "nummer": "2026Z24742",
+      "onderwerp": "Motie van het lid Schenk over het ontslag van het kabinet aanbieden indien het Belastingplan 2027 niet door beide Kamers wordt aanvaard ",
+      "titel": "Wijziging van enkele belastingwetten en enige andere wetten (Belastingplan 2027)",
+      "gestartOp": "2026-11-10T00:00:00+01:00"
+    },
+    "2026Z24752": {
+      "nummer": "2026Z24752",
+      "onderwerp": "Motie van het lid Markuszower over de vrijheidsbijdrage ook voor bedrijven afschaffen ",
+      "titel": "Wijziging van enkele belastingwetten en enige andere wetten (Belastingplan 2027)",
+      "gestartOp": "2026-11-10T00:00:00+01:00"
+    },
+    "2026Z24754": {
+      "nummer": "2026Z24754",
+      "onderwerp": "Motie van de leden Keijzer en Vermeer over in 2028 volledig afzien van de maatregel om het verlaagde btw-tarief van 9% op sierteeltproducten te verhogen ",
+      "titel": "Wijziging van enkele belastingwetten en enige andere wetten (Belastingplan 2027)",
+      "gestartOp": "2026-11-10T00:00:00+01:00"
+    },
+    "2026Z24736": {
+      "nummer": "2026Z24736",
+      "onderwerp": "Motie van de leden Vlottes en Wilders over het vertrouwen in het kabinet opzeggen ",
+      "titel": "Wijziging van enkele belastingwetten en enige andere wetten (Belastingplan 2027)",
+      "gestartOp": "2026-11-10T00:00:00+01:00"
+    },
+    "2026Z24748": {
+      "nummer": "2026Z24748",
+      "onderwerp": "Motie van het lid Teunissen over onderzoek naar een reparatiefonds voor apparaten als telefoons en laptops",
+      "titel": "Wijziging van enkele belastingwetten en enige andere wetten (Belastingplan 2027)",
+      "gestartOp": "2026-11-10T00:00:00+01:00"
+    },
+    "2026Z24567": {
+      "nummer": "2026Z24567",
+      "onderwerp": "Motie van de leden Grinwis en Van Brenk over de knelpunten bij de gegevenslevering door banken oplossen",
+      "titel": "Wijziging van de Wet werkelijk rendement box 3 en de Wet inkomstenbelasting 2001 (Novelle uitbreiding vermogenswinstbelasting box 3)",
+      "gestartOp": "2026-11-09T00:00:00+01:00"
+    },
+    "2026Z24568": {
+      "nummer": "2026Z24568",
+      "onderwerp": "Motie van de leden Grinwis en Van Brenk over onderzoek naar een reële veronderstelde bezitsduur ",
+      "titel": "Wijziging van de Wet werkelijk rendement box 3 en de Wet inkomstenbelasting 2001 (Novelle uitbreiding vermogenswinstbelasting box 3)",
+      "gestartOp": "2026-11-09T00:00:00+01:00"
+    },
+    "2026Z24566": {
+      "nummer": "2026Z24566",
+      "onderwerp": "Motie van het lid Stoffer over een verdere inventarisatie van de verbeteropties voor de Wet werkelijk rendement box 3 ",
+      "titel": "Wijziging van de Wet werkelijk rendement box 3 en de Wet inkomstenbelasting 2001 (Novelle uitbreiding vermogenswinstbelasting box 3)",
+      "gestartOp": "2026-11-09T00:00:00+01:00"
+    },
+    "2026Z21465": {
+      "nummer": "2026Z21465",
+      "onderwerp": "Motie van het lid Mathlouti over in kaart brengen welke aanvullende maatregelen effectief kunnen worden ingezet bij zware alcoholovertreders ",
+      "titel": "Wijziging van het Wetboek van Strafrecht en het Wetboek van Strafvordering in verband met de introductie van de Alcoholmeter als controlemiddel om toezicht te houden op de naleving van een alcoholverbod (Alcoholmeter)",
+      "gestartOp": "2026-10-07T00:00:00+02:00"
+    },
+    "2026Z21467": {
+      "nummer": "2026Z21467",
+      "onderwerp": "Motie van het lid Bikkers over bevorderen dat in de regel ongeldigverklaring wordt gevorderd bij zaken tegen herhaalde drank- en drugsrijders ",
+      "titel": "Wijziging van het Wetboek van Strafrecht en het Wetboek van Strafvordering in verband met de introductie van de Alcoholmeter als controlemiddel om toezicht te houden op de naleving van een alcoholverbod (Alcoholmeter)",
+      "gestartOp": "2026-10-07T00:00:00+02:00"
+    },
+    "2026Z21461": {
+      "nummer": "2026Z21461",
+      "onderwerp": "Motie van het lid Van der Plas over toxicologisch onderzoek naar alcohol en drugs als onderdeel van het overlijdensonderzoek in het geval van dodelijke verkeersongevallen",
+      "titel": "Wijziging van het Wetboek van Strafrecht en het Wetboek van Strafvordering in verband met de introductie van de Alcoholmeter als controlemiddel om toezicht te houden op de naleving van een alcoholverbod (Alcoholmeter)",
+      "gestartOp": "2026-10-07T00:00:00+02:00"
+    },
+    "2026Z21462": {
+      "nummer": "2026Z21462",
+      "onderwerp": "Motie van het lid Mutluer c.s. over bij de implementatie van de Alcoholmeter expliciet aandacht besteden aan plegers van huiselijk geweld bij wie alcohol een aantoonbare risicofactor is ",
+      "titel": "Wijziging van het Wetboek van Strafrecht en het Wetboek van Strafvordering in verband met de introductie van de Alcoholmeter als controlemiddel om toezicht te houden op de naleving van een alcoholverbod (Alcoholmeter)",
+      "gestartOp": "2026-10-07T00:00:00+02:00"
+    },
+    "2026Z21464": {
+      "nummer": "2026Z21464",
+      "onderwerp": "Motie van de leden Mutluer en Mathlouti over het aantal controles op alcohol en drugs in het verkeer opvoeren en zo de pakkans vergroten ",
+      "titel": "Wijziging van het Wetboek van Strafrecht en het Wetboek van Strafvordering in verband met de introductie van de Alcoholmeter als controlemiddel om toezicht te houden op de naleving van een alcoholverbod (Alcoholmeter)",
+      "gestartOp": "2026-10-07T00:00:00+02:00"
+    },
+    "2026Z21463": {
+      "nummer": "2026Z21463",
+      "onderwerp": "Motie van het lid Mutluer over het alcoholslot voortvarend een wettelijk verankerde plek geven in het beleid ",
+      "titel": "Wijziging van het Wetboek van Strafrecht en het Wetboek van Strafvordering in verband met de introductie van de Alcoholmeter als controlemiddel om toezicht te houden op de naleving van een alcoholverbod (Alcoholmeter)",
+      "gestartOp": "2026-10-07T00:00:00+02:00"
+    },
+    "2026Z21466": {
+      "nummer": "2026Z21466",
+      "onderwerp": "Motie van de leden Mathlouti en Van der Plas over de registratie van alcohol- en drugsgebruik bij ernstige en dodelijke verkeersongevallen structureel verbeteren ",
+      "titel": "Wijziging van het Wetboek van Strafrecht en het Wetboek van Strafvordering in verband met de introductie van de Alcoholmeter als controlemiddel om toezicht te houden op de naleving van een alcoholverbod (Alcoholmeter)",
+      "gestartOp": "2026-10-07T00:00:00+02:00"
+    },
+    "2026Z20311": {
+      "nummer": "2026Z20311",
+      "onderwerp": "Gewijzigde motie van de leden Flach en Grinwis over bezien hoe de glastuinbouw buiten ETS2 gehouden kan worden (t.v.v. 36947-30)",
+      "titel": "Wijziging van de Wet milieubeheer en de Wet op de economische delicten in verband met het verhogen van het aandeel van gas uit hernieuwbare bronnen in de totale leveringen van gas aan afnemers (Wet bijmengverplichting groen gas) ",
+      "gestartOp": "2026-09-29T00:00:00+02:00"
+    },
+    "2026Z19457": {
+      "nummer": "2026Z19457",
+      "onderwerp": "Motie van het lid Van Oosterhout over middelen vrijmaken voor verduurzaming voor huishoudens evenredig aan de opbrengsten van de buy-out ",
+      "titel": "Wijziging van de Wet milieubeheer en de Wet op de economische delicten in verband met het verhogen van het aandeel van gas uit hernieuwbare bronnen in de totale leveringen van gas aan afnemers (Wet bijmengverplichting groen gas) ",
+      "gestartOp": "2026-09-21T00:00:00+02:00"
+    },
+    "2026Z19461": {
+      "nummer": "2026Z19461",
+      "onderwerp": "Motie van het lid Van den Berg over geen hoger beleidsdoel voor groen gas dan waar de bijmengverplichting naar streeft ",
+      "titel": "Wijziging van de Wet milieubeheer en de Wet op de economische delicten in verband met het verhogen van het aandeel van gas uit hernieuwbare bronnen in de totale leveringen van gas aan afnemers (Wet bijmengverplichting groen gas) ",
+      "gestartOp": "2026-09-21T00:00:00+02:00"
+    },
+    "2026Z19452": {
+      "nummer": "2026Z19452",
+      "onderwerp": "Motie van het lid Vermeer over vóór de eerste verhoging van de bijmengverplichting inzichtelijk maken of de benodigde productiecapaciteit tijdig gerealiseerd kan worden",
+      "titel": "Wijziging van de Wet milieubeheer en de Wet op de economische delicten in verband met het verhogen van het aandeel van gas uit hernieuwbare bronnen in de totale leveringen van gas aan afnemers (Wet bijmengverplichting groen gas) ",
+      "gestartOp": "2026-09-21T00:00:00+02:00"
+    },
+    "2026Z19463": {
+      "nummer": "2026Z19463",
+      "onderwerp": "Motie van het lid Van den Berg over de gevolgen voor het wkk-vermogen monitoren en maatregelen nemen wanneer de leveringszekerheid in gevaar komt ",
+      "titel": "Wijziging van de Wet milieubeheer en de Wet op de economische delicten in verband met het verhogen van het aandeel van gas uit hernieuwbare bronnen in de totale leveringen van gas aan afnemers (Wet bijmengverplichting groen gas) ",
+      "gestartOp": "2026-09-21T00:00:00+02:00"
+    },
+    "2026Z19462": {
+      "nummer": "2026Z19462",
+      "onderwerp": "Motie van het lid Van den Berg over een jaarlijkse evaluatie van de gevolgen van beleidskeuzes voor de energierekening en energiearmoede ",
+      "titel": "Wijziging van de Wet milieubeheer en de Wet op de economische delicten in verband met het verhogen van het aandeel van gas uit hernieuwbare bronnen in de totale leveringen van gas aan afnemers (Wet bijmengverplichting groen gas) ",
+      "gestartOp": "2026-09-21T00:00:00+02:00"
+    },
+    "2026Z19459": {
+      "nummer": "2026Z19459",
+      "onderwerp": "Motie van het lid Klos over de bijmengverplichting meenemen in de ontwikkeling van de leveringsprijs",
+      "titel": "Wijziging van de Wet milieubeheer en de Wet op de economische delicten in verband met het verhogen van het aandeel van gas uit hernieuwbare bronnen in de totale leveringen van gas aan afnemers (Wet bijmengverplichting groen gas) ",
+      "gestartOp": "2026-09-21T00:00:00+02:00"
+    },
+    "2026Z19435": {
+      "nummer": "2026Z19435",
+      "onderwerp": "Motie van het lid Grinwis c.s. over de broeikasgasbeprijzing in de glastuinbouw zodanig vormgeven dat de glastuinbouwsector rendabel blijft ",
+      "titel": "Wijziging van de Wet milieubeheer en de Wet op de economische delicten in verband met het verhogen van het aandeel van gas uit hernieuwbare bronnen in de totale leveringen van gas aan afnemers (Wet bijmengverplichting groen gas) ",
+      "gestartOp": "2026-09-21T00:00:00+02:00"
+    },
+    "2026Z19454": {
+      "nummer": "2026Z19454",
+      "onderwerp": "Motie van het lid Jumelet c.s. over als uitgangspunt hanteren dat de bijmengverplichting doorloopt tot 2040",
+      "titel": "Wijziging van de Wet milieubeheer en de Wet op de economische delicten in verband met het verhogen van het aandeel van gas uit hernieuwbare bronnen in de totale leveringen van gas aan afnemers (Wet bijmengverplichting groen gas) ",
+      "gestartOp": "2026-09-21T00:00:00+02:00"
+    },
+    "2026Z19437": {
+      "nummer": "2026Z19437",
+      "onderwerp": "Motie van de leden Grinwis en Van den Berg over verkennen of en hoe een gericht vraaginstrument voor groen gas vormgegeven kan worden ",
+      "titel": "Wijziging van de Wet milieubeheer en de Wet op de economische delicten in verband met het verhogen van het aandeel van gas uit hernieuwbare bronnen in de totale leveringen van gas aan afnemers (Wet bijmengverplichting groen gas) ",
+      "gestartOp": "2026-09-21T00:00:00+02:00"
+    },
+    "2026Z19440": {
+      "nummer": "2026Z19440",
+      "onderwerp": "Motie van de leden Grinwis en Vermeer over een gelijk speelveld tussen de verschillende productietechnieken voor groen gas ",
+      "titel": "Wijziging van de Wet milieubeheer en de Wet op de economische delicten in verband met het verhogen van het aandeel van gas uit hernieuwbare bronnen in de totale leveringen van gas aan afnemers (Wet bijmengverplichting groen gas) ",
+      "gestartOp": "2026-09-21T00:00:00+02:00"
+    },
+    "2026Z19460": {
+      "nummer": "2026Z19460",
+      "onderwerp": "Motie van het lid Klos over een Europese bijmengverplichting voor groen gas ",
+      "titel": "Wijziging van de Wet milieubeheer en de Wet op de economische delicten in verband met het verhogen van het aandeel van gas uit hernieuwbare bronnen in de totale leveringen van gas aan afnemers (Wet bijmengverplichting groen gas) ",
+      "gestartOp": "2026-09-21T00:00:00+02:00"
+    },
+    "2026Z19442": {
+      "nummer": "2026Z19442",
+      "onderwerp": "Motie van de leden Grinwis en Vermeer over bezien of door de bijmengverplichting groen gas minder of later beschikbaar komt voor bepaalde sectoren ",
+      "titel": "Wijziging van de Wet milieubeheer en de Wet op de economische delicten in verband met het verhogen van het aandeel van gas uit hernieuwbare bronnen in de totale leveringen van gas aan afnemers (Wet bijmengverplichting groen gas) ",
+      "gestartOp": "2026-09-21T00:00:00+02:00"
+    },
+    "2026Z19456": {
+      "nummer": "2026Z19456",
+      "onderwerp": "Motie van het lid Van Oosterhout over onderzoeken of SDE++-categorieën voor mestvergisting leiden tot een lock-in van de intensieve veehouderij ",
+      "titel": "Wijziging van de Wet milieubeheer en de Wet op de economische delicten in verband met het verhogen van het aandeel van gas uit hernieuwbare bronnen in de totale leveringen van gas aan afnemers (Wet bijmengverplichting groen gas) ",
+      "gestartOp": "2026-09-21T00:00:00+02:00"
+    },
+    "2026Z19458": {
+      "nummer": "2026Z19458",
+      "onderwerp": "Motie van het lid Van Oosterhout over het structureel verlagen van de energierekening ",
+      "titel": "Wijziging van de Wet milieubeheer en de Wet op de economische delicten in verband met het verhogen van het aandeel van gas uit hernieuwbare bronnen in de totale leveringen van gas aan afnemers (Wet bijmengverplichting groen gas) ",
+      "gestartOp": "2026-09-21T00:00:00+02:00"
+    },
+    "2026Z19439": {
+      "nummer": "2026Z19439",
+      "onderwerp": "Motie van de leden Grinwis en Van den Berg over in het geval van buy-outopbrengsten conform de vigerende begrotingsregels een lastenverlichting voor de ETS2-sectoren doorvoeren",
+      "titel": "Wijziging van de Wet milieubeheer en de Wet op de economische delicten in verband met het verhogen van het aandeel van gas uit hernieuwbare bronnen in de totale leveringen van gas aan afnemers (Wet bijmengverplichting groen gas) ",
+      "gestartOp": "2026-09-21T00:00:00+02:00"
+    },
+    "2026Z19446": {
+      "nummer": "2026Z19446",
+      "onderwerp": "Motie van de leden Müller en Meulenkamp over langjarige afspraken met de glastuinbouw over investeringen in verduurzaming ",
+      "titel": "Wijziging van de Wet milieubeheer en de Wet op de economische delicten in verband met het verhogen van het aandeel van gas uit hernieuwbare bronnen in de totale leveringen van gas aan afnemers (Wet bijmengverplichting groen gas) ",
+      "gestartOp": "2026-09-21T00:00:00+02:00"
+    },
+    "2026Z19443": {
+      "nummer": "2026Z19443",
+      "onderwerp": "Motie van de leden Flach en Grinwis over bezien hoe de glastuinbouw buiten ETS2 gehouden kan worden",
+      "titel": "Wijziging van de Wet milieubeheer en de Wet op de economische delicten in verband met het verhogen van het aandeel van gas uit hernieuwbare bronnen in de totale leveringen van gas aan afnemers (Wet bijmengverplichting groen gas) ",
+      "gestartOp": "2026-09-21T00:00:00+02:00"
+    },
+    "2026Z19431": {
+      "nummer": "2026Z19431",
+      "onderwerp": "Motie van de leden Grinwis en Van Oosterhout over het Noodfonds Energie zo inzetten dat huishoudens zich niet gedwongen voelen de kachel uit te zetten ",
+      "titel": "Wijziging van de Wet milieubeheer en de Wet op de economische delicten in verband met het verhogen van het aandeel van gas uit hernieuwbare bronnen in de totale leveringen van gas aan afnemers (Wet bijmengverplichting groen gas) ",
+      "gestartOp": "2026-09-21T00:00:00+02:00"
+    },
+    "2026Z19870": {
+      "nummer": "2026Z19870",
+      "onderwerp": "Motie van het lid Bushoff over single sign-on mogelijk houden voor verschillende toepassingen in de zorg ",
+      "titel": "Wijziging van de Wet aanvullende bepalingen verwerking persoonsgegevens in de zorg en de Jeugdwet in verband met digitale identificatie en authenticatie in de zorg ",
+      "gestartOp": "2026-09-24T00:00:00+02:00"
+    },
+    "2026Z19871": {
+      "nummer": "2026Z19871",
+      "onderwerp": "Motie van het lid Poortman c.s. over bij nieuwe inlogmiddelen en het Dezi-stelsel toetsen op risico's voor de strategische autonomie en nationale veiligheid ",
+      "titel": "Wijziging van de Wet aanvullende bepalingen verwerking persoonsgegevens in de zorg en de Jeugdwet in verband met digitale identificatie en authenticatie in de zorg ",
+      "gestartOp": "2026-09-24T00:00:00+02:00"
+    },
+    "2026Z19745": {
+      "nummer": "2026Z19745",
+      "onderwerp": "Motie van het lid Beckerman over alle studenten die onder het leenstelstel gestudeerd hebben volledig compenseren ",
+      "titel": "Wijziging van de Wet studiefinanciering 2000 in verband met de verstrekking van een aanvullende tegemoetkoming aan studenten die onder het studievoorschotstelsel hebben gestudeerd",
+      "gestartOp": "2026-09-23T00:00:00+02:00"
+    },
+    "2026Z19753": {
+      "nummer": "2026Z19753",
+      "onderwerp": "Motie van het lid Ergin over (oud-)studenten zelf laten bepalen hoe zij hun tegemoetkoming ontvangen ",
+      "titel": "Wijziging van de Wet studiefinanciering 2000 in verband met de verstrekking van een aanvullende tegemoetkoming aan studenten die onder het studievoorschotstelsel hebben gestudeerd",
+      "gestartOp": "2026-09-23T00:00:00+02:00"
+    },
+    "2026Z19746": {
+      "nummer": "2026Z19746",
+      "onderwerp": "Motie van het lid Beckerman over de inkomensafhankelijke huurverhoging niet invoeren ",
+      "titel": "Wijziging van de Wet studiefinanciering 2000 in verband met de verstrekking van een aanvullende tegemoetkoming aan studenten die onder het studievoorschotstelsel hebben gestudeerd",
+      "gestartOp": "2026-09-23T00:00:00+02:00"
+    },
+    "2026Z19748": {
+      "nummer": "2026Z19748",
+      "onderwerp": "Motie van de leden Russcher en Ergin over de compensatie voor de pechgeneratie niet als definitief beschouwen ",
+      "titel": "Wijziging van de Wet studiefinanciering 2000 in verband met de verstrekking van een aanvullende tegemoetkoming aan studenten die onder het studievoorschotstelsel hebben gestudeerd",
+      "gestartOp": "2026-09-23T00:00:00+02:00"
+    },
+    "2026Z19751": {
+      "nummer": "2026Z19751",
+      "onderwerp": "Motie van het lid Boomsma over meer rekening houden met het daadwerkelijk door DUO vastgestelde maandbedrag bij SF35-schulden ",
+      "titel": "Wijziging van de Wet studiefinanciering 2000 in verband met de verstrekking van een aanvullende tegemoetkoming aan studenten die onder het studievoorschotstelsel hebben gestudeerd",
+      "gestartOp": "2026-09-23T00:00:00+02:00"
+    },
+    "2026Z19752": {
+      "nummer": "2026Z19752",
+      "onderwerp": "Motie van het lid Ergin over gunstigere alternatieve wijzen van renteberekening verkennen ",
+      "titel": "Wijziging van de Wet studiefinanciering 2000 in verband met de verstrekking van een aanvullende tegemoetkoming aan studenten die onder het studievoorschotstelsel hebben gestudeerd",
+      "gestartOp": "2026-09-23T00:00:00+02:00"
+    }
+  },
+  "wetten": [
+    {
+      "stbId": "stb-2020-275",
+      "stbTitel": "Wet van 9 juli 2020, houdende regels inzake de organisatie, beschikbaarheid en kwaliteit van ambulancevoorzieningen (Wet ambulancezorgvoorzieningen)",
+      "publicatieDatum": "2020-07-22",
+      "afkondigingsDatum": "2020-07-09",
+      "publicatieNummer": "275",
+      "jaargang": "2020",
+      "metadataUrl": "https://zoek.officielebekendmakingen.nl/stb-2020-275/metadata.xml",
+      "dossiers": [
+        {
+          "nummer": 35471,
+          "titel": "Regels inzake de organisatie, beschikbaarheid en kwaliteit van ambulancevoorzieningen (Wet ambulancezorgvoorzieningen)"
+        }
+      ],
+      "motieNummers": [
+        "2026Z28755",
+        "2026Z28754"
+      ],
+      "zoekUrl": "https://zoek.officielebekendmakingen.nl/stb-2020-275"
+    },
+    {
+      "stbId": "stb-2026-484",
+      "stbTitel": "Wet van 16 december 2026 tot wijziging van enkele belastingwetten en enige andere wetten (Belastingplan 2027)",
+      "publicatieDatum": "2026-12-21",
+      "afkondigingsDatum": "2026-12-16",
+      "publicatieNummer": "484",
+      "jaargang": "2026",
+      "metadataUrl": "https://zoek.officielebekendmakingen.nl/stb-2026-484/metadata.xml",
+      "dossiers": [
+        {
+          "nummer": 37022,
+          "titel": "Wijziging van enkele belastingwetten en enige andere wetten (Belastingplan 2027)"
+        },
+        {
+          "nummer": 36947,
+          "titel": "Wijziging van de Wet milieubeheer en de Wet op de economische delicten in verband met het verhogen van het aandeel van gas uit hernieuwbare bronnen in de totale leveringen van gas aan afnemers (Wet bijmengverplichting groen gas) "
+        }
+      ],
+      "motieNummers": [
+        "2026Z24981",
+        "2026Z24975",
+        "2026Z24974",
+        "2026Z24973",
+        "2026Z24984",
+        "2026Z24749",
+        "2026Z24739",
+        "2026Z24746",
+        "2026Z24740",
+        "2026Z24738",
+        "2026Z24750",
+        "2026Z24744",
+        "2026Z24753",
+        "2026Z24741",
+        "2026Z24745",
+        "2026Z24743",
+        "2026Z24747",
+        "2026Z24737",
+        "2026Z24751",
+        "2026Z24742",
+        "2026Z24752",
+        "2026Z24754",
+        "2026Z24736",
+        "2026Z24748",
+        "2026Z20311",
+        "2026Z19457",
+        "2026Z19461",
+        "2026Z19452",
+        "2026Z19463",
+        "2026Z19462",
+        "2026Z19459",
+        "2026Z19435",
+        "2026Z19454",
+        "2026Z19437",
+        "2026Z19440",
+        "2026Z19460",
+        "2026Z19442",
+        "2026Z19456",
+        "2026Z19458",
+        "2026Z19439",
+        "2026Z19446",
+        "2026Z19443",
+        "2026Z19431"
+      ],
+      "zoekUrl": "https://zoek.officielebekendmakingen.nl/stb-2026-484"
+    },
+    {
+      "stbId": "stb-2026-489",
+      "stbTitel": "Wet van 16 december 2026 tot wijziging van de Wet werkelijk rendement box 3 en de Wet inkomstenbelasting 2001 (Novelle uitbreiding vermogenswinstbelasting box 3)",
+      "publicatieDatum": "2026-12-21",
+      "afkondigingsDatum": "2026-12-16",
+      "publicatieNummer": "489",
+      "jaargang": "2026",
+      "metadataUrl": "https://zoek.officielebekendmakingen.nl/stb-2026-489/metadata.xml",
+      "dossiers": [
+        {
+          "nummer": 37053,
+          "titel": "Wijziging van de Wet werkelijk rendement box 3 en de Wet inkomstenbelasting 2001 (Novelle uitbreiding vermogenswinstbelasting box 3)"
+        }
+      ],
+      "motieNummers": [
+        "2026Z24567",
+        "2026Z24568",
+        "2026Z24566"
+      ],
+      "zoekUrl": "https://zoek.officielebekendmakingen.nl/stb-2026-489"
+    },
+    {
+      "stbId": "stb-2026-442",
+      "stbTitel": "Wet van 18 november 2026 tot wijziging van het Wetboek van Strafrecht en het Wetboek van Strafvordering in verband met de introductie van de Alcoholmeter als controlemiddel om toezicht te houden op de naleving van een alcoholverbod (Alcoholmeter) [WGK011779]",
+      "publicatieDatum": "2026-12-09",
+      "afkondigingsDatum": "2026-11-18",
+      "publicatieNummer": "442",
+      "jaargang": "2026",
+      "metadataUrl": "https://zoek.officielebekendmakingen.nl/stb-2026-442/metadata.xml",
+      "dossiers": [
+        {
+          "nummer": 36585,
+          "titel": "Wijziging van het Wetboek van Strafrecht en het Wetboek van Strafvordering in verband met de introductie van de Alcoholmeter als controlemiddel om toezicht te houden op de naleving van een alcoholverbod (Alcoholmeter)"
+        }
+      ],
+      "motieNummers": [
+        "2026Z21465",
+        "2026Z21467",
+        "2026Z21461",
+        "2026Z21462",
+        "2026Z21464",
+        "2026Z21463",
+        "2026Z21466"
+      ],
+      "zoekUrl": "https://zoek.officielebekendmakingen.nl/stb-2026-442"
+    },
+    {
+      "stbId": "stb-2026-478",
+      "stbTitel": "Wet van 14 december 2026 tot wijziging van de Wet milieubeheer en de Wet op de economische delicten in verband met het verhogen van het aandeel van gas uit hernieuwbare bronnen in de totale leveringen van gas aan afnemers (Wet bijmengverplichting groen gas)",
+      "publicatieDatum": "2026-12-17",
+      "afkondigingsDatum": "2026-12-14",
+      "publicatieNummer": "478",
+      "jaargang": "2026",
+      "metadataUrl": "https://zoek.officielebekendmakingen.nl/stb-2026-478/metadata.xml",
+      "dossiers": [
+        {
+          "nummer": 36947,
+          "titel": "Wijziging van de Wet milieubeheer en de Wet op de economische delicten in verband met het verhogen van het aandeel van gas uit hernieuwbare bronnen in de totale leveringen van gas aan afnemers (Wet bijmengverplichting groen gas) "
+        }
+      ],
+      "motieNummers": [
+        "2026Z20311",
+        "2026Z19457",
+        "2026Z19461",
+        "2026Z19452",
+        "2026Z19463",
+        "2026Z19462",
+        "2026Z19459",
+        "2026Z19435",
+        "2026Z19454",
+        "2026Z19437",
+        "2026Z19440",
+        "2026Z19460",
+        "2026Z19442",
+        "2026Z19456",
+        "2026Z19458",
+        "2026Z19439",
+        "2026Z19446",
+        "2026Z19443",
+        "2026Z19431"
+      ],
+      "zoekUrl": "https://zoek.officielebekendmakingen.nl/stb-2026-478"
+    },
+    {
+      "stbId": "stb-2026-365",
+      "stbTitel": "Wet van 28 oktober 2026 tot wijziging van de Wet aanvullende bepalingen verwerking persoonsgegevens in de zorg en de Jeugdwet in verband met digitale identificatie en authenticatie in de zorg",
+      "publicatieDatum": "2026-11-03",
+      "afkondigingsDatum": "2026-10-28",
+      "publicatieNummer": "365",
+      "jaargang": "2026",
+      "metadataUrl": "https://zoek.officielebekendmakingen.nl/stb-2026-365/metadata.xml",
+      "dossiers": [
+        {
+          "nummer": 36702,
+          "titel": "Wijziging van de Wet aanvullende bepalingen verwerking persoonsgegevens in de zorg en de Jeugdwet in verband met digitale identificatie en authenticatie in de zorg "
+        }
+      ],
+      "motieNummers": [
+        "2026Z19870",
+        "2026Z19871"
+      ],
+      "zoekUrl": "https://zoek.officielebekendmakingen.nl/stb-2026-365"
+    },
+    {
+      "stbId": "stb-2026-368",
+      "stbTitel": "Wet van 28 oktober 2026 tot wijziging van de Wet studiefinanciering 2000 in verband met de verstrekking van een aanvullende tegemoetkoming aan studenten die onder het studievoorschotstelsel hebben gestudeerd",
+      "publicatieDatum": "2026-11-05",
+      "afkondigingsDatum": "2026-10-28",
+      "publicatieNummer": "368",
+      "jaargang": "2026",
+      "metadataUrl": "https://zoek.officielebekendmakingen.nl/stb-2026-368/metadata.xml",
+      "dossiers": [
+        {
+          "nummer": 36922,
+          "titel": "Wijziging van de Wet studiefinanciering 2000 in verband met de verstrekking van een aanvullende tegemoetkoming aan studenten die onder het studievoorschotstelsel hebben gestudeerd"
+        }
+      ],
+      "motieNummers": [
+        "2026Z19745",
+        "2026Z19753",
+        "2026Z19746",
+        "2026Z19748",
+        "2026Z19751",
+        "2026Z19752"
+      ],
+      "zoekUrl": "https://zoek.officielebekendmakingen.nl/stb-2026-368"
+    }
+  ]
+}
