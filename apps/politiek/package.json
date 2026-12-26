@@ -38,7 +38,11 @@
     "data:fetch:changes": "node scripts/fetch-recent-changes.mjs",
     "data:export:d1": "node scripts/export-d1-snapshot.mjs",
     "check:recent-changes": "node scripts/check-recent-changes.mjs",
-    "check:deploy": "node scripts/check-deploy.mjs"
+    "check:deploy": "node scripts/check-deploy.mjs",
+    "check:schema-drift": "node scripts/check-schema-drift.mjs",
+    "check:secret-expiry": "node scripts/check-secret-expiry.mjs",
+    "check:budgets": "node scripts/check-budgets.mjs",
+    "check:traceability": "node scripts/check-data-traceability.mjs"
   },
   "dependencies": {
     "astro": "^7.5.2"
