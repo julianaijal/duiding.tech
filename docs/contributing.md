@@ -85,7 +85,7 @@ Still your call, as reviewer-of-record:
 - Secrets live in GitHub Actions or Cloudflare; never commit. See
   `docs/security.md` and the `## Secrets` section of
   `apps/politiek/README.md`.
-- Licence: see `LICENSING.md`. Code MIT; original writing CC BY 4.0;
+- Licence: see `LICENSING.md`. Code AGPL-3.0-only; original writing CC BY 4.0;
   Tweede Kamer data and snapshot CC0 1.0. Change the scope only
   deliberately and with a separate commit.
 
