@@ -2,7 +2,7 @@
 
 > Spike, not production. See the script header for how to re-run.
 
-> **CORRECTION — 2026-12-26 (later same day)**: the "Short answer: no" below was wrong. The right SRU index is **`w.behandeldDossier`**, not `w.dossiernummer`. Both exist in `operation=explain` as distinct indexes; the spike tested only the first. Live verification: `(w.publicatienaam=Staatsblad AND w.behandeldDossier=="36067" AND dt.type=Wet)` returns 2 records (`stb-2023-216` Wet toekomst pensioenen + `stb-2022-532` verzamelwet). Four independent deep-research agents and five open-source projects (openkamer, parl-monitor, parlhist, regelrecht, LexScope) converge on this field. See §6 below for the corrected findings and `reports/Dossier wet koppeling publieke bronnen.md` for the full research. The "defer A1" recommendation in §5 is withdrawn.
+> **CORRECTION — 2026-12-26 (later same day)**: the "Short answer: no" below was wrong. The right SRU index is **`w.behandeldDossier`**, not `w.dossiernummer`. Both exist in `operation=explain` as distinct indexes; the spike tested only the first. Live verification: `(w.publicatienaam=Staatsblad AND w.behandeldDossier=="36067" AND dt.type=Wet)` returns 2 records (`stb-2023-216` Wet toekomst pensioenen + `stb-2022-532` verzamelwet). Four independent deep-research agents and five open-source projects (openkamer, parl-monitor, parlhist, regelrecht, LexScope) converge on this field. See §6 below for the corrected findings and `docs/research/2026-12-26-dossier-wet-join-publieke-bronnen.md` for the full research. The "defer A1" recommendation in §5 is withdrawn.
 
 **Question**: can we join a TK Kamerstukdossier to a Staatsblad publication using KOOP SRU metadata, so that A1 Staatsblad-lifecycle has a build-time key?
 
@@ -67,7 +67,7 @@ None of the 50 records carry a dossier-key. The join cannot be made from the Sta
 
 ## 6. Correction — `w.behandeldDossier` is the right index
 
-Follow-up deep-research (full report at `reports/Dossier wet koppeling publieke bronnen.md`) traced four independent live-verified routes to the dossier→Staatsblad join.
+Follow-up deep-research (full report at `docs/research/2026-12-26-dossier-wet-join-publieke-bronnen.md`) traced four independent live-verified routes to the dossier→Staatsblad join.
 
 ### What the spike got wrong
 
