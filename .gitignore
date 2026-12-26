@@ -5,3 +5,7 @@ syncfeed/
 .env.*
 !.env.example
 .DS_Store
+
+# deep-research skill working dirs (final reports move to docs/research/)
+research_notes/
+reports/

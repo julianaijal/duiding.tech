@@ -4,17 +4,23 @@
 // Question: can we join a TK Kamerstukdossier to a Staatsblad publication
 // using the metadata that KOOP SRU exposes?
 //
-// Short answer: no. The w.dossiernummer index exists in KOOP SRU explain
-// output, but Staatsblad publications do not carry a dossiernummer in
-// their metadata. Verified below against (a) a sample of 2024 Stb records
-// and (b) five historically known law-dossiers.
+// Original answer (§1-§5 of the report): "no" via w.dossiernummer. Correct
+// but misleading — that index is the own-dossier field on Kamerstuk-type
+// records and is empty on Staatsblad records by design.
 //
-// Secondary check: does TK OData itself expose a Staatsblad reference on
-// the Kamerstukdossier or its Besluit records? Also no — the entity has
-// no Soort/Stb-fields, and Afgesloten is unreliable (set to false for
-// dossiers that are already enacted, e.g. 36067 Wet toekomst pensioenen).
+// CORRECTION (§6 of the report): yes via w.behandeldDossier. The SRU
+// explain lists both indexes as distinct. The spike tested only the first.
+// Deep-research across four independent agents + five open-source projects
+// converged on the behandeldDossier field. Live-verified below.
 //
-// Output: docs/spikes/2026-12-26-wet-join-density.md
+// Output: docs/spikes/2026-12-26-wet-join-density.md — this file is now
+// hand-edited (§6 appended by the correction PR). DO NOT re-run this
+// script without extending main() to regenerate §6 too, or it will
+// overwrite the correction.
+//
+// Reproducible correction check (copy-paste into a one-liner):
+//   node --input-type=module -e 'const q=`(w.publicatienaam=Staatsblad AND w.behandeldDossier=="36067" AND dt.type=Wet)`; const r=await fetch(`https://repository.overheid.nl/sru?query=${encodeURIComponent(q)}&maximumRecords=5&httpAccept=application/xml`); const t=await r.text(); console.log(t.match(/<sru:numberOfRecords>(\d+)</)?.[1], [...t.matchAll(/<dcterms:identifier>([^<]+)</g)].map(m=>m[1]).join(", "));'
+// Expected: 2  stb-2022-532, stb-2023-216
 
 import fs from "node:fs/promises";
 import path from "node:path";
