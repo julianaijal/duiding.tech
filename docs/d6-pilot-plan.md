@@ -2,7 +2,7 @@
 
 > **Status:** plan. Pilot starts when the Worker is deployed and the two
 > repo variables (`INGEST_WORKER_URL`, `INGEST_D1_DATABASE_ID`) are set.
-> Owner: Julian. Supersedes `docs/phase2-cloudflare-ingest.md §6` with
+> Supersedes `docs/phase2-cloudflare-ingest.md §6` with
 > the concrete measurements and acceptance criteria.
 
 ## Goal
@@ -143,8 +143,9 @@ document the fix in a follow-up PR instead of switching.
 4. Switch `cf-ingest-build-deploy.yml` from `--branch=ingest-preview`
    to `--branch=main` (or remove the `--branch` arg to deploy to
    production). This is the only workflow edit in the switch PR.
-5. Document in `docs/roadmap.md` and move the "What is not done yet"
-   near-real-time bullet to "What is live".
+5. Update the top-level README's "live" description and
+   `docs/status.md` so the near-real-time path is described as live
+   rather than in-opbouw.
 
 Scope note: the switch PR will be `risk:high` — touches the public
 domain. Expect a careful human read, not a glance merge.

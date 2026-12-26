@@ -67,7 +67,6 @@ jobs:
             docs/status.md \
             README.md \
             apps/politiek/README.md \
-            docs/roadmap.md \
             docs/agent-ops.md \
             docs/agent-swarm.md \
             docs/deploy.md; then
@@ -92,7 +91,6 @@ jobs:
           docs/status.md
           README.md
           apps/politiek/README.md
-          docs/roadmap.md
           docs/agent-ops.md
           docs/agent-swarm.md
           docs/deploy.md"
@@ -137,7 +135,6 @@ jobs:
             docs/status.md \
             README.md \
             apps/politiek/README.md \
-            docs/roadmap.md \
             docs/agent-ops.md \
             docs/agent-swarm.md \
             docs/deploy.md

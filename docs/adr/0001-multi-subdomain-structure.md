@@ -2,7 +2,6 @@
 
 - Status: accepted
 - Date: 2026-12-16
-- Owner: Julian Aijal
 
 ## Context
 

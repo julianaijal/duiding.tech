@@ -2,10 +2,8 @@
 
 Statische webapp (Astro) die publieke politieke data uit meerdere bronnen
 **verzamelt, vergelijkt en verrijkt** — zie [`../docs/mission.md`](../../docs/mission.md)
-voor de volledige missie. De eerste laag is Tweede Kamer moties; cross-source
-context (Staatsblad, CBS, Open Raadsinformatie, Rechtspraak) staat in Phase 3
-van [`../docs/roadmap.md`](../../docs/roadmap.md). Gedeployd naar Cloudflare
-Pages als https://politiek.duiding.tech.
+voor de volledige missie. De eerste laag is Tweede Kamer moties. Gedeployd
+naar Cloudflare Pages als https://politiek.duiding.tech.
 
 ## Pagina's
 
