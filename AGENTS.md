@@ -14,7 +14,7 @@ It is English; user-facing site text stays in its existing language.
 | Deploy, rollback, Cloudflare/DNS, `check:deploy` | `docs/deploy.md` |
 | Data schema, manifest, ingest, vote/faction semantics | `docs/data-model.md` |
 | Usability protocol/results | `docs/usability-test.md`, `docs/usability-results-self.md`, `docs/usability-retest-2.md` |
-| Project status, open decisions | generated `docs/status.json`/`.md` |
+| Roadmap/phase status/open decisions (thinking-in-public) | `docs/roadmap.md`; generated `docs/status.json`/`.md` |
 | Claude setup, skills/agents/hooks, migration | `docs/claude-migration.md` |
 | Security/PII/Cloudflare security baseline | `docs/security.md` |
 

@@ -26,7 +26,7 @@ The comparison itself produces information that doesn't exist in any single sour
 - "7 van PVV's 26 bij-verkiezing-zetels zijn afgesplitst" is only visible if you compare Kiesraad with the current TK snapshot.
 - "Nijmegen heeft een gelijksoortige motie 3 weken eerder ingediend" is only visible if you join TK with Open Raadsinformatie.
 
-Each enrichment lives in a canonical page under its own URL and as a sidebar/band on the related motion page.
+Each enrichment lives in a canonical page under its own URL and as a sidebar/band on the related motion page (the hybrid-IA decision, see `roadmap.md`).
 
 ## What this excludes
 

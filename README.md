@@ -9,10 +9,12 @@ De eerste laag is de Tweede Kamer: 67 170 moties met de 250 meest recente
 doorzoekbaar, en per motie de besluit- en fractie-uitslag met een link naar
 de bron. Verder: een `/verkiezing/2025/` referentie-pagina, `/fractie/<slug>/`
 archieven met mandaat-balk uit de Kiesraad, volledig doorzoekbare motieteksten
-via Pagefind.
+via Pagefind. De volgende lagen (Staatsblad, CBS, Open Raadsinformatie,
+Rechtspraak) staan in Phase 3 van [`docs/roadmap.md`](docs/roadmap.md).
 
-De `duiding.tech`-omgeving is opgezet voor meerdere onderwerpen; dit project
-begint politiek. Actuele, door CI gegenereerde staat staat in
+Omgeving voor meerdere onderwerpen; dit project begint politiek. Het denken
+over waar het heen gaat staat open in [`docs/roadmap.md`](docs/roadmap.md)
+(denken-in-uitvoering, geen belofte); actuele, door CI gegenereerde staat in
 [`docs/status.md`](docs/status.md).
 
 ## Live
