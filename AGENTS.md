@@ -45,7 +45,7 @@ live with the local build. Data/OData: `test:odata-bootstrap`,
 `test:syncfeed`, `syncfeed:dry-run`, `syncfeed:checkpoint`, `syncfeed:resume`,
 `syncfeed:db:dry-run`, `syncfeed:db:commit`, `syncfeed:db:resume`.
 `odata-live-poll` and `test:odata-live` exist only on `feat/odata-live-poll`
-(PR #23), not on main. There is no lint/typecheck script; do not invent one.
+(PR #23), not on main.
 
 Use Node 22.24.0 (`.nvmrc`/engines minimum 22.23.4 for Astro 7.5.2). Cloudflare
 Pages root is `apps/politiek`, build `npm run build`, output `dist`,
@@ -56,12 +56,8 @@ Pages root is `apps/politiek`, build `npm run build`, output `dist`,
 - Use one agent by default. Use a swarm only for genuinely parallel/independent
   work, context one agent cannot hold, or diverse critique. Do not swarm intake
   or a simple fix.
-- The lead turns a request into one task card per decision-bearing job: goal,
-  non-goals, scope, context slice, acceptance, evidence rules, budget/stop,
-  output schema and prohibited actions. The full schema and example are in
-  `docs/agent-swarm.md`.
-- Give each worker only the relevant slice. One writer for shared files; no
-  parallel writers.
+- Turn a request into one task card per decision-bearing job: goal, scope,
+  stop, prohibited actions. Full schema in `docs/agent-swarm.md`.
 - Read-only by default. Agents inspect/research/propose.
 - Structured, bounded output: status, findings with severity/evidence/confidence,
   files, proposed change, risks, not checked, next step. Stop at acceptance.
@@ -81,10 +77,10 @@ Pages root is `apps/politiek`, build `npm run build`, output `dist`,
   work as hypothesis; cite sources and confidence.
 - Do not claim realtime or a latency target without a measurement. Five minutes
   is a design goal, not a measured value.
-- Deterministic checks first: build, data, UI, links, a11y, web vitals, docs. No
-  lint/typecheck script exists. A workflow that did not run is a proposal; a
-  subagent report is a self-report. Verify external effects with a real handle
-  (URL, PR, commit, deploy ID or check output).
+- Deterministic checks first: build, data, UI, links, a11y, web vitals, docs.
+  A workflow that did not run is a proposal; a subagent report is a self-report.
+  Verify external effects with a real handle (URL, PR, commit, deploy ID or
+  check output).
 - Do not auto-edit `AGENTS.md`, workflows, guardrails, `.claude/**` or an agent's
   own instructions; propose a human-approved PR.
 - Data PRs must not carry policy edits (`AGENTS.md`, `agent-ops`/`agent-swarm`,
@@ -113,9 +109,9 @@ Pages root is `apps/politiek`, build `npm run build`, output `dist`,
   `apps/politiek/README.md`: Dutch. Chat replies to the repo owner: Dutch. Site
   text: keep the existing language unless asked. Technical identifiers/commands:
   as-is.
-- Branches: `feat`/`fix`/`docs`/`chore`. Conventional Commits. Atomic commits:
-  one logical reason; do not mix fixes, features and dependency updates. See
-  `docs/contributing.md` for PR size, issue links, screenshots and licence.
+- Branches: `feat`/`fix`/`docs`/`chore` with Conventional Commits. Full
+  conventions (atomic commits, PR size, issue links, screenshots, licence) in
+  `docs/contributing.md`.
 
 ## Before finishing
 
@@ -132,12 +128,9 @@ anything optional goes inside the `<details>` block.
 
 ## Maintenance and evaluation
 
-Owner: Julian. Review quarterly or after two repeated corrections on the same
-point; remove stale lines. If a new rule needs space, remove an old one. Keep a
-rule only if it fixes a recurring failure or is cheaper than the mistake.
-
-Small eval: 3-5 representative tasks, with/without the candidate, 3-5 runs per
-condition, same prompt/commit/model. Measure success, steps/tokens, latency,
-retries, reviewer time and violations; use median/tail, not one run. Record the
-result; a fuller protocol belongs in `docs/agent-ops.md` or a future
-`docs/agents-evaluation.md`.
+Owner: Julian. Keep a rule only if it fixes a recurring failure or is cheaper
+than the mistake; a new rule needs space, so remove an old one. Word budgets
+in `apps/politiek/src/data/rules-budget.json` are enforced by
+`check:rules-health` and force this maintenance to happen whenever a rule
+grows beyond its cap. Any fuller eval protocol belongs in `docs/agent-ops.md`
+if ever enacted.
