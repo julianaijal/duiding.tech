@@ -254,6 +254,17 @@ Small additions on top of the existing TK snapshot. Each is a standalone PR, eac
 
 Trigger to start: none — ready now.
 
+**Wave 3.A' — Snapshot-only enrichments (opportunistic, no new source)**
+
+Small canonical pages or detail-page bands that derive entirely from the existing 250-moties snapshot. No new fetcher, no new pipeline, no post-recess dependency. Each is independently shippable; they are listed here so the "what else can we do without the A1 wait?" question has a parking lot.
+
+- **A5. Kabinet-vs-Kamer-landing** — `/kabinetsadvies/` canonical derived from `kabinetsappreciatie` × stemmings-uitkomst. Highlights "Ontraden maar aangenomen" (5 moties in current snapshot) and "Oordeel Kamer maar verworpen" (2). **In progress 26-12-2026.**
+- **A6. Krapste-uitslag canonical** — `/uitslag/krap/` ranking all stemmingen in the snapshot by voor/tegen-marge. Home already surfaces "krapste uitslag" as a row; this makes it browsable. Pure derivation from the 3859 fractie-stemrijen. Status: **potential, ~2h effort.**
+- **A7. Detail-page cross-refs** — on each `/moties/<nummer>/`, three small bands: "Andere moties in dit debat", "Andere moties met dezelfde kabinetsappreciatie-uitkomst-combinatie", and optionally "Andere moties van dezelfde submitter". Builds on existing dossier-band. Status: **potential, ~3h effort.**
+- **A8. Open-data export** — `/data/moties-recent.json` + `.csv` download endpoints for the current snapshot, announced in `llms.txt` and from `/privacy/`. Status: **potential, ~1h effort; waits until someone explicitly asks or there is nothing more valuable to build.**
+
+Trigger to start: capacity. Pick one between larger pieces if the queue goes thin.
+
 **Wave 3.B — Daarna (needs D6 pilot green)**
 
 Two larger features. Each introduces a real background ingest pipeline alongside the TK Worker, so monitoring and quota-ceilings need a second look.
@@ -353,6 +364,7 @@ Items in this section are not scheduled. They move to "Next steps" only when the
 - Cloudflare Workers/Queues has been chosen (22-12-2026); database D1 (R2 optional), the ops-alert route/owner, the preview hostname and the deploy strategy are still open. Route A with scoped tokens/secrets has been agreed.
 - Ingest Worker URL: the `/status` endpoint is on `*.workers.dev` for the pilot (23-12-2026). Move it to a custom route on `ingest.duiding.tech` after the pilot once the switch is justified — own-brand subdomain, decouples from the Cloudflare account subdomain, lets us put the Worker behind Cloudflare Access later if the endpoint grows beyond read-only telemetry. Not blocking; a one-PR change when ready.
 - First Chamber, full-text or lifecycle later or now? Recommended: first MVP maturity, then these questions.
+- **Snapshot-width strategy for wet-join features**: the current 250-moties snapshot is picked for "actueel". A one-off spike on 2026-12-26 fetched 2000 moties and found 7 of 94 dossiers have a Stb-Wet publication (3,1% of moties), vs. 1 of 17 on the 250-wide snapshot. So A1's visible coverage is almost entirely a function of snapshot width, not of recess. Three viable approaches to pick between after the 2027-01-19 remeasure: (a) **targeted fetch** — keep the site at 250 moties, do an extra one-off 2000-moties fetch purely for `/wet/` content; (b) **widen the site snapshot** to 1000-2000 moties with the identity-shift that implies; (c) **defer A1 structurally** if even the wide window is too thin. Decision not now; just parking it.
 
 ## Scaling thresholds
 
