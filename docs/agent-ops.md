@@ -116,6 +116,12 @@ The active workflows are `agent-review`, `docs-status`, `data-refresh`,
    - Guardrails/workflows/`AGENTS.md` stay protected; no agent changes its own rules
    automatically.
 
+8. **Health-weekly.** Monday 06:00 UTC + manual dispatch. Six checks
+   (`schema-drift`, `secret-expiry`, `traceability`, `rules-health`,
+   `build`, `budgets`) with `continue-on-error`; failures open or comment
+   on a `health-alert` issue deduped by title. Config in
+   `src/data/{schema-baseline,secret-expiry,budgets,rules-budget}.json`.
+
 ## What must not be automated yet
 
 - Future DNS changes, new domains and certificate changes stay human; the current
