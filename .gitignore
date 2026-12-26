@@ -5,7 +5,3 @@ syncfeed/
 .env.*
 !.env.example
 .DS_Store
-
-# Working documents that stay local; strategy is not part of the public artifact.
-docs/plans/
-docs/roadmap.md
