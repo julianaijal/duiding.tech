@@ -1,0 +1,24 @@
+{
+  "_description": "Build-output budgets enforced by scripts/check-budgets.mjs. These are not optimisation targets; they're a guard against silent accumulation. Lift a budget deliberately in the PR that needs the extra room, and say why in the commit message.",
+  "verifiedAt": "2026-12-26",
+  "budgets": {
+    "distTotalMB": {
+      "limit": 50,
+      "currentAtSet": 19,
+      "measures": "sum of every file under apps/politiek/dist/",
+      "why": "Cloudflare Pages has a 25 MB per-file limit and a 20 000 file limit; the whole site is well below. A 50 MB hard cap catches a runaway OG-image generator or a stray asset dump before CI even gets that far."
+    },
+    "pagefindIndexMB": {
+      "limit": 10,
+      "currentAtSet": 2.5,
+      "measures": "sum of every file under apps/politiek/dist/pagefind/",
+      "why": "The /zoeken/ page lazy-loads the index. 10 MB is the point where a slow connection to opening the search feels broken. 2.5 MB today → 4x headroom for vocabulary growth and OCR."
+    },
+    "averageMotionHtmlKB": {
+      "limit": 120,
+      "currentAtSet": 39,
+      "measures": "average size of dist/moties/<nummer>/index.html across all motions",
+      "why": "Motion pages carry the full text, timeline, OG refs, mandate context sidebars. 120 KB per page is the point where a cold motion load starts to feel slow on 3G. 3x today."
+    }
+  }
+}

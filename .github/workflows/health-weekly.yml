@@ -1,0 +1,81 @@
+name: health-weekly
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+          cache-dependency-path: 'apps/politiek/package-lock.json'
+      - run: npm --prefix apps/politiek ci
+      - name: Schema drift
+        id: schema
+        run: npm --prefix apps/politiek run check:schema-drift
+        continue-on-error: true
+      - name: Secret expiry
+        id: expiry
+        run: npm --prefix apps/politiek run check:secret-expiry
+        continue-on-error: true
+      - name: Traceability
+        id: trace
+        run: npm --prefix apps/politiek run check:traceability
+        continue-on-error: true
+      - name: Build
+        id: build
+        run: npm --prefix apps/politiek run build
+        continue-on-error: true
+      - name: Budgets
+        id: budgets
+        if: steps.build.outcome == 'success'
+        run: npm --prefix apps/politiek run check:budgets
+        continue-on-error: true
+      - name: Open issue on any failure
+        if: >-
+          steps.schema.outcome == 'failure' ||
+          steps.expiry.outcome == 'failure' ||
+          steps.trace.outcome == 'failure' ||
+          steps.build.outcome == 'failure' ||
+          steps.budgets.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SCHEMA: ${{ steps.schema.outcome }}
+          EXPIRY: ${{ steps.expiry.outcome }}
+          TRACE: ${{ steps.trace.outcome }}
+          BUILD: ${{ steps.build.outcome }}
+          BUDGETS: ${{ steps.budgets.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          TITLE="health-weekly: one or more checks failed"
+          EXISTING=$(gh issue list --label health-alert --state open --search "$TITLE" --json number --jq '.[0].number' || echo "")
+          BODY="Weekly health workflow reported one or more failures. See run: ${RUN_URL}
+
+          - schema-drift: ${SCHEMA}
+          - secret-expiry: ${EXPIRY}
+          - traceability: ${TRACE}
+          - build: ${BUILD}
+          - budgets: ${BUDGETS}
+
+          Each failing step above has the full log in the run. Fix the failing check or lift a limit in src/data/*, then close this issue.
+          "
+          if [ -n "$EXISTING" ]; then
+            gh issue comment "$EXISTING" --body "$BODY"
+          else
+            gh issue create \
+              --title "$TITLE" \
+              --label health-alert \
+              --label agent-authored \
+              --body "$BODY"
+          fi
