@@ -93,7 +93,15 @@ async function checkExternal(url) {
         redirect: "follow",
         signal: AbortSignal.timeout(20_000)
       });
-      if (response.status === 405 || response.status === 501 || response.status === 403) {
+      if (
+        response.status === 404 ||
+        response.status === 405 ||
+        response.status === 501 ||
+        response.status === 403
+      ) {
+        // Some origins (observed: zoek.officielebekendmakingen.nl) return 404
+        // on HEAD for URLs that answer 200 on GET. Verify with a ranged GET
+        // before deciding it is really gone.
         response = await fetch(url, {
           method: "GET",
           redirect: "follow",
