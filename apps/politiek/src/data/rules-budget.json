@@ -1,0 +1,26 @@
+{
+  "_description": "Word budgets for the human-owned policy files, enforced by scripts/check-rules-health.mjs. The point is to make the quarterly review in AGENTS.md ('a new rule needs space, so remove an old one') a forcing function: if a file grows past its cap, the check fails and something must be removed or the cap lifted deliberately. A cap lift is a conscious PR decision, not a drift.",
+  "verifiedAt": "2026-12-26",
+  "limits": {
+    "AGENTS.md": {
+      "words": 1030,
+      "currentAtSet": 934,
+      "why": "Index file; every added rule here is paid for in every agent's first read of the repo. 1030 is 10% over post-cleanup; tight headroom on purpose."
+    },
+    "docs/agent-ops.md": {
+      "words": 1680,
+      "currentAtSet": 1526,
+      "why": "Work plan + workflow inventory. Grows when workflows are added. 10% headroom."
+    },
+    "docs/agent-swarm.md": {
+      "words": 1460,
+      "currentAtSet": 1326,
+      "why": "Design doc for the swarm pattern. Grows when a new role or trigger is added. 10% headroom."
+    },
+    "docs/contributing.md": {
+      "words": 690,
+      "currentAtSet": 627,
+      "why": "Commit/branch/PR conventions. Grows rarely. 10% headroom."
+    }
+  }
+}

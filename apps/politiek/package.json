@@ -21,6 +21,7 @@
     "test:odata-sync-check": "node --test scripts/test-check-odata-sync.mjs",
     "test:motion-text": "node --test src/lib/motion-text.test.mjs",
     "check:docs": "node scripts/check-docs-state.mjs",
+    "check:rules-health": "node scripts/check-rules-health.mjs",
     "syncfeed:dry-run": "node scripts/fetch-syncfeed.mjs",
     "syncfeed:checkpoint": "node scripts/fetch-syncfeed.mjs --commit",
     "syncfeed:resume": "node scripts/fetch-syncfeed.mjs --resume",
