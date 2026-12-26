@@ -165,12 +165,18 @@ async function expectedIndexableCount() {
       if (slug) fracties.add(slug);
     }
   }
+  const dossiers = new Set();
+  for (const item of data.items) {
+    const d = item.dossier;
+    if (!d || !d.nummer) continue;
+    dossiers.add(`${d.nummer}|${d.toevoeging || ""}`);
+  }
   // Static page count = home, actueel, overzicht, privacy, zoeken,
   // verkiezing/2025, plus 3 uitslag landings. Update this literal only
   // when a new site-level route is added; routes keyed off the data
   // stay dynamic.
   const staticPages = 6 + 3;
-  return staticPages + debates.size + fracties.size + data.items.length;
+  return staticPages + debates.size + fracties.size + dossiers.size + data.items.length;
 }
 
 await check("build output", async () => {
