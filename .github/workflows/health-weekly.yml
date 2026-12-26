@@ -32,6 +32,10 @@ jobs:
         id: trace
         run: npm --prefix apps/politiek run check:traceability
         continue-on-error: true
+      - name: Rules health
+        id: rules
+        run: npm --prefix apps/politiek run check:rules-health
+        continue-on-error: true
       - name: Build
         id: build
         run: npm --prefix apps/politiek run build
@@ -46,6 +50,7 @@ jobs:
           steps.schema.outcome == 'failure' ||
           steps.expiry.outcome == 'failure' ||
           steps.trace.outcome == 'failure' ||
+          steps.rules.outcome == 'failure' ||
           steps.build.outcome == 'failure' ||
           steps.budgets.outcome == 'failure'
         env:
@@ -53,6 +58,7 @@ jobs:
           SCHEMA: ${{ steps.schema.outcome }}
           EXPIRY: ${{ steps.expiry.outcome }}
           TRACE: ${{ steps.trace.outcome }}
+          RULES: ${{ steps.rules.outcome }}
           BUILD: ${{ steps.build.outcome }}
           BUDGETS: ${{ steps.budgets.outcome }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -65,6 +71,7 @@ jobs:
           - schema-drift: ${SCHEMA}
           - secret-expiry: ${EXPIRY}
           - traceability: ${TRACE}
+          - rules-health: ${RULES}
           - build: ${BUILD}
           - budgets: ${BUDGETS}
 
