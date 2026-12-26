@@ -563,6 +563,54 @@ async function main() {
     }
   }
 
+  const fractiePath = `${server.base}/fractie/${firstItem.stemmingen?.[0]?.fracties?.[0]?.naam ? firstItem.stemmingen[0].fracties[0].naam.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") : "d66"}/`;
+  const verkiezingPath = `${server.base}/verkiezing/2025/`;
+
+  for (const [label, url] of [
+    ["detail", detailPath],
+    ["fractie", fractiePath],
+    ["verkiezing", verkiezingPath],
+  ]) {
+    const { browser, page } = await open(url);
+    try {
+      const marker = await page.evaluate(() => {
+        const el = document.querySelector(".snapshot-marker");
+        if (!el) return null;
+        return {
+          classes: el.className,
+          text: el.textContent?.trim() || "",
+        };
+      });
+      if (!marker) {
+        failures.push(`${label}: missing .snapshot-marker element`);
+      } else if (!marker.classes.includes("snapshot-marker--")) {
+        failures.push(`${label}: snapshot-marker without state modifier (${marker.classes})`);
+      } else if (!/Snapshot van|Deze gegevens staan stil|Snapshot-datum onbekend/.test(marker.text)) {
+        failures.push(`${label}: snapshot-marker text unexpected (${JSON.stringify(marker.text)})`);
+      }
+    } finally {
+      await browser.close();
+    }
+  }
+
+  {
+    const { browser, page } = await open(appPath);
+    try {
+      const band = await page.evaluate(() => {
+        const el = document.querySelector(".snapshot-band");
+        return el ? { classes: el.className, text: el.textContent?.trim() || "" } : null;
+      });
+      // With today's fetchedAt the band is hidden (fresh state). Only
+      // assert absence here; a future test with an artificially stale
+      // snapshot would assert presence instead.
+      if (band) {
+        failures.push(`actueel: snapshot-band unexpectedly rendered on a fresh snapshot (${band.classes})`);
+      }
+    } finally {
+      await browser.close();
+    }
+  }
+
   if (failures.length > 0) {
     console.error("UI check failed:");
     for (const failure of failures) console.error(`- ${failure}`);
@@ -570,7 +618,7 @@ async function main() {
   }
 
   console.log(
-      "UI check passed: / home hero + stat grid + Krapste + debates, /actueel day groups with Toon alle, /overzicht filters + sort + Toon meer with URL state, motion detail pages with site header/footer, large VoteBar and citation copy.",
+      "UI check passed: / home hero + stat grid + Krapste + debates, /actueel day groups with Toon alle, /overzicht filters + sort + Toon meer with URL state, motion detail pages with site header/footer, large VoteBar and citation copy, SnapshotMarker on motion/fractie/verkiezing (fresh state), /actueel band absent on a fresh snapshot.",
     );
 }
 
