@@ -16,32 +16,6 @@ into one or more task cards. Each worker gets one decision question, a small
 context slice, a budget and a strict output schema. Then one writer integrates,
 or nothing is written.
 
-## What research says
-
-- Anthropic (2025) on multi-agent research: a lead with parallel subagents works
-well for broad research; subagents compress context and reduce path
-dependency. Each subagent needs a goal, output format, tools and limits. Their
-data: agents use roughly 4× as many tokens as a chat, multi-agent roughly 15×.
-That is a cost warning, not a recommendation to always swarm. Also: no 50
-subagents for simple questions; write outputs to files instead of having the
-lead copy everything; evaluate on the final state. Source:
-https://www.anthropic.com/research/multi-agent-research-system
-- Nature Machine Intelligence (2026), “Capable language models can outgrow the
-benefits of collaboration”: with fixed compute, a strong single agent is often
-the more robust baseline. In that study multi-agent costs 1.4–4.7× as many
-tokens and 2.6–5.8× as much latency, with small or rarely significant gains.
-Above roughly 3–4 agents per fixed compute, per-agent capacity becomes too
-thin; communication grows superlinearly. Source:
-https://www.nature.com/articles/s42256-026-01268-y
-- CodeAgents (2025) shows that multi-agent reasoning can be coded and
-token-efficient, especially for clear, structured tasks. That fits checks and
-processes, less so open-ended brainstorming. Source:
-https://arxiv.org/html/2507.03254v1
-- Brainstorming research (2024) finds a small gain from multi-model brainstorming
-on some tasks, but on domain-specific topics agent contributions can be
-irrelevant. Use three roles plus a synthesizer, not nine personas. Source:
-https://arxiv.org/pdf/2406.06561
-
 Practical rule: on two or three representative tasks, measure whether a swarm
 beats a single agent on quality, tokens and reviewer time. If you lose that
 gain, drop the swarm.
@@ -132,24 +106,6 @@ Least privilege:
 - No broad account access to compensate for a narrow task.
 - Human approval for merge, deploy, DNS, payments/subscriptions, analytics/GTM and
 production secrets.
-
-## Token efficiency
-
-- Single agent default; swarm only for real parallelism, context overload or
-diverse critique.
-- Each worker gets exact paths, lines, commands and what it ignores. Not the whole
-repo or whole logs.
-- Work with `rg`, targeted reads, `git diff` and small outputs. Avoid broad
-`ls`/`cat` and repeated exploration.
-- Workers write artifacts to a scratchpad/map; the lead reads summaries, checks
-and paths, not full transcripts.
-- Output schema: status, summary, findings with severity/evidence/confidence,
-files, proposed change, risks, not checked, next step.
-- Budget and stop condition: meeting acceptance = stop; no endless toolcalls.
-- Cheap model for triage/formatting, stronger model for architecture/debug.
-- Measure tokens, latency, retry rate, acceptance rate and reviewer time. A
-subagent summary is a self-report; verify external effects with a real handle
-(URL, commit/deploy ID, check output).
 
 ## Brainstorm protocol
 
