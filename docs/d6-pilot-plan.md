@@ -2,7 +2,7 @@
 
 > **Status:** plan. Pilot starts when the Worker is deployed and the two
 > repo variables (`INGEST_WORKER_URL`, `INGEST_D1_DATABASE_ID`) are set.
-> Owner: Julian. Supersedes `docs/phase2-cloudflare-ingest.md §6` with
+> Supersedes `docs/phase2-cloudflare-ingest.md §6` with
 > the concrete measurements and acceptance criteria.
 
 ## Goal
