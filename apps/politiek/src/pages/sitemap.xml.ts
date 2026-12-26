@@ -1,4 +1,5 @@
 import data from "../data/recent-moties.json";
+import wetData from "../data/wet-koppeling.json";
 import { debateName, debateSlug, factionSlug } from "../lib/motion-text.mjs";
 
 const base = "https://politiek.duiding.tech";
@@ -83,6 +84,10 @@ const urls: Url[] = [
   { path: "/zoeken/", lastmod: fetchedAtIso },
   { path: "/verkiezing/2025/", lastmod: fetchedAtIso },
   { path: "/kabinetsadvies/", lastmod: fetchedAtIso },
+  ...wetData.wetten.map((w: { stbId: string }) => ({
+    path: `/wet/${String(w.stbId).toLowerCase()}/`,
+    lastmod: new Date(wetData.fetchedAt).toISOString(),
+  })),
   ...Array.from(debateGroups.entries()).map(([slug, lastmod]) => ({
     path: `/debat/${slug}/`,
     lastmod,

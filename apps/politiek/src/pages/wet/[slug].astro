@@ -1,0 +1,387 @@
+---
+import snapshot from "../../data/recent-moties.json";
+import wetData from "../../data/wet-koppeling.json";
+import tokensCss from "../../styles/tokens.css?raw";
+import Header from "../../components/Header.astro";
+import Footer from "../../components/Footer.astro";
+import SnapshotMarker from "../../components/SnapshotMarker.astro";
+import { splitSubject } from "../../lib/motion-text.mjs";
+import { getMotionTitle } from "../../lib/motion-title.mjs";
+import { wetSlug, motiesInSnapshot, motiesOutsideSnapshot, shortTitle } from "../../lib/wet.mjs";
+
+// One canonical page per Staatsblad-publicatie that is a Wet AND is
+// linked to a dossier that produced at least one motie in the broader
+// (2000-motie) fetch window — see docs/research/2026-12-26-wet-join-density.md §6-7.
+
+export function getStaticPaths() {
+  // getStaticPaths runs in a sandbox that does not see helpers imported
+  // at the top of the frontmatter, so reimplement the slug rule inline.
+  return wetData.wetten.map((wet) => ({
+    params: { slug: String(wet.stbId || "").toLowerCase() },
+    props: { wet },
+  }));
+}
+
+const { wet } = Astro.props;
+const { slug } = Astro.params;
+
+const snapshotNummers = new Set(snapshot.items.map((item) => item.nummer));
+const motiesInSite = motiesInSnapshot(wet, snapshotNummers);
+const motiesExtern = motiesOutsideSnapshot(wet, snapshotNummers);
+
+// Build rich rows for moties that are in our snapshot: title, submitter, outcome.
+const inSiteMap = new Map(snapshot.items.map((item) => [item.nummer, item]));
+const siteRows = motiesInSite
+  .map((nr) => {
+    const item = inSiteMap.get(nr);
+    if (!item) return null;
+    const { subject, submitter } = splitSubject({
+      onderwerp: item.onderwerp,
+      titel: item.titel,
+      nummer: item.nummer,
+    });
+    const stemming = Array.isArray(item.stemmingen) ? item.stemmingen[0] : null;
+    const bs = stemming ? (stemming.besluitSoort || "").toLowerCase() : "";
+    const outcome = bs.includes("aangenomen")
+      ? "aangenomen"
+      : bs.includes("verworpen")
+        ? "verworpen"
+        : "geen";
+    return {
+      nummer: item.nummer,
+      subject: subject || getMotionTitle(item) || item.nummer,
+      submitter,
+      outcome,
+      dateIso: item.gestartOp ? item.gestartOp.slice(0, 10) : "",
+    };
+  })
+  .filter(Boolean);
+
+// External rows: moties in a wet-dossier that are outside the site snapshot.
+// We only have the short record from wet-koppeling.json; link to TK for detail.
+const externRows = motiesExtern
+  .map((nr) => wetData.moties[nr])
+  .filter(Boolean)
+  .map((m) => {
+    const { subject, submitter } = splitSubject({
+      onderwerp: m.onderwerp,
+      titel: m.titel,
+      nummer: m.nummer,
+    });
+    return {
+      nummer: m.nummer,
+      subject: subject || m.titel || m.nummer,
+      submitter,
+      dateIso: m.gestartOp ? m.gestartOp.slice(0, 10) : "",
+      tkUrl: `https://www.tweedekamer.nl/kamerstukken/moties/detail?id=${m.nummer}`,
+    };
+  });
+
+const shortName = shortTitle(wet.stbTitel) || wet.stbId;
+const stbNumber = `${wet.jaargang}/${wet.publicatieNummer}`;
+const canonicalUrl = `https://politiek.duiding.tech/wet/${slug}/`;
+const metaDescription = `${shortName} — Staatsblad ${stbNumber}, afgekondigd ${wet.afkondigingsDatum}, gepubliceerd ${wet.publicatieDatum}. ${wet.motieNummers.length} moties bij het behandelde dossier.`;
+
+const dateFormatter = new Intl.DateTimeFormat("nl-NL", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+const afkondigLabel = wet.afkondigingsDatum ? dateFormatter.format(new Date(wet.afkondigingsDatum)) : null;
+const publicatieLabel = wet.publicatieDatum ? dateFormatter.format(new Date(wet.publicatieDatum)) : null;
+
+const breadcrumbData = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: "https://politiek.duiding.tech/" },
+    { "@type": "ListItem", position: 2, name: "Alle moties", item: "https://politiek.duiding.tech/overzicht/" },
+    { "@type": "ListItem", position: 3, name: shortName, item: canonicalUrl },
+  ],
+};
+---
+
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content={metaDescription}>
+    <meta name="robots" content="index,follow">
+    <link rel="canonical" href={canonicalUrl}>
+    <meta property="og:type" content="website">
+    <meta property="og:title" content={`${shortName} — Stb. ${stbNumber}`}>
+    <meta property="og:description" content={metaDescription}>
+    <meta property="og:url" content={canonicalUrl}>
+    <meta name="twitter:card" content="summary">
+    <meta name="theme-color" content="#ECEDEE">
+    <link rel="preload" href="/fonts/SchibstedGrotesk-Latin.woff2" as="font" type="font/woff2" crossorigin>
+    <title>{shortName} (Stb. {stbNumber}) — Duiding politiek</title>
+    <style set:html={tokensCss}></style>
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbData)} />
+  </head>
+  <body>
+    <Header current="overzicht" />
+    <main id="inhoud" tabindex="-1">
+      <div class="container">
+        <header class="wet-hero">
+          <p class="eyebrow">Wet · Staatsblad {stbNumber}</p>
+          <h1>{shortName}</h1>
+          <p class="hero-full-title">{wet.stbTitel}</p>
+          <dl class="hero-meta">
+            {afkondigLabel ? (
+              <>
+                <dt>Afkondiging</dt>
+                <dd><time datetime={wet.afkondigingsDatum}>{afkondigLabel}</time></dd>
+              </>
+            ) : null}
+            {publicatieLabel ? (
+              <>
+                <dt>Publicatie</dt>
+                <dd><time datetime={wet.publicatieDatum}>{publicatieLabel}</time></dd>
+              </>
+            ) : null}
+            <dt>Dossier{wet.dossiers.length > 1 ? "s" : ""}</dt>
+            <dd class="dossier-list">
+              {wet.dossiers.map((d, i) => (
+                <>
+                  {i > 0 ? <span class="meta-sep">·</span> : null}
+                  <a href={`/dossier/${d.nummer}/`}>{d.nummer}</a>
+                </>
+              ))}
+            </dd>
+          </dl>
+        </header>
+
+        {siteRows.length > 0 ? (
+          <section aria-labelledby="site-moties-title">
+            <h2 id="site-moties-title" class="section-title">
+              Moties in de huidige snapshot ({siteRows.length})
+            </h2>
+            <p class="section-note">
+              Deze {siteRows.length === 1 ? "motie hoort" : "moties horen"} bij het dossier van deze wet
+              en {siteRows.length === 1 ? "staat" : "staan"} ook in de huidige 250-moties-snapshot van de site.
+            </p>
+            <ol class="motion-rows">
+              {siteRows.map((row) => (
+                <li class="motion-row">
+                  <a class="motion-row__link" href={`/moties/${row.nummer}/`}>
+                    <span class="motion-row__subject">{row.subject}</span>
+                    {row.submitter ? <span class="motion-row__submitter">{row.submitter}</span> : null}
+                  </a>
+                  <div class="motion-row__meta">
+                    {row.dateIso ? (
+                      <time datetime={row.dateIso}>{dateFormatter.format(new Date(row.dateIso))}</time>
+                    ) : null}
+                    {row.outcome !== "geen" ? (
+                      <span class={`outcome-pill outcome-pill--${row.outcome}`}>{row.outcome}</span>
+                    ) : null}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ) : (
+          <section aria-labelledby="site-moties-title">
+            <h2 id="site-moties-title" class="section-title">Moties in de huidige snapshot</h2>
+            <p class="section-note">
+              Geen van de {wet.motieNummers.length} moties bij deze wet staan in de huidige 250-moties-snapshot.
+              Dat betekent niet dat ze niet bestaan — ze horen alleen niet meer bij de meest recent gewijzigde set.
+            </p>
+          </section>
+        )}
+
+        {externRows.length > 0 ? (
+          <section aria-labelledby="extern-moties-title">
+            <h2 id="extern-moties-title" class="section-title">
+              Moties bij dit dossier ({externRows.length})
+            </h2>
+            <p class="section-note">
+              Deze moties horen bij hetzelfde dossier maar staan buiten de 250-moties-snapshot;
+              klik door naar de Tweede Kamer-site voor hun details.
+            </p>
+            <ol class="motion-rows">
+              {externRows.map((row) => (
+                <li class="motion-row">
+                  <a class="motion-row__link" href={row.tkUrl} rel="noopener" target="_blank">
+                    <span class="motion-row__subject">{row.subject}</span>
+                    {row.submitter ? <span class="motion-row__submitter">{row.submitter}</span> : null}
+                  </a>
+                  <div class="motion-row__meta">
+                    {row.dateIso ? (
+                      <time datetime={row.dateIso}>{dateFormatter.format(new Date(row.dateIso))}</time>
+                    ) : null}
+                    <span class="extern-pill">tweedekamer.nl</span>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ) : null}
+
+        <aside class="bron-blok">
+          <h2 class="bron-title">Bron</h2>
+          <p>
+            De wet staat in het <a href={wet.zoekUrl} rel="noopener" target="_blank">Staatsblad</a>.
+            Het dossier met alle kamerstukken staat op{" "}
+            {wet.dossiers.map((d, i) => (
+              <>
+                {i > 0 ? ", " : null}
+                <a href={`https://zoek.officielebekendmakingen.nl/dossier/${d.nummer}`} rel="noopener" target="_blank">
+                  zoek.officielebekendmakingen.nl/dossier/{d.nummer}
+                </a>
+              </>
+            ))}.
+            De koppeling motie ↔ wet gebruikt het KOOP-veld <em>w.behandeldDossier</em>.
+          </p>
+          <SnapshotMarker fetchedAt={wetData.fetchedAt} variant="inline" />
+        </aside>
+      </div>
+    </main>
+    <Footer />
+
+    <style>
+      .container {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 32px 20px 48px;
+      }
+      .wet-hero {
+        padding-bottom: 24px;
+        border-bottom: 1px solid var(--line);
+        margin-bottom: 24px;
+      }
+      .eyebrow {
+        font-size: 14px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin: 0 0 4px;
+      }
+      .wet-hero h1 {
+        font-size: clamp(24px, 4vw, 32px);
+        margin: 0 0 8px;
+        line-height: 1.2;
+      }
+      .hero-full-title {
+        font-size: 15px;
+        color: var(--muted);
+        margin: 0 0 16px;
+        line-height: 1.4;
+      }
+      .hero-meta {
+        display: grid;
+        grid-template-columns: max-content 1fr;
+        gap: 4px 12px;
+        margin: 0;
+        font-size: 15px;
+      }
+      .hero-meta dt {
+        color: var(--muted);
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        align-self: baseline;
+      }
+      .hero-meta dd {
+        margin: 0;
+      }
+      .dossier-list a {
+        color: inherit;
+      }
+      .meta-sep {
+        margin: 0 6px;
+        opacity: 0.5;
+      }
+      .section-title {
+        font-size: 15px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+        margin: 28px 0 8px;
+      }
+      .section-note {
+        margin: 0 0 12px;
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.5;
+      }
+      .motion-rows {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+      .motion-row {
+        padding: 12px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .motion-row:last-child {
+        border-bottom: none;
+      }
+      .motion-row__link {
+        display: block;
+        text-decoration: none;
+        color: inherit;
+      }
+      .motion-row__link:hover .motion-row__subject,
+      .motion-row__link:focus .motion-row__subject {
+        text-decoration: underline;
+      }
+      .motion-row__subject {
+        display: block;
+        font-weight: 600;
+        line-height: 1.35;
+      }
+      .motion-row__submitter {
+        display: block;
+        font-size: 14px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+      .motion-row__meta {
+        margin-top: 6px;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .outcome-pill, .extern-pill {
+        padding: 1px 8px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.6;
+      }
+      .outcome-pill--aangenomen {
+        background: color-mix(in srgb, var(--voor) 15%, transparent);
+        color: var(--voor);
+      }
+      .outcome-pill--verworpen {
+        background: color-mix(in srgb, var(--tegen) 15%, transparent);
+        color: var(--tegen);
+      }
+      .extern-pill {
+        background: var(--band);
+        color: var(--muted);
+      }
+      .bron-blok {
+        margin-top: 32px;
+        padding: 16px;
+        background: var(--band);
+        border-radius: 8px;
+        font-size: 15px;
+        color: var(--muted);
+      }
+      .bron-blok .bron-title {
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        margin: 0 0 8px;
+      }
+      .bron-blok a {
+        color: var(--ink);
+      }
+    </style>
+  </body>
+</html>
