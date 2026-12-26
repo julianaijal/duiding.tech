@@ -1,7 +1,5 @@
 # Dossier-context for motions — implementation plan
 
-**Status:** approved by Julian on 2026-12-26 via "bepaal wat jij denkt dat beste is".
-
 ## Why
 
 Every motion in the TK OData belongs to a `Kamerstukdossier` — a larger
