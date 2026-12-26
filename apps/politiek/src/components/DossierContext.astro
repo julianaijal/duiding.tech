@@ -1,0 +1,116 @@
+---
+interface Dossier {
+  nummer: number | string;
+  toevoeging?: string;
+  titel: string;
+  afgesloten: boolean;
+  hoogsteVolgnummer?: number | null;
+}
+
+interface Props {
+  dossier: Dossier | null | undefined;
+  siblingCount: number;
+}
+
+const { dossier, siblingCount } = Astro.props;
+
+function slugOf(d: Dossier): string {
+  const toev = (d.toevoeging || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "");
+  return toev ? `${d.nummer}-${toev}` : String(d.nummer);
+}
+
+if (!dossier || !dossier.nummer) {
+  // Render nothing when the motion has no dossier in the OData expand.
+}
+
+const slug = dossier && dossier.nummer ? slugOf(dossier) : null;
+const dossierNaam = dossier
+  ? `${dossier.nummer}${dossier.toevoeging ? dossier.toevoeging : ""}`
+  : null;
+const status = dossier ? (dossier.afgesloten ? "afgesloten" : "lopend") : null;
+const siblingLabel =
+  siblingCount <= 0
+    ? null
+    : siblingCount === 1
+      ? "1 andere motie uit dit dossier in deze snapshot"
+      : `${siblingCount} andere moties uit dit dossier in deze snapshot`;
+---
+
+{slug && dossier && (
+  <aside class="dossier-context" aria-label="Dossier-context">
+    <p class="dossier-context__label">Hoort bij</p>
+    <p class="dossier-context__title">
+      <a href={`/dossier/${slug}/`}>
+        Dossier {dossierNaam}: {dossier.titel}
+      </a>
+    </p>
+    <p class="dossier-context__meta">
+      <span class={`dossier-pill dossier-pill--${status}`}>{status}</span>
+      {siblingLabel && (
+        <>
+          <span class="dossier-sep">·</span>
+          <span>{siblingLabel}</span>
+        </>
+      )}
+    </p>
+  </aside>
+)}
+
+<style>
+  .dossier-context {
+    padding: 12px 14px;
+    background: var(--band);
+    border-radius: 6px;
+    margin: 12px 0;
+    font-size: 15px;
+  }
+  .dossier-context__label {
+    margin: 0 0 4px;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .dossier-context__title {
+    margin: 0 0 6px;
+    line-height: 1.3;
+  }
+  .dossier-context__title a {
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .dossier-context__title a:hover,
+  .dossier-context__title a:focus {
+    text-decoration: underline;
+  }
+  .dossier-context__meta {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: baseline;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .dossier-pill {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.6;
+  }
+  .dossier-pill--lopend {
+    background: var(--page);
+    color: var(--ink);
+    border: 1px solid var(--line);
+  }
+  .dossier-pill--afgesloten {
+    background: var(--line);
+    color: var(--muted);
+  }
+  .dossier-sep {
+    opacity: 0.6;
+  }
+</style>

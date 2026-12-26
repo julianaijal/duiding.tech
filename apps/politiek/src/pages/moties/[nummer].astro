@@ -8,6 +8,7 @@ import Footer from "../../components/Footer.astro";
 import VoteBar from "../../components/VoteBar.astro";
 import Timeline from "../../components/Timeline.astro";
 import SnapshotMarker from "../../components/SnapshotMarker.astro";
+import DossierContext from "../../components/DossierContext.astro";
 import { getMotionTitle } from "../../lib/motion-title.mjs";
 import { splitSubject, debateName, debateSlug } from "../../lib/motion-text.mjs";
 
@@ -170,6 +171,16 @@ const totals = data.items.reduce(
   { aangenomen: 0, aangenomenOntraden: 0 }
 );
 
+const dossierSiblingCount = item.dossier && item.dossier.nummer
+  ? data.items.filter(
+      (m) =>
+        m.nummer !== item.nummer &&
+        m.dossier &&
+        m.dossier.nummer === item.dossier.nummer &&
+        (m.dossier.toevoeging || "") === (item.dossier.toevoeging || "")
+    ).length
+  : 0;
+
 const otherInDebate = data.items
   .filter((m) => m.nummer !== item.nummer && (m.titel || "").trim() === (item.titel || "").trim())
   .map((m) => {
@@ -290,6 +301,7 @@ const creativeWorkData = {
               <>, ingediend op <time datetime={submittedIso}>{submittedLabel}</time></>
             ) : null}
           </p>
+          <DossierContext dossier={item.dossier} siblingCount={dossierSiblingCount} />
         </div>
       </section>
 
