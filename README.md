@@ -102,7 +102,7 @@ Elke `.yml` noemt zelf permissies, concurrency-group en path-filters.
 
 ## Licentie
 
-Code: MIT. Origineel schrijfwerk en site-text: CC BY 4.0. Tweede Kamer-data
+Code: AGPL-3.0-only. Origineel schrijfwerk en site-text: CC BY 4.0. Tweede Kamer-data
 en de snapshot: CC0 1.0. De scopes en attribution-voorbeelden staan in
 `LICENSING.md`.
 
