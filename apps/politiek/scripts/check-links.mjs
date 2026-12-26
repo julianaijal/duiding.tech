@@ -133,7 +133,13 @@ async function checkExternal(url) {
     }
   }
 
-  failures.push(`external request failed after retries: ${url} (${lastError?.message || "unknown error"})`);
+  // A network-level exception after all retries (fetch failed / connection
+  // reset / DNS timeout) is treated like a 5xx-after-retries: a warning,
+  // not a failure. Observed on zoek.officielebekendmakingen.nl under load:
+  // most requests return 429 (warning) while one or two drop the TCP
+  // connection outright. Classifying the TCP drop as failure but the 429
+  // as warning was asymmetric — both are "upstream is temporarily unhappy".
+  warnings.push(`external request failed after retries (allowed warning): ${url} (${lastError?.message || "unknown error"})`);
 }
 
 let index = 0;
