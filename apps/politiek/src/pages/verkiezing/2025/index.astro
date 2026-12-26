@@ -4,6 +4,7 @@ import electionSeats from "../../../data/election-seats.json";
 import tokensCss from "../../../styles/tokens.css?raw";
 import Header from "../../../components/Header.astro";
 import Footer from "../../../components/Footer.astro";
+import SnapshotMarker from "../../../components/SnapshotMarker.astro";
 import { factionSlug } from "../../../lib/motion-text.mjs";
 
 const SEATS_IN_KAMER = 150;
@@ -225,6 +226,7 @@ const breadcrumbs = {
             Opgehaald op <time datetime={electionSeats.source.verifiedAt}>{electionSeats.source.verifiedAt}</time>.
             Afsplitsingen ontleend aan het meest recente <a href="/overzicht/">motie-overzicht</a> (snapshot <time datetime={new Date(data.fetchedAt).toISOString().slice(0, 10)}>{new Date(data.fetchedAt).toISOString().slice(0, 10)}</time>).
           </p>
+          <SnapshotMarker fetchedAt={data.fetchedAt} variant="inline" />
         </div>
       </section>
     </main>

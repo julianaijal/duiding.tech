@@ -4,6 +4,7 @@ import electionSeats from "../../data/election-seats.json";
 import tokensCss from "../../styles/tokens.css?raw";
 import Header from "../../components/Header.astro";
 import Footer from "../../components/Footer.astro";
+import SnapshotMarker from "../../components/SnapshotMarker.astro";
 import { splitSubject, debateName, debateSlug, factionSlug } from "../../lib/motion-text.mjs";
 import { getMotionTitle } from "../../lib/motion-title.mjs";
 
@@ -286,6 +287,10 @@ const sideLabel = {
             </li>
           ))}
         </ol>
+        <p class="snapshot-note">
+          Motie-activiteit uit de meest recente <a href="/overzicht/">motie-overzicht</a>-snapshot.
+        </p>
+        <SnapshotMarker fetchedAt={data.fetchedAt} variant="inline" />
       </div>
     </main>
 

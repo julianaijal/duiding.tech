@@ -6,6 +6,7 @@ import StructuredData from "../components/StructuredData.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import VoteBar from "../components/VoteBar.astro";
+import SnapshotMarker from "../components/SnapshotMarker.astro";
 import { splitSubject, debateName } from "../lib/motion-text.mjs";
 
 const mainNumbers = new Set(data.items.map((item) => item.nummer));
@@ -119,6 +120,8 @@ const canonical = "https://politiek.duiding.tech/actueel/";
   </head>
   <body>
     <Header current="actueel" />
+
+    <SnapshotMarker fetchedAt={data.fetchedAt} variant="band" />
 
     <main id="inhoud" tabindex="-1">
       <section class="hero">
