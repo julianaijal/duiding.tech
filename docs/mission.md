@@ -2,6 +2,8 @@
 
 > **duiding.tech is a reliable news source for Dutch political decision-making, built by collecting, comparing and enriching public data that is not visible in any single underlying source.**
 
+*Scope: this mission statement describes the application at politiek.duiding.tech. The `duiding.tech` brand itself is topic-agnostic — "duiding" means making opaque public subjects understandable through open data. Any future subdomain under `*.duiding.tech` is expected to share this project's ethos (open data, traceability, no invented claims, no personalisation of readers) and to state its own topic-level mission.*
+
 Three verbs, in order of what the site does:
 
 ## 1. Verzamelen — collect
