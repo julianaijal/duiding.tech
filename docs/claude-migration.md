@@ -8,7 +8,7 @@
 ## What this document is not
 
 - Not a duplicate of `AGENTS.md`. Working method, defaults, branches, data/deploy rules and the "what not to do" list live there. This doc does not restate them.
-- Not a snapshot of project status. For "what's live now", "what tests passed on which date", read `docs/status.json` / `docs/status.md` (generated) and `docs/roadmap.md` (human policy).
+- Not a snapshot of project status. For "what's live now", "what tests passed on which date", read `docs/status.json` / `docs/status.md` (generated).
 - Not the agent/role inventory. That lives in `docs/agent-swarm.md` and `docs/agent-ops.md`.
 
 ## 1. What is installed

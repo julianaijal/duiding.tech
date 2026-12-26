@@ -2,7 +2,7 @@
 
 > **Date:** 2026-12-23. Owner: Julian. Supersedes relevant parts of `docs/near-real-time-ingestion.md` from the implementation side; that doc stays as architecture/design reference.
 > **Status:** plan approved; deliverable 1 not yet started.
-> **Spec:** `docs/near-real-time-ingestion.md` + `docs/roadmap.md` §"Route phase 2".
+> **Spec:** `docs/near-real-time-ingestion.md`.
 
 ## Goal
 

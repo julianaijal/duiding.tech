@@ -2,9 +2,9 @@
 
 duiding.tech is an open-source project that collects, compares and enriches
 public Dutch political data — Tweede Kamer motions, Kiesraad election
-results, Staatsblad legislation, and others listed in `docs/roadmap.md` — so
-that readers can see context that no single underlying source makes
-visible. The full mission is in `docs/mission.md`.
+results, and other public sources — so that readers can see context that
+no single underlying source makes visible. The full mission is in
+`docs/mission.md`.
 
 ## Source and methodology
 
