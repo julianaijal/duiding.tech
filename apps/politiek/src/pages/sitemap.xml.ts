@@ -54,6 +54,19 @@ for (const item of data.items) {
   }
 }
 
+// Dossier groups: one lastmod per unique (nummer + toevoeging), equal
+// to the newest motion that referenced this dossier in the snapshot.
+const dossierGroups = new Map<string, string>();
+for (const item of data.items) {
+  const d = (item as { dossier?: { nummer?: number | string; toevoeging?: string } }).dossier;
+  if (!d || !d.nummer) continue;
+  const toev = (d.toevoeging || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "");
+  const slug = toev ? `${d.nummer}-${toev}` : String(d.nummer);
+  const own = cappedLastmod(item.gewijzigdOp ?? item.gestartOp);
+  const prev = dossierGroups.get(slug);
+  if (!prev || own > prev) dossierGroups.set(slug, own);
+}
+
 interface Url {
   path: string;
   lastmod: string;
@@ -75,6 +88,10 @@ const urls: Url[] = [
   })),
   ...Array.from(factionGroups.entries()).map(([slug, lastmod]) => ({
     path: `/fractie/${slug}/`,
+    lastmod,
+  })),
+  ...Array.from(dossierGroups.entries()).map(([slug, lastmod]) => ({
+    path: `/dossier/${slug}/`,
     lastmod,
   })),
   ...data.items.map((item) => ({
