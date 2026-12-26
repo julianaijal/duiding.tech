@@ -1,0 +1,5 @@
+{
+  "_description": "Threshold (in hours) above which fetchedAt classifies as stale; enforced by src/components/SnapshotMarker.astro via src/lib/staleness.mjs. 48h = one missed daily refresh + a day of buffer. Lift here deliberately; the number is the invariant the UI promises.",
+  "verifiedAt": "2026-12-26",
+  "hoursThreshold": 48
+}
