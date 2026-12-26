@@ -7,8 +7,7 @@ otherwise here.
 
 ## Principles
 
-- **One reason per commit.** Commit messages are in English and are atomic. A bot must
-not put a fix, a feature and a dependency update in one commit.
+- **One reason per commit.** Commit conventions in `docs/contributing.md`.
 - **No self-authorized actions.** Agents review, test and report. Merge, deploy,
 DNS, payment/subscription actions and Google/GA4/GTM setup remain for now
 human-in-the-loop, unless an explicit workflow with green checks and a
@@ -24,24 +23,12 @@ consideration.
 - **Cost and scale.** Free tier first; spend limits/alerts; never an automatic
 scale step without limits.
 
-## Roster: who does what
+## Roster
 
-| Role capability | Trigger | What it does | What it does not do |
-|---|---|---|---|
-| `ci-review` | push/PR | Reads diff, CI log, build, data schema, UI/a11y/links and live smoke; comments blocking or minor points with a conclusion and evidence | Merge, deploy or change code |
-| `data-refresh-check` | PR `data/latest` | Validates snapshot, counts, date, URLs, vote total; summarizes what changed; sees duplicates/empty/off-count values | Auto-merge or deploy |
-| `weekly-qa` | weekly schedule, manual | Checks `/`, `/overzicht`, `/actueel`, detail pages, redirects, links, 250/250-marker, a11y/performance and outdated claims; opens an issue with a report | Auto-deploy or claim that everything is fine |
-| `deploy-review` | after Cloudflare deployment (or manual) | Compares live with build: 250-marker, detail pages, redirects, headers, broken assets; notes the rollback step | Self-tasks or blind deploy |
-| `perf-consent` | build/CI or periodic | Runs web-vitals smoke; discusses GA4/GTM/Plausible/consent and RUM alternatives; measures only what is allowed | Installing/enabling without IDs and consent |
-| `triage` | issue/security/duplicate | Sorts, links to roadmap, sets a concrete next step; escalates privacy/security | Making attributable claims or taking hard decisions |
-
-No swarm has been run; one agent is the default. See
-`docs/claude-migration.md` for the agent/skill map.
-
-The detailed version, research and triggers are in `docs/agent-swarm.md`. New
-roles there: `docs-sync` (PR/weekly) and manual `brainstorm`.
-`npm run check:docs` checks the invariants and writes
-`docs/status.json`/`.md`; that is generated state, not human policy.
+Roles in `docs/agent-swarm.md` are design, not deployed. One agent is the
+default; `docs/claude-migration.md` holds the agent/skill map.
+`npm run check:docs` writes `docs/status.json`/`.md` (generated state, not
+human policy).
 
 ## Automated processes
 
