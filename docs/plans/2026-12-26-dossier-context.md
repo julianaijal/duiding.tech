@@ -1,5 +1,7 @@
 # Dossier-context for motions — implementation plan
 
+> *This document is thinking-in-progress, not a promise. It captures the implementation reasoning for one feature so others can see how the decision was made; a PR may contest or redirect it.*
+
 ## Why
 
 Every motion in the TK OData belongs to a `Kamerstukdossier` — a larger
