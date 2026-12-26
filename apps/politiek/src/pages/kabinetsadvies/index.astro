@@ -1,0 +1,463 @@
+---
+import data from "../../data/recent-moties.json";
+import tokensCss from "../../styles/tokens.css?raw";
+import Header from "../../components/Header.astro";
+import Footer from "../../components/Footer.astro";
+import SnapshotMarker from "../../components/SnapshotMarker.astro";
+import { splitSubject } from "../../lib/motion-text.mjs";
+import { getMotionTitle } from "../../lib/motion-title.mjs";
+import {
+  bucketSlug,
+  motieUitkomst,
+  groupByAppreciatie,
+  crosstab,
+  kamerOverstemdeKabinet,
+  kamerBenutteVrijheidNiet
+} from "../../lib/kabinetsadvies.mjs";
+
+// Landing that derives everything from kabinetsappreciatie × stemmings-uitkomst
+// on the current snapshot. No new fetch.
+
+const items = data.items;
+const total = items.length;
+
+const table = crosstab(items);
+const grouped = groupByAppreciatie(items);
+const overstemd = kamerOverstemdeKabinet(items);
+const ongenomen = kamerBenutteVrijheidNiet(items);
+
+// Order appreciatie-buckets by total count desc (largest group first).
+const bucketTotals = Array.from(grouped.entries())
+  .map(([key, arr]) => ({ key, total: arr.length }))
+  .sort((a, b) => b.total - a.total);
+
+const uitkomsten = ["Aangenomen", "Verworpen", "Ingetrokken", "Zonder stemming"];
+
+const toRow = (item) => {
+  const { subject, submitter } = splitSubject({
+    onderwerp: item.onderwerp,
+    titel: item.titel,
+    nummer: item.nummer,
+  });
+  return {
+    nummer: item.nummer,
+    subject: subject || getMotionTitle(item) || item.nummer,
+    submitter,
+    uitkomst: motieUitkomst(item),
+  };
+};
+
+const canonicalUrl = "https://politiek.duiding.tech/kabinetsadvies/";
+const metaDescription = `Hoe reageerde het kabinet op de ${total} recente moties, en hoe liep de stemming af? Overzicht van kabinetsappreciatie × uitkomst, inclusief ${overstemd.length} moties die ondanks ontrading werden aangenomen.`;
+
+const dateFormatter = new Intl.DateTimeFormat("nl-NL", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+
+const breadcrumbData = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: "https://politiek.duiding.tech/" },
+    { "@type": "ListItem", position: 2, name: "Alle moties", item: "https://politiek.duiding.tech/overzicht/" },
+    { "@type": "ListItem", position: 3, name: "Kabinetsadvies", item: canonicalUrl },
+  ],
+};
+---
+
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content={metaDescription}>
+    <meta name="robots" content="index,follow">
+    <link rel="canonical" href={canonicalUrl}>
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Wat vond het kabinet van deze moties?">
+    <meta property="og:description" content={metaDescription}>
+    <meta property="og:url" content={canonicalUrl}>
+    <meta name="twitter:card" content="summary">
+    <meta name="theme-color" content="#ECEDEE">
+    <link rel="preload" href="/fonts/SchibstedGrotesk-Latin.woff2" as="font" type="font/woff2" crossorigin>
+    <title>Wat vond het kabinet van deze moties? — Duiding politiek</title>
+    <style set:html={tokensCss}></style>
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbData)} />
+  </head>
+  <body>
+    <Header current="overzicht" />
+    <main id="inhoud" tabindex="-1">
+      <div class="container">
+        <header class="page-hero">
+          <p class="eyebrow">Kabinetsadvies</p>
+          <h1>Wat vond het kabinet van deze moties?</h1>
+          <p class="hero-lead">
+            Elk motie krijgt voor de stemming een publiek oordeel van het kabinet — <em>kabinetsappreciatie</em>.
+            "Oordeel Kamer" betekent: het kabinet laat de Kamer vrij. "Ontraden" betekent: het kabinet is tegen.
+            Op deze pagina zie je hoe de {total} recente moties zijn geadviseerd en hoe de stemming vervolgens afliep.
+          </p>
+        </header>
+
+        <section class="xtab-section" aria-labelledby="xtab-title">
+          <h2 id="xtab-title" class="section-title">Kabinetsadvies × uitkomst</h2>
+          <div class="xtab-wrap">
+            <table class="xtab">
+              <thead>
+                <tr>
+                  <th scope="col">Advies van kabinet</th>
+                  {uitkomsten.map((u) => <th scope="col">{u}</th>)}
+                  <th scope="col">Totaal</th>
+                </tr>
+              </thead>
+              <tbody>
+                {bucketTotals.map(({ key: bucket, total: bucketTotal }) => {
+                  const row = table.get(bucket) || new Map();
+                  const slug = bucketSlug(bucket);
+                  return (
+                    <tr>
+                      <th scope="row"><a href={`#${slug}`}>{bucket}</a></th>
+                      {uitkomsten.map((u) => <td>{row.get(u) || 0}</td>)}
+                      <td class="xtab-total">{bucketTotal}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <p class="xtab-note">
+            Uitkomst volgt uit de eerste geregistreerde stemming per motie.
+            "Zonder stemming" omvat moties die zijn aangehouden, nog niet in stemming gebracht of geen besluit hebben.
+          </p>
+        </section>
+
+        {overstemd.length > 0 ? (
+          <section class="callout callout--conflict" aria-labelledby="overstemd-title">
+            <h2 id="overstemd-title" class="section-title">Kamer overstemde het kabinet</h2>
+            <p class="callout-lead">
+              {overstemd.length} {overstemd.length === 1 ? "motie werd" : "moties werden"} door de Kamer aangenomen
+              hoewel het kabinet ze <strong>Ontraden</strong> had.
+            </p>
+            <ol class="motion-rows">
+              {overstemd.map((item) => {
+                const row = toRow(item);
+                return (
+                  <li class="motion-row">
+                    <a class="motion-row__link" href={`/moties/${row.nummer}/`}>
+                      <span class="motion-row__subject">{row.subject}</span>
+                      {row.submitter ? <span class="motion-row__submitter">{row.submitter}</span> : null}
+                    </a>
+                    <div class="motion-row__meta">
+                      <span class="outcome-pill outcome-pill--aangenomen">aangenomen</span>
+                      <span class="advies-pill advies-pill--ontraden">kabinet: ontraden</span>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+        ) : null}
+
+        {ongenomen.length > 0 ? (
+          <section class="callout callout--gap" aria-labelledby="ongenomen-title">
+            <h2 id="ongenomen-title" class="section-title">Kamer benutte eigen vrijheid niet</h2>
+            <p class="callout-lead">
+              {ongenomen.length} {ongenomen.length === 1 ? "motie werd" : "moties werden"} verworpen hoewel
+              het kabinet de Kamer vrij liet ("Oordeel Kamer").
+            </p>
+            <ol class="motion-rows">
+              {ongenomen.map((item) => {
+                const row = toRow(item);
+                return (
+                  <li class="motion-row">
+                    <a class="motion-row__link" href={`/moties/${row.nummer}/`}>
+                      <span class="motion-row__subject">{row.subject}</span>
+                      {row.submitter ? <span class="motion-row__submitter">{row.submitter}</span> : null}
+                    </a>
+                    <div class="motion-row__meta">
+                      <span class="outcome-pill outcome-pill--verworpen">verworpen</span>
+                      <span class="advies-pill advies-pill--oordeel">kabinet: oordeel Kamer</span>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+        ) : null}
+
+        <section aria-labelledby="buckets-title">
+          <h2 id="buckets-title" class="section-title">Per advies-bucket</h2>
+          {bucketTotals.map(({ key: bucket, total: bucketTotal }) => {
+            const slug = bucketSlug(bucket);
+            const motions = (grouped.get(bucket) || []).slice(0, 5).map(toRow);
+            const more = bucketTotal > 5 ? bucketTotal - 5 : 0;
+            return (
+              <article class="bucket" id={slug}>
+                <header class="bucket-header">
+                  <h3 class="bucket-title">{bucket}</h3>
+                  <span class="bucket-count">{bucketTotal} {bucketTotal === 1 ? "motie" : "moties"}</span>
+                </header>
+                <ol class="motion-rows">
+                  {motions.map((row) => (
+                    <li class="motion-row">
+                      <a class="motion-row__link" href={`/moties/${row.nummer}/`}>
+                        <span class="motion-row__subject">{row.subject}</span>
+                        {row.submitter ? <span class="motion-row__submitter">{row.submitter}</span> : null}
+                      </a>
+                      <div class="motion-row__meta">
+                        {row.uitkomst === "Aangenomen" ? <span class="outcome-pill outcome-pill--aangenomen">aangenomen</span> : null}
+                        {row.uitkomst === "Verworpen" ? <span class="outcome-pill outcome-pill--verworpen">verworpen</span> : null}
+                        {row.uitkomst === "Ingetrokken" ? <span class="outcome-pill outcome-pill--ingetrokken">ingetrokken</span> : null}
+                        {row.uitkomst === "Zonder stemming" ? <span class="outcome-pill outcome-pill--onbeslist">zonder stemming</span> : null}
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+                {more > 0 ? (
+                  <p class="bucket-more">
+                    <a href={`/overzicht/?appreciatie=${encodeURIComponent(bucket)}`}>
+                      Zie alle {bucketTotal} moties met advies "{bucket}" →
+                    </a>
+                  </p>
+                ) : null}
+              </article>
+            );
+          })}
+        </section>
+
+        <aside class="bron-blok">
+          <h2 class="bron-title">Bron</h2>
+          <p>
+            De categorie <em>kabinetsappreciatie</em> en de stemmingsuitkomst komen uit de officiële
+            Tweede Kamer OData-snapshot. Per motie wordt de eerste geregistreerde stemming gebruikt.
+          </p>
+          <SnapshotMarker fetchedAt={data.fetchedAt} variant="inline" />
+        </aside>
+      </div>
+    </main>
+    <Footer />
+
+    <style>
+      .container {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 32px 20px 48px;
+      }
+      .page-hero {
+        padding-bottom: 24px;
+        border-bottom: 1px solid var(--line);
+        margin-bottom: 24px;
+      }
+      .eyebrow {
+        font-size: 14px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin: 0 0 4px;
+      }
+      .page-hero h1 {
+        font-size: clamp(24px, 4vw, 32px);
+        margin: 0 0 12px;
+        line-height: 1.2;
+      }
+      .hero-lead {
+        margin: 0;
+        color: var(--muted);
+        font-size: 16px;
+        line-height: 1.55;
+      }
+      .section-title {
+        font-size: 15px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+        margin: 32px 0 12px;
+      }
+      .xtab-section {
+        margin-top: 24px;
+      }
+      .xtab-wrap {
+        overflow-x: auto;
+      }
+      .xtab {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 15px;
+      }
+      .xtab th, .xtab td {
+        padding: 10px 12px;
+        text-align: right;
+        border-bottom: 1px solid var(--line);
+      }
+      .xtab th[scope="row"] {
+        text-align: left;
+        font-weight: 500;
+      }
+      .xtab th[scope="row"] a {
+        color: inherit;
+        text-decoration: none;
+      }
+      .xtab th[scope="row"] a:hover,
+      .xtab th[scope="row"] a:focus {
+        text-decoration: underline;
+      }
+      .xtab thead th {
+        text-align: right;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        color: var(--muted);
+        font-weight: 600;
+      }
+      .xtab thead th:first-child {
+        text-align: left;
+      }
+      .xtab-total {
+        font-weight: 600;
+      }
+      .xtab-note {
+        font-size: 14px;
+        color: var(--muted);
+        margin: 10px 0 0;
+      }
+      .callout {
+        margin-top: 32px;
+        padding: 20px;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+      }
+      .callout--conflict {
+        background: color-mix(in srgb, var(--voor) 6%, var(--band));
+      }
+      .callout--gap {
+        background: color-mix(in srgb, var(--tegen) 6%, var(--band));
+      }
+      .callout .section-title {
+        margin-top: 0;
+      }
+      .callout-lead {
+        margin: 0 0 12px;
+        font-size: 16px;
+        line-height: 1.5;
+      }
+      .bucket {
+        margin-top: 24px;
+        padding-top: 16px;
+        border-top: 1px solid var(--line);
+      }
+      .bucket:first-of-type {
+        border-top: none;
+        padding-top: 0;
+      }
+      .bucket-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: 8px;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .bucket-title {
+        font-size: 18px;
+        margin: 0;
+      }
+      .bucket-count {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .bucket-more {
+        margin: 8px 0 0;
+        font-size: 15px;
+      }
+      .motion-rows {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+      .motion-row {
+        padding: 12px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .motion-row:last-child {
+        border-bottom: none;
+      }
+      .motion-row__link {
+        display: block;
+        text-decoration: none;
+        color: inherit;
+      }
+      .motion-row__link:hover .motion-row__subject,
+      .motion-row__link:focus .motion-row__subject {
+        text-decoration: underline;
+      }
+      .motion-row__subject {
+        display: block;
+        font-weight: 600;
+        line-height: 1.35;
+      }
+      .motion-row__submitter {
+        display: block;
+        font-size: 14px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+      .motion-row__meta {
+        margin-top: 6px;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+        font-size: 13px;
+      }
+      .outcome-pill, .advies-pill {
+        padding: 1px 8px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.6;
+      }
+      .outcome-pill--aangenomen {
+        background: color-mix(in srgb, var(--voor) 15%, transparent);
+        color: var(--voor);
+      }
+      .outcome-pill--verworpen {
+        background: color-mix(in srgb, var(--tegen) 15%, transparent);
+        color: var(--tegen);
+      }
+      .outcome-pill--ingetrokken {
+        background: var(--line);
+        color: var(--muted);
+      }
+      .outcome-pill--onbeslist {
+        background: var(--band);
+        color: var(--muted);
+      }
+      .advies-pill--ontraden {
+        background: color-mix(in srgb, var(--tegen) 12%, transparent);
+        color: var(--tegen);
+      }
+      .advies-pill--oordeel {
+        background: var(--band);
+        color: var(--muted);
+      }
+      .bron-blok {
+        margin-top: 32px;
+        padding: 16px;
+        background: var(--band);
+        border-radius: 8px;
+        font-size: 15px;
+        color: var(--muted);
+      }
+      .bron-blok .bron-title {
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        margin: 0 0 8px;
+      }
+      .bron-blok a {
+        color: var(--ink);
+      }
+    </style>
+  </body>
+</html>
