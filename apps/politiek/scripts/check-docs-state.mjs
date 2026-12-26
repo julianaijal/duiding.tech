@@ -166,9 +166,10 @@ async function expectedIndexableCount() {
     }
   }
   // Static page count = home, actueel, overzicht, privacy, zoeken,
-  // plus 3 uitslag landings. Update this literal only when a new
-  // site-level route is added; routes keyed off the data stay dynamic.
-  const staticPages = 5 + 3;
+  // verkiezing/2025, plus 3 uitslag landings. Update this literal only
+  // when a new site-level route is added; routes keyed off the data
+  // stay dynamic.
+  const staticPages = 6 + 3;
   return staticPages + debates.size + fracties.size + data.items.length;
 }
 
