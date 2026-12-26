@@ -14,7 +14,7 @@ It is English; user-facing site text stays in its existing language.
 | Deploy, rollback, Cloudflare/DNS, `check:deploy` | `docs/deploy.md` |
 | Data schema, manifest, ingest, vote/faction semantics | `docs/data-model.md` |
 | Usability protocol/results | `docs/usability-test.md`, `docs/usability-results-self.md`, `docs/usability-retest-2.md` |
-| Roadmap/phase status/open decisions | `docs/roadmap.md`; generated `docs/status.json`/`.md` |
+| Project status, open decisions | generated `docs/status.json`/`.md` |
 | Claude setup, skills/agents/hooks, migration | `docs/claude-migration.md` |
 | Security/PII/Cloudflare security baseline | `docs/security.md` |
 
@@ -128,9 +128,9 @@ anything optional goes inside the `<details>` block.
 
 ## Maintenance and evaluation
 
-Owner: Julian. Keep a rule only if it fixes a recurring failure or is cheaper
-than the mistake; a new rule needs space, so remove an old one. Word budgets
-in `apps/politiek/src/data/rules-budget.json` are enforced by
+Keep a rule only if it fixes a recurring failure or is cheaper than the
+mistake; a new rule needs space, so remove an old one. Word budgets in
+`apps/politiek/src/data/rules-budget.json` are enforced by
 `check:rules-health` and force this maintenance to happen whenever a rule
 grows beyond its cap. Any fuller eval protocol belongs in `docs/agent-ops.md`
 if ever enacted.
