@@ -239,7 +239,7 @@ Small additions on top of the existing TK snapshot. Each is a standalone PR, eac
 - A1. **Staatsblad lifecycle** (bron #1).
   - **Canonical**: `/wet/<stb-id>/` — one page per wet in Staatsblad, listing the moties that led up to it and the publicatiedatum/inwerkingtreding.
   - **Sidebar**: on each motie-detailpagina, a lifecycle band "Deze motie werd wet X, van kracht sinds Y" linking to `/wet/<stb-id>/`.
-  - Status: pending.
+  - Status: **deferred to Backlog 26-12-2026** — the expected build-time key (dossiernummer in Staatsblad metadata) does not exist. Spike proof in `docs/spikes/2026-12-26-wet-join-density.md`: five historically-enacted laws + 50 sampled 2024 Stb records all return 0 dossier-hits, and TK OData has no Staatsblad reference on Kamerstukdossier. A1 needs its own join-strategy spike before resuming — see Backlog for the three gates.
 - A2. **Mandate** (bron #4).
   - **Canonical**: `/verkiezing/2025/` — the full TK 2025 zetelverdeling with source attribution. **Shipped 26-12-2026 as PR #92.**
   - **Sidebar**: Mandaat-balk on each fractie-pagina. **Shipped 26-12-2026 as PR #90** — current zetels vs. 2025 election, with afsplitsingen narrative for PVV/Markuszower and BBB/Keijzer.
@@ -298,10 +298,11 @@ Current pipeline count: 1 (TK OData → Worker → D1 → site). After Wave 3.B 
 1b. **OData live-poll (phase 1 prototype → phase 2 Worker).** `scripts/odata-live-poll.mjs` + `npm run test:odata-live` (6 tests) remain as reference prototype (last live run 2026-12-22, 250/472, rerun 0/0/472). The scheduled poll now runs in the Cloudflare Worker, deployed 23-12-2026 with D1, `/status`, `cf-ingest-build-deploy` and `cf-ingest-monitor` on `main`. Blocked: D1 batch-size bug (issue #57) — see §"Status, execution and cost" above. R2 remains deferred.
 2. **Data.** The daily refresh PR works; keep `check:data` and `check:docs` green, read the summary and merge deliberately. Then optionally add a separate source-version check if the refresh often runs.
 3. **Phase 3 Wave A — Cross-source context.** Hybrid approach (canonical pages + context sidebars):
-   - A1. Staatsblad lifecycle — `/wet/<stb-id>/` canonical + lifecycle-band on motie-detail. **Open.**
+   - A1. Staatsblad lifecycle — **deferred to Backlog 26-12-2026.** The dossier→Stb join does not exist in SRU metadata (0/5 known laws, 0/50 2024 Stb records); see `docs/spikes/2026-12-26-wet-join-density.md`.
    - A2. Mandate — sidebar on fractie-pagina (PR #90) + `/verkiezing/2025/` canonical (PR #92). **Shipped 26-12-2026.**
    - A3. ECLI-links — skipped (regex found 0 hits in current fulltext).
    - A4. Dossier-context — `/dossier/<slug>/` canonical + "Hoort bij Dossier X" band (PR #105). **Shipped 26-12-2026.**
+   - Wave 3.A is closed: 2 shipped, 2 deferred / skipped. Next source-of-value for Phase 3 moves to Wave 3.B (gated on D6 pilot, see roadmap body).
 4. **Scope-copy rewrite.** Tagline, hero copy, `/privacy/`, `llms.txt` and `/about`-equivalents need a pass once Wave 3.A canonical pages exist: the site is now "politieke besluitvorming in NL", not "TK-moties". Navigation also grows (`Verkiezingen`, `Wetten`, `Gemeenten` as new top-level items).
 5. **Deeper layer.** Pagefind is live at `/zoeken/` and motion full-text is indexed. Legal review of `/privacy/` remains open. Sitemap/robots and structured data are in place. Detail pages can still be simplified where the data warrants it.
 6. **Domain and monitoring.** The custom domain `politiek.duiding.tech` is active and `politiek-duiding.pages.dev` redirects 301 to it. Run `npm run check:deploy` after every deploy and check the rollback path. This remains human-approved.
@@ -339,6 +340,15 @@ Items in this section are not scheduled. They move to "Next steps" only when the
   - **Trigger**: R1/R2 interviews surface a specific alert the research says 5+ people would actually use, AND a concierge pilot runs successfully with that group first.
   - **Why deferred**: alerts without validation are a firehose nobody wants. Also: once e-mail is involved, the legal/privacy baseline needs a review the current site doesn't have.
   - **Note**: internal pipeline alerts (the Worker's `/status` heartbeat, the monitor workflow, the deduped `pipeline-alert` issues) are a separate thing and stay live.
+- **A1 Staatsblad-lifecycle** — the originally-scoped Wave 3.A1 feature: `/wet/<stb-id>/` canonical page + "Deze motie werd wet X, van kracht sinds Y" band on each motie-detail. Smalle variant, not the broader status-timeline (that is A1' below).
+  - **Trigger**: one of three join-routes must resolve before design-doc work starts:
+    1. A BWBR-join spike proves `wetten.overheid.nl` carries dossier-identifiers that round-trip to `Kamerstukdossier.Nummer`, OR
+    2. A title-match evaluator on a historical labelled set of enacted dossiers reaches ≥90% precision at ≥50% recall, OR
+    3. A fourth, as-yet-unidentified source becomes available with an explicit `dossier → Stb-id` key.
+  - **Why deferred**: the expected build-time key (`w.dossiernummer` in Staatsblad metadata) is not populated. Direct evidence in `docs/spikes/2026-12-26-wet-join-density.md`: 0/5 known historically-enacted laws and 0/50 sampled 2024 Stb records carry a dossier-key, and TK OData has no Staatsblad reference. Any A1 implementation now requires a separate join-strategy investment.
+- **A1' broad Staatsblad-lifecycle** — the broader variant of A1: status-timeline per wetsvoorstel-motie (`ingediend → TK → EK → Staatsblad → inwerkingtreding`), separate `/wet/<nr>/` route alongside `/dossier/<slug>/`.
+  - **Trigger**: smalle A1 has shipped AND the current snapshot has ≥5 dossiers with *mixed* procedure-statuses (not all "in behandeling"), OR a user asks explicitly for procedure-status that the dossier-sidebar does not cover.
+  - **Why deferred**: on today's snapshot, zero dossiers have a status other than "lopend", so there is no data to differentiate a status-timeline. Designing for absent data invents aesthetics instead of serving a reader. Also: overlap with `/dossier/<slug>/` only becomes a real IA problem once the status field actually differentiates — until then, A4 dossier-context covers the container question.
 
 ## Open decisions
 
