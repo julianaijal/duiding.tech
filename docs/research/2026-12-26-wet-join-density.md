@@ -170,3 +170,45 @@ The right next spike for A1 is a **title-match evaluator**:
 
 Estimated effort: ~2 hours for the evaluator spike, including the labelled set.
 
+(The title-match evaluator plan is superseded by §6 — `w.behandeldDossier` gives
+an exact join without needing a precision/recall evaluator at all.)
+
+## 7. Coverage measurement — recess-biased (2026-12-26)
+
+After §6 verified the join itself works, a coverage pass was run on the live
+snapshot (250 recent-changed moties → 17 unique dossiers). SRU query per dossier:
+`(w.publicatienaam=Staatsblad AND w.behandeldDossier=="<nr>" AND dt.type=Wet)`.
+
+Result: **1 of 17 dossiers** had a Stb-Wet publication — dossier 35471
+(Wet ambulancezorgvoorzieningen → `stb-2020-275`), 2 moties in the snapshot.
+That is 0.8% of moties receiving a wet-sidebar if A1 were shipped on this
+snapshot.
+
+### Why this is almost certainly a lower bound
+
+The TK is in reces from ~18 december to ~12 januari, so the "recently-changed"
+window is now dominated by moties filed just before reces. Those moties belong
+by definition to **in-flight dossiers** (otherwise no motions are being filed).
+Dossiers that already *became* wetten in prior years only re-enter the window
+when they receive uitvoerings-moties, amendementen, or evaluatie-rapporten, and
+that activity happens during Kamer-weeks, not reces.
+
+Expected coverage outside reces: substantially higher, because the window
+rotates through old-but-recently-touched dossiers alongside the in-flight ones.
+A 2023-enacted law receiving a monitoring-motie in March 2027 will show up.
+
+### Decision deferred to 2027-01-19
+
+- The spike's §6 recommendation (ship smalle A1) **remains the direction**.
+- The ship-or-defer decision is postponed until one week after reces ends
+  (~2027-01-12 → re-measure ~2027-01-19) so the coverage number reflects an
+  active-session snapshot.
+- Decision rule and replay script: `project_a1_recess_review.md` in agent memory.
+  Threshold ≥5 dossiers → ship; 2-4 → judgement call weighted by moties-per-dossier;
+  0-1 → structural issue, defer with real data-gate.
+
+### Not a flaw in the join
+
+Nothing in this §7 invalidates §6. The join mechanism is proven and correct.
+Only the *shipworthiness of A1 against today's snapshot* is reces-contaminated.
+
