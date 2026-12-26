@@ -13,7 +13,7 @@
 // Deep-research across four independent agents + five open-source projects
 // converged on the behandeldDossier field. Live-verified below.
 //
-// Output: docs/spikes/2026-12-26-wet-join-density.md — this file is now
+// Output: docs/research/2026-12-26-wet-join-density.md — this file is now
 // hand-edited (§6 appended by the correction PR). DO NOT re-run this
 // script without extending main() to regenerate §6 too, or it will
 // overwrite the correction.
@@ -27,7 +27,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const outDir = path.resolve(here, "../../../../docs/spikes");
+const outDir = path.resolve(here, "../../../../docs/research");
 const outFile = path.join(outDir, "2026-12-26-wet-join-density.md");
 
 const SRU = "https://repository.overheid.nl/sru";
