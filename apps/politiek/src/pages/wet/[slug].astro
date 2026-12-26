@@ -29,6 +29,14 @@ const snapshotNummers = new Set(snapshot.items.map((item) => item.nummer));
 const motiesInSite = motiesInSnapshot(wet, snapshotNummers);
 const motiesExtern = motiesOutsideSnapshot(wet, snapshotNummers);
 
+// A dossier has its own /dossier/<nummer>/ page only if it appears in
+// the site snapshot; link internally when it does, externally otherwise.
+const snapshotDossiers = new Set(
+  snapshot.items
+    .map((item) => item.dossier?.nummer)
+    .filter((nr) => Number.isFinite(nr)),
+);
+
 // Build rich rows for moties that are in our snapshot: title, submitter, outcome.
 const inSiteMap = new Map(snapshot.items.map((item) => [item.nummer, item]));
 const siteRows = motiesInSite
@@ -73,7 +81,6 @@ const externRows = motiesExtern
       subject: subject || m.titel || m.nummer,
       submitter,
       dateIso: m.gestartOp ? m.gestartOp.slice(0, 10) : "",
-      tkUrl: `https://www.tweedekamer.nl/kamerstukken/moties/detail?id=${m.nummer}`,
     };
   });
 
@@ -146,7 +153,11 @@ const breadcrumbData = {
               {wet.dossiers.map((d, i) => (
                 <>
                   {i > 0 ? <span class="meta-sep">·</span> : null}
-                  <a href={`/dossier/${d.nummer}/`}>{d.nummer}</a>
+                  {snapshotDossiers.has(d.nummer) ? (
+                    <a href={`/dossier/${d.nummer}/`}>{d.nummer}</a>
+                  ) : (
+                    <a href={`https://zoek.officielebekendmakingen.nl/dossier/${d.nummer}`} rel="noopener" target="_blank">{d.nummer}</a>
+                  )}
                 </>
               ))}
             </dd>
@@ -197,21 +208,19 @@ const breadcrumbData = {
               Moties bij dit dossier ({externRows.length})
             </h2>
             <p class="section-note">
-              Deze moties horen bij hetzelfde dossier maar staan buiten de 250-moties-snapshot;
-              klik door naar de Tweede Kamer-site voor hun details.
+              Deze moties horen bij hetzelfde dossier maar staan buiten de 250-moties-snapshot
+              van de site. Gebruik de dossier-link onderaan om ze op zoek.officielebekendmakingen.nl te bekijken.
             </p>
             <ol class="motion-rows">
               {externRows.map((row) => (
-                <li class="motion-row">
-                  <a class="motion-row__link" href={row.tkUrl} rel="noopener" target="_blank">
-                    <span class="motion-row__subject">{row.subject}</span>
-                    {row.submitter ? <span class="motion-row__submitter">{row.submitter}</span> : null}
-                  </a>
+                <li class="motion-row motion-row--extern">
+                  <span class="motion-row__subject">{row.subject}</span>
+                  {row.submitter ? <span class="motion-row__submitter">{row.submitter}</span> : null}
                   <div class="motion-row__meta">
+                    <span class="motion-row__number">{row.nummer}</span>
                     {row.dateIso ? (
                       <time datetime={row.dateIso}>{dateFormatter.format(new Date(row.dateIso))}</time>
                     ) : null}
-                    <span class="extern-pill">tweedekamer.nl</span>
                   </div>
                 </li>
               ))}
@@ -346,7 +355,7 @@ const breadcrumbData = {
         font-size: 13px;
         color: var(--muted);
       }
-      .outcome-pill, .extern-pill {
+      .outcome-pill {
         padding: 1px 8px;
         border-radius: 999px;
         font-size: 12px;
@@ -361,8 +370,12 @@ const breadcrumbData = {
         background: color-mix(in srgb, var(--tegen) 15%, transparent);
         color: var(--tegen);
       }
-      .extern-pill {
-        background: var(--band);
+      .motion-row--extern {
+        opacity: 0.85;
+      }
+      .motion-row__number {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 12px;
         color: var(--muted);
       }
       .bron-blok {
