@@ -611,6 +611,70 @@ async function main() {
     }
   }
 
+  {
+    const { browser, page } = await open(detailPath);
+    try {
+      const ctx = await page.evaluate(() => {
+        const el = document.querySelector(".dossier-context");
+        if (!el) return null;
+        const link = el.querySelector("a");
+        const pill = el.querySelector(".dossier-pill");
+        return {
+          text: el.textContent?.trim() || "",
+          href: link?.getAttribute("href") || "",
+          pillClasses: pill?.className || "",
+        };
+      });
+      if (!ctx) {
+        failures.push("detail: missing .dossier-context on a motion with a dossier");
+      } else if (!/^\/dossier\/[0-9a-z-]+\/$/.test(ctx.href)) {
+        failures.push(`detail: dossier-context link shape unexpected (${ctx.href})`);
+      } else if (!ctx.pillClasses.includes("dossier-pill--")) {
+        failures.push(`detail: dossier-context pill without state modifier (${ctx.pillClasses})`);
+      } else if (!ctx.text.includes("Hoort bij") || !ctx.text.includes("Dossier ")) {
+        failures.push(`detail: dossier-context copy unexpected (${JSON.stringify(ctx.text.slice(0, 120))})`);
+      }
+    } finally {
+      await browser.close();
+    }
+  }
+
+  {
+    // Dossier canonical page: pick the dossier the sample motion belongs to
+    // and verify it builds and lists its motions, including the sample.
+    const dossier = firstItem.dossier;
+    if (dossier && dossier.nummer) {
+      const toev = (dossier.toevoeging || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "");
+      const slug = toev ? `${dossier.nummer}-${toev}` : String(dossier.nummer);
+      const dossierPath = `${server.base}/dossier/${slug}/`;
+      const { browser, page } = await open(dossierPath);
+      try {
+        const hit = await page.evaluate((nummer) => {
+          const h1 = document.querySelector("h1")?.textContent?.trim() || "";
+          const rows = Array.from(document.querySelectorAll(".motion-row a")).map((a) =>
+            a.getAttribute("href"),
+          );
+          const marker = document.querySelector(".snapshot-marker");
+          return {
+            h1,
+            hasSample: rows.includes(`/moties/${nummer}/`),
+            rowCount: rows.length,
+            hasMarker: Boolean(marker),
+          };
+        }, firstItem.nummer);
+        if (!hit.h1) failures.push("dossier: missing h1");
+        if (!hit.hasSample) {
+          failures.push(
+            `dossier ${slug}: sample motion ${firstItem.nummer} not listed (rows=${hit.rowCount})`,
+          );
+        }
+        if (!hit.hasMarker) failures.push(`dossier ${slug}: missing SnapshotMarker in bron block`);
+      } finally {
+        await browser.close();
+      }
+    }
+  }
+
   if (failures.length > 0) {
     console.error("UI check failed:");
     for (const failure of failures) console.error(`- ${failure}`);
@@ -618,7 +682,7 @@ async function main() {
   }
 
   console.log(
-      "UI check passed: / home hero + stat grid + Krapste + debates, /actueel day groups with Toon alle, /overzicht filters + sort + Toon meer with URL state, motion detail pages with site header/footer, large VoteBar and citation copy, SnapshotMarker on motion/fractie/verkiezing (fresh state), /actueel band absent on a fresh snapshot.",
+      "UI check passed: / home hero + stat grid + Krapste + debates, /actueel day groups with Toon alle, /overzicht filters + sort + Toon meer with URL state, motion detail pages with site header/footer, large VoteBar and citation copy, SnapshotMarker on motion/fractie/verkiezing (fresh state), /actueel band absent on a fresh snapshot, DossierContext on motion detail + /dossier/<slug>/ page lists sample motion with SnapshotMarker.",
     );
 }
 
