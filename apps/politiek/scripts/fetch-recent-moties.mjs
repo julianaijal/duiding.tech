@@ -44,6 +44,7 @@ const params = new URLSearchParams({
   ].join(","),
   $expand:
     "Document($select=Id,DocumentNummer,Soort,Titel,Datum,ContentType,ContentLength)," +
+    "Kamerstukdossier($select=Id,Nummer,Toevoeging,Titel,Citeertitel,Afgesloten,HoogsteVolgnummer,Kamer)," +
     "Besluit($select=Id,BesluitSoort,StemmingsSoort,BesluitTekst,Opmerking,Status,Agendapunt_Id,GewijzigdOp;$expand=Stemming($select=Id,Soort,ActorNaam,ActorFractie,FractieGrootte,Fractie_Id,Vergissing,Verwijderd,Persoon_Id,SidActorLid))"
 });
 
@@ -219,6 +220,21 @@ const summarizeStemingen = (zaak) => {
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+const pickDossier = (zaak) => {
+  const raw = zaak.Kamerstukdossier?.[0];
+  if (!raw || !raw.Nummer) return null;
+  return {
+    id: raw.Id || "",
+    nummer: raw.Nummer,
+    toevoeging: raw.Toevoeging || "",
+    titel: raw.Titel || "",
+    citeertitel: raw.Citeertitel || "",
+    afgesloten: Boolean(raw.Afgesloten),
+    hoogsteVolgnummer: raw.HoogsteVolgnummer ?? null,
+    kamer: raw.Kamer || "",
+  };
+};
+
 const buildItems = (zaakData) => (zaakData.value || []).map((zaak) => {
   const document = zaak.Document?.[0] || {};
   const nummer = zaak.Nummer || "";
@@ -239,6 +255,7 @@ const buildItems = (zaakData) => (zaakData.value || []).map((zaak) => {
     kabinetsappreciatie: zaak.Kabinetsappreciatie,
     stemmingen: summarizeStemingen(zaak),
     document,
+    dossier: pickDossier(zaak),
     url: nummer && did
       ? `https://www.tweedekamer.nl/kamerstukken/moties/detail?id=${nummer}&did=${did}`
       : ""
