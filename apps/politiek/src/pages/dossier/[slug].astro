@@ -1,5 +1,6 @@
 ---
 import data from "../../data/recent-moties.json";
+import wetData from "../../data/wet-koppeling.json";
 import tokensCss from "../../styles/tokens.css?raw";
 import Header from "../../components/Header.astro";
 import Footer from "../../components/Footer.astro";
@@ -7,6 +8,7 @@ import SnapshotMarker from "../../components/SnapshotMarker.astro";
 import { splitSubject, debateName, debateSlug } from "../../lib/motion-text.mjs";
 import { getMotionTitle } from "../../lib/motion-title.mjs";
 import { groupByDossier } from "../../lib/dossiers.mjs";
+import { eventsForDossier } from "../../lib/timeline.mjs";
 
 // One canonical page per Kamerstukdossier the snapshot references.
 // Shows the dossier's title and status, and every motion in the current
@@ -72,6 +74,30 @@ const rows = rawItems
   .sort((a, b) => b.dateOrder - a.dateOrder);
 
 const total = rows.length;
+
+const timelineEvents = eventsForDossier({
+  dossierNummer: dossier.nummer,
+  snapshot: data,
+  wetData,
+}).map((event) => ({
+  ...event,
+  dateLabel: dateFormatter2(event.dateIso),
+}));
+
+function dateFormatter2(iso) {
+  if (!iso) return "";
+  const d = new Date(`${iso}T00:00:00`);
+  return new Intl.DateTimeFormat("nl-NL", { day: "numeric", month: "long", year: "numeric" }).format(d);
+}
+
+const timelineLabel = {
+  "motie-aangenomen": "Motie aangenomen",
+  "motie-verworpen": "Motie verworpen",
+  "motie-zonder-stemming": "Motie ingediend",
+  "wet-afkondiging": "Wet afgekondigd",
+  "wet-publicatie": "Staatsblad",
+};
+
 const dossierNaam = `${dossier.nummer}${dossier.toevoeging ? dossier.toevoeging : ""}`;
 const dossierStatus = dossier.afgesloten ? "afgesloten" : "lopend";
 const canonicalUrl = `https://politiek.duiding.tech/dossier/${slug}/`;
@@ -134,6 +160,27 @@ const breadcrumbData = {
             ) : null}
           </p>
         </header>
+
+        {timelineEvents.length > 0 ? (
+          <section class="timeline" aria-labelledby="timeline-title">
+            <h2 id="timeline-title" class="section-title">Tijdlijn</h2>
+            <ol class="timeline-rows">
+              {timelineEvents.map((event) => (
+                <li class={`timeline-row timeline-row--${event.kind}`}>
+                  <time class="timeline-row__date" datetime={event.dateIso}>{event.dateLabel}</time>
+                  <div class="timeline-row__body">
+                    <span class="timeline-row__kind">{timelineLabel[event.kind]}</span>
+                    {event.href ? (
+                      <a class="timeline-row__label" href={event.href}>{event.label}</a>
+                    ) : (
+                      <span class="timeline-row__label">{event.label}</span>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ) : null}
 
         <section class="motion-list" aria-label="Moties in dit dossier">
           <h2 class="section-title">Moties</h2>
@@ -282,6 +329,69 @@ const breadcrumbData = {
       .outcome-pill--verworpen {
         background: color-mix(in srgb, var(--tegen) 15%, transparent);
         color: var(--tegen);
+      }
+      .timeline {
+        margin-top: 24px;
+      }
+      .timeline-rows {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        border-left: 2px solid var(--line);
+      }
+      .timeline-row {
+        position: relative;
+        padding: 10px 0 10px 20px;
+        margin-left: 6px;
+      }
+      .timeline-row::before {
+        content: "";
+        position: absolute;
+        left: -7px;
+        top: 16px;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--muted);
+      }
+      .timeline-row--motie-aangenomen::before {
+        background: var(--voor);
+      }
+      .timeline-row--motie-verworpen::before {
+        background: var(--tegen);
+      }
+      .timeline-row--wet-afkondiging::before,
+      .timeline-row--wet-publicatie::before {
+        background: var(--ink);
+        width: 12px;
+        height: 12px;
+        left: -8px;
+      }
+      .timeline-row__date {
+        display: block;
+        font-size: 13px;
+        color: var(--muted);
+        margin-bottom: 2px;
+      }
+      .timeline-row__kind {
+        display: block;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+        margin-bottom: 2px;
+      }
+      .timeline-row__label {
+        font-weight: 600;
+        line-height: 1.35;
+        color: inherit;
+      }
+      a.timeline-row__label {
+        text-decoration: none;
+      }
+      a.timeline-row__label:hover,
+      a.timeline-row__label:focus {
+        text-decoration: underline;
       }
       .bron-blok {
         margin-top: 32px;
