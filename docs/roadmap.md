@@ -15,19 +15,21 @@ Phase 1 ships the TK-motie layer. Phase 3 (below) adds the cross-source layer th
 
 Current phase: 1 — political MVP (in progress). The foundation is largely done; the MVP has a working data page but is not yet a product.
 
-## Current status — 25 December 2026
+## Current status — 26 December 2026
 
-What is live (305 indexable pages):
+What is live (336 indexable pages):
 
 - Cloudflare Pages project `politiek-duiding`; the canonical live URL is `https://politiek.duiding.tech` (HTTP 200). `politiek-duiding.pages.dev` redirects with 301 to the custom domain, including path and querystring.
 - `/` explains which pages exist and surfaces top debates, outcome tiles and the "krapste uitslag" row.
 - `/overzicht/` shows 250 recent motions from the snapshot, with search, filters on withdrawn/cabinet appreciation/vote, vote totals per vote decision, and a link to the TK document.
 - `/overzicht/aangenomen/`, `/overzicht/verworpen/`, `/overzicht/zonder-stemming/` — three uitslag-landings (139/88/23 motions in the current snapshot), each a crawlable index of its outcome bucket.
 - `/debat/<slug>/` — 30 debate landings, one per unique debate in the snapshot, grouping the motions submitted together.
-- `/fractie/<slug>/` — 17 fractie archives, each with aggregate vote counts and the chronological list of every motion that fractie voted on.
-- `/moties/<nummer>/` — 250 motion detail pages, each with a tailored meta description, enriched CreativeWork JSON-LD, a per-motion OG SVG card (`/moties/<nummer>/og.svg`) and a link to the debat landing.
+- `/fractie/<slug>/` — 17 fractie archives, each with aggregate vote counts, a mandate-sidebar vs. the 2025 TK election, and the chronological list of every motion that fractie voted on.
+- `/verkiezing/2025/` — the TK 2025 election canonical page: full zetelverdeling with afsplitsingen since election day, source attribution to Kiesraad.
+- `/dossier/<slug>/` — 30 Kamerstukdossier canonical pages, each listing the motions in the snapshot that share the dossier and linking to the full kamerstuk timeline on `zoek.officielebekendmakingen.nl`.
+- `/moties/<nummer>/` — 250 motion detail pages, each with a tailored meta description, enriched CreativeWork JSON-LD, a per-motion OG SVG card (`/moties/<nummer>/og.svg`), a "Hoort bij Dossier X" context band linking to the dossier page, and a link to the debat landing.
 - `/actueel/` has two lists of 250 motions: the most started and the most recently changed, with `<time datetime>` wrappers.
-- `/zoeken/` — Pagefind-powered full-text search over all 305 pages (index built at build time, lazy-loaded on this page only, no server calls).
+- `/zoeken/` — Pagefind-powered full-text search over all 336 pages (index built at build time, lazy-loaded on this page only, no server calls).
 - `/privacy/` explains that the site uses no accounts, tracking or advertising; Cloudflare may have technical security logs/cookies.
 - `/404.html` — real static error page served by Cloudflare Pages with HTTP 404, `noindex`, no canonical.
 - Detail pages show, for each direct vote, which faction is for, against or did not participate; the result is at faction level, not individual level.
@@ -239,11 +241,16 @@ Small additions on top of the existing TK snapshot. Each is a standalone PR, eac
   - **Sidebar**: on each motie-detailpagina, a lifecycle band "Deze motie werd wet X, van kracht sinds Y" linking to `/wet/<stb-id>/`.
   - Status: pending.
 - A2. **Mandate** (bron #4).
-  - **Canonical**: `/verkiezing/2025/` — the full TK 2025 zetelverdeling with source attribution. Becomes the "wat gaf welke stem deze zetel-verdeling?" reference page.
-  - **Sidebar**: Mandaat-balk on each fractie-pagina. **Shipped 26-12-2026 as PR #90** — current zetels vs. 2025 election, with afsplitsingen narrative for PVV/Markuszower and BBB/Keijzer. Canonical page is the remaining open item.
-  - Status: half-shipped — sidebar live; `/verkiezing/2025/` canonical page is next.
+  - **Canonical**: `/verkiezing/2025/` — the full TK 2025 zetelverdeling with source attribution. **Shipped 26-12-2026 as PR #92.**
+  - **Sidebar**: Mandaat-balk on each fractie-pagina. **Shipped 26-12-2026 as PR #90** — current zetels vs. 2025 election, with afsplitsingen narrative for PVV/Markuszower and BBB/Keijzer.
+  - Status: **shipped.**
 - A3. **ECLI-links uit motie-fulltext** (bron #8).
   - Status: **skipped in this wave.** A regex against the 245 extracted motion PDFs found zero ECLI tokens — motions reference jurisprudentie in prose, not codes. Revisit if an older/broader snapshot shows density.
+- A4. **Kamerstukdossier context** (added mid-wave 26-12-2026, bron: TK OData expand — no new source).
+  - **Canonical**: `/dossier/<slug>/` — 30 pages, one per Kamerstukdossier represented in the snapshot, each listing the motions that share it and linking to the full timeline on `zoek.officielebekendmakingen.nl/dossier/<nummer>`.
+  - **Sidebar**: "Hoort bij Dossier X: <titel>" context band on every motion detail page, linking to the dossier canonical page.
+  - **Shipped 26-12-2026 as PR #105.** Spike confirmed 100% motion coverage (250 / 250 carry a dossier); 30 unique dossiers; top dossier (Justitie-begroting #37020) covers 41 motions.
+  - Rationale: this surfaces the legislative container every motion otherwise hides — a reader can see which other motions in the snapshot push on the same package. No new pipeline; the field comes from an existing OData `$expand`.
 
 Trigger to start: none — ready now.
 
@@ -291,9 +298,10 @@ Current pipeline count: 1 (TK OData → Worker → D1 → site). After Wave 3.B 
 1b. **OData live-poll (phase 1 prototype → phase 2 Worker).** `scripts/odata-live-poll.mjs` + `npm run test:odata-live` (6 tests) remain as reference prototype (last live run 2026-12-22, 250/472, rerun 0/0/472). The scheduled poll now runs in the Cloudflare Worker, deployed 23-12-2026 with D1, `/status`, `cf-ingest-build-deploy` and `cf-ingest-monitor` on `main`. Blocked: D1 batch-size bug (issue #57) — see §"Status, execution and cost" above. R2 remains deferred.
 2. **Data.** The daily refresh PR works; keep `check:data` and `check:docs` green, read the summary and merge deliberately. Then optionally add a separate source-version check if the refresh often runs.
 3. **Phase 3 Wave A — Cross-source context.** Hybrid approach (canonical pages + context sidebars):
-   - A1. Staatsblad lifecycle — `/wet/<stb-id>/` canonical + lifecycle-band on motie-detail.
-   - A2. Mandate — sidebar shipped on fractie-pagina (PR #90); `/verkiezing/2025/` canonical remains.
+   - A1. Staatsblad lifecycle — `/wet/<stb-id>/` canonical + lifecycle-band on motie-detail. **Open.**
+   - A2. Mandate — sidebar on fractie-pagina (PR #90) + `/verkiezing/2025/` canonical (PR #92). **Shipped 26-12-2026.**
    - A3. ECLI-links — skipped (regex found 0 hits in current fulltext).
+   - A4. Dossier-context — `/dossier/<slug>/` canonical + "Hoort bij Dossier X" band (PR #105). **Shipped 26-12-2026.**
 4. **Scope-copy rewrite.** Tagline, hero copy, `/privacy/`, `llms.txt` and `/about`-equivalents need a pass once Wave 3.A canonical pages exist: the site is now "politieke besluitvorming in NL", not "TK-moties". Navigation also grows (`Verkiezingen`, `Wetten`, `Gemeenten` as new top-level items).
 5. **Deeper layer.** Pagefind is live at `/zoeken/` and motion full-text is indexed. Legal review of `/privacy/` remains open. Sitemap/robots and structured data are in place. Detail pages can still be simplified where the data warrants it.
 6. **Domain and monitoring.** The custom domain `politiek.duiding.tech` is active and `politiek-duiding.pages.dev` redirects 301 to it. Run `npm run check:deploy` after every deploy and check the rollback path. This remains human-approved.
