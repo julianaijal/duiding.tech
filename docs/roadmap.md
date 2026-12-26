@@ -1,6 +1,15 @@
 # Roadmap for duiding.tech
 
-Goal: a reliable public lens on **Dutch political decision-making**. Phase 1 starts with Tweede Kamer motions; Phase 3 (new, see below) broadens the frame by joining TK data with Eerste Kamer, gemeenteraden, verkiezingsuitslagen, wetgeving in Staatsblad, CBS indicators and jurisprudentie — each as context *inside* the motion story, not as a separate site.
+**Mission** (full text in `docs/mission.md`):
+
+> duiding.tech is a reliable news source for Dutch political decision-making, built by **collecting, comparing and enriching** public data that is not visible in any single underlying source.
+
+Three verbs in order:
+- **Verzamelen** — TK OData, EK Handelingen via KOOP SRU, Kiesraad uitslagen, Staatsblad, CBS, Open Raadsinformatie, Rechtspraak — all under one roof, each entry anchored to its source URL + timestamp.
+- **Vergelijken** — every canonical page shows adjacent-source context on the same page, not as a "see also" link.
+- **Verrijken** — the comparison itself produces information that doesn't exist in any single source (see Phase 3 for concrete examples).
+
+Phase 1 ships the TK-motie layer. Phase 3 (below) adds the cross-source layer that fulfils the mission's "vergelijken + verrijken" promise.
 
 Current phase: 1 — political MVP (in progress). The foundation is largely done; the MVP has a working data page but is not yet a product.
 

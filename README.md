@@ -1,8 +1,16 @@
 # duiding.tech
 
-Openbare, nuchtere uitleg bij Tweede Kamer-moties. Een snapshot van 67 170
-moties met de 250 meest recente doorzoekbaar, en per motie de besluit- en
-fractie-uitslag met een link naar de bron.
+Een betrouwbare nieuwsbron voor Nederlandse politieke besluitvorming, gebouwd
+door publieke data uit meerdere bronnen **te verzamelen, te vergelijken en te
+verrijken** — zodat zichtbaar wordt wat je in één losse bron niet ziet. Volledige
+missie: [`docs/mission.md`](docs/mission.md).
+
+De eerste laag is de Tweede Kamer: 67 170 moties met de 250 meest recente
+doorzoekbaar, en per motie de besluit- en fractie-uitslag met een link naar
+de bron. Verder: een `/verkiezing/2025/` referentie-pagina, `/fractie/<slug>/`
+archieven met mandaat-balk uit de Kiesraad, volledig doorzoekbare motieteksten
+via Pagefind. De volgende lagen (Staatsblad, CBS, Open Raadsinformatie,
+Rechtspraak) staan in Phase 3 van [`docs/roadmap.md`](docs/roadmap.md).
 
 Omgeving voor meerdere onderwerpen; dit project begint politiek. De bredere
 planning staat in `docs/roadmap.md`; actuele, door CI gegenereerde staat in
