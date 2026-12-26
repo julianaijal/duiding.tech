@@ -1,0 +1,334 @@
+---
+import data from "../../../data/recent-moties.json";
+import electionSeats from "../../../data/election-seats.json";
+import tokensCss from "../../../styles/tokens.css?raw";
+import Header from "../../../components/Header.astro";
+import Footer from "../../../components/Footer.astro";
+import { factionSlug } from "../../../lib/motion-text.mjs";
+
+const SEATS_IN_KAMER = 150;
+
+// Build a view over both the election result (source of truth for
+// mandate) and the current snapshot (source of truth for *now*).
+//
+// For each election-day party we show its election zetels; if the
+// current snapshot carries a fractie we can resolve to that party,
+// we also show its current zetels + a diff. Afsplitsingen that
+// weren't on the ballot (Groep Markuszower, Keijzer) get their own
+// row below the ballot list.
+
+interface Row {
+  party: string;
+  slug: string;
+  electionZ: number;
+  currentZ: number | null;
+  splitLoss: number;
+  note: string | null;
+  isSplit: boolean;
+  parent?: string;
+}
+
+// current snapshot: fractie naam → latest observed zetels.
+const currentByNaam = new Map<string, number>();
+for (const item of data.items) {
+  const stemming = Array.isArray(item.stemmingen) ? item.stemmingen[0] : null;
+  if (!stemming) continue;
+  for (const f of stemming.fracties || []) {
+    if (!f.naam || !f.zetels) continue;
+    const prev = currentByNaam.get(f.naam) ?? 0;
+    if (f.zetels > prev) currentByNaam.set(f.naam, f.zetels);
+  }
+}
+
+// Reverse: election-party → current naam(s). Uses aliases.
+const electionToCurrent = new Map<string, string[]>();
+for (const [naam] of currentByNaam) {
+  const aliased = electionSeats.aliases[naam] || naam;
+  const key = electionSeats.seats[aliased] !== undefined ? aliased : null;
+  if (!key) continue;
+  const list = electionToCurrent.get(key) ?? [];
+  list.push(naam);
+  electionToCurrent.set(key, list);
+}
+
+const ballotRows: Row[] = Object.entries(electionSeats.seats)
+  .map(([party, electionZ]) => {
+    const currentNaamList = electionToCurrent.get(party) ?? [];
+    const currentZ = currentNaamList.reduce(
+      (sum, naam) => sum + (currentByNaam.get(naam) ?? 0),
+      0,
+    );
+
+    // How many seats split off: parties flagged with splitFrom === party.
+    const splitLoss = Object.entries(electionSeats.splitFrom)
+      .filter(([, parent]) => parent === party)
+      .reduce((sum, [splitNaam]) => sum + (currentByNaam.get(splitNaam) ?? 0), 0);
+
+    const resolvedNaam = currentNaamList[0] ?? party;
+    const slug = factionSlug(resolvedNaam);
+    const delta = currentNaamList.length > 0 ? currentZ - electionZ : null;
+
+    let note: string | null = null;
+    if (currentNaamList.length === 0) {
+      note = "Niet meer actief als zelfstandige fractie in de huidige Kamer.";
+    } else if (delta !== null && splitLoss > 0) {
+      note = `${splitLoss} zetel${splitLoss === 1 ? "" : "s"} afgesplitst in de huidige Kamer.`;
+    } else if (delta !== null && delta === 0) {
+      note = "Ongewijzigd t.o.v. de verkiezing.";
+    } else if (delta !== null && delta !== 0) {
+      note = `${Math.abs(delta)} zetel${Math.abs(delta) === 1 ? "" : "s"} ${delta < 0 ? "minder" : "meer"} t.o.v. de verkiezing.`;
+    }
+
+    return {
+      party,
+      slug,
+      electionZ: Number(electionZ),
+      currentZ: currentNaamList.length > 0 ? currentZ : null,
+      splitLoss,
+      note,
+      isSplit: false,
+    };
+  })
+  .sort((a, b) => b.electionZ - a.electionZ);
+
+const splitRows: Row[] = Object.entries(electionSeats.splitFrom)
+  .map(([splitNaam, parent]) => ({
+    party: splitNaam,
+    slug: factionSlug(splitNaam),
+    electionZ: 0,
+    currentZ: currentByNaam.get(splitNaam) ?? 0,
+    splitLoss: 0,
+    note: `Afgesplitst van ${parent} ná de verkiezing van 29 oktober 2025.`,
+    isSplit: true,
+    parent,
+  }))
+  .filter((r) => r.currentZ && r.currentZ > 0)
+  .sort((a, b) => (b.currentZ ?? 0) - (a.currentZ ?? 0));
+
+const totalElection = ballotRows.reduce((s, r) => s + r.electionZ, 0);
+const totalCurrent = [...ballotRows, ...splitRows].reduce(
+  (s, r) => s + (r.currentZ ?? 0),
+  0,
+);
+
+const canonicalUrl = "https://politiek.duiding.tech/verkiezing/2025/";
+const metaDescription = `Volledige zetelverdeling Tweede Kamer-verkiezing 29 oktober 2025 (${totalElection} zetels), met afsplitsingen in de huidige Kamer. Bron: Kiesraad.`;
+
+const breadcrumbs = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: "https://politiek.duiding.tech/" },
+    { "@type": "ListItem", position: 2, name: "Verkiezingen", item: "https://politiek.duiding.tech/verkiezing/" },
+    { "@type": "ListItem", position: 3, name: "Tweede Kamer 2025", item: canonicalUrl },
+  ],
+};
+---
+
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content={metaDescription}>
+    <meta name="robots" content="index,follow">
+    <link rel="canonical" href={canonicalUrl}>
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Tweede Kamer-verkiezing 2025 — zetelverdeling">
+    <meta property="og:description" content={metaDescription}>
+    <meta property="og:url" content={canonicalUrl}>
+    <meta name="twitter:card" content="summary">
+    <meta name="theme-color" content="#ECEDEE">
+    <link rel="preload" href="/fonts/SchibstedGrotesk-Latin.woff2" as="font" type="font/woff2" crossorigin>
+    <title>Tweede Kamer-verkiezing 2025 — Duiding politiek</title>
+    <style set:html={tokensCss}></style>
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbs)}></script>
+  </head>
+  <body>
+    <Header />
+
+    <main id="inhoud" tabindex="-1">
+      <section class="hero">
+        <div class="container hero-inner">
+          <nav class="crumbs" aria-label="Kruimelpad">
+            <a href="/">Home</a>
+            <span aria-hidden="true">›</span>
+            <span aria-current="page">Tweede Kamer-verkiezing 2025</span>
+          </nav>
+          <p class="eyebrow">Verkiezing</p>
+          <h1>Tweede Kamer, 29 oktober 2025</h1>
+          <p class="dek">
+            Definitieve uitslag van <time datetime="2025-11-07">7 november 2025</time>, vastgesteld door de Kiesraad.
+            Totaal <strong>{totalElection} zetels</strong> verdeeld over {ballotRows.length} partijen.
+            Na afsplitsingen heeft de huidige Kamer <strong>{totalCurrent} zetels</strong> verdeeld over {ballotRows.filter(r => r.currentZ !== null && r.currentZ > 0).length + splitRows.length} fracties.
+          </p>
+        </div>
+      </section>
+
+      <section class="ballot" aria-labelledby="ballot-kop">
+        <div class="container">
+          <h2 id="ballot-kop">Uitslag per partij</h2>
+          <ol class="party-list">
+            {ballotRows.map((row) => (
+              <li class="party">
+                <div class="party__head">
+                  <span class="party__rank">{row.electionZ}</span>
+                  <h3 class="party__name">
+                    {row.currentZ !== null ? (
+                      <a href={`/fractie/${row.slug}/`}>{row.party}</a>
+                    ) : (
+                      <span>{row.party}</span>
+                    )}
+                  </h3>
+                  {row.currentZ !== null && row.currentZ !== row.electionZ ? (
+                    <span class="party__now">nu {row.currentZ}</span>
+                  ) : null}
+                </div>
+                {row.note ? <p class="party__note">{row.note}</p> : null}
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {splitRows.length > 0 ? (
+        <section class="splits" aria-labelledby="splits-kop">
+          <div class="container">
+            <h2 id="splits-kop">Afsplitsingen in de huidige Kamer</h2>
+            <p class="dek">
+              Niet opgericht als zelfstandige partij bij de verkiezing van 29 oktober 2025;
+              ontstaan uit afsplitsingen na de verkiezing.
+            </p>
+            <ol class="party-list">
+              {splitRows.map((row) => (
+                <li class="party party--split">
+                  <div class="party__head">
+                    <span class="party__rank">{row.currentZ}</span>
+                    <h3 class="party__name">
+                      <a href={`/fractie/${row.slug}/`}>{row.party}</a>
+                    </h3>
+                    <span class="party__parent">uit {row.parent}</span>
+                  </div>
+                  {row.note ? <p class="party__note">{row.note}</p> : null}
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      ) : null}
+
+      <section class="source">
+        <div class="container">
+          <h2>Bron</h2>
+          <p>
+            Zetelverdeling: <a href={electionSeats.source.sourceUrl} rel="noopener">{electionSeats.source.sourceLabel}</a>.
+            Opgehaald op <time datetime={electionSeats.source.verifiedAt}>{electionSeats.source.verifiedAt}</time>.
+            Afsplitsingen ontleend aan het meest recente <a href="/overzicht/">motie-overzicht</a> (snapshot <time datetime={new Date(data.fetchedAt).toISOString().slice(0, 10)}>{new Date(data.fetchedAt).toISOString().slice(0, 10)}</time>).
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <Footer />
+
+    <style>
+      .hero { background: var(--band); }
+      .hero-inner {
+        padding-top: 48px;
+        padding-bottom: 36px;
+      }
+      .crumbs {
+        margin: 0 0 14px;
+        font-size: 0.9375rem;
+        color: var(--muted);
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .crumbs a { color: var(--ink); }
+      .eyebrow {
+        margin: 0 0 6px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        font-size: 0.75rem;
+        color: var(--muted);
+      }
+      .hero h1 {
+        margin: 0;
+        font-size: clamp(min(2rem, 12vw), 4.5vw, 3.25rem);
+        font-weight: 800;
+        line-height: 1.05;
+        letter-spacing: -0.04em;
+      }
+      .dek {
+        margin: 14px 0 0;
+        max-width: 56ch;
+        font-size: 1.0625rem;
+        line-height: 1.5;
+      }
+      .ballot, .splits, .source {
+        padding: 48px 0 12px;
+      }
+      .splits { background: var(--band); }
+      .ballot h2, .splits h2, .source h2 {
+        margin: 0 0 16px;
+        font-size: 1.5rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+      .party-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 12px;
+      }
+      .party {
+        padding: 14px 18px;
+        background: var(--page);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+      }
+      .party--split { background: var(--page); }
+      .party__head {
+        display: flex;
+        align-items: baseline;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+      .party__rank {
+        font-variant-numeric: tabular-nums;
+        font-weight: 800;
+        font-size: 1.75rem;
+        line-height: 1;
+        min-width: 2ch;
+        color: var(--ink);
+      }
+      .party__name {
+        margin: 0;
+        font-size: 1.125rem;
+        font-weight: 700;
+      }
+      .party__name a { color: var(--ink); }
+      .party__now {
+        font-size: 0.9375rem;
+        color: var(--muted);
+      }
+      .party__parent {
+        font-size: 0.875rem;
+        color: var(--muted);
+      }
+      .party__note {
+        margin: 6px 0 0;
+        font-size: 0.875rem;
+        color: var(--muted);
+      }
+      .source p {
+        max-width: 56ch;
+        font-size: 0.9375rem;
+        line-height: 1.5;
+      }
+      .source a { color: var(--ink); }
+    </style>
+  </body>
+</html>

@@ -1,5 +1,5 @@
 ---
-type NavKey = 'overzicht' | 'actueel' | 'zoeken' | 'over';
+type NavKey = 'overzicht' | 'actueel' | 'verkiezing' | 'zoeken' | 'over';
 
 interface Props {
   current?: NavKey | 'home';
@@ -10,6 +10,7 @@ const { current } = Astro.props;
 const items: { key: NavKey; href: string; label: string }[] = [
   { key: 'overzicht', href: '/overzicht/', label: 'Alle moties' },
   { key: 'actueel', href: '/actueel/', label: 'Laatst gewijzigd' },
+  { key: 'verkiezing', href: '/verkiezing/2025/', label: 'Verkiezing 2025' },
   { key: 'zoeken', href: '/zoeken/', label: 'Zoeken' },
   { key: 'over', href: '/#over', label: 'Over de data' },
 ];
