@@ -1,0 +1,305 @@
+---
+import data from "../../data/recent-moties.json";
+import tokensCss from "../../styles/tokens.css?raw";
+import Header from "../../components/Header.astro";
+import Footer from "../../components/Footer.astro";
+import SnapshotMarker from "../../components/SnapshotMarker.astro";
+import { splitSubject, debateName, debateSlug } from "../../lib/motion-text.mjs";
+import { getMotionTitle } from "../../lib/motion-title.mjs";
+import { groupByDossier } from "../../lib/dossiers.mjs";
+
+// One canonical page per Kamerstukdossier the snapshot references.
+// Shows the dossier's title and status, and every motion in the current
+// snapshot that belongs to it. The external TK dossier page carries the
+// full kamerstuk timeline; this page carries only the motion-shaped slice
+// that is already in our data.
+
+export function getStaticPaths() {
+  // getStaticPaths runs in a sandbox that does not see helpers imported
+  // at the top of the frontmatter, so reimplement what is needed.
+  const slugOf = (d) => {
+    const toev = (d.toevoeging || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "");
+    return toev ? `${d.nummer}-${toev}` : String(d.nummer);
+  };
+  const keyOf = (d) => `${d.nummer}|${d.toevoeging || ""}`;
+  const groups = new Map();
+  for (const item of data.items) {
+    const d = item.dossier;
+    if (!d || !d.nummer) continue;
+    const key = keyOf(d);
+    if (!groups.has(key)) {
+      groups.set(key, { slug: slugOf(d), dossier: d, items: [] });
+    }
+    groups.get(key).items.push(item);
+  }
+  return Array.from(groups.values()).map((g) => ({
+    params: { slug: g.slug },
+    props: { dossier: g.dossier, items: g.items },
+  }));
+}
+
+const { slug } = Astro.params;
+const { dossier, items: rawItems } = Astro.props;
+
+const rows = rawItems
+  .map((item) => {
+    const { subject, submitter } = splitSubject({
+      onderwerp: item.onderwerp,
+      titel: item.titel,
+      nummer: item.nummer,
+    });
+    const date = item.gestartOp
+      ? new Date(item.gestartOp.includes("T") ? item.gestartOp : `${item.gestartOp}T00:00:00`)
+      : null;
+    const stemming = Array.isArray(item.stemmingen) ? item.stemmingen[0] : null;
+    const bs = stemming ? (stemming.besluitSoort || "").toLowerCase() : "";
+    const outcome = bs.includes("aangenomen")
+      ? "aangenomen"
+      : bs.includes("verworpen")
+        ? "verworpen"
+        : "geen";
+    return {
+      nummer: item.nummer,
+      subject: subject || getMotionTitle(item) || item.nummer,
+      submitter,
+      outcome,
+      dateOrder: date && !Number.isNaN(date.getTime()) ? date.getTime() : 0,
+      dateIso: date && !Number.isNaN(date.getTime()) ? date.toISOString().slice(0, 10) : "",
+      debatLabel: debateName(item),
+      debatSlug: debateSlug(debateName(item)),
+    };
+  })
+  .sort((a, b) => b.dateOrder - a.dateOrder);
+
+const total = rows.length;
+const dossierNaam = `${dossier.nummer}${dossier.toevoeging ? dossier.toevoeging : ""}`;
+const dossierStatus = dossier.afgesloten ? "afgesloten" : "lopend";
+const canonicalUrl = `https://politiek.duiding.tech/dossier/${slug}/`;
+const externalDossierUrl = `https://zoek.officielebekendmakingen.nl/dossier/${dossier.nummer}`;
+const metaDescription = `Dossier ${dossierNaam} — ${dossier.titel}. ${total} ${total === 1 ? "motie" : "moties"} in de huidige snapshot. Status: ${dossierStatus}.`;
+
+const dateFormatter = new Intl.DateTimeFormat("nl-NL", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+const fetchedLabel = dateFormatter.format(new Date(data.fetchedAt));
+
+const breadcrumbData = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: "https://politiek.duiding.tech/" },
+    { "@type": "ListItem", position: 2, name: "Alle moties", item: "https://politiek.duiding.tech/overzicht/" },
+    { "@type": "ListItem", position: 3, name: `Dossier ${dossierNaam}`, item: canonicalUrl },
+  ],
+};
+---
+
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content={metaDescription}>
+    <meta name="robots" content="index,follow">
+    <link rel="canonical" href={canonicalUrl}>
+    <meta property="og:type" content="website">
+    <meta property="og:title" content={`Dossier ${dossierNaam}: ${dossier.titel}`}>
+    <meta property="og:description" content={metaDescription}>
+    <meta property="og:url" content={canonicalUrl}>
+    <meta name="twitter:card" content="summary">
+    <meta name="theme-color" content="#ECEDEE">
+    <link rel="preload" href="/fonts/SchibstedGrotesk-Latin.woff2" as="font" type="font/woff2" crossorigin>
+    <title>Dossier {dossierNaam}: {dossier.titel} — Duiding politiek</title>
+    <style set:html={tokensCss}></style>
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbData)} />
+  </head>
+  <body>
+    <Header current="overzicht" />
+    <main id="inhoud" tabindex="-1">
+      <div class="container">
+        <header class="dossier-hero">
+          <p class="eyebrow">Dossier {dossierNaam}</p>
+          <h1>{dossier.titel}</h1>
+          <p class="hero-meta">
+            <span class={`status-pill status-pill--${dossierStatus}`}>{dossierStatus}</span>
+            <span class="meta-sep">·</span>
+            <span>{total} {total === 1 ? "motie" : "moties"} in deze snapshot</span>
+            {dossier.hoogsteVolgnummer ? (
+              <>
+                <span class="meta-sep">·</span>
+                <span>{dossier.hoogsteVolgnummer} kamerstukken in TK-dossier</span>
+              </>
+            ) : null}
+          </p>
+        </header>
+
+        <section class="motion-list" aria-label="Moties in dit dossier">
+          <h2 class="section-title">Moties</h2>
+          <ol class="motion-rows">
+            {rows.map((row) => (
+              <li class="motion-row">
+                <a class="motion-row__link" href={`/moties/${row.nummer}/`}>
+                  <span class="motion-row__subject">{row.subject}</span>
+                  {row.submitter ? <span class="motion-row__submitter">{row.submitter}</span> : null}
+                </a>
+                <div class="motion-row__meta">
+                  {row.dateIso ? (
+                    <time datetime={row.dateIso}>{dateFormatter.format(new Date(row.dateIso))}</time>
+                  ) : null}
+                  {row.outcome !== "geen" ? (
+                    <span class={`outcome-pill outcome-pill--${row.outcome}`}>{row.outcome}</span>
+                  ) : null}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <aside class="bron-blok">
+          <h2 class="bron-title">Bron</h2>
+          <p>
+            Deze lijst komt uit de Tweede Kamer OData-snapshot. De volledige dossier-inhoud
+            (alle kamerstukken, niet alleen moties) staat op{" "}
+            <a href={externalDossierUrl} rel="noopener" target="_blank">zoek.officielebekendmakingen.nl</a>.
+          </p>
+          <SnapshotMarker fetchedAt={data.fetchedAt} variant="inline" />
+        </aside>
+      </div>
+    </main>
+    <Footer />
+
+    <style>
+      .container {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 32px 20px 48px;
+      }
+      .dossier-hero {
+        padding-bottom: 24px;
+        border-bottom: 1px solid var(--line);
+        margin-bottom: 24px;
+      }
+      .eyebrow {
+        font-size: 14px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin: 0 0 4px;
+      }
+      .dossier-hero h1 {
+        font-size: clamp(24px, 4vw, 32px);
+        margin: 0 0 12px;
+        line-height: 1.2;
+      }
+      .hero-meta {
+        margin: 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: baseline;
+        color: var(--muted);
+        font-size: 15px;
+      }
+      .meta-sep {
+        opacity: 0.6;
+      }
+      .status-pill {
+        display: inline-block;
+        padding: 2px 10px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.6;
+      }
+      .status-pill--lopend {
+        background: var(--band);
+        color: var(--ink);
+      }
+      .status-pill--afgesloten {
+        background: var(--line);
+        color: var(--muted);
+      }
+      .section-title {
+        font-size: 15px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+        margin: 24px 0 12px;
+      }
+      .motion-rows {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+      .motion-row {
+        padding: 14px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .motion-row:last-child {
+        border-bottom: none;
+      }
+      .motion-row__link {
+        display: block;
+        text-decoration: none;
+        color: inherit;
+      }
+      .motion-row__link:hover .motion-row__subject,
+      .motion-row__link:focus .motion-row__subject {
+        text-decoration: underline;
+      }
+      .motion-row__subject {
+        display: block;
+        font-weight: 600;
+        line-height: 1.35;
+      }
+      .motion-row__submitter {
+        display: block;
+        font-size: 14px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+      .motion-row__meta {
+        margin-top: 6px;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .outcome-pill {
+        padding: 1px 8px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.6;
+      }
+      .outcome-pill--aangenomen {
+        background: color-mix(in srgb, var(--voor) 15%, transparent);
+        color: var(--voor);
+      }
+      .outcome-pill--verworpen {
+        background: color-mix(in srgb, var(--tegen) 15%, transparent);
+        color: var(--tegen);
+      }
+      .bron-blok {
+        margin-top: 32px;
+        padding: 16px;
+        background: var(--band);
+        border-radius: 8px;
+        font-size: 15px;
+        color: var(--muted);
+      }
+      .bron-blok .bron-title {
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        margin: 0 0 8px;
+      }
+      .bron-blok a {
+        color: var(--ink);
+      }
+    </style>
+  </body>
+</html>
