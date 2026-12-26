@@ -109,40 +109,27 @@ jobs:
   live:
     if: vars.SITE_URL != ''
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
-      - name: Smoke live URLs
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+          cache-dependency-path: apps/politiek/package-lock.json
+
+      - name: Install app dependencies
+        run: npm --prefix apps/politiek ci
+
+      - name: Build (to produce dist/sitemap.xml for comparison)
+        run: npm --prefix apps/politiek run build
+
+      - name: Live smoke via check:deploy
         env:
           SITE_URL: ${{ vars.SITE_URL }}
-        run: |
-          set -euo pipefail
-          for path in / /overzicht /actueel; do
-            url="${SITE_URL}${path}"
-            echo "Checking $url"
-            curl -fsSL --retry 3 --retry-delay 2 "$url" -o /tmp/site.html
-            grep -q "<title>" /tmp/site.html
-          done
-          curl -fsSL --retry 3 --retry-delay 2 "${SITE_URL}/overzicht" -o /tmp/overzicht.html
-          grep -q "Alle moties" /tmp/overzicht.html
-          grep -q "250 moties" /tmp/overzicht.html
-          curl -fsSL --retry 3 --retry-delay 2 "${SITE_URL}/actueel" -o /tmp/actueel.html
-          grep -q "Laatst gewijzigd" /tmp/actueel.html
-          curl -fsSL --retry 3 --retry-delay 2 "${SITE_URL}/" -o /tmp/root.html
-          grep -q "Wat besloot de Tweede Kamer?" /tmp/root.html
-          grep -q '"@type":"WebSite"' /tmp/root.html
-          curl -fsSL --retry 3 --retry-delay 2 "${SITE_URL}/moties/2026Z29096/" -o /tmp/detail.html
-          grep -q 'Motie 2026Z29096' /tmp/detail.html
-          grep -q '"@type":"CreativeWork"' /tmp/detail.html
-          grep -q '"@type":"BreadcrumbList"' /tmp/detail.html
-          curl -fsSL --retry 3 --retry-delay 2 "${SITE_URL}/sitemap.xml" -o /tmp/sitemap.xml
-          expected=255
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            expected=254
-          fi
-          test "$(grep -c '<url>' /tmp/sitemap.xml)" -eq "$expected"
-          curl -fsSL --retry 3 --retry-delay 2 "${SITE_URL}/robots.txt" -o /tmp/robots.txt
-          grep -q 'Sitemap: https://politiek.duiding.tech/sitemap.xml' /tmp/robots.txt
-          echo "Live smoke passed for $SITE_URL"
+          CHECK_REDIRECTS: "0"
+        run: npm --prefix apps/politiek run check:deploy
 
   legacy-redirect:
     runs-on: ubuntu-latest
