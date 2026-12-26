@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-26T02:00:00.851Z",
+  "fetchedAt": "2026-12-26T11:02:20.412Z",
   "source": "https://gegevensmagazijn.tweedekamer.nl/OData/v4/2.0/Zaak",
   "filter": "Soort eq 'Motie'",
   "orderby": "GestartOp desc",
