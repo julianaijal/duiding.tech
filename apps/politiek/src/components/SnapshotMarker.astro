@@ -1,0 +1,88 @@
+---
+import thresholds from "../data/staleness-thresholds.json";
+import { classifyStaleness } from "../lib/staleness.mjs";
+
+interface Props {
+  fetchedAt: string | null | undefined;
+  variant?: "inline" | "band";
+}
+
+const { fetchedAt, variant = "inline" } = Astro.props;
+const classified = classifyStaleness(
+  fetchedAt,
+  new Date(),
+  thresholds.hoursThreshold,
+);
+
+const fmtDate = (iso: string | null): string => {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return `${String(d.getDate()).padStart(2, "0")}-${String(d.getMonth() + 1).padStart(2, "0")}-${d.getFullYear()}`;
+};
+
+const dateText = fmtDate(classified.fetchedAt);
+const showBand = variant === "band" && classified.state === "stale";
+const showInline = variant === "inline";
+---
+
+{showBand ? (
+  <aside class="snapshot-band snapshot-band--stale" role="status">
+    <div class="container">
+      <p>
+        De lijst wordt niet ververst — laatste snapshot van{" "}
+        <time datetime={classified.fetchedAt ?? undefined}>{dateText}</time>.
+      </p>
+    </div>
+  </aside>
+) : null}
+
+{showInline ? (
+  <p class={`snapshot-marker snapshot-marker--${classified.state}`}>
+    {classified.state === "fresh" ? (
+      <>
+        Snapshot van{" "}
+        <time datetime={classified.fetchedAt ?? undefined}>{dateText}</time>.
+      </>
+    ) : null}
+    {classified.state === "stale" ? (
+      <>
+        Deze gegevens staan stil sinds{" "}
+        <time datetime={classified.fetchedAt ?? undefined}>{dateText}</time> —
+        refresh loopt achter.
+      </>
+    ) : null}
+    {classified.state === "unknown" ? <>Snapshot-datum onbekend.</> : null}
+  </p>
+) : null}
+
+<style>
+  .snapshot-marker {
+    margin: 0;
+    font-size: 0.9375rem;
+    color: var(--muted);
+  }
+  .snapshot-marker--stale {
+    color: var(--warn);
+    font-weight: 600;
+  }
+  .snapshot-marker--unknown {
+    color: var(--muted);
+    font-style: italic;
+  }
+  .snapshot-band--stale {
+    background: var(--warn-band);
+    border-top: 1px solid var(--warn);
+    border-bottom: 1px solid var(--warn);
+  }
+  .snapshot-band--stale p {
+    margin: 0;
+    padding: 12px 0;
+    color: var(--warn);
+    font-weight: 600;
+    font-size: 0.9375rem;
+  }
+  .snapshot-band--stale time {
+    font-variant-numeric: tabular-nums;
+  }
+</style>
