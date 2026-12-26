@@ -1,7 +1,7 @@
 {
   "version": 1,
   "generatedBy": "scripts/fetch-recent-moties.mjs",
-  "fetchedAt": "2026-12-25T11:37:00.790Z",
+  "fetchedAt": "2026-12-26T02:00:00.851Z",
   "source": "https://gegevensmagazijn.tweedekamer.nl/OData/v4/2.0/Zaak",
   "filter": "Soort eq 'Motie'",
   "orderby": "GestartOp desc",
@@ -11,7 +11,7 @@
   "itemCount": 250,
   "decisionCount": 227,
   "fractieRowCount": 3859,
-  "checksum": "14f238da3d85be7fac5e562935efc11cfda64b355ea9c271535e886efd2418e9",
+  "checksum": "80bf4c3ad31267af030098337f4ae66538c8efef0edc3c1d9b23a2223f20950b",
   "checksumAlgorithm": "sha256",
   "checksumTarget": "src/data/recent-moties.json"
 }
