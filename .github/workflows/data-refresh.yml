@@ -23,7 +23,7 @@ jobs:
       # PAT as DATA_REFRESH_TOKEN.
       GH_TOKEN: ${{ secrets.DATA_REFRESH_TOKEN || github.token }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-node@v4
         with:
