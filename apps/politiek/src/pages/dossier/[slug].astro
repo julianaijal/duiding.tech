@@ -3,6 +3,7 @@ import data from "../../data/recent-moties.json";
 import wetData from "../../data/wet-koppeling.json";
 import tokensCss from "../../styles/tokens.css?raw";
 import Header from "../../components/Header.astro";
+import Favicons from "../../components/Favicons.astro";
 import Footer from "../../components/Footer.astro";
 import SnapshotMarker from "../../components/SnapshotMarker.astro";
 import { splitSubject, debateName, debateSlug } from "../../lib/motion-text.mjs";
@@ -134,8 +135,13 @@ const breadcrumbData = {
     <meta property="og:title" content={`Dossier ${dossierNaam}: ${dossier.titel}`}>
     <meta property="og:description" content={metaDescription}>
     <meta property="og:url" content={canonicalUrl}>
-    <meta name="twitter:card" content="summary">
+    <meta property="og:image" content={`${canonicalUrl}og.svg`}>
+    <meta property="og:image:type" content="image/svg+xml">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
     <meta name="theme-color" content="#ECEDEE">
+    <Favicons />
     <link rel="preload" href="/fonts/SchibstedGrotesk-Latin.woff2" as="font" type="font/woff2" crossorigin>
     <title>Dossier {dossierNaam}: {dossier.titel} — Duiding politiek</title>
     <style set:html={tokensCss}></style>
