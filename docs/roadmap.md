@@ -258,8 +258,8 @@ Trigger to start: none — ready now.
 
 Small canonical pages or detail-page bands that derive entirely from the existing 250-moties snapshot. No new fetcher, no new pipeline, no post-recess dependency. Each is independently shippable; they are listed here so the "what else can we do without the A1 wait?" question has a parking lot.
 
-- **A5. Kabinet-vs-Kamer-landing** — `/kabinetsadvies/` canonical derived from `kabinetsappreciatie` × stemmings-uitkomst. Highlights "Ontraden maar aangenomen" (5 moties in current snapshot) and "Oordeel Kamer maar verworpen" (2). **In progress 26-12-2026.**
-- **A6. Krapste-uitslag canonical** — `/uitslag/krap/` ranking all stemmingen in the snapshot by voor/tegen-marge. Home already surfaces "krapste uitslag" as a row; this makes it browsable. Pure derivation from the 3859 fractie-stemrijen. Status: **potential, ~2h effort.**
+- **A5. Kabinet-vs-Kamer-landing** — `/kabinetsadvies/` canonical derived from `kabinetsappreciatie` × stemmings-uitkomst. Highlights "Ontraden maar aangenomen" (5 moties in current snapshot) and "Oordeel Kamer maar verworpen" (2). **Shipped 2026-12-26.**
+- **A6. Krapste-uitslag canonical** — `/uitslag/krap/` ranking every direct stemming in the snapshot by absolute zetelmarge voor−tegen. Home's "krapste stemming"-regel links through to the full ranglijst. Pure derivation from the snapshot. **Shipped 2026-12-28.**
 - **A7. Detail-page cross-refs** — on each `/moties/<nummer>/`, three small bands: "Andere moties in dit debat", "Andere moties met dezelfde kabinetsappreciatie-uitkomst-combinatie", and optionally "Andere moties van dezelfde submitter". Builds on existing dossier-band. Status: **potential, ~3h effort.**
 - **A8. Open-data export** — `/data/moties-recent.json` + `.csv` download endpoints for the current snapshot, announced in `llms.txt` and from `/privacy/`. Status: **potential, ~1h effort; waits until someone explicitly asks or there is nothing more valuable to build.**
 
