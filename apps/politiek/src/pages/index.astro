@@ -206,7 +206,10 @@ const websiteData = {
 
       {closest && (
         <section class="container closest" aria-labelledby="closest-title">
-          <p class="eyebrow">De krapste stemming van de laatste {snapshotCount} moties</p>
+          <p class="eyebrow">
+            De krapste stemming van de laatste {snapshotCount} moties
+            <a class="eyebrow-link" href="/uitslag/krap/">Hele ranglijst →</a>
+          </p>
           <div class="closest-head">
             <h2 id="closest-title"><a href={`/moties/${closest.nummer}/`}>{closest.subject}</a></h2>
             <p class="closest-outcome">{outcomeWord(closest.outcome)}</p>
@@ -412,7 +415,17 @@ const websiteData = {
         margin: 0 0 10px;
         font-weight: 600;
         color: var(--muted);
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 6px 14px;
       }
+      .eyebrow-link {
+        font-weight: 600;
+        color: var(--ink);
+        text-decoration: none;
+      }
+      .eyebrow-link:hover { text-decoration: underline; }
       .closest-head {
         display: flex;
         flex-wrap: wrap;
