@@ -1,0 +1,270 @@
+---
+import data from "../../data/recent-moties.json";
+import tokensCss from "../../styles/tokens.css?raw";
+import Header from "../../components/Header.astro";
+import Favicons from "../../components/Favicons.astro";
+import Footer from "../../components/Footer.astro";
+import VoteBar from "../../components/VoteBar.astro";
+import { splitSubject, debateName } from "../../lib/motion-text.mjs";
+import { getMotionTitle } from "../../lib/motion-title.mjs";
+import { krapRanking } from "../../lib/krap-ranking.mjs";
+
+// Canonical page listing every direct vote in the snapshot, ranked by
+// absolute seat margin ascending. Pure derivation from the 250-moties
+// snapshot — no new fetch.
+
+const ranked = krapRanking(data.items).map(({ item, vote }) => {
+  const { subject, submitter } = splitSubject({
+    onderwerp: item.onderwerp,
+    titel: item.titel,
+    nummer: item.nummer,
+  });
+  return {
+    nummer: item.nummer,
+    subject: subject || getMotionTitle(item) || item.nummer,
+    submitter,
+    debatLabel: debateName(item),
+    ...vote,
+  };
+});
+
+const total = data.items.length;
+const canonicalUrl = "https://politiek.duiding.tech/uitslag/krap/";
+const metaDescription = `Elke directe stemming uit de laatste ${total} moties, gerangschikt van krapste naar ruimste marge. Een meerderheid vraagt 76 van 150 zetels.`;
+const fetchedLabel = new Intl.DateTimeFormat("nl-NL", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+}).format(new Date(data.fetchedAt));
+
+const dateFormatter = new Intl.DateTimeFormat("nl-NL", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+
+const outcomeLabel = {
+  aangenomen: "Aangenomen",
+  verworpen: "Verworpen",
+  overig: "Uitslag onbekend",
+};
+
+const breadcrumbData = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: "https://politiek.duiding.tech/" },
+    { "@type": "ListItem", position: 2, name: "Krapste uitslagen", item: canonicalUrl },
+  ],
+};
+---
+
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content={metaDescription}>
+    <meta name="robots" content="index,follow">
+    <link rel="canonical" href={canonicalUrl}>
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Krapste uitslagen — Duiding politiek">
+    <meta property="og:description" content={metaDescription}>
+    <meta property="og:url" content={canonicalUrl}>
+    <meta property="og:image" content="https://politiek.duiding.tech/og-default.svg">
+    <meta property="og:image:type" content="image/svg+xml">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="theme-color" content="#ECEDEE">
+    <Favicons />
+    <link rel="preload" href="/fonts/SchibstedGrotesk-Latin.woff2" as="font" type="font/woff2" crossorigin>
+    <title>Krapste uitslagen — Duiding politiek</title>
+    <style set:html={tokensCss}></style>
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbData)} />
+  </head>
+  <body>
+    <Header />
+
+    <main id="inhoud" tabindex="-1">
+      <section class="hero">
+        <div class="container hero-inner">
+          <nav class="crumbs" aria-label="Kruimelpad">
+            <a href="/">Home</a>
+            <span aria-hidden="true">›</span>
+            <span aria-current="page">Krapste uitslagen</span>
+          </nav>
+          <h1>Krapste uitslagen</h1>
+          <p class="dek">
+            Elke directe stemming in deze snapshot, gerangschikt op de kleinste zetelmarge
+            tussen voor en tegen. Voor een meerderheid in de Tweede Kamer zijn 76 van 150
+            zetels nodig.
+          </p>
+          <p class="meta">
+            {ranked.length} stemmingen uit de snapshot van {fetchedLabel}.
+            <a href="/overzicht/">Bekijk alle moties →</a>
+          </p>
+        </div>
+      </section>
+
+      <div class="container list-wrap">
+        <ol class="rows" start="1">
+          {ranked.map((row, i) => (
+            <li class="row">
+              <article>
+                <div class="row__head">
+                  <span class={`margin margin--${row.outcome}`} aria-label={`Marge ${row.diff} zetels`}>
+                    <span class="margin__num">{row.diff}</span>
+                    <span class="margin__unit">zetel{row.diff === 1 ? "" : "s"} marge</span>
+                  </span>
+                  <span class={`pill pill--${row.outcome}`}>{outcomeLabel[row.outcome]}</span>
+                  <span class="rank" aria-hidden="true">#{i + 1}</span>
+                </div>
+                <h2 class="row__title">
+                  <a href={`/moties/${row.nummer}/`}>{row.subject}</a>
+                </h2>
+                <p class="row__meta">
+                  {row.submitter ? <><strong>{row.submitter}</strong> · </> : null}
+                  {row.debatLabel || "Overig"}
+                  {row.startedMs ? <> · {dateFormatter.format(new Date(row.startedMs))}</> : null}
+                </p>
+                <div class="row__vote">
+                  <VoteBar voor={row.voor} tegen={row.tegen} niet={row.niet} />
+                  <p class="row__tally">
+                    <span class="tally-voor">{row.voor} voor</span>
+                    <span aria-hidden="true"> · </span>
+                    <span class="tally-tegen">{row.tegen} tegen</span>
+                  </p>
+                </div>
+              </article>
+            </li>
+          ))}
+        </ol>
+
+        {ranked.length === 0 ? (
+          <p class="empty">Geen directe stemmingen met zetelmarge in deze snapshot.</p>
+        ) : null}
+      </div>
+    </main>
+
+    <Footer />
+
+    <style>
+      .hero { background: var(--band); }
+      .hero-inner { padding-top: 48px; padding-bottom: 48px; }
+      .crumbs {
+        margin: 0 0 14px;
+        font-size: 0.9375rem;
+        color: var(--muted);
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .crumbs a { color: inherit; }
+      .hero h1 {
+        margin: 0;
+        max-width: 47.5rem;
+        font-size: clamp(min(2rem, 12vw), 4.5vw, 3.25rem);
+        font-weight: 800;
+        line-height: 1.05;
+        letter-spacing: -0.04em;
+      }
+      .dek {
+        margin: 14px 0 0;
+        max-width: 47.5rem;
+        font-size: 1.125rem;
+        line-height: 1.45;
+      }
+      .meta {
+        margin: 18px 0 0;
+        font-size: 0.9375rem;
+        color: var(--muted);
+      }
+      .meta a { color: var(--ink); font-weight: 600; margin-left: 6px; }
+      .list-wrap { padding-top: 32px; padding-bottom: 72px; }
+      .rows {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+      }
+      .row {
+        border-top: 1px solid var(--line);
+        padding-top: 22px;
+      }
+      .row:first-child { border-top: none; padding-top: 0; }
+      .row__head {
+        display: flex;
+        align-items: baseline;
+        gap: 14px;
+        flex-wrap: wrap;
+        margin-bottom: 8px;
+      }
+      .margin {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: var(--ink);
+        color: #FFFFFF;
+        line-height: 1;
+      }
+      .margin--verworpen { background: var(--tegen); }
+      .margin--overig { background: var(--muted); }
+      .margin__num {
+        font-size: 1.375rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+      .margin__unit { font-size: 0.8125rem; font-weight: 600; opacity: 0.9; }
+      .pill {
+        font-size: 0.8125rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        padding: 3px 8px;
+        border-radius: 4px;
+        background: var(--band);
+        color: var(--ink);
+        border: 1px solid var(--line);
+      }
+      .pill--verworpen { color: var(--tegen); }
+      .rank {
+        margin-left: auto;
+        font-variant-numeric: tabular-nums;
+        color: var(--muted);
+        font-weight: 600;
+      }
+      .row__title {
+        margin: 0 0 6px;
+        font-size: 1.1875rem;
+        font-weight: 700;
+        line-height: 1.3;
+      }
+      .row__title a { color: var(--ink); text-decoration: none; }
+      .row__title a:hover { text-decoration: underline; }
+      .row__meta {
+        margin: 0 0 10px;
+        font-size: 0.9375rem;
+        color: var(--muted);
+      }
+      .row__vote {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .row__tally { margin: 0; font-size: 0.9375rem; color: var(--ink); }
+      .tally-voor { color: var(--voor); font-weight: 600; }
+      .tally-tegen { color: var(--tegen); font-weight: 600; }
+      .empty {
+        margin: 40px 0 0;
+        text-align: center;
+        color: var(--muted);
+      }
+    </style>
+  </body>
+</html>
