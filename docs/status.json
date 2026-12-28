@@ -1,23 +1,23 @@
 {
-  "generatedAt": "2026-12-28T15:57:31.094Z",
+  "generatedAt": "2026-12-28T20:45:55.063Z",
   "overall": "pass",
   "counts": {
-    "items": 250,
+    "items": 3000,
     "sourceCount": 67170,
-    "withDecisions": 227,
-    "withoutDecisions": 23,
-    "factionRows": 3859,
-    "checksum": "85cafc0bebdfa29438ff9382ac7c3914e913e09b5a9d144e6e05d4fbecf30b40",
-    "pages": 345,
-    "sitemapUrls": 345,
-    "structuredDetailPages": 250,
+    "withDecisions": 2629,
+    "withoutDecisions": 371,
+    "factionRows": 44693,
+    "checksum": "e02aa970c989e399209be4ed91d13d90be81507d1787923dbbeaa538a87dcafe",
+    "pages": 3390,
+    "sitemapUrls": 3390,
+    "structuredDetailPages": 3000,
     "detailVote": "2026Z29096"
   },
   "checks": [
     {
       "name": "data snapshot",
       "status": "pass",
-      "detail": "250 items, 227/23 decisions, 3859 faction rows"
+      "detail": "3000 items, 2629/371 decisions, 44693 faction rows"
     },
     {
       "name": "readme counts block",
@@ -27,22 +27,22 @@
     {
       "name": "build output",
       "status": "pass",
-      "detail": "345 indexable HTML pages (expected 345), 404.html present"
+      "detail": "3390 indexable HTML pages (expected 3390), 404.html present"
     },
     {
       "name": "indexability and canonicals",
       "status": "pass",
-      "detail": "345 pages indexable with canonical; 404.html noindex"
+      "detail": "3390 pages indexable with canonical; 404.html noindex"
     },
     {
       "name": "sitemap and robots",
       "status": "pass",
-      "detail": "345 sitemap URLs"
+      "detail": "3390 sitemap URLs"
     },
     {
       "name": "structured data",
       "status": "pass",
-      "detail": "250 details with BreadcrumbList + CreativeWork"
+      "detail": "3000 details with BreadcrumbList + CreativeWork"
     },
     {
       "name": "detail with a vote",
