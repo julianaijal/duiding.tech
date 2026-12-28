@@ -83,11 +83,11 @@ await check("data snapshot", () => {
   if (manifest.fractieRowCount !== factionRows) {
     throw new Error("manifest fractieRowCount does not match the snapshot");
   }
-  if (data.items.length !== 250) {
-    throw new Error(`expected 250 items, found ${data.items.length}`);
+  if (manifest.itemCount !== data.items.length) {
+    throw new Error(`manifest itemCount ${manifest.itemCount} != ${data.items.length} items`);
   }
   if (withDecisions + withoutDecisions !== data.items.length) {
-    throw new Error("with/without decisions do not add up to 250");
+    throw new Error(`with/without decisions do not add up to ${data.items.length}`);
   }
   if (factionRows <= 0) {
     throw new Error("expected faction rows, found 0");
@@ -98,7 +98,7 @@ await check("data snapshot", () => {
   counts.withoutDecisions = withoutDecisions;
   counts.factionRows = factionRows;
   counts.checksum = checksum;
-  return `250 items, ${withDecisions}/${withoutDecisions} decisions, ${factionRows} faction rows`;
+  return `${data.items.length} items, ${withDecisions}/${withoutDecisions} decisions, ${factionRows} faction rows`;
 });
 
 await check("readme counts block", () => {

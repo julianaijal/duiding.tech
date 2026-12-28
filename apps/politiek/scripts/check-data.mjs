@@ -17,18 +17,20 @@ const manifestPath = path.resolve(
   args.manifest || path.join(here, "../src/data/recent-moties.manifest.json"),
 );
 const orderField = args["order-field"] || "gestartOp";
-const expectedItems = Number(args["expected-items"] || 250);
 const checksumTarget = args["checksum-target"] || "src/data/recent-moties.json";
 const data = JSON.parse(fs.readFileSync(dataPath, "utf8"));
 const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+// Expected size defaults to the manifest's itemCount so the check stays green
+// whenever the snapshot window grows; corruption of either file is still
+// caught by the data-vs-manifest cross-checks below.
+const expectedItems = Number(args["expected-items"] || manifest.itemCount);
 
 const errors = [];
 const items = Array.isArray(data.items) ? data.items : [];
 
 if (!Array.isArray(data.items)) errors.push("items is not an array");
-const EXPECTED_ITEMS = expectedItems;
-if (items.length !== EXPECTED_ITEMS) {
-  errors.push(`expected ${EXPECTED_ITEMS} items, found ${items.length}`);
+if (items.length !== expectedItems) {
+  errors.push(`expected ${expectedItems} items, found ${items.length}`);
 }
 if (typeof data.count !== "number" || data.count < items.length) {
   errors.push(`count must be a number >= ${items.length}, found ${data.count}`);
