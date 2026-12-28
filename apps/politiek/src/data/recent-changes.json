@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-27T11:13:05.801Z",
+  "fetchedAt": "2026-12-28T13:16:58.745Z",
   "source": "https://gegevensmagazijn.tweedekamer.nl/OData/v4/2.0/Zaak",
   "filter": "Soort eq 'Motie'",
   "orderby": "GewijzigdOp desc",
@@ -8406,7 +8406,7 @@
         "titel": "Vaststelling van de begrotingsstaten van het Ministerie van Binnenlandse Zaken en Koninkrijksrelaties (VII) voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 64,
+        "hoogsteVolgnummer": 65,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z26856&did=2026D62203"
@@ -8442,7 +8442,7 @@
         "titel": "Geneesmiddelenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1008,
+        "hoogsteVolgnummer": 1009,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28762&did=2026D66835"
@@ -8653,7 +8653,7 @@
         "titel": "Vaststelling van de begrotingsstaten van het Ministerie van Binnenlandse Zaken en Koninkrijksrelaties (VII) voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 64,
+        "hoogsteVolgnummer": 65,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z26855&did=2026D62202"
@@ -15477,7 +15477,7 @@
         "titel": "Geneesmiddelenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1008,
+        "hoogsteVolgnummer": 1009,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28764&did=2026D66837"
@@ -15679,7 +15679,7 @@
         "Titel": "Evaluatie orgaandonatie",
         "Datum": "2026-12-16T00:00:00+01:00",
         "ContentType": "application/pdf",
-        "ContentLength": 258109
+        "ContentLength": 20517
       },
       "dossier": {
         "id": "9e10467a-b23d-4638-a615-13d26ebdcb19",
@@ -16954,7 +16954,7 @@
         "titel": "Vreemdelingenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3733,
+        "hoogsteVolgnummer": 3735,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28706&did=2026D66697"
@@ -17165,7 +17165,7 @@
         "titel": "Vreemdelingenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3733,
+        "hoogsteVolgnummer": 3735,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28705&did=2026D66696"
@@ -17376,7 +17376,7 @@
         "titel": "Vreemdelingenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3733,
+        "hoogsteVolgnummer": 3735,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28704&did=2026D66695"
@@ -17587,7 +17587,7 @@
         "titel": "Vreemdelingenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3733,
+        "hoogsteVolgnummer": 3735,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28703&did=2026D66694"
@@ -17798,7 +17798,7 @@
         "titel": "Vreemdelingenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3733,
+        "hoogsteVolgnummer": 3735,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28700&did=2026D66690"
@@ -18009,7 +18009,7 @@
         "titel": "Vreemdelingenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3733,
+        "hoogsteVolgnummer": 3735,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28697&did=2026D66687"
@@ -18220,7 +18220,7 @@
         "titel": "Vreemdelingenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3733,
+        "hoogsteVolgnummer": 3735,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28684&did=2026D66665"
@@ -18431,7 +18431,7 @@
         "titel": "Vreemdelingenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3733,
+        "hoogsteVolgnummer": 3735,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28680&did=2026D66661"
@@ -19064,7 +19064,7 @@
         "titel": "Geneesmiddelenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1008,
+        "hoogsteVolgnummer": 1009,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28768&did=2026D66843"
@@ -19275,7 +19275,7 @@
         "titel": "Geneesmiddelenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1008,
+        "hoogsteVolgnummer": 1009,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28767&did=2026D66842"
@@ -19486,7 +19486,7 @@
         "titel": "Geneesmiddelenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1008,
+        "hoogsteVolgnummer": 1009,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28766&did=2026D66841"
@@ -19697,7 +19697,7 @@
         "titel": "Geneesmiddelenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1008,
+        "hoogsteVolgnummer": 1009,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28763&did=2026D66836"
@@ -20752,7 +20752,7 @@
         "titel": "Vreemdelingenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3733,
+        "hoogsteVolgnummer": 3735,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28707&did=2026D66698"
@@ -20963,7 +20963,7 @@
         "titel": "Vreemdelingenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3733,
+        "hoogsteVolgnummer": 3735,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28701&did=2026D66691"
@@ -21174,7 +21174,7 @@
         "titel": "Vreemdelingenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3733,
+        "hoogsteVolgnummer": 3735,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28699&did=2026D66689"
@@ -21385,7 +21385,7 @@
         "titel": "Vreemdelingenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3733,
+        "hoogsteVolgnummer": 3735,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28698&did=2026D66688"
@@ -21596,7 +21596,7 @@
         "titel": "Vreemdelingenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3733,
+        "hoogsteVolgnummer": 3735,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28696&did=2026D66686"
@@ -21807,7 +21807,7 @@
         "titel": "Vreemdelingenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3733,
+        "hoogsteVolgnummer": 3735,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28695&did=2026D66685"
@@ -22018,7 +22018,7 @@
         "titel": "Vreemdelingenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3733,
+        "hoogsteVolgnummer": 3735,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28694&did=2026D66684"
@@ -22229,7 +22229,7 @@
         "titel": "Vreemdelingenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3733,
+        "hoogsteVolgnummer": 3735,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28693&did=2026D66683"
@@ -22440,7 +22440,7 @@
         "titel": "Vreemdelingenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3733,
+        "hoogsteVolgnummer": 3735,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28692&did=2026D66682"
@@ -22651,7 +22651,7 @@
         "titel": "Vreemdelingenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3733,
+        "hoogsteVolgnummer": 3735,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28690&did=2026D66679"
@@ -22862,7 +22862,7 @@
         "titel": "Vreemdelingenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3733,
+        "hoogsteVolgnummer": 3735,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28685&did=2026D66668"
@@ -23073,7 +23073,7 @@
         "titel": "Vreemdelingenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3733,
+        "hoogsteVolgnummer": 3735,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28683&did=2026D66664"
@@ -23284,7 +23284,7 @@
         "titel": "Vreemdelingenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3733,
+        "hoogsteVolgnummer": 3735,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28682&did=2026D66663"
@@ -23495,7 +23495,7 @@
         "titel": "Vreemdelingenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3733,
+        "hoogsteVolgnummer": 3735,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28679&did=2026D66660"
@@ -23706,7 +23706,7 @@
         "titel": "Vreemdelingenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3733,
+        "hoogsteVolgnummer": 3735,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28678&did=2026D66659"
@@ -23814,7 +23814,7 @@
         "titel": "Geneesmiddelenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1008,
+        "hoogsteVolgnummer": 1009,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28765&did=2026D66839"
@@ -24462,7 +24462,7 @@
         "titel": "Noodpakket energie, mobiliteit en economie",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 47,
+        "hoogsteVolgnummer": 48,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z08814&did=2026D19665"
@@ -37513,7 +37513,7 @@
         "titel": "Vaststelling van de begrotingsstaten van het Ministerie van Infrastructuur en Waterstaat (XII) voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 73,
+        "hoogsteVolgnummer": 74,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z23528&did=2026D54246"
