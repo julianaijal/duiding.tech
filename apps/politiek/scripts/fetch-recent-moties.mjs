@@ -22,33 +22,38 @@ const manifestPath = path.resolve(
 );
 const base = "https://gegevensmagazijn.tweedekamer.nl/OData/v4/2.0/Zaak";
 
-const params = new URLSearchParams({
-  $filter: "Soort eq 'Motie'",
-  $orderby: orderby,
-  $top: String(top),
-  $count: "true",
-  $select: [
-    "Id",
-    "Nummer",
-    "Soort",
-    "Titel",
-    "Citeertitel",
-    "Onderwerp",
-    "Status",
-    "HuidigeBehandelstatus",
-    "Vergaderjaar",
-    "GestartOp",
-    "GewijzigdOp",
-    "Afgedaan",
-    "Kabinetsappreciatie"
-  ].join(","),
-  $expand:
-    "Document($select=Id,DocumentNummer,Soort,Titel,Datum,ContentType,ContentLength)," +
-    "Kamerstukdossier($select=Id,Nummer,Toevoeging,Titel,Citeertitel,Afgesloten,HoogsteVolgnummer,Kamer)," +
-    "Besluit($select=Id,BesluitSoort,StemmingsSoort,BesluitTekst,Opmerking,Status,Agendapunt_Id,GewijzigdOp;$expand=Stemming($select=Id,Soort,ActorNaam,ActorFractie,FractieGrootte,Fractie_Id,Vergissing,Verwijderd,Persoon_Id,SidActorLid))"
-});
+// OData rejects $top > 250; for larger windows we paginate with $skip.
+const PAGE_SIZE = 250;
 
-const url = `${base}?${params.toString()}`;
+const buildPageUrl = ({ pageTop, skip, withCount }) => {
+  const params = new URLSearchParams({
+    $filter: "Soort eq 'Motie'",
+    $orderby: orderby,
+    $top: String(pageTop),
+    $select: [
+      "Id",
+      "Nummer",
+      "Soort",
+      "Titel",
+      "Citeertitel",
+      "Onderwerp",
+      "Status",
+      "HuidigeBehandelstatus",
+      "Vergaderjaar",
+      "GestartOp",
+      "GewijzigdOp",
+      "Afgedaan",
+      "Kabinetsappreciatie"
+    ].join(","),
+    $expand:
+      "Document($select=Id,DocumentNummer,Soort,Titel,Datum,ContentType,ContentLength)," +
+      "Kamerstukdossier($select=Id,Nummer,Toevoeging,Titel,Citeertitel,Afgesloten,HoogsteVolgnummer,Kamer)," +
+      "Besluit($select=Id,BesluitSoort,StemmingsSoort,BesluitTekst,Opmerking,Status,Agendapunt_Id,GewijzigdOp;$expand=Stemming($select=Id,Soort,ActorNaam,ActorFractie,FractieGrootte,Fractie_Id,Vergissing,Verwijderd,Persoon_Id,SidActorLid))"
+  });
+  if (withCount) params.set("$count", "true");
+  if (skip > 0) params.set("$skip", String(skip));
+  return `${base}?${params.toString()}`;
+};
 
 async function fetchJson(url, attempts = 3) {
   let lastError;
@@ -262,16 +267,24 @@ const buildItems = (zaakData) => (zaakData.value || []).map((zaak) => {
   };
 });
 
-let data;
-let items;
-let missing;
-for (let attempt = 1; attempt <= 3; attempt += 1) {
-  data = await fetchJson(url);
-  items = buildItems(data);
-  missing = items.filter((item) => !item.document?.DocumentNummer || !item.url);
-  if (missing.length === 0) break;
-  if (attempt < 3) await sleep(attempt * 1000);
+const pageCount = Math.max(1, Math.ceil(top / PAGE_SIZE));
+let sourceCount = null;
+let items = [];
+for (let page = 0; page < pageCount; page += 1) {
+  const skip = page * PAGE_SIZE;
+  const remaining = top - items.length;
+  if (remaining <= 0) break;
+  const pageTop = Math.min(PAGE_SIZE, remaining);
+  const url = buildPageUrl({ pageTop, skip, withCount: page === 0 });
+  const data = await fetchJson(url);
+  if (page === 0) sourceCount = data["@odata.count"] ?? null;
+  const batch = buildItems(data);
+  items.push(...batch);
+  if (batch.length < pageTop) break; // source exhausted
+  if (page < pageCount - 1) await sleep(250);
 }
+
+let missing = items.filter((item) => !item.document?.DocumentNummer || !item.url);
 
 for (const item of items.filter((candidate) => !candidate.document?.DocumentNummer || !candidate.url)) {
   const detailUrl = `${base}?${new URLSearchParams({
@@ -301,9 +314,9 @@ const snapshot = {
   orderby,
   top,
   scope: args.orderby || args.top
-    ? `${top} Moties ordered by ${orderby}; direct Besluit/Stemming`
+    ? `${items.length} Moties ordered by ${orderby}; direct Besluit/Stemming`
     : "250 most recent Moties; direct Besluit/Stemming",
-  count: data["@odata.count"] || null,
+  count: sourceCount,
   items
 };
 
