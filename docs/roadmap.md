@@ -394,6 +394,46 @@ The snapshot cap (currently 3000 motions, raised from 250 in PR #128) is a tunab
 | Cloudflare Pages build | 500 builds / month (free) | >16 / day sustained | The current pipeline builds only on watermark change, so a quiet Kamer day costs 0 builds and a busy day costs ~15. |
 | External data pipelines (Phase 3) | 1 (TK OData only) | 3+ background pipelines running simultaneously | The current `cf-ingest-monitor` tracks one source's `stale` status. Phase 3 Wave B adds Open Raadsinformatie + CBS + PDOK. Before the second pipeline ships, make the monitor per-source so a stale ORI doesn't shout about TK and vice versa. |
 
+### Scaling `/moties/<nummer>/` — options weighed, 29 December 2026
+
+Thinking-in-public. The snapshot grew from 250 to 3000 in PR #128 (0fcca66) and the roadmap now talks about a six-month window. That is a tactical knob, not a direction. The direction decision below, taken 29-12-2026, is what the knob is temporary for.
+
+**Problem.** The TK OData source carries ~67 170 motions. The current site prerenders `/moties/<nummer>/` per item from a JSON snapshot that lives in the repo. Three limits bind as the snapshot grows:
+
+- Cloudflare Pages rejects deploys above 20 000 files. Each motion generates a detail page plus an OG SVG, plus derived debate/dossier/fractie pages. The ceiling is reached around 6 500 motions.
+- A JSON of 250 motions is 1.5 MB (48 000 lines). 3000 motions is ~18 MB (~586 000 lines). 10 000 motions is ~65 MB. At that size the daily refresh commit is unreviewable and clone time rises.
+- Astro build time grows linearly with route count. Noticeable at 3 000, painful beyond ~5 000.
+
+**Three routes considered.**
+
+| Route | What it is | Pros | Cons |
+|---|---|---|---|
+| **A. Rolling window, snapshot-in-repo** | Keep the last N months, let older motions fall off the site | Simplest. Current state. | Older `/moties/<nummer>/` disappears, breaking inbound links and SEO stability. Undermines the mission of being a reliable record. |
+| **B. Snapshot as CI artifact, not in git** | Same prerender model, data lives in R2 or a build artifact | Keeps the repo small. Allows a slightly larger window. | Does not lift the Cloudflare 20 000-file ceiling. Trades repo pain for extra plumbing, keeps the same structural cap. |
+| **C. D1-backed edge-render for `/moties/<nummer>/`** | Detail pages stop being prerendered. They are rendered on request by a Cloudflare Pages Function that queries D1. Static prerender stays for `/overzicht/`, `/actueel/`, `/fractie/`, `/verkiezing/` and a hot top-N of detail pages | Scales to the full 67 170 and beyond. Every motion keeps a permanent URL. SEO stays stable. Reuses the Phase 2 Worker + D1 infrastructure that is already deployed on `main`. | Adds an edge-query latency (~100-300 ms) on cold motion visits. Requires Phase 2 to be finished (issue #57 D1 batch-size and the `/moties/[nummer]/` SSR switch). |
+
+**Chosen direction: C.** Reason: a reliable news source whose archive quietly shrinks is not an archive. A undermines the mission. B is a half-step that does not lift the real ceiling, only delays hitting it. C aligns with the Phase 2 infrastructure (D1 schema, Worker, `/status`, `cf-ingest-build-deploy`, `cf-ingest-monitor`) that is already live but dormant for publication. The unit of work left for C is bounded: resolve issue #57, add a Pages Function at `/moties/[nummer]/` that queries D1, keep the top-N recent motions prerendered for LCP, update the sitemap generator to read from D1 instead of the snapshot.
+
+**Permanent-URL commitment.** Every `/moties/<nummer>/` that has been live stays reachable. If a motion falls out of the snapshot before D1-backed rendering is live, the fallback is a 301 to `/overzicht/?filter=…`, never a 404. This is a product guarantee, not a nice-to-have.
+
+**Interim measures (this PR).** Until C is implemented, the snapshot stays at the six-month window:
+
+- `.github/workflows/data-refresh.yml` passes `--top=3000` so the nightly refresh does not silently shrink back to the script's 250 default.
+- `apps/politiek/scripts/check-data.mjs` enforces a 3000-item floor. If the snapshot ever drops below 3000, CI fails with a message pointing back to this section. Lowering the floor is a conscious act that requires editing both the check and this roadmap entry.
+
+**What C still needs (not in this PR).** Rough sequence, each is its own change:
+
+1. Fix issue #57 (D1 batch-size bug blocking ingest).
+2. Verify D1 holds the current snapshot's 2629 decisions + 44 693 fractie rows after a clean ingest.
+3. Convert `apps/politiek/src/pages/moties/[nummer].astro` to hybrid: `getStaticPaths` limited to the top-N most recently changed motions, `export const prerender = false` for the rest, with a Pages Function that queries D1 on cache miss.
+4. Rebuild the sitemap from D1 instead of the snapshot, so it reflects all motions, not just the 3000 most recent.
+5. Add `check:detail-d1` that smoke-tests one SSR motion detail page against D1 at build time.
+6. Document the rollout on the live domain (feature flag, canary, rollback plan).
+
+After step 3, the snapshot's role shifts: it keeps `/overzicht/` fast and lets Pagefind index the recent window, but it is no longer the source of truth for individual motions.
+
+**When to revisit this choice.** If Cloudflare Pages Functions pricing or quotas change materially, or if on-demand render latency measured on real motions exceeds the acceptance target in `docs/d6-pilot-plan.md`, the decision reopens. Until then, treat C as the committed direction.
+
 ### Hidden single points of failure already removed
 
 - **Worker deploy** was invisible until 25-12 (merged PRs reached `main` but not the running Worker). Fixed by PR #75; every change under `apps/politiek/workers/ingest/**` now auto-deploys.
