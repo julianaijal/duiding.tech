@@ -156,7 +156,7 @@ jobs:
           if [ "$SCOPE_OK" = "true" ]; then
             PR_NUM=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')
             if [ -n "$PR_NUM" ]; then
-              if gh pr merge "$PR_NUM" --auto --merge 2>auto-merge.log; then
+              if gh pr merge "$PR_NUM" --auto --merge --delete-branch 2>auto-merge.log; then
                 echo "Auto-merge enabled on PR #$PR_NUM"
               else
                 echo "Could not enable auto-merge on PR #$PR_NUM:"
