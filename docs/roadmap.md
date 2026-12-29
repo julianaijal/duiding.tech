@@ -15,34 +15,34 @@ Phase 1 ships the TK-motie layer. Phase 3 (below) adds the cross-source layer th
 
 Current phase: 1 — political MVP (in progress). The foundation is largely done; the MVP has a working data page but is not yet a product.
 
-## Current status — 26 December 2026
+## Current status — 28 December 2026
 
-What is live (336 indexable pages):
+What is live (3390 indexable pages):
 
 - Cloudflare Pages project `politiek-duiding`; the canonical live URL is `https://politiek.duiding.tech` (HTTP 200). `politiek-duiding.pages.dev` redirects with 301 to the custom domain, including path and querystring.
 - `/` explains which pages exist and surfaces top debates, outcome tiles and the "krapste uitslag" row.
-- `/overzicht/` shows 250 recent motions from the snapshot, with search, filters on withdrawn/cabinet appreciation/vote, vote totals per vote decision, and a link to the TK document.
-- `/overzicht/aangenomen/`, `/overzicht/verworpen/`, `/overzicht/zonder-stemming/` — three uitslag-landings (139/88/23 motions in the current snapshot), each a crawlable index of its outcome bucket.
-- `/debat/<slug>/` — 30 debate landings, one per unique debate in the snapshot, grouping the motions submitted together.
+- `/overzicht/` shows 3000 motions from the last six months, with search, filters on withdrawn/cabinet appreciation/vote, vote totals per vote decision, and a link to the TK document.
+- `/overzicht/aangenomen/`, `/overzicht/verworpen/`, `/overzicht/zonder-stemming/` — three uitslag-landings (1599/1030/371 motions in the current snapshot), each a crawlable index of its outcome bucket.
+- `/debat/<slug>/` — 177 debate landings, one per unique debate in the snapshot, grouping the motions submitted together.
 - `/fractie/<slug>/` — 17 fractie archives, each with aggregate vote counts, a mandate-sidebar vs. the 2025 TK election, and the chronological list of every motion that fractie voted on.
 - `/verkiezing/2025/` — the TK 2025 election canonical page: full zetelverdeling with afsplitsingen since election day, source attribution to Kiesraad.
-- `/dossier/<slug>/` — 30 Kamerstukdossier canonical pages, each listing the motions in the snapshot that share the dossier and linking to the full kamerstuk timeline on `zoek.officielebekendmakingen.nl`.
-- `/moties/<nummer>/` — 250 motion detail pages, each with a tailored meta description, enriched CreativeWork JSON-LD, a per-motion OG SVG card (`/moties/<nummer>/og.svg`), a "Hoort bij Dossier X" context band linking to the dossier page, and a link to the debat landing.
-- `/actueel/` has two lists of 250 motions: the most started and the most recently changed, with `<time datetime>` wrappers.
-- `/zoeken/` — Pagefind-powered full-text search over all 336 pages (index built at build time, lazy-loaded on this page only, no server calls).
+- `/dossier/<slug>/` — 178 Kamerstukdossier canonical pages, each listing the motions in the snapshot that share the dossier and linking to the full kamerstuk timeline on `zoek.officielebekendmakingen.nl`.
+- `/moties/<nummer>/` — 3000 motion detail pages, each with a tailored meta description, enriched CreativeWork JSON-LD, a per-motion OG SVG card (`/moties/<nummer>/og.svg`), a "Hoort bij Dossier X" context band linking to the dossier page, and a link to the debat landing.
+- `/actueel/` has two lists of 250 most-recent motions (from a separate `recent-changes.json` fed by GewijzigdOp): the most started and the most recently changed, with `<time datetime>` wrappers.
+- `/zoeken/` — Pagefind-powered full-text search over all 3390 pages (index built at build time, lazy-loaded on this page only, no server calls).
 - `/privacy/` explains that the site uses no accounts, tracking or advertising; Cloudflare may have technical security logs/cookies.
 - `/404.html` — real static error page served by Cloudflare Pages with HTTP 404, `noindex`, no canonical.
 - Detail pages show, for each direct vote, which faction is for, against or did not participate; the result is at faction level, not individual level.
 - Sitemap carries per-URL `lastmod` (210+ unique values): motion details use the motion's own `gewijzigdOp` capped to `fetchedAt`; debate/fractie landings use the newest motion that feeds them; index pages use `fetchedAt`.
-- Source: Tweede Kamer ODATA. The source contains 67170 motions; this page shows the 250 most recent. Handling, execution and full version history are not in this snapshot.
+- Source: Tweede Kamer ODATA. The source contains 67170 motions; this page shows the 3000 most recent (roughly the last six months). Handling, execution and full version history are not in this snapshot.
 - `llms.txt` at the root advertises the site purpose, data source, refresh cadence and the machine-readable endpoints (sitemap, JSON manifest).
 
 What was checked on this date:
 
 - `npm run build` passes (Astro 7.5.2, Node 22.24.0).
-- `check:data`: 250 items, 227 with one direct vote decision and 23 without; 17 factions per decision, 150 seats and consistent for/against/did-not-participate counts; 67170 motions in the source. The manifest `recent-moties.manifest.json` is checked against the snapshot by sha256.
+- `check:data`: 3000 items, 2629 with one direct vote decision and 371 without; at least 13 factions per decision, 150 seats and consistent for/against/did-not-participate counts; 67170 motions in the source. The manifest `recent-moties.manifest.json` is checked against the snapshot by sha256.
 - `check:ui`: search, filters, reset, vote filter and vote dialog work; focus returns to the button after closing.
-- `check:links`: 296 internal and 306 external links; 305 self-references on the own domain are ignored. 429/5xx is retried, persistent 429/403/5xx is a warning, and a real 4xx/5xx remains a failure.
+- `check:links`: 3410 internal and 3159 external links; 3390 self-references on the own domain are ignored. 429/5xx is retried, persistent 429/403/5xx is a warning, and a real 4xx/5xx remains a failure.
 - `check:a11y` (axe): 0 violations and 0 incomplete on `/`, `/actueel`, `/overzicht`, `/privacy` and two detail pages (with and without a vote). `/zoeken/`, `/debat/`, `/fractie/` and `/overzicht/<uitslag>/` not yet in the axe list; separate follow-up.
 - `check:web-vitals`: 5 pages in real Chrome, with LCP/FCP/CLS/TTFB and INP where available; thresholds LCP 2500 ms, FCP 1800 ms, CLS 0.1, TTFB 800 ms and INP 500 ms.
 - `check:docs`: 7/7 pass. Expected page and sitemap counts are now **derived from the snapshot** (static routes + unique debate slugs + unique fractie slugs + `data.items.length`) instead of hardcoded; adding a motion, a debate or a fractie does not require a code bump.
@@ -51,7 +51,7 @@ What was checked on this date:
 
 What is not done yet:
 
-- Live: the fixes for the 52 missing detail links on /actueel/ and the 18-December data are merged (commit b6455cf) and live. `npm run check:deploy` is green: 16 checks, 0 warnings, 0 problems, including 250 unique detail links on `/overzicht/` and `/actueel/`. The deploy itself remains a human action; the next deploy goes through check:deploy again.
+- Live: the fixes for the 52 missing detail links on /actueel/ and the 18-December data are merged (commit b6455cf) and live. `npm run check:deploy` is green: 16 checks, 0 warnings, 0 problems, including 3000 unique detail links on `/overzicht/` and 250 on `/actueel/`. The deploy itself remains a human action; the next deploy goes through check:deploy again.
 - Deploy review: `npm run check:deploy` after every deploy compares live with the build, checks detail links, sitemap, redirects and headers and notes the rollback path. The deploy itself remains human.
 - Data refresh works up to PR creation: `data:fetch` -> `update:data-counts` -> `check:data` -> build -> `check:docs` -> PR. Merge remains human. The repo must allow Actions PR creation or have a `DATA_REFRESH_TOKEN`. Otherwise the branch `data/latest` stays visible but no PR is made.
 - SyncFeed prototype: `fetch-syncfeed.mjs` is a dry run with checkpoint and resume; `sync-feed-db.mjs` is a local SQLite mirror with seed, idempotency and transactions. `npm run test:syncfeed` is green (12 tests) for new entries, rerun, deleted placeholders, new GUIDs, the 250 limit with and without `next`, resume without `next`, a failing half feed, 429 (transient and persistent), timeout and malformed XML. Live check: the feed ends around 2021/2022 (default 2021-03-04, `category=Zaak` 2022-02-16), not 2026. No publication/monitoring. OData is needed for the recent bootstrap and is the incremental route for 2026; after that, an idempotent merge first.
@@ -81,15 +81,15 @@ Core: a visitor must find a motion, see what is known and go to the official sou
 
 Now:
 
-- 250-item snapshot with motion number, date, parliamentary year, document number, status, withdrawn flag, cabinet appreciation and any votes.
+- 3000-item snapshot (last six months) with motion number, date, parliamentary year, document number, status, withdrawn flag, cabinet appreciation and any votes.
 - List with search and filters; sober "not available" instead of assuming something did not happen.
 - Dialog with the fields and vote totals; direct link to the TK document.
 - Detail page for every motion at `/moties/[nummer]/`, with the full fields, the document and the faction result per vote; from `/actueel` and `/overzicht` those pages are reachable.
-- Clear source and scope note: snapshot date, 250 of 67170, what is not included.
+- Clear source and scope note: snapshot date, 3000 of 67170, what is not included.
 
 ### Party results
 
-The fetcher now fetches the direct `Besluit`/`Stemming` records per motion, not the votes of the entire agenda item. That means there are 227 motions with one direct vote decision and 23 without. Each decision has 17 faction rows and 150 seats; the for/against/did-not-participate counts are correct. That is 3859 faction rows in total. The exact counts are in `recent-moties.manifest.json` with a sha256 of the snapshot; a daily refresh may deviate from that, but then the manifest and the check must change with it.
+The fetcher now fetches the direct `Besluit`/`Stemming` records per motion, not the votes of the entire agenda item. That means there are 2629 motions with one direct vote decision and 371 without. Each decision has at least 13 faction rows and 150 seats; the for/against/did-not-participate counts are correct. That is 44693 faction rows in total. The exact counts are in `recent-moties.manifest.json` with a sha256 of the snapshot; a daily refresh may deviate from that, but then the manifest and the check must change with it.
 
 Most of these votes are by show of hands, with the result known per faction but not per member. A small share are roll calls ("Hoofdelijk"), where each seat is bound to one member's vote and the per-faction split is recorded in `fractie.verdeling`. The UI says per decision which of the two it was and shows no logos or individual members.
 
@@ -250,14 +250,14 @@ Small additions on top of the existing TK snapshot. Each is a standalone PR, eac
 - A4. **Kamerstukdossier context** (added mid-wave 26-12-2026, bron: TK OData expand — no new source).
   - **Canonical**: `/dossier/<slug>/` — 30 pages, one per Kamerstukdossier represented in the snapshot, each listing the motions that share it and linking to the full timeline on `zoek.officielebekendmakingen.nl/dossier/<nummer>`.
   - **Sidebar**: "Hoort bij Dossier X: <titel>" context band on every motion detail page, linking to the dossier canonical page.
-  - **Shipped 26-12-2026 as PR #105.** Spike confirmed 100% motion coverage (250 / 250 carry a dossier); 30 unique dossiers; top dossier (Justitie-begroting #37020) covers 41 motions.
+  - **Shipped 26-12-2026 as PR #105.** Spike confirmed 100% motion coverage; on the current 3000-motion snapshot that is 141 unique dossier nummers across 178 dossier titels; top dossier (Justitie-begroting #37020) covers 41+ motions.
   - Rationale: this surfaces the legislative container every motion otherwise hides — a reader can see which other motions in the snapshot push on the same package. No new pipeline; the field comes from an existing OData `$expand`.
 
 Trigger to start: none — ready now.
 
 **Wave 3.A' — Snapshot-only enrichments (opportunistic, no new source)**
 
-Small canonical pages or detail-page bands that derive entirely from the existing 250-moties snapshot. No new fetcher, no new pipeline, no post-recess dependency. Each is independently shippable; they are listed here so the "what else can we do without the A1 wait?" question has a parking lot.
+Small canonical pages or detail-page bands that derive entirely from the existing 3000-moties snapshot. No new fetcher, no new pipeline, no post-recess dependency. Each is independently shippable; they are listed here so the "what else can we do without the A1 wait?" question has a parking lot.
 
 - **A5. Kabinet-vs-Kamer-landing** — `/kabinetsadvies/` canonical derived from `kabinetsappreciatie` × stemmings-uitkomst. Highlights "Ontraden maar aangenomen" (5 moties in current snapshot) and "Oordeel Kamer maar verworpen" (2). **Shipped 2026-12-26.**
 - **A6. Krapste-uitslag canonical** — `/uitslag/krap/` ranking every direct stemming in the snapshot by absolute zetelmarge voor−tegen. Home's "krapste stemming"-regel links through to the full ranglijst. Pure derivation from the snapshot. **Shipped 2026-12-28.**
@@ -365,18 +365,18 @@ Items in this section are not scheduled. They move to "Next steps" only when the
 - Cloudflare Workers/Queues has been chosen (22-12-2026); database D1 (R2 optional), the ops-alert route/owner, the preview hostname and the deploy strategy are still open. Route A with scoped tokens/secrets has been agreed.
 - Ingest Worker URL: the `/status` endpoint is on `*.workers.dev` for the pilot (23-12-2026). Move it to a custom route on `ingest.duiding.tech` after the pilot once the switch is justified — own-brand subdomain, decouples from the Cloudflare account subdomain, lets us put the Worker behind Cloudflare Access later if the endpoint grows beyond read-only telemetry. Not blocking; a one-PR change when ready.
 - First Chamber, full-text or lifecycle later or now? Recommended: first MVP maturity, then these questions.
-- **Snapshot-width strategy for wet-join features**: the current 250-moties snapshot is picked for "actueel". A one-off spike on 2026-12-26 fetched 2000 moties and found 7 of 94 dossiers have a Stb-Wet publication (3,1% of moties), vs. 1 of 17 on the 250-wide snapshot. So A1's visible coverage is almost entirely a function of snapshot width, not of recess. Three viable approaches to pick between after the 2027-01-19 remeasure: (a) **targeted fetch** — keep the site at 250 moties, do an extra one-off 2000-moties fetch purely for `/wet/` content; (b) **widen the site snapshot** to 1000-2000 moties with the identity-shift that implies; (c) **defer A1 structurally** if even the wide window is too thin. Decision not now; just parking it.
+- **Snapshot-width strategy for wet-join features — resolved 28-12-2026**: the site snapshot was widened from 250 moties (10-day window) to 3000 moties (six-month window) in PR #128. Option (b) above was chosen over (a) targeted fetch or (c) defer. Rationale: a 10-day window surfaced only incidents, patterns required a wider window. A1 coverage can now be re-measured on the live 3000-wide snapshot; the earlier "7 of 94 dossiers at 2000-wide" number is the closest reference point for what to expect.
 
 ## Scaling thresholds
 
-The snapshot cap of 250 motions is a tunable knob in `scripts/fetch-recent-moties.mjs` (`--top=250`), not a baked-in assumption. If the product decision is to show a larger window, this section is where to look before turning that knob.
+The snapshot cap (currently 3000 motions, raised from 250 in PR #128) is a tunable knob in `scripts/fetch-recent-moties.mjs` (`--top=3000`), not a baked-in assumption. The script paginates in batches of 250 (OData's per-request limit) via `$skip`. If the product decision changes the window again, this section is where to look before turning that knob.
 
 ### What scales linearly without code changes
 
 - **Dynamic page/sitemap counts.** `scripts/check-docs-state.mjs` derives the expected indexable page count from the snapshot: 8 static routes (`/`, `/actueel/`, `/overzicht/`, `/privacy/`, `/zoeken/`, plus 3 uitslag-landings) + `unique(debateSlug)` + `unique(factionSlug)` + `data.items.length`. Growing the snapshot bumps the expected count automatically.
 - **Routes keyed off data.** `src/pages/moties/[nummer].astro`, `moties/[nummer]/og.svg.ts`, `debat/[slug].astro`, `fractie/[slug].astro` and `overzicht/[uitslag].astro` each use `getStaticPaths()` driven by the snapshot. No page list is hardcoded.
 - **Sitemap.** `src/pages/sitemap.xml.ts` builds from `data.items`, with per-URL `lastmod` derived from the item's own `gewijzigdOp` capped to `fetchedAt`. 50 000 URLs per sitemap is the sitemaps.org cap; one file is fine up to several thousand motions.
-- **Motion counts in UI copy.** `/overzicht/`, `/actueel/`, `/privacy/` and the home page all read `items.length` or `data.count`; no "250 moties" string is hardcoded.
+- **Motion counts in UI copy.** `/overzicht/`, `/actueel/`, `/privacy/` and the home page all read `items.length` or `data.count`; no "3000 moties" string is hardcoded.
 - **Deploy check.** `scripts/check-deploy.mjs` now reads `snapshot.items.length` for the expected "N moties" assertion.
 - **Pagefind index.** Grows roughly linearly with word count. Current 305 pages = 3379 indexed words = 2.4 MB index. 10× = ~24 MB, still fine for the lazy-loaded `/zoeken/` page.
 
@@ -384,11 +384,11 @@ The snapshot cap of 250 motions is a tunable knob in `scripts/fetch-recent-motie
 
 | Lever | Comfortable at | Needs rework beyond | What to change |
 |---|---|---|---|
-| Motion detail pages | 250 | ~5 000 | Astro build time starts to bite; move to on-demand SSR on Cloudflare or split builds. |
+| Motion detail pages | 3 000 | ~5 000 | Astro build time starts to bite; move to on-demand SSR on Cloudflare or split builds. |
 | Debate landings | 30 | ~500 | `topDebates` on the home page (currently 10) becomes meaningless; add pagination or a `/debat/` index. |
 | Fractie archives | 17 | 17+ (party realignments only) | Not expected to grow; split by period when a fractie changes seat count significantly. |
 | Pagefind index | 2.4 MB | ~20 MB download | Split by section (motions / debates / fracties), each a separate Pagefind site. |
-| OG SVG cards | 250 | ~5 000 | Switch from per-page SVG endpoints to a shared Worker that renders on demand. |
+| OG SVG cards | 3 000 | ~5 000 | Switch from per-page SVG endpoints to a shared Worker that renders on demand. |
 | D1 ingest batch | 250-row batches | 999 cumulative binds per `db.batch()` | Already chunked at 90 binds per batch; stays safe at any snapshot size. |
 | OData poll window | top-250 | top-N, with reconciliation | The Worker polls `$top=250` and advances on `gewijzigdOp`. A quiet period is fine; a busy day that generates >250 changes in 5 minutes would miss some. Add a date-delta reconciliation pass before relying on live latency. |
 | Cloudflare Pages build | 500 builds / month (free) | >16 / day sustained | The current pipeline builds only on watermark change, so a quiet Kamer day costs 0 builds and a busy day costs ~15. |
@@ -402,4 +402,4 @@ The snapshot cap of 250 motions is a tunable knob in `scripts/fetch-recent-motie
 
 ## What this roadmap does not prove
 
-This is a build and validation plan, not market validation. No users have been interviewed, there is no paid pilot and there are no retention or conversion figures. The 250 motions are a snapshot, not a complete case-file system. The SyncFeed pilot is a design and test plan; the OData phase-1 poll is a local prototype without measured end-to-end latency to the site. Route phase 2 is deployed and the ingest path is now green end-to-end (Worker → D1 → export → site rebuild), but the latency promise is still unmeasured: TK is in recess so no fresh motions have moved through the pipeline since recovery. End-to-end latency measurement starts when TK resumes (~7 January 2027). The cost estimate is based on published prices on 22-12-2026; actual usage and invoicing may differ.
+This is a build and validation plan, not market validation. No users have been interviewed, there is no paid pilot and there are no retention or conversion figures. The 3000 motions (last six months) are a snapshot, not a complete case-file system. The SyncFeed pilot is a design and test plan; the OData phase-1 poll is a local prototype without measured end-to-end latency to the site. Route phase 2 is deployed and the ingest path is now green end-to-end (Worker → D1 → export → site rebuild), but the latency promise is still unmeasured: TK is in recess so no fresh motions have moved through the pipeline since recovery. End-to-end latency measurement starts when TK resumes (~7 January 2027). The cost estimate is based on published prices on 22-12-2026; actual usage and invoicing may differ.
