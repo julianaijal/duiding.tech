@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-28T13:16:58.745Z",
+  "fetchedAt": "2026-12-29T12:42:24.661Z",
   "source": "https://gegevensmagazijn.tweedekamer.nl/OData/v4/2.0/Zaak",
   "filter": "Soort eq 'Motie'",
   "orderby": "GewijzigdOp desc",
@@ -38,7 +38,7 @@
         "titel": "Vaststelling van de begrotingsstaten van het Ministerie van Onderwijs, Cultuur en Wetenschap (VIII) voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 145,
+        "hoogsteVolgnummer": 146,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z24504&did=2026D56584"
@@ -74,7 +74,7 @@
         "titel": "Vaststelling van de begrotingsstaat van Buitenlandse Handel en Ontwikkelingssamenwerking (XVII) voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 102,
+        "hoogsteVolgnummer": 103,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z26457&did=2026D61231"
@@ -110,7 +110,7 @@
         "titel": "Voorzienings- en leveringszekerheid energie",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 781,
+        "hoogsteVolgnummer": 782,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z29083&did=2026D67852"
@@ -321,7 +321,7 @@
         "titel": "Voorzienings- en leveringszekerheid energie",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 781,
+        "hoogsteVolgnummer": 782,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z29096&did=2026D67865"
@@ -532,7 +532,7 @@
         "titel": "Voorzienings- en leveringszekerheid energie",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 781,
+        "hoogsteVolgnummer": 782,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z29098&did=2026D67867"
@@ -743,7 +743,7 @@
         "titel": "Voorzienings- en leveringszekerheid energie",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 781,
+        "hoogsteVolgnummer": 782,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z29097&did=2026D67866"
@@ -954,7 +954,7 @@
         "titel": "Voorzienings- en leveringszekerheid energie",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 781,
+        "hoogsteVolgnummer": 782,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z29094&did=2026D67863"
@@ -1165,7 +1165,7 @@
         "titel": "Voorzienings- en leveringszekerheid energie",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 781,
+        "hoogsteVolgnummer": 782,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z29093&did=2026D67862"
@@ -1376,7 +1376,7 @@
         "titel": "Voorzienings- en leveringszekerheid energie",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 781,
+        "hoogsteVolgnummer": 782,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z29091&did=2026D67860"
@@ -1587,7 +1587,7 @@
         "titel": "Voorzienings- en leveringszekerheid energie",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 781,
+        "hoogsteVolgnummer": 782,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z29092&did=2026D67861"
@@ -1798,7 +1798,7 @@
         "titel": "Voorzienings- en leveringszekerheid energie",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 781,
+        "hoogsteVolgnummer": 782,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z29090&did=2026D67859"
@@ -2009,7 +2009,7 @@
         "titel": "Voorzienings- en leveringszekerheid energie",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 781,
+        "hoogsteVolgnummer": 782,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z29095&did=2026D67864"
@@ -2220,7 +2220,7 @@
         "titel": "Voorzienings- en leveringszekerheid energie",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 781,
+        "hoogsteVolgnummer": 782,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z29087&did=2026D67856"
@@ -2431,7 +2431,7 @@
         "titel": "Voorzienings- en leveringszekerheid energie",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 781,
+        "hoogsteVolgnummer": 782,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z29086&did=2026D67855"
@@ -2642,7 +2642,7 @@
         "titel": "Voorzienings- en leveringszekerheid energie",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 781,
+        "hoogsteVolgnummer": 782,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z29089&did=2026D67858"
@@ -2853,7 +2853,7 @@
         "titel": "Voorzienings- en leveringszekerheid energie",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 781,
+        "hoogsteVolgnummer": 782,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z29088&did=2026D67857"
@@ -3064,7 +3064,7 @@
         "titel": "Voorzienings- en leveringszekerheid energie",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 781,
+        "hoogsteVolgnummer": 782,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z29081&did=2026D67849"
@@ -3275,7 +3275,7 @@
         "titel": "Voorzienings- en leveringszekerheid energie",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 781,
+        "hoogsteVolgnummer": 782,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z29085&did=2026D67854"
@@ -3486,7 +3486,7 @@
         "titel": "Voorzienings- en leveringszekerheid energie",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 781,
+        "hoogsteVolgnummer": 782,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z29084&did=2026D67853"
@@ -3697,7 +3697,7 @@
         "titel": "Voorzienings- en leveringszekerheid energie",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 781,
+        "hoogsteVolgnummer": 782,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z29080&did=2026D67848"
@@ -7392,7 +7392,7 @@
         "titel": "Voorzienings- en leveringszekerheid energie",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 781,
+        "hoogsteVolgnummer": 782,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28942&did=2026D67378"
@@ -7603,7 +7603,7 @@
         "titel": "Voorzienings- en leveringszekerheid energie",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 781,
+        "hoogsteVolgnummer": 782,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28929&did=2026D67346"
@@ -8110,7 +8110,7 @@
         "titel": "Vaststelling van de begrotingsstaat van Buitenlandse Handel en Ontwikkelingssamenwerking (XVII) voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 102,
+        "hoogsteVolgnummer": 103,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28934&did=2026D67357"
@@ -8406,7 +8406,7 @@
         "titel": "Vaststelling van de begrotingsstaten van het Ministerie van Binnenlandse Zaken en Koninkrijksrelaties (VII) voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 65,
+        "hoogsteVolgnummer": 66,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z26856&did=2026D62203"
@@ -8442,7 +8442,7 @@
         "titel": "Geneesmiddelenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1009,
+        "hoogsteVolgnummer": 1010,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28762&did=2026D66835"
@@ -8653,7 +8653,7 @@
         "titel": "Vaststelling van de begrotingsstaten van het Ministerie van Binnenlandse Zaken en Koninkrijksrelaties (VII) voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 65,
+        "hoogsteVolgnummer": 66,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z26855&did=2026D62202"
@@ -15477,7 +15477,7 @@
         "titel": "Geneesmiddelenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1009,
+        "hoogsteVolgnummer": 1010,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28764&did=2026D66837"
@@ -19064,7 +19064,7 @@
         "titel": "Geneesmiddelenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1009,
+        "hoogsteVolgnummer": 1010,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28768&did=2026D66843"
@@ -19275,7 +19275,7 @@
         "titel": "Geneesmiddelenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1009,
+        "hoogsteVolgnummer": 1010,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28767&did=2026D66842"
@@ -19486,7 +19486,7 @@
         "titel": "Geneesmiddelenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1009,
+        "hoogsteVolgnummer": 1010,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28766&did=2026D66841"
@@ -19697,7 +19697,7 @@
         "titel": "Geneesmiddelenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1009,
+        "hoogsteVolgnummer": 1010,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28763&did=2026D66836"
@@ -23814,7 +23814,7 @@
         "titel": "Geneesmiddelenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1009,
+        "hoogsteVolgnummer": 1010,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28765&did=2026D66839"
@@ -23850,7 +23850,7 @@
         "titel": "Voorzienings- en leveringszekerheid energie",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 781,
+        "hoogsteVolgnummer": 782,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27188&did=2026D63071"
@@ -23922,7 +23922,7 @@
         "titel": "Vaststelling van de begrotingsstaat van Buitenlandse Handel en Ontwikkelingssamenwerking (XVII) voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 102,
+        "hoogsteVolgnummer": 103,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z26451&did=2026D61225"
@@ -23994,7 +23994,7 @@
         "titel": "Voorzienings- en leveringszekerheid energie",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 781,
+        "hoogsteVolgnummer": 782,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z22982&did=2026D52898"
@@ -24210,7 +24210,7 @@
         "titel": "Belastingdienst",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1587,
+        "hoogsteVolgnummer": 1588,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z18585&did=2026D42592"
@@ -25028,7 +25028,7 @@
         "titel": "Voorzienings- en leveringszekerheid energie",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 781,
+        "hoogsteVolgnummer": 782,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28504&did=2026D66156"
@@ -26083,7 +26083,7 @@
         "titel": "Vaststelling van de begrotingsstaat van het Mobiliteitsfonds voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 39,
+        "hoogsteVolgnummer": 40,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28562&did=2026D66327"
@@ -26752,7 +26752,7 @@
         "titel": "Gehandicaptenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 448,
+        "hoogsteVolgnummer": 450,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28042&did=2026D64968"
@@ -26963,7 +26963,7 @@
         "titel": "Gehandicaptenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 448,
+        "hoogsteVolgnummer": 450,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28041&did=2026D64966"
@@ -28862,7 +28862,7 @@
         "titel": "Gehandicaptenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 448,
+        "hoogsteVolgnummer": 450,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28039&did=2026D64963"
@@ -29073,7 +29073,7 @@
         "titel": "Gehandicaptenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 448,
+        "hoogsteVolgnummer": 450,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28033&did=2026D64955"
@@ -29917,7 +29917,7 @@
         "titel": "Vaststelling van de begrotingsstaat van het Mobiliteitsfonds voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 39,
+        "hoogsteVolgnummer": 40,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27714&did=2026D64219"
@@ -30128,7 +30128,7 @@
         "titel": "Vaststelling van de begrotingsstaat van het Mobiliteitsfonds voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 39,
+        "hoogsteVolgnummer": 40,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27712&did=2026D64217"
@@ -30339,7 +30339,7 @@
         "titel": "Vaststelling van de begrotingsstaat van het Mobiliteitsfonds voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 39,
+        "hoogsteVolgnummer": 40,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27697&did=2026D64193"
@@ -31605,7 +31605,7 @@
         "titel": "Gehandicaptenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 448,
+        "hoogsteVolgnummer": 450,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28040&did=2026D64965"
@@ -31816,7 +31816,7 @@
         "titel": "Gehandicaptenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 448,
+        "hoogsteVolgnummer": 450,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28038&did=2026D64962"
@@ -32027,7 +32027,7 @@
         "titel": "Gehandicaptenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 448,
+        "hoogsteVolgnummer": 450,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28037&did=2026D64961"
@@ -32238,7 +32238,7 @@
         "titel": "Gehandicaptenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 448,
+        "hoogsteVolgnummer": 450,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28036&did=2026D64960"
@@ -32449,7 +32449,7 @@
         "titel": "Gehandicaptenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 448,
+        "hoogsteVolgnummer": 450,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28035&did=2026D64958"
@@ -32660,7 +32660,7 @@
         "titel": "Gehandicaptenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 448,
+        "hoogsteVolgnummer": 450,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28032&did=2026D64954"
@@ -32871,7 +32871,7 @@
         "titel": "Gehandicaptenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 448,
+        "hoogsteVolgnummer": 450,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28031&did=2026D64953"
@@ -34559,7 +34559,7 @@
         "titel": "Vaststelling van de begrotingsstaat van het Mobiliteitsfonds voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 39,
+        "hoogsteVolgnummer": 40,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27715&did=2026D64220"
@@ -34770,7 +34770,7 @@
         "titel": "Vaststelling van de begrotingsstaat van het Mobiliteitsfonds voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 39,
+        "hoogsteVolgnummer": 40,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27708&did=2026D64212"
@@ -34981,7 +34981,7 @@
         "titel": "Vaststelling van de begrotingsstaat van het Mobiliteitsfonds voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 39,
+        "hoogsteVolgnummer": 40,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27707&did=2026D64211"
@@ -35192,7 +35192,7 @@
         "titel": "Vaststelling van de begrotingsstaat van het Mobiliteitsfonds voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 39,
+        "hoogsteVolgnummer": 40,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27706&did=2026D64210"
@@ -35403,7 +35403,7 @@
         "titel": "Vaststelling van de begrotingsstaat van het Mobiliteitsfonds voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 39,
+        "hoogsteVolgnummer": 40,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27704&did=2026D64205"
@@ -35614,7 +35614,7 @@
         "titel": "Vaststelling van de begrotingsstaat van het Mobiliteitsfonds voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 39,
+        "hoogsteVolgnummer": 40,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27702&did=2026D64202"
@@ -35825,7 +35825,7 @@
         "titel": "Vaststelling van de begrotingsstaat van het Mobiliteitsfonds voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 39,
+        "hoogsteVolgnummer": 40,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27701&did=2026D64201"
@@ -36036,7 +36036,7 @@
         "titel": "Vaststelling van de begrotingsstaat van het Mobiliteitsfonds voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 39,
+        "hoogsteVolgnummer": 40,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27700&did=2026D64197"
@@ -36247,7 +36247,7 @@
         "titel": "Vaststelling van de begrotingsstaat van het Mobiliteitsfonds voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 39,
+        "hoogsteVolgnummer": 40,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27698&did=2026D64194"
@@ -36458,7 +36458,7 @@
         "titel": "Vaststelling van de begrotingsstaat van het Mobiliteitsfonds voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 39,
+        "hoogsteVolgnummer": 40,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27696&did=2026D64191"
@@ -36669,7 +36669,7 @@
         "titel": "Vaststelling van de begrotingsstaat van het Mobiliteitsfonds voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 39,
+        "hoogsteVolgnummer": 40,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27695&did=2026D64190"
@@ -36880,7 +36880,7 @@
         "titel": "Vaststelling van de begrotingsstaat van het Mobiliteitsfonds voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 39,
+        "hoogsteVolgnummer": 40,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27693&did=2026D64186"
@@ -37513,7 +37513,7 @@
         "titel": "Vaststelling van de begrotingsstaten van het Ministerie van Infrastructuur en Waterstaat (XII) voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 74,
+        "hoogsteVolgnummer": 75,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z23528&did=2026D54246"
@@ -38393,7 +38393,7 @@
         "titel": "Vaststelling van de begrotingsstaat van het Mobiliteitsfonds voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 39,
+        "hoogsteVolgnummer": 40,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27710&did=2026D64214"
@@ -38640,7 +38640,7 @@
         "titel": "Vaststelling van de begrotingsstaten van het Ministerie van Volksgezondheid, Welzijn en Sport (XVI) voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 143,
+        "hoogsteVolgnummer": 145,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z26872&did=2026D62219"
@@ -38748,7 +38748,7 @@
         "titel": "Vaststelling van de begrotingsstaat van het Mobiliteitsfonds voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 39,
+        "hoogsteVolgnummer": 40,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27713&did=2026D64218"
@@ -38820,7 +38820,7 @@
         "titel": "Voorzienings- en leveringszekerheid energie",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 781,
+        "hoogsteVolgnummer": 782,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z22981&did=2026D52897"
@@ -42901,7 +42901,7 @@
         "titel": "Vaststelling van de begrotingsstaten van het Ministerie van Defensie (X) voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 124,
+        "hoogsteVolgnummer": 126,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z21751&did=2026D50032"
@@ -43112,7 +43112,7 @@
         "titel": "Vaststelling van de begrotingsstaat van Buitenlandse Handel en Ontwikkelingssamenwerking (XVII) voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 102,
+        "hoogsteVolgnummer": 103,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28097&did=2026D65077"
@@ -43148,7 +43148,7 @@
         "titel": "Vaststelling van de begrotingsstaat van Buitenlandse Handel en Ontwikkelingssamenwerking (XVII) voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 102,
+        "hoogsteVolgnummer": 103,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28089&did=2026D65054"
