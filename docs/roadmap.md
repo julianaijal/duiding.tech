@@ -361,6 +361,15 @@ Items in this section are not scheduled. They move to "Next steps" only when the
 
 Record of strategic choices made on the project. Each entry has an ID, date, the choice in one sentence, alternatives considered, the reason, the trigger that would reopen it, and a pointer to full reasoning. Newest first. Status marker is one of **COMMITTED** (chosen and in effect), **SUPERSEDED** (replaced by a later DEC) or **DEPRECATED** (abandoned without replacement). This log is retrospective only up to its first entry; earlier choices live in the Phase sections and in git history.
 
+### DEC-006 (29-12-2026): Worker historical catch-up for D1 bulk-load
+
+- **Status**: COMMITTED
+- **Decision**: Extend the Worker (`apps/politiek/workers/ingest/`) with a backfill mode that paginates the full TK motion history from OData into D1 in one go, triggered via `workflow_dispatch`. After backfill, the existing 5-minute delta-ingest keeps D1 current without changes.
+- **Alternatives considered**: One-off backfill via a local script + `wrangler d1 execute` reading the current snapshot JSON (route A in the finding below).
+- **Why**: route A ties D1's contents to the current 3000-motion window. The moment the snapshot grows or Route C's end state asks for all 67 170 motions to have permanent URLs, that backfill has to be re-run and kept in sync. B makes D1 the true source of truth and reuses the Worker's existing OData client + upsert code, so there is one path in production, not two.
+- **Trigger to reopen**: Worker runtime limits make 67k pagination infeasible within a single invocation (unlikely at 250/page = ~269 requests, well within Workers' 30s subrequest window if paced). OR: D1 pricing on write-volume makes a full backfill cost-prohibitive, in which case A becomes attractive.
+- **Reference finding**: on 29-12-2026 a `wrangler d1 execute` query showed D1 held motions=250, votes=205, faction_rows=3485 against a snapshot of 3000 / 2629 / 44693. The Worker ingest window is `$orderby=GewijzigdOp desc&$top=250`, so over 1797 runs D1 never grew beyond that window. This blocks Route C step 2 (verify D1) and reshapes §"What C still needs".
+
 ### DEC-005 (29-12-2026): Route C for /moties/<nummer>/ scaling
 
 - **Status**: COMMITTED
@@ -422,6 +431,7 @@ Chronological record of PRs and commits that moved the project state, not the fu
 
 ### 2026-12-29
 
+- **Finding (D1 undersized for Route C)**: `wrangler d1 execute` against production D1 returned motions=250, votes=205, faction_rows=3485 against a snapshot of 3000 / 2629 / 44693. The Worker ingest window is `GewijzigdOp desc $top=250` so D1 never grew beyond that over 1797 cron runs. Blocks Route C step 2 (verify) and triggers DEC-006 (Worker historical catch-up).
 - **Issue #45 closed**: `check:deploy` drift live since 23-12 is resolved. Local build matches live: 16 ok / 0 warning / 0 problem, /overzicht/ carries 3000 unique detail links, sitemap 3390 URLs. The drift cleared because the PR #128 → #133 → #134 chain each triggered a Cloudflare Pages deploy, and the last one brought live and build in sync.
 - **PR #134**: Roadmap cleanup. Stale "blocked on issue #57" references marked as resolved. Decisions log and Shipped milestones sections added.
 - **PR #133**: Snapshot floor at 3000 items + scaling decision for /moties/<nummer>/. Pins daily refresh at `--top=3000`, adds `check:data` floor, records route C (see DEC-005).
@@ -510,14 +520,15 @@ Thinking-in-public. The snapshot grew from 250 to 3000 in PR #128 (0fcca66) and 
 - `.github/workflows/data-refresh.yml` passes `--top=3000` so the nightly refresh does not silently shrink back to the script's 250 default.
 - `apps/politiek/scripts/check-data.mjs` enforces a 3000-item floor. If the snapshot ever drops below 3000, CI fails with a message pointing back to this section. Lowering the floor is a conscious act that requires editing both the check and this roadmap entry.
 
-**What C still needs (not in this PR).** Rough sequence, each is its own change. Step 1 was listed at the time this section was first written (PR #133, 29-12-2026) as an unresolved blocker; it was in fact already resolved on 24-12-2026 via PR #72 + PR #75. Kept in the list as history, with the correction visible:
+**What C still needs (not in this PR).** Rough sequence, each is its own change. History notes are in place so earlier framings stay visible after corrections.
 
 1. ~~Fix issue #57 (D1 batch-size bug blocking ingest).~~ **Already resolved 24-12-2026** via PR #72 (chunked D1 upsert) + PR #75 (Worker-deploy workflow). The section as originally merged wrongly claimed this was still open, see docs cleanup 29-12-2026.
-2. Verify D1 holds the current snapshot's 2629 decisions + 44 693 fractie rows after a clean ingest.
-3. Convert `apps/politiek/src/pages/moties/[nummer].astro` to hybrid: `getStaticPaths` limited to the top-N most recently changed motions, `export const prerender = false` for the rest, with a Pages Function that queries D1 on cache miss.
-4. Rebuild the sitemap from D1 instead of the snapshot, so it reflects all motions, not just the 3000 most recent.
-5. Add `check:detail-d1` that smoke-tests one SSR motion detail page against D1 at build time.
-6. Document the rollout on the live domain (feature flag, canary, rollback plan).
+2. ~~Verify D1 holds the current snapshot's 2629 decisions + 44 693 fractie rows after a clean ingest.~~ **Verify failed 29-12-2026**: D1 held only motions=250, votes=205, faction_rows=3485 against the snapshot's 3000 / 2629 / 44693. Root cause: the Worker ingest window is `$orderby=GewijzigdOp desc&$top=250`, which never grows beyond the top-250 most-recently-changed. Verify step now follows step 2b.
+3. **Worker historical catch-up (new, DEC-006)**: extend the Worker with a `workflow_dispatch`-triggered backfill mode that paginates the full TK motion history from OData into D1. Then verify row counts.
+4. Convert `apps/politiek/src/pages/moties/[nummer].astro` to hybrid: `getStaticPaths` limited to the top-N most recently changed motions, `export const prerender = false` for the rest, with a Pages Function that queries D1 on cache miss.
+5. Rebuild the sitemap from D1 instead of the snapshot, so it reflects all motions, not just the 3000 most recent.
+6. Add `check:detail-d1` that smoke-tests one SSR motion detail page against D1 at build time.
+7. Document the rollout on the live domain (feature flag, canary, rollback plan).
 
 After step 3, the snapshot's role shifts: it keeps `/overzicht/` fast and lets Pagefind index the recent window, but it is no longer the source of truth for individual motions.
 
