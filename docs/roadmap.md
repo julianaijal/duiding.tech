@@ -422,6 +422,7 @@ Chronological record of PRs and commits that moved the project state, not the fu
 
 ### 2026-12-29
 
+- **Issue #45 closed**: `check:deploy` drift live since 23-12 is resolved. Local build matches live: 16 ok / 0 warning / 0 problem, /overzicht/ carries 3000 unique detail links, sitemap 3390 URLs. The drift cleared because the PR #128 → #133 → #134 chain each triggered a Cloudflare Pages deploy, and the last one brought live and build in sync.
 - **PR #134**: Roadmap cleanup. Stale "blocked on issue #57" references marked as resolved. Decisions log and Shipped milestones sections added.
 - **PR #133**: Snapshot floor at 3000 items + scaling decision for /moties/<nummer>/. Pins daily refresh at `--top=3000`, adds `check:data` floor, records route C (see DEC-005).
 - **PR #132**: Delete head branch after bot auto-merge. Closes a quirk where repo-level `delete_branch_on_merge` fails on bot-enabled auto-merge.
