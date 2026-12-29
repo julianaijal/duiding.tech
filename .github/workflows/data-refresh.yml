@@ -35,7 +35,10 @@ jobs:
         run: npm --prefix apps/politiek ci
 
       - name: Refresh snapshot
-        run: npm --prefix apps/politiek run data:fetch
+        # Keep the snapshot at the six-month window (3000 items) so each
+        # nightly refresh does not silently shrink back to the 250 default.
+        # See docs/roadmap.md §"Scaling /moties/<nummer>/".
+        run: npm --prefix apps/politiek run data:fetch -- --top=3000
 
       - name: Refresh changes snapshot
         run: npm --prefix apps/politiek run data:fetch:changes
