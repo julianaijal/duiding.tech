@@ -357,6 +357,55 @@ Items in this section are not scheduled. They move to "Next steps" only when the
   - **Trigger**: smalle A1 has shipped AND the current snapshot has ≥5 dossiers with *mixed* procedure-statuses (not all "in behandeling"), OR a user asks explicitly for procedure-status that the dossier-sidebar does not cover.
   - **Why deferred**: on today's snapshot, zero dossiers have a status other than "lopend", so there is no data to differentiate a status-timeline. Designing for absent data invents aesthetics instead of serving a reader. Also: overlap with `/dossier/<slug>/` only becomes a real IA problem once the status field actually differentiates — until then, A4 dossier-context covers the container question.
 
+## Decisions log
+
+Record of strategic choices made on the project. Each entry has an ID, date, the choice in one sentence, alternatives considered, the reason, the trigger that would reopen it, and a pointer to full reasoning. Newest first. Status marker is one of **COMMITTED** (chosen and in effect), **SUPERSEDED** (replaced by a later DEC) or **DEPRECATED** (abandoned without replacement). This log is retrospective only up to its first entry; earlier choices live in the Phase sections and in git history.
+
+### DEC-005 (29-12-2026): Route C for /moties/<nummer>/ scaling
+
+- **Status**: COMMITTED
+- **Decision**: /moties/<nummer>/ becomes D1-backed edge-render in Phase 2+. Snapshot stays as source for /overzicht/, /actueel/, Pagefind and a hot top-N of detail pages (LCP).
+- **Alternatives considered**: A (rolling-window prerender, snapshot-in-repo) and B (snapshot as CI artifact, same prerender model).
+- **Why**: A loses old permalinks (breaks SEO and the mission as reliable record). B does not lift Cloudflare's 20000-file ceiling, it moves the pain by one step without solving it.
+- **Trigger to reopen**: Cloudflare Pages Functions pricing or quota change materially, OR measured SSR latency on real motions exceeds the D6 acceptance target.
+- **Full reasoning**: §"Scaling /moties/<nummer>/".
+- **Reference PR**: #133.
+
+### DEC-004 (28-12-2026): Snapshot widened to 3000 motions
+
+- **Status**: COMMITTED
+- **Decision**: `top=3000` covering roughly the last six months, up from `top=250` (10-day window).
+- **Alternatives considered**: (a) targeted fetch per feature (rejected, creates one-off scripts without a shared basis), (c) defer wider window until Phase 2 live (rejected, Phase 2 pilot was green already).
+- **Why**: a 10-day window surfaces incidents; patterns like coalition breaks and voting-bloc shifts need months of history.
+- **Trigger to reopen**: snapshot grows beyond what Cloudflare Pages can deploy (see Scaling thresholds table). Partially revisited 29-12-2026 in DEC-005 which layered on top rather than superseding.
+- **Reference PR**: #128.
+
+### DEC-003 (26-12-2026): A1 join field correction
+
+- **Status**: COMMITTED
+- **Decision**: Use `w.behandeldDossier` as the Staatsblad join field, not `w.dossiernummer`.
+- **Alternatives considered**: `w.dossiernummer` (the own-dossier field on Kamerstuk records, which is what A1 originally tested against).
+- **Why**: deep research across four independent agents and five open-source projects converged on `w.behandeldDossier`, live-verified for dossiers 36067 (Wet toekomst pensioenen → stb-2023-216) and 35526 (Covid-19 maatregelen).
+- **Status note**: same-day correction, replaces the earlier "A1 deferred" conclusion that was based on the wrong field. Ship-decision for smalle A1 still pending the post-recess coverage measurement ~2027-01-19.
+- **Full reasoning**: `docs/research/2026-12-26-dossier-wet-join-publieke-bronnen.md`, §6 of `docs/research/2026-12-26-wet-join-density.md`.
+
+### DEC-002 (26-12-2026): Phase 3 Wave A hybrid approach
+
+- **Status**: COMMITTED
+- **Decision**: Phase 3 adds canonical pages (`/dossier/`, `/verkiezing/`, `/wet/`) + context sidebars on existing motion content, not a full data-model replacement.
+- **Alternatives considered**: full replacement (bring every source into D1 and rebuild all pages from the merged model).
+- **Why**: hybrid preserves existing pages and ships value per source separately. Full replacement is a multi-month rewrite with no intermediate ship point.
+- **Trigger to reopen**: if three or more sources end up duplicating the same core data in sidebars, merge them into a single `/context/<nummer>/` page.
+
+### DEC-001 (23-12-2026): Phase 2 route via Cloudflare Worker + D1
+
+- **Status**: COMMITTED
+- **Decision**: Run the near-real-time ingest as a Cloudflare Worker with D1 as persistence, fed by scheduled cron. Build-on-change via a GitHub Actions workflow that polls `/status`.
+- **Alternatives considered**: Cloudflare Queues (deferred as unnecessary at current scale), own VPS (rejected, operational overhead), GitHub Actions-only without Worker (rejected, polling interval too long).
+- **Why**: Workers + D1 keep the pipeline on Cloudflare's free or low tier and reuse the Pages hosting already in place. Deferring Queues avoids a second control plane until pull-based back-pressure shows it is needed.
+- **Trigger to reopen**: ingest cost projection crosses the Workers free-tier ceiling, OR D1 read latency from SSR routes exceeds the D6 acceptance target (this is also the DEC-005 reopen trigger).
+- **Full reasoning**: `docs/near-real-time-ingestion.md`.
+
 ## Open decisions
 
 - Analytics: none, privacy-friendly, or GA4/GTM with consent?
@@ -366,6 +415,45 @@ Items in this section are not scheduled. They move to "Next steps" only when the
 - Ingest Worker URL: the `/status` endpoint is on `*.workers.dev` for the pilot (23-12-2026). Move it to a custom route on `ingest.duiding.tech` after the pilot once the switch is justified — own-brand subdomain, decouples from the Cloudflare account subdomain, lets us put the Worker behind Cloudflare Access later if the endpoint grows beyond read-only telemetry. Not blocking; a one-PR change when ready.
 - First Chamber, full-text or lifecycle later or now? Recommended: first MVP maturity, then these questions.
 - **Snapshot-width strategy for wet-join features — resolved 28-12-2026**: the site snapshot was widened from 250 moties (10-day window) to 3000 moties (six-month window) in PR #128. Option (b) above was chosen over (a) targeted fetch or (c) defer. Rationale: a 10-day window surfaced only incidents, patterns required a wider window. A1 coverage can now be re-measured on the live 3000-wide snapshot; the earlier "7 of 94 dossiers at 2000-wide" number is the closest reference point for what to expect.
+
+## Shipped milestones
+
+Chronological record of PRs and commits that moved the project state, not the full git log. Entries land here when a change is strategically relevant (a feature ships, a block clears, a direction moves). Routine data refreshes and dependency bumps stay in git. Newest first.
+
+### 2026-12-29
+
+- **PR #134**: Roadmap cleanup. Stale "blocked on issue #57" references marked as resolved. Decisions log and Shipped milestones sections added.
+- **PR #133**: Snapshot floor at 3000 items + scaling decision for /moties/<nummer>/. Pins daily refresh at `--top=3000`, adds `check:data` floor, records route C (see DEC-005).
+- **PR #132**: Delete head branch after bot auto-merge. Closes a quirk where repo-level `delete_branch_on_merge` fails on bot-enabled auto-merge.
+- **PR #131**: Search improvements queued as a Phase 1 still-to-do item in the roadmap.
+- **PR #130**: Daily data refresh (silently reverted PR #128's 3000-widening, caught and fixed same day by PR #133 which committed route C).
+- **PR #129**: Roadmap text updated to reflect the 3000-motion baseline.
+
+### 2026-12-28
+
+- **PR #128** (commit `0fcca66`): Snapshot widened from 250 to 3000 motions. See DEC-004.
+- **Commit `520dd3e`**: `fetch-recent-moties.mjs` paginates for `top>250` via OData `$skip`.
+- **Commit `093d45b`**: `check:data` and `check:docs` drop the hardcoded 250-item assumption. Counts now derive from the manifest and snapshot.
+
+### 2026-12-26
+
+- **PR #105**: Dossier-context shipped. `/dossier/<slug>/` canonical page + "Hoort bij Dossier X" band on motion detail pages. Wave 3.A A4 complete.
+- **PR #92**: `/verkiezing/2025/` canonical reference page. Wave 3.A A2 (part 2 of 2).
+- **PR #90**: Fractie sidebar with Kiesraad mandate data. Wave 3.A A2 (part 1 of 2).
+- A1 Staatsblad join field correction landed via research. See DEC-003.
+- A3 ECLI-link cross-source skipped (regex found 0 hits across current fulltext).
+
+### 2026-12-25
+
+- **PR #75**: `cf-ingest-worker-deploy.yml` workflow added. The missing Worker-deploy step, the hidden single point of failure since 23-12, is live.
+- **PR #72**: Chunked D1 upsert at `D1_BATCH_BIND_LIMIT = 90` binds per batch. Unblocks the Phase 2 pilot. First successful ingest wrote 455 entries.
+- Issue #57 closed on recovery.
+
+### 2026-12-23
+
+- Phase 2 shipped on `main`: D1 schema (`0001_initial.sql` with motions, votes, factions_per_vote, pipeline_state), scheduled Worker (`duiding-politiek-ingest`), `GET /status` endpoint, `cf-ingest-build-deploy` workflow, `cf-ingest-monitor` workflow. See DEC-001.
+
+Earlier milestones live in the Current status and Phase sections above; no attempt to backfill them here. Future milestones of strategic weight land in this list.
 
 ## Scaling thresholds
 
@@ -394,7 +482,7 @@ The snapshot cap (currently 3000 motions, raised from 250 in PR #128) is a tunab
 | Cloudflare Pages build | 500 builds / month (free) | >16 / day sustained | The current pipeline builds only on watermark change, so a quiet Kamer day costs 0 builds and a busy day costs ~15. |
 | External data pipelines (Phase 3) | 1 (TK OData only) | 3+ background pipelines running simultaneously | The current `cf-ingest-monitor` tracks one source's `stale` status. Phase 3 Wave B adds Open Raadsinformatie + CBS + PDOK. Before the second pipeline ships, make the monitor per-source so a stale ORI doesn't shout about TK and vice versa. |
 
-### Scaling `/moties/<nummer>/` — options weighed, 29 December 2026
+### Scaling `/moties/<nummer>/`: options weighed, 29 December 2026
 
 Thinking-in-public. The snapshot grew from 250 to 3000 in PR #128 (0fcca66) and the roadmap now talks about a six-month window. That is a tactical knob, not a direction. The direction decision below, taken 29-12-2026, is what the knob is temporary for.
 
