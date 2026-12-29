@@ -24,6 +24,11 @@ const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
 // whenever the snapshot window grows; corruption of either file is still
 // caught by the data-vs-manifest cross-checks below.
 const expectedItems = Number(args["expected-items"] || manifest.itemCount);
+// Floor on the snapshot window so a nightly refresh cannot silently shrink
+// the dataset back to the fetch script's 250 default. The roadmap commits
+// to a six-month window until /moties/<nummer>/ moves to edge-render.
+// See docs/roadmap.md §"Scaling /moties/<nummer>/".
+const minItems = Number(args["min-items"] || 3000);
 
 const errors = [];
 const items = Array.isArray(data.items) ? data.items : [];
@@ -31,6 +36,11 @@ const items = Array.isArray(data.items) ? data.items : [];
 if (!Array.isArray(data.items)) errors.push("items is not an array");
 if (items.length !== expectedItems) {
   errors.push(`expected ${expectedItems} items, found ${items.length}`);
+}
+if (items.length < minItems) {
+  errors.push(
+    `snapshot shrank below floor: ${items.length} items < ${minItems} (roadmap §"Scaling /moties/<nummer>/"); if this is intentional, lower --min-items and update the roadmap`,
+  );
 }
 if (typeof data.count !== "number" || data.count < items.length) {
   errors.push(`count must be a number >= ${items.length}, found ${data.count}`);
