@@ -43,4 +43,4 @@ No JSON API is offered. The site is a static HTML surface over the OData snapsho
 
 ## Contact
 
-The site is maintained by Julian Aijal as an independent project. Issues and suggestions: https://github.com/julianaijal/duiding.tech
+The site is maintained by Julian Aijal as an independent project. Issues and suggestions: https://github.com/julianaijal/politiekeduiding

@@ -201,7 +201,7 @@ console.log(
   `\nSamenvatting: ${passed} ok, ${warned.length} waarschuwing(en), ${failed.length} probleem(en).`
 );
 console.log(
-  "Rollback: Cloudflare dashboard → Workers & Pages → politiek-duiding → Deployments."
+  "Rollback: Cloudflare dashboard → Workers & Pages → politiekeduiding → Deployments."
 );
 console.log("Kies de vorige deployment en gebruik 'Restore deployment' / 'Rollback'. Bewaar vóór de deploy de deployment-ID van de vorige versie.");
 
