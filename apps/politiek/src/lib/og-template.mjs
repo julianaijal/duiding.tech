@@ -72,7 +72,7 @@ export function buildOgSvg({ eyebrow = "", title = "", footerLabel = "", footerS
   <title>${escapeXml(eyebrow || title)}</title>
   <rect width="1200" height="630" fill="#FFFFFF"/>
   <rect x="0" y="0" width="1200" height="96" fill="#ECEDEE"/>
-  <text x="72" y="62" font-family="'Schibsted Grotesk', system-ui, sans-serif" font-size="30" font-weight="600" fill="#0E1B2A">politiek.duiding.tech</text>
+  <text x="72" y="62" font-family="'Schibsted Grotesk', system-ui, sans-serif" font-size="30" font-weight="600" fill="#0E1B2A">politiekeduiding.nl</text>
   <text x="1128" y="62" text-anchor="end" font-family="'Schibsted Grotesk', system-ui, sans-serif" font-size="24" fill="#44525F">${escapeXml(eyebrow)}</text>
 
   <g font-family="'Schibsted Grotesk', system-ui, sans-serif" font-weight="800" fill="#0E1B2A">

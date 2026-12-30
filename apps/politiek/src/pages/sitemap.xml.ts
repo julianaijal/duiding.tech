@@ -2,7 +2,7 @@ import data from "../data/recent-moties.json";
 import wetData from "../data/wet-koppeling.json";
 import { debateName, debateSlug, factionSlug } from "../lib/motion-text.mjs";
 
-const base = "https://politiek.duiding.tech";
+const base = "https://politiekeduiding.nl";
 const fetchedAtIso = new Date(data.fetchedAt).toISOString();
 
 // Per-URL honest lastmod: for a motion detail page, use the motion's own

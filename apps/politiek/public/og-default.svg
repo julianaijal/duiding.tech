@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img">
-  <title>politiek.duiding.tech — Tweede Kamer-moties uit open data</title>
+  <title>politiekeduiding.nl — Tweede Kamer-moties uit open data</title>
   <rect width="1200" height="630" fill="#FFFFFF"/>
   <rect x="0" y="0" width="1200" height="96" fill="#ECEDEE"/>
-  <text x="72" y="62" font-family="'Schibsted Grotesk', system-ui, sans-serif" font-size="30" font-weight="600" fill="#0E1B2A">politiek.duiding.tech</text>
+  <text x="72" y="62" font-family="'Schibsted Grotesk', system-ui, sans-serif" font-size="30" font-weight="600" fill="#0E1B2A">politiekeduiding.nl</text>
   <text x="1128" y="62" text-anchor="end" font-family="'Schibsted Grotesk', system-ui, sans-serif" font-size="24" fill="#44525F">Open data</text>
 
   <g font-family="'Schibsted Grotesk', system-ui, sans-serif" font-weight="800" fill="#0E1B2A">

@@ -113,15 +113,15 @@ const totalCurrent = [...ballotRows, ...splitRows].reduce(
   0,
 );
 
-const canonicalUrl = "https://politiek.duiding.tech/verkiezing/2025/";
+const canonicalUrl = "https://politiekeduiding.nl/verkiezing/2025/";
 const metaDescription = `Volledige zetelverdeling Tweede Kamer-verkiezing 29 oktober 2025 (${totalElection} zetels), met afsplitsingen in de huidige Kamer. Bron: Kiesraad.`;
 
 const breadcrumbs = {
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
   itemListElement: [
-    { "@type": "ListItem", position: 1, name: "Home", item: "https://politiek.duiding.tech/" },
-    { "@type": "ListItem", position: 2, name: "Verkiezingen", item: "https://politiek.duiding.tech/verkiezing/" },
+    { "@type": "ListItem", position: 1, name: "Home", item: "https://politiekeduiding.nl/" },
+    { "@type": "ListItem", position: 2, name: "Verkiezingen", item: "https://politiekeduiding.nl/verkiezing/" },
     { "@type": "ListItem", position: 3, name: "Tweede Kamer 2025", item: canonicalUrl },
   ],
 };
@@ -139,7 +139,7 @@ const breadcrumbs = {
     <meta property="og:title" content="Tweede Kamer-verkiezing 2025 — zetelverdeling">
     <meta property="og:description" content={metaDescription}>
     <meta property="og:url" content={canonicalUrl}>
-    <meta property="og:image" content="https://politiek.duiding.tech/og-default.svg">
+    <meta property="og:image" content="https://politiekeduiding.nl/og-default.svg">
     <meta property="og:image:type" content="image/svg+xml">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">

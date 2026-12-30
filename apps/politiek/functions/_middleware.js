@@ -1,5 +1,5 @@
 const LEGACY_HOST = "politiek-duiding.pages.dev";
-const CANONICAL_ORIGIN = "https://politiek.duiding.tech";
+const CANONICAL_ORIGIN = "https://politiekeduiding.nl";
 
 export async function onRequest(context) {
   const { request, next } = context;
