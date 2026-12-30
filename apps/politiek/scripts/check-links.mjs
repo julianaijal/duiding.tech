@@ -54,7 +54,8 @@ function resolveInternal(value) {
 }
 
 const SITE_HOSTS = new Set([
-  "politiek.duiding.tech",
+  "politiekeduiding.nl",
+  "www.politiekeduiding.nl",
   "politiek-duiding.pages.dev"
 ]);
 
