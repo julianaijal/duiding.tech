@@ -5,7 +5,7 @@ description: Cloudflare route A for duiding.tech — Workers/Queues + D1 ingesti
 
 # Cloudflare route A
 
-Account `5aef37b3d97ead7e2b2449f53faa7afc`. Pages project `politiek-duiding`, canonical URL `https://politiek.duiding.tech`, pages root `apps/politiek`, build `npm run build`, output `dist`, `NODE_VERSION=22.24.0`.
+Account `5aef37b3d97ead7e2b2449f53faa7afc`. Pages project `politiekeduiding`, canonical URL `https://politiekeduiding.nl`, pages root `apps/politiek`, build `npm run build`, output `dist`, `NODE_VERSION=22.24.0`.
 
 ## Secrets (GitHub repo secrets, never in chat/repo/docs)
 

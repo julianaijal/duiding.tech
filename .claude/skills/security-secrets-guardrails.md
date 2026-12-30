@@ -20,7 +20,7 @@ If a tool result surfaces a secret, flag it to the user and stop; do not quote, 
 ## How secrets move
 
 - Origin: user's password manager, Cloudflare dashboard, GitHub Secrets UI, or `gh secret set` with value read from clipboard/stdin/file.
-- Transit: `pbpaste | gh secret set NAME --repo julianaijal/duiding.tech`, clipboard cleared after (`printf '' | pbcopy`).
+- Transit: `pbpaste | gh secret set NAME --repo julianaijal/politiekeduiding`, clipboard cleared after (`printf '' | pbcopy`).
 - Consumption: GitHub Actions workflow reads the secret as `${{ secrets.NAME }}`, passed to Wrangler or Worker via env — never printed, never logged.
 
 If a secret would have to pass through chat or Claude's context to reach its destination, STOP and tell the user to do that step themselves.
