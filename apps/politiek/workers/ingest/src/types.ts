@@ -145,6 +145,25 @@ export interface PipelineState {
   last_error_msg: string | null;
   last_run_entries: number | null;
   runs_count: number;
+  // Catch-up fields (migration 0003). Columns are NOT NULL for the three
+  // counters (default 0), nullable for the ISO timestamps. Missing when
+  // the migration has not been applied yet.
+  catchup_started_at?: string | null;
+  catchup_completed_at?: string | null;
+  catchup_next_skip?: number;
+  catchup_pages_fetched?: number;
+  catchup_motions_written?: number;
+}
+
+export interface CatchupResult {
+  /** Pages fetched during this invocation (one page = one OData request). */
+  pagesFetched: number;
+  /** Motions written during this invocation (insert + update, not skipped). */
+  motionsWritten: number;
+  /** Catch-up finished (last page was empty). */
+  completed: boolean;
+  /** $skip offset the next invocation should resume at. */
+  nextSkip: number;
 }
 
 export interface RunResult {

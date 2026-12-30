@@ -38,15 +38,16 @@ export class ODataFetchError extends Error {
   }
 }
 
-function buildUrl(top: number): string {
+function buildUrl(args: { top: number; orderby: string; skip?: number }): string {
   const params = new URLSearchParams({
     $filter: "Soort eq 'Motie'",
-    $orderby: "GewijzigdOp desc",
-    $top: String(top),
+    $orderby: args.orderby,
+    $top: String(args.top),
     $count: "true",
     $select: SELECT_FIELDS,
     $expand: EXPAND_CLAUSE,
   });
+  if (args.skip && args.skip > 0) params.set("$skip", String(args.skip));
   return `${BASE_URL}?${params.toString()}`;
 }
 
@@ -65,20 +66,30 @@ function parseRetryAfter(value: string | null): number | undefined {
 const defaultSleep = (ms: number): Promise<void> =>
   new Promise((resolve) => setTimeout(resolve, ms));
 
+export interface FetchPageOptions extends FetchOptions {
+  /** `$orderby` clause; e.g. "GewijzigdOp desc" or "Id asc". */
+  orderby?: string;
+  /** `$skip` offset for pagination. */
+  skip?: number;
+}
+
 /**
- * Fetches the most recently changed Motions. Throws ODataFetchError on
- * persistent failure after retries; the caller must then NOT advance the
- * pipeline watermark.
+ * Fetches one OData page of motions with arbitrary orderby + skip.
+ * Used both by the delta ingest (`fetchRecentMotions`, default
+ * `GewijzigdOp desc`) and by the historical catch-up (`Id asc` with
+ * stepping `$skip`). Throws `ODataFetchError` on persistent failure.
  */
-export async function fetchRecentMotions(
-  opts: FetchOptions = {},
+export async function fetchMotionsPage(
+  opts: FetchPageOptions = {},
 ): Promise<ODataZaak[]> {
   const top = opts.top ?? 250;
+  const orderby = opts.orderby ?? "GewijzigdOp desc";
+  const skip = opts.skip ?? 0;
   const timeoutMs = opts.timeoutMs ?? 30_000;
   const maxAttempts = opts.maxAttempts ?? 3;
   const fetchImpl = opts.fetchImpl ?? fetch;
   const sleep = opts.sleep ?? defaultSleep;
-  const url = buildUrl(top);
+  const url = buildUrl({ top, orderby, skip });
 
   let lastError: Error | undefined;
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
@@ -124,6 +135,17 @@ export async function fetchRecentMotions(
     }
   }
   throw lastError ?? new ODataFetchError("Exhausted retries", { retryable: true });
+}
+
+/**
+ * Fetches the most recently changed Motions (one page, default top=250).
+ * Thin wrapper over `fetchMotionsPage` with the delta-ingest defaults.
+ * Caller must NOT advance the pipeline watermark on failure.
+ */
+export async function fetchRecentMotions(
+  opts: FetchOptions = {},
+): Promise<ODataZaak[]> {
+  return fetchMotionsPage({ ...opts, orderby: "GewijzigdOp desc", skip: 0 });
 }
 
 function backoffDelay(attempt: number): number {
