@@ -186,10 +186,10 @@ async function main() {
         hasDebates: document.querySelectorAll('.debates-grid a').length,
         closestHref: document.querySelector('.closest-head h2 a')?.getAttribute("href") || "",
       }));
-      if (!root.title.includes("Duiding politiek")) {
+      if (!root.title.includes("Politieke duiding")) {
         failures.push(`/ root: unexpected title ${JSON.stringify(root.title)}`);
       }
-      if (!root.h1.includes("Wat besloot de Tweede Kamer?")) {
+      if (!root.h1.includes("Wat besloot de politiek?")) {
         failures.push(`/ root: unexpected h1 ${JSON.stringify(root.h1)}`);
       }
       if (root.searchAction !== "/overzicht/") {
