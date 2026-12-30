@@ -17,11 +17,6 @@ const result = spawnSync(
     `--manifest=${manifestPath}`,
     "--order-field=gewijzigdOp",
     "--checksum-target=src/data/recent-changes.json",
-    // check-data.mjs defaults --min-items to 3000 (the full /moties/ snapshot
-    // floor). recent-changes.json is capped at 250 by design (OData top=250 for
-    // /actueel/), so inherit that cap from the manifest instead of tripping the
-    // full-snapshot tripwire.
-    "--min-items=250",
   ],
   { stdio: "inherit" },
 );
