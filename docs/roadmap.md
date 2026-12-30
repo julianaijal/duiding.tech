@@ -317,7 +317,14 @@ Current pipeline count: 1 (TK OData → Worker → D1 → site). After Wave 3.B 
    - Wave 3.A status: 2 shipped (A2, A4), 1 skipped (A3), 1 awaiting post-recess measurement (A1).
 4. **Scope-copy rewrite.** Tagline, hero copy, `/privacy/`, `llms.txt` and `/about`-equivalents need a pass once Wave 3.A canonical pages exist: the site is now "politieke besluitvorming in NL", not "TK-moties". Navigation also grows (`Verkiezingen`, `Wetten`, `Gemeenten` as new top-level items).
 5. **Deeper layer.** Pagefind is live at `/zoeken/` and motion full-text is indexed. Legal review of `/privacy/` remains open. Sitemap/robots and structured data are in place. Detail pages can still be simplified where the data warrants it.
-6. **Domain and monitoring.** The custom domain `politiek.duiding.tech` is active and `politiek-duiding.pages.dev` redirects 301 to it. Run `npm run check:deploy` after every deploy and check the rollback path. This remains human-approved.
+6. **Domain migration to politiekeduiding.nl** (in progress, 30-12-2026 — see DEC-007).
+   - **Phase 1 — CF zone added** (done 30-12-2026). `politiekeduiding.nl` added as new Cloudflare zone on the existing account. CF scanned 6 TransIP-default DNS records (A/AAAA to parking IP, CNAME www, MX/SPF/DMARC placeholders) and imported them. Assigned nameservers: `alice.ns.cloudflare.com`, `konnor.ns.cloudflare.com`.
+   - **Phase 2 — TransIP NS change submitted** (done 30-12-2026). TransIP-instellingen toggled off; both CF nameservers set as primary + secondary; empty extras cleared. TransIP confirms "~1 uur tot doorvoer bij het .NL register".
+   - **Phase 3 — Add as CF Pages custom domain**. Blocked on NS propagation. Once CF marks the zone Active, add `politiekeduiding.nl` and `www.politiekeduiding.nl` as additional custom domains on the `politiek-duiding` Pages project, NOT yet primary. SSL issues automatically.
+   - **Phase 4 — Code PR for canonical switch**. Replace every hardcoded `https://politiek.duiding.tech` with the new canonical in Astro pages (`index`, `overzicht`, `actueel`, `zoeken`, `uitslag/krap`, `moties/[nummer]`, `dossier/[slug]`, `overzicht/[uitslag]`, `verkiezing/2025`, `privacy`, `kabinetsadvies`), `pages/sitemap.xml.ts`, `components/Footer.astro`, `lib/og-template.mjs`, `pages/moties/[nummer]/og.svg.ts` and `public/robots.txt`. Merge only after Phase 3 is verified.
+   - **Phase 5 — Flip primary + 301 old domains**. In Pages, set `politiekeduiding.nl` as primary custom domain. Add Cloudflare Bulk Redirects or Single Redirect Rules on `duiding.tech`, `politiek.duiding.tech`, `politieke-duiding.nl` and `politiekeduiding.online` → `https://politiekeduiding.nl${path}${query}` with HTTP 301.
+   - **Phase 6 — Google Search Console**. Add `politiekeduiding.nl` as new domain property (verify via CF DNS TXT). Keep existing `politiek.duiding.tech` property for ≥6 months to monitor the 301 transition. Submit new sitemap. Verify link between old and new in GSC change-of-address tool.
+   - Run `npm run check:deploy` after each deploy step and check the rollback path. The deploy itself remains human-approved.
 7. **Phase 3 Wave B — Lokale weerklank + choropleth.** Open Raadsinformatie bridge + CBS/PDOK kaart. Blocked on the D6 pilot producing at least one measured end-to-end latency figure (~7 January 2027). Reason: stacking two more pipelines on an unmeasured near-real-time path multiplies the monitoring surface.
 8. **Backlog items (deferred).** User research (usability test with 5–8 people, R1 interviews per `docs/validation-plan-r1-r2.md`) and user-facing alerts/email are in the Backlog section below. Picked up when there is a route to recruit people, not before.
 
@@ -360,6 +367,15 @@ Items in this section are not scheduled. They move to "Next steps" only when the
 ## Decisions log
 
 Record of strategic choices made on the project. Each entry has an ID, date, the choice in one sentence, alternatives considered, the reason, the trigger that would reopen it, and a pointer to full reasoning. Newest first. Status marker is one of **COMMITTED** (chosen and in effect), **SUPERSEDED** (replaced by a later DEC) or **DEPRECATED** (abandoned without replacement). This log is retrospective only up to its first entry; earlier choices live in the Phase sections and in git history.
+
+### DEC-007 (30-12-2026): Canonical domain switch to politiekeduiding.nl
+
+- **Status**: COMMITTED (migration in progress)
+- **Decision**: `politiekeduiding.nl` becomes the canonical consumer-facing URL. `duiding.tech` stays as the engineering identity (repo, Cloudflare account, CI). `politiek.duiding.tech`, `politieke-duiding.nl` and `politiekeduiding.online` 301 to the new canonical once the code switch lands.
+- **Alternatives considered**: (a) keep the umbrella model on `politiek.duiding.tech`; (b) move to `politieke-duiding.nl` (hyphenated); (c) move to `politiekeduiding.online`.
+- **Why**: the site is Dutch political reference content aimed at naslag use, where organic search and link-citation matter most. Exact-match `.nl` is a measurably stronger signal than a `.tech` subdomain for both Google ranking on Dutch queries and for citeerbaarheid in journalism/education. The umbrella brand has no equity to spread across verticals and only one vertical exists. Migration is asymmetrically cheap now (no significant external backlinks yet) and expensive later once naslag-traffic builds. Hyphen and `.online` are weaker type-in and recall than the no-hyphen `.nl`.
+- **Trigger to reopen**: a second vertical ships that benefits from a shared umbrella brand, OR real user data shows `.nl` adds no measurable ranking or CTR lift against `.tech` after six months (unlikely but measurable via Search Console).
+- **Reference**: migration tracked as phases 1-6 below (zone, NS, Pages custom domain, code PR, 301 flip, Search Console). GA4 explicitly deferred pending separate brainstorm on measurement goals vs. existing Cloudflare Web Analytics.
 
 ### DEC-006 (29-12-2026): Worker historical catch-up for D1 bulk-load
 
@@ -417,7 +433,8 @@ Record of strategic choices made on the project. Each entry has an ID, date, the
 
 ## Open decisions
 
-- Analytics: none, privacy-friendly, or GA4/GTM with consent?
+- **Repo + Cloudflare Pages project rename to `politiekeduiding`** (planned 30-12-2026). Agreed to run as Phase 7 of the domain migration, AFTER DEC-007 phases 1-6 land and are verified live. Sequence: GitHub repo rename `julianaijal/duiding.tech` → `julianaijal/politiekeduiding` (GitHub redirect handles old URLs temporarily); Cloudflare Pages project rename `politiek-duiding` → `politiekeduiding`, which also moves the pages.dev subdomain. Post-rename follow-ups: `git remote set-url` on local clones, update `LEGACY_HOST` in `apps/politiek/functions/_middleware.js`, update `llms.txt` GitHub repo URL, sweep any workflow/doc references. Supersedes the "`duiding.tech` stays as engineering identity" clause in DEC-007 once executed; a separate DEC will record it when the work starts.
+- **Analytics: which tool, if any?** Current state is Cloudflare Web Analytics only (cookieloos, no consent banner needed, per `privacy.astro`). Candidates considered 30-12-2026, decision deferred until after the domain migration lands: (a) stay on CF Web Analytics; (b) **Plausible** (EU-hosted, cookieloos, €9/mo <10k views, no consent banner under NL interpretation); (c) **Umami** / Simple Analytics (same category as Plausible, self-hostable); (d) **PostHog** (EU-cloud available, richer product-analytics / session replay / funnels, free tier ~1M events, but cookie-based so needs consent banner in NL and session replay carries privacy-posture risk on a political-content site); (e) **GA4** with Consent Mode v2 (worst fit — US data processor, NL AP interprets as unlawful without opt-in, weakens privacy promise in `privacy.astro`). To pick: first answer "what do I want to know that CF Web Analytics isn't telling me?", then match tool to that, not the other way around.
 - The GitHub workflow runs the Cloudflare deploy; the user adds the scoped tokens as Secrets. Transip DNS only if needed; who runs that?
 - Who keeps cost/usage and ops alerts in view, and who decides on overshoot or a failed run?
 - Cloudflare Workers/Queues has been chosen (22-12-2026); database D1 (R2 optional), the ops-alert route/owner, the preview hostname and the deploy strategy are still open. Route A with scoped tokens/secrets has been agreed.
@@ -428,6 +445,12 @@ Record of strategic choices made on the project. Each entry has an ID, date, the
 ## Shipped milestones
 
 Chronological record of PRs and commits that moved the project state, not the full git log. Entries land here when a change is strategically relevant (a feature ships, a block clears, a direction moves). Routine data refreshes and dependency bumps stay in git. Newest first.
+
+### 2026-12-30
+
+- **DEC-007 committed**: canonical domain switch to `politiekeduiding.nl`. See Decisions log.
+- **Domain migration phases 1-2 done**: `politiekeduiding.nl` added as new CF zone (Free plan, 6 TransIP-default records imported); TransIP nameservers changed to `alice.ns.cloudflare.com` + `konnor.ns.cloudflare.com`; TransIP confirms ~1u tot doorvoer bij .NL register. Phases 3-6 queued in Next steps item 6.
+- **Analytics decision deferred**: GA4 request raised and parked. Brainstorm surfaced that GA4 conflicts with current privacy posture (`privacy.astro` promises cookieloos) and with NL AP interpretation. PostHog added as alternative to analyze later alongside GA4; Plausible/Umami/CF-only also on the shortlist. See Open decisions.
 
 ### 2026-12-29
 

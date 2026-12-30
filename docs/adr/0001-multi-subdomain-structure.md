@@ -1,7 +1,17 @@
 # ADR 0001 — Domain and repo structure for multiple subjects
 
-- Status: accepted
+- Status: **SUPERSEDED by DEC-007** (30-12-2026) for the consumer-facing URL only; the repo structure (monorepo, `apps/politiek`, Pages per app) still holds.
 - Date: 2026-12-16
+
+> DEC-007 (see `docs/roadmap.md`) moves the consumer-facing URL from
+> the `politiek.duiding.tech` subdomain of the umbrella brand to the
+> exact-match `politiekeduiding.nl`, because this project has only one
+> vertical, the umbrella has no brand equity to spread, and an
+> exact-match `.nl` is a stronger signal for Dutch naslag-traffic.
+> `duiding.tech` is kept as the engineering identity (repo, CF
+> account, CI). The monorepo / `apps/politiek` / Pages-per-app parts
+> of this ADR are unaffected; only point 1–2 (umbrella + subdomain
+> per subject) are reversed.
 
 ## Context
 

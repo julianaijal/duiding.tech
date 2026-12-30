@@ -8,7 +8,7 @@ import { defineConfig } from 'astro/config';
 // entirely. Per-page HTML grows by ~2-5 KiB. Both numbers are tiny for a
 // static site served from Cloudflare.
 export default defineConfig({
-  site: 'https://politiek.duiding.tech',
+  site: 'https://politiekeduiding.nl',
   build: {
     inlineStylesheets: 'always',
   },

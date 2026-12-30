@@ -144,7 +144,7 @@ const debates = Array.from(
   .map(([value, meta]) => ({ value, label: meta.label, count: meta.count }))
   .sort((a, b) => a.label.localeCompare(b.label, "nl"));
 
-const canonicalUrl = "https://politiek.duiding.tech/overzicht/";
+const canonicalUrl = "https://politiekeduiding.nl/overzicht/";
 const totalItems = items.length;
 ---
 
@@ -160,7 +160,7 @@ const totalItems = items.length;
     <meta property="og:title" content="Alle moties — Duiding politiek">
     <meta property="og:description" content={`De ${totalItems} recentste Tweede Kamer-moties, met uitslag, fractie, kabinetsadvies en debat als filter.`}>
     <meta property="og:url" content={canonicalUrl}>
-    <meta property="og:image" content="https://politiek.duiding.tech/og-default.svg">
+    <meta property="og:image" content="https://politiekeduiding.nl/og-default.svg">
     <meta property="og:image:type" content="image/svg+xml">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -175,7 +175,7 @@ const totalItems = items.length;
       name: "Alle moties",
       url: canonicalUrl,
       inLanguage: "nl-NL",
-      isPartOf: { "@type": "WebSite", "@id": "https://politiek.duiding.tech/#website" },
+      isPartOf: { "@type": "WebSite", "@id": "https://politiekeduiding.nl/#website" },
       numberOfItems: totalItems,
     }} />
     <style set:html={tokensCss}></style>

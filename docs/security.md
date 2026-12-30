@@ -83,7 +83,7 @@ specialized ESP is usually more practical.
 
 ## Cloudflare-specific
 
-- Determine whether `politiek.duiding.tech` belongs in the same zone as
+- Determine whether `politiekeduiding.nl` belongs in the same zone as
 `duiding.tech` or in a separate zone; that affects WAF, routes, certificates,
 cookies and billing. An apex route does not automatically catch a subdomain.
 - Verify current limits: Pages Free 500 builds/month, 20,000 files/site, 25

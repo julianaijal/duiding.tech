@@ -150,7 +150,7 @@ structured data (WebSite/Organization on home, BreadcrumbList/CreativeWork on
 detail) and sitemap/robots.
    - Astro 7.5.2 requires at least Node 22.23.4. On this machine Node 26.12.1 works;
    use Node 22.24.0 or higher for local builds.
-2. **Done: custom domain and redirect.** `politiek.duiding.tech` is active on
+2. **Done: custom domain and redirect.** `politiekeduiding.nl` is active on
 Cloudflare; `politiek-duiding.pages.dev` redirects with 301 to the custom
 domain, including path and query string. The middleware is in
 `apps/politiek/functions/_middleware.js`. Future DNS changes and certificate

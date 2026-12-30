@@ -29,7 +29,7 @@ const ranked = krapRanking(data.items).map(({ item, vote }) => {
 });
 
 const total = data.items.length;
-const canonicalUrl = "https://politiek.duiding.tech/uitslag/krap/";
+const canonicalUrl = "https://politiekeduiding.nl/uitslag/krap/";
 const metaDescription = `Elke directe stemming uit de laatste ${total} moties, gerangschikt van krapste naar ruimste marge. Een meerderheid vraagt 76 van 150 zetels.`;
 const fetchedLabel = new Intl.DateTimeFormat("nl-NL", {
   day: "numeric",
@@ -53,7 +53,7 @@ const breadcrumbData = {
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
   itemListElement: [
-    { "@type": "ListItem", position: 1, name: "Home", item: "https://politiek.duiding.tech/" },
+    { "@type": "ListItem", position: 1, name: "Home", item: "https://politiekeduiding.nl/" },
     { "@type": "ListItem", position: 2, name: "Krapste uitslagen", item: canonicalUrl },
   ],
 };
@@ -71,7 +71,7 @@ const breadcrumbData = {
     <meta property="og:title" content="Krapste uitslagen — Duiding politiek">
     <meta property="og:description" content={metaDescription}>
     <meta property="og:url" content={canonicalUrl}>
-    <meta property="og:image" content="https://politiek.duiding.tech/og-default.svg">
+    <meta property="og:image" content="https://politiekeduiding.nl/og-default.svg">
     <meta property="og:image:type" content="image/svg+xml">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">

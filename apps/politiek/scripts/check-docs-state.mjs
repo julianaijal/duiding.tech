@@ -237,7 +237,7 @@ await check("sitemap and robots", async () => {
   const expected = await expectedIndexableCount();
   if (urls !== expected) throw new Error(`expected ${expected} sitemap URLs, found ${urls}`);
   const robots = fs.readFileSync(robotsPath, "utf8");
-  if (!/Sitemap:\s*https:\/\/politiek\.duiding\.tech\/sitemap\.xml/i.test(robots)) {
+  if (!/Sitemap:\s*https:\/\/politiekeduiding\.nl\/sitemap\.xml/i.test(robots)) {
     throw new Error("robots.txt does not point to the sitemap");
   }
   counts.sitemapUrls = urls;

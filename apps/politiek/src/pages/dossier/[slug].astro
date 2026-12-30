@@ -101,7 +101,7 @@ const timelineLabel = {
 
 const dossierNaam = `${dossier.nummer}${dossier.toevoeging ? dossier.toevoeging : ""}`;
 const dossierStatus = dossier.afgesloten ? "afgesloten" : "lopend";
-const canonicalUrl = `https://politiek.duiding.tech/dossier/${slug}/`;
+const canonicalUrl = `https://politiekeduiding.nl/dossier/${slug}/`;
 const externalDossierUrl = `https://zoek.officielebekendmakingen.nl/dossier/${dossier.nummer}`;
 const metaDescription = `Dossier ${dossierNaam} — ${dossier.titel}. ${total} ${total === 1 ? "motie" : "moties"} in de huidige snapshot. Status: ${dossierStatus}.`;
 
@@ -116,8 +116,8 @@ const breadcrumbData = {
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
   itemListElement: [
-    { "@type": "ListItem", position: 1, name: "Home", item: "https://politiek.duiding.tech/" },
-    { "@type": "ListItem", position: 2, name: "Alle moties", item: "https://politiek.duiding.tech/overzicht/" },
+    { "@type": "ListItem", position: 1, name: "Home", item: "https://politiekeduiding.nl/" },
+    { "@type": "ListItem", position: 2, name: "Alle moties", item: "https://politiekeduiding.nl/overzicht/" },
     { "@type": "ListItem", position: 3, name: `Dossier ${dossierNaam}`, item: canonicalUrl },
   ],
 };

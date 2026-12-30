@@ -236,13 +236,13 @@ const citation = (() => {
   return `Motie ${who} (${item.nummer}${did}), ${resultPhrase}. Bron: open data Tweede Kamer, opgehaald op ${fetchedLabel}.`;
 })();
 
-const canonicalUrl = `https://politiek.duiding.tech/moties/${item.nummer}/`;
+const canonicalUrl = `https://politiekeduiding.nl/moties/${item.nummer}/`;
 const breadcrumbData = {
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
   itemListElement: [
-    { "@type": "ListItem", position: 1, name: "Alle moties", item: "https://politiek.duiding.tech/actueel/" },
-    { "@type": "ListItem", position: 2, name: "Overzicht", item: "https://politiek.duiding.tech/overzicht/" },
+    { "@type": "ListItem", position: 1, name: "Alle moties", item: "https://politiekeduiding.nl/actueel/" },
+    { "@type": "ListItem", position: 2, name: "Overzicht", item: "https://politiekeduiding.nl/overzicht/" },
     { "@type": "ListItem", position: 3, name: `Motie ${item.nummer}`, item: canonicalUrl }
   ]
 };
@@ -264,8 +264,8 @@ const creativeWorkData = {
   abstract: outcomeAbstract,
   url: canonicalUrl,
   inLanguage: "nl-NL",
-  isPartOf: { "@type": "WebSite", "@id": "https://politiek.duiding.tech/#website" },
-  publisher: { "@id": "https://politiek.duiding.tech/#organization" },
+  isPartOf: { "@type": "WebSite", "@id": "https://politiekeduiding.nl/#website" },
+  publisher: { "@id": "https://politiekeduiding.nl/#organization" },
   ...(submitter ? { author: { "@type": "Person", name: submitter } } : {}),
   ...(debateTitle ? { about: { "@type": "CreativeWork", name: debateTitle } } : {}),
   ...(item.gestartOp ? { dateCreated: item.gestartOp, datePublished: item.gestartOp } : {}),

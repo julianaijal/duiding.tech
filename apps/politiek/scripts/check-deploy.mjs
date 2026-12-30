@@ -9,7 +9,7 @@ const snapshot = JSON.parse(
 );
 const sampleMotion = snapshot.items[0].nummer;
 const snapshotItemCount = snapshot.items.length;
-const siteUrl = (process.env.SITE_URL || "https://politiek.duiding.tech").replace(/\/+$/, "");
+const siteUrl = (process.env.SITE_URL || "https://politiekeduiding.nl").replace(/\/+$/, "");
 const pagesUrl = (process.env.PAGES_URL || "https://politiek-duiding.pages.dev").replace(/\/+$/, "");
 const redirectsEnabled = process.env.CHECK_REDIRECTS !== "0";
 
@@ -91,7 +91,7 @@ async function checkRobots() {
     if (response.status !== 200) {
       return fail("robots", `HTTP ${response.status}`);
     }
-    if (!text.includes("Sitemap: https://politiek.duiding.tech/sitemap.xml")) {
+    if (!text.includes("Sitemap: https://politiekeduiding.nl/sitemap.xml")) {
       return fail("robots", "verwachte Sitemap-regel ontbreekt");
     }
     pass("robots", "Sitemap-regel aanwezig");

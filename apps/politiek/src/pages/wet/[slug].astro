@@ -87,7 +87,7 @@ const externRows = motiesExtern
 
 const shortName = shortTitle(wet.stbTitel) || wet.stbId;
 const stbNumber = `${wet.jaargang}/${wet.publicatieNummer}`;
-const canonicalUrl = `https://politiek.duiding.tech/wet/${slug}/`;
+const canonicalUrl = `https://politiekeduiding.nl/wet/${slug}/`;
 const metaDescription = `${shortName} — Staatsblad ${stbNumber}, afgekondigd ${wet.afkondigingsDatum}, gepubliceerd ${wet.publicatieDatum}. ${wet.motieNummers.length} moties bij het behandelde dossier.`;
 
 const dateFormatter = new Intl.DateTimeFormat("nl-NL", {
@@ -102,8 +102,8 @@ const breadcrumbData = {
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
   itemListElement: [
-    { "@type": "ListItem", position: 1, name: "Home", item: "https://politiek.duiding.tech/" },
-    { "@type": "ListItem", position: 2, name: "Alle moties", item: "https://politiek.duiding.tech/overzicht/" },
+    { "@type": "ListItem", position: 1, name: "Home", item: "https://politiekeduiding.nl/" },
+    { "@type": "ListItem", position: 2, name: "Alle moties", item: "https://politiekeduiding.nl/overzicht/" },
     { "@type": "ListItem", position: 3, name: shortName, item: canonicalUrl },
   ],
 };

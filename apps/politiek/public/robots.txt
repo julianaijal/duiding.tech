@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://politiek.duiding.tech/sitemap.xml
+Sitemap: https://politiekeduiding.nl/sitemap.xml
