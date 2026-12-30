@@ -1,13 +1,13 @@
 # Deploy: Cloudflare Pages + Transip domain
 
-Goal: publish the static app in `apps/politiek` on `politiek.duiding.tech`.
+Goal: publish the static app in `apps/politiek` on `politiekeduiding.nl`.
 This document describes both routes: DNS at Transip (fast) or DNS at Cloudflare
 (more Cloudflare features). For this domain route B (Cloudflare DNS) is used;
 route A remains for reference and if you ever roll back.
 
 ## Current status (2026-12-17)
 
-The canonical live URL is `https://politiek.duiding.tech` (HTTP 200, Cloudflare).
+The canonical live URL is `https://politiekeduiding.nl` (HTTP 200, Cloudflare).
 `https://politiek-duiding.pages.dev` serves a 301 to the custom domain,
 including path and querystring. That redirect is in
 `apps/politiek/functions/_middleware.js`; it was tested locally with `wrangler pages
@@ -74,14 +74,14 @@ builds that Node version must stay.
    https://politiek-duiding.pages.dev/overzicht. Confirm that root `apps/politiek`,
    build `npm run build` and output `dist` are the right deployment.
    `/overzicht.html` and `/overzicht-v2*` redirect to `/overzicht`.
-5. Add custom domain: `politiek.duiding.tech`.
+5. Add custom domain: `politiekeduiding.nl`.
    Cloudflare shows the required CNAME (for example to the
    `<project>.pages.dev` host).
 6. At Transip: DNS -> CNAME `politiek` -> that target.
    Remove any existing A/AAAA/CNAME records for `politiek`
    that conflict with this target. Set TTL to 300 seconds.
 7. Wait until Cloudflare has completed the domain verification/HTTPS.
-8. Test: `https://politiek.duiding.tech`, the HTTPS redirect, and a few
+8. Test: `https://politiekeduiding.nl`, the HTTPS redirect, and a few
    static assets. Check that the preview deployment works.
 
 Note: with DNS outside Cloudflare you get Pages hosting, but not
