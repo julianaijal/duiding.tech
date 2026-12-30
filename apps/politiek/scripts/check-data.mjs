@@ -24,11 +24,16 @@ const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
 // whenever the snapshot window grows; corruption of either file is still
 // caught by the data-vs-manifest cross-checks below.
 const expectedItems = Number(args["expected-items"] || manifest.itemCount);
-// Floor on the snapshot window so a nightly refresh cannot silently shrink
-// the dataset back to the fetch script's 250 default. The roadmap commits
-// to a six-month window until /moties/<nummer>/ moves to edge-render.
-// See docs/roadmap.md §"Scaling /moties/<nummer>/".
-const minItems = Number(args["min-items"] || 3000);
+// Floor on the snapshot window. Defaults to the manifest's itemCount so the
+// script is snapshot-agnostic (the recent-changes 250-item snapshot and the
+// full 3000-item snapshot both work with the same check). Callers that want
+// a stealth-revert tripwire on top of the manifest declaration pass a
+// higher explicit --min-items; the full snapshot does so from package.json
+// to catch the PR #130-style case where both the data and the manifest get
+// shrunk together. See docs/roadmap.md §"Scaling /moties/<nummer>/".
+const minItems = args["min-items"] !== undefined
+  ? Number(args["min-items"])
+  : Number(manifest.itemCount);
 
 const errors = [];
 const items = Array.isArray(data.items) ? data.items : [];

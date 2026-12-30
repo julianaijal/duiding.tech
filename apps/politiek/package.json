@@ -9,7 +9,7 @@
     "preview": "astro preview",
     "check:a11y": "node scripts/check-a11y-axe.mjs",
     "check:web-vitals": "node scripts/check-web-vitals.mjs",
-    "check:data": "node scripts/check-data.mjs",
+    "check:data": "node scripts/check-data.mjs --min-items=3000",
     "check:ui": "node scripts/check-ui.mjs",
     "check:links": "node scripts/check-links.mjs",
     "check:syncfeed": "node scripts/check-syncfeed.mjs",
