@@ -6,13 +6,33 @@ import type { IngestDB } from "./db.js";
 import type { PipelineState } from "./types.js";
 
 export async function readState(db: IngestDB): Promise<PipelineState> {
+  // Catch-up columns (migration 0003) are read with COALESCE defaults so a
+  // Worker running against an un-migrated database still gets a sensible
+  // PipelineState. Once 0003 is applied, COALESCE short-circuits on the
+  // real column value.
   const row = await db
     .prepare(
       `SELECT watermark, last_success_at, last_error_at, last_error_msg,
-              last_run_entries, runs_count
+              last_run_entries, runs_count,
+              catchup_started_at, catchup_completed_at,
+              COALESCE(catchup_next_skip, 0) AS catchup_next_skip,
+              COALESCE(catchup_pages_fetched, 0) AS catchup_pages_fetched,
+              COALESCE(catchup_motions_written, 0) AS catchup_motions_written
        FROM pipeline_state WHERE id = 1`,
     )
-    .first<PipelineState>();
+    .first<PipelineState>()
+    .catch(async () => {
+      // Columns missing (migration 0003 not applied): fall back to the
+      // phase-1 columns and let the status endpoint surface undefined
+      // catch-up fields instead of crashing the Worker.
+      return db
+        .prepare(
+          `SELECT watermark, last_success_at, last_error_at, last_error_msg,
+                  last_run_entries, runs_count
+           FROM pipeline_state WHERE id = 1`,
+        )
+        .first<PipelineState>();
+    });
   if (row) return row;
   // Defensive: if the singleton row is missing (should not happen after
   // migration 0001), insert it and re-read.
@@ -61,5 +81,53 @@ export async function recordError(
        WHERE id = 1`,
     )
     .bind(nowIso, args.message)
+    .run();
+}
+
+// Catch-up state (DEC-006). Keeps delta-ingest's watermark untouched; the
+// catch-up columns sit on the same singleton row and are updated independently.
+
+export async function recordCatchupStart(
+  db: IngestDB,
+  args: { now?: string },
+): Promise<void> {
+  const nowIso = args.now ?? new Date().toISOString();
+  await db
+    .prepare(
+      `UPDATE pipeline_state SET
+         catchup_started_at = ?,
+         catchup_completed_at = NULL
+       WHERE id = 1 AND catchup_started_at IS NULL`,
+    )
+    .bind(nowIso)
+    .run();
+}
+
+export async function recordCatchupProgress(
+  db: IngestDB,
+  args: { nextSkip: number; pagesDelta: number; motionsDelta: number },
+): Promise<void> {
+  await db
+    .prepare(
+      `UPDATE pipeline_state SET
+         catchup_next_skip = ?,
+         catchup_pages_fetched = catchup_pages_fetched + ?,
+         catchup_motions_written = catchup_motions_written + ?
+       WHERE id = 1`,
+    )
+    .bind(args.nextSkip, args.pagesDelta, args.motionsDelta)
+    .run();
+}
+
+export async function recordCatchupCompleted(
+  db: IngestDB,
+  args: { now?: string },
+): Promise<void> {
+  const nowIso = args.now ?? new Date().toISOString();
+  await db
+    .prepare(
+      `UPDATE pipeline_state SET catchup_completed_at = ? WHERE id = 1`,
+    )
+    .bind(nowIso)
     .run();
 }
