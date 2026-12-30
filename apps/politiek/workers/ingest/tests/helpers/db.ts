@@ -2,14 +2,22 @@
 // the ingest code paths against an in-memory SQLite that mirrors the D1
 // schema exactly (migrations/0001_initial.sql).
 
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import Database from "better-sqlite3";
 import type { IngestDB, PreparedStatement, D1Result } from "../../src/db.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const MIGRATION_PATH = resolve(__dirname, "../../migrations/0001_initial.sql");
+const MIGRATIONS_DIR = resolve(__dirname, "../../migrations");
+
+function readAllMigrations(): string {
+  return readdirSync(MIGRATIONS_DIR)
+    .filter((f) => f.endsWith(".sql"))
+    .sort()
+    .map((f) => readFileSync(resolve(MIGRATIONS_DIR, f), "utf8"))
+    .join("\n");
+}
 
 export interface TestHarness {
   db: IngestDB;
@@ -37,7 +45,7 @@ export interface CreateTestDbOptions {
 export function createTestDb(opts: CreateTestDbOptions = {}): TestHarness {
   const raw = new Database(":memory:");
   raw.pragma("foreign_keys = ON");
-  raw.exec(readFileSync(MIGRATION_PATH, "utf8"));
+  raw.exec(readAllMigrations());
   return { db: wrap(raw, opts), raw };
 }
 
