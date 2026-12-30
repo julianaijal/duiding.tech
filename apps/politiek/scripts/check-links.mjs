@@ -143,6 +143,10 @@ async function checkExternal(url) {
   warnings.push(`external request failed after retries (allowed warning): ${url} (${lastError?.message || "unknown error"})`);
 }
 
+const skipExternal =
+  process.argv.includes("--skip-external") ||
+  process.env.CHECK_LINKS_SKIP_EXTERNAL === "1";
+
 let index = 0;
 async function worker() {
   while (index < external.length) {
@@ -152,7 +156,9 @@ async function worker() {
   }
 }
 
-await Promise.all(Array.from({ length: 6 }, worker));
+if (!skipExternal) {
+  await Promise.all(Array.from({ length: 6 }, worker));
+}
 
 if (warnings.length > 0) {
   console.log("Warnings:");
@@ -165,5 +171,7 @@ if (failures.length > 0) {
 }
 
 console.log(
-  `Link check passed: ${internal.length} internal, ${external.length} external, ${ignored.length} self-references ignored.`,
+  skipExternal
+    ? `Link check passed: ${internal.length} internal, ${external.length} external skipped (--skip-external), ${ignored.length} self-references ignored.`
+    : `Link check passed: ${internal.length} internal, ${external.length} external, ${ignored.length} self-references ignored.`,
 );
