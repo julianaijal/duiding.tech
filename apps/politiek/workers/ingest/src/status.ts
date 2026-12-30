@@ -26,6 +26,13 @@ export interface StatusResponse {
   lagSeconds: number | null;
   stale: boolean;
   intervalSeconds: number;
+  // Catch-up progress (DEC-006). Null until the first catch-up run,
+  // or if migration 0003 has not been applied yet.
+  catchupStartedAt: string | null;
+  catchupCompletedAt: string | null;
+  catchupNextSkip: number | null;
+  catchupPagesFetched: number | null;
+  catchupMotionsWritten: number | null;
 }
 
 /**
@@ -53,6 +60,11 @@ export function computeStatus(
     lagSeconds,
     stale,
     intervalSeconds,
+    catchupStartedAt: state.catchup_started_at ?? null,
+    catchupCompletedAt: state.catchup_completed_at ?? null,
+    catchupNextSkip: state.catchup_next_skip ?? null,
+    catchupPagesFetched: state.catchup_pages_fetched ?? null,
+    catchupMotionsWritten: state.catchup_motions_written ?? null,
   };
 }
 
