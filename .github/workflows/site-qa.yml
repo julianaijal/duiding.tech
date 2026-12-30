@@ -145,5 +145,5 @@ jobs:
             headers="$(curl -fsSI --max-time 20 "$url")"
             printf '%s\n' "$headers" | tr -d '\r' | grep -qi "^location: ${expected}$"
           }
-          check_redirect https://politiek-duiding.pages.dev/ https://politiek.duiding.tech/
-          check_redirect https://politiek-duiding.pages.dev/moties/2026Z29096/ https://politiek.duiding.tech/moties/2026Z29096/
+          check_redirect https://politiek-duiding.pages.dev/ https://politiekeduiding.nl/
+          check_redirect https://politiek-duiding.pages.dev/moties/2026Z29096/ https://politiekeduiding.nl/moties/2026Z29096/

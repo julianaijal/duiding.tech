@@ -110,7 +110,7 @@ jobs:
               '',
               '### Rollback (human)',
               '',
-              '1. Cloudflare dashboard → Workers & Pages → `politiek-duiding` → Deployments.',
+              '1. Cloudflare dashboard → Workers & Pages → `politiekeduiding` → Deployments.',
               '2. Pick the previous green deployment and "Rollback to this deployment".',
               '3. Re-run this workflow afterwards to confirm live matches the rollback target.',
               '',

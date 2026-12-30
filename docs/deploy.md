@@ -28,7 +28,7 @@ automatically once `SITE_URL` is set.
 
 ### Status as of 16-12 (historical)
 
-There is already a Cloudflare Pages project `politiek-duiding`:
+There is already a Cloudflare Pages project `politiekeduiding`:
 https://politiek-duiding.pages.dev returns HTTP 200 and is now a short
 explanation page on `/`. The 250 most recent real motions are on `/overzicht/`
 (A setup, sober/editorial, with the calm of B) and `/actueel/` (simpler
@@ -70,7 +70,7 @@ builds that Node version must stay.
    - Build output: `dist`
    - Framework: Astro
      - Node version: 22
-4. The project `politiek-duiding` already exists; the v2 design is at
+4. The project `politiekeduiding` already exists; the v2 design is at
    https://politiek-duiding.pages.dev/overzicht. Confirm that root `apps/politiek`,
    build `npm run build` and output `dist` are the right deployment.
    `/overzicht.html` and `/overzicht-v2*` redirect to `/overzicht`.
@@ -164,7 +164,7 @@ The check compares the live site with the local build:
 
 Before deploying, note the deployment ID or main hash of the current live
 version. On FAIL: roll back via Cloudflare dashboard -> Workers & Pages ->
-politiek-duiding -> Deployments -> the previous deployment -> Restore deployment
+politiekeduiding -> Deployments -> the previous deployment -> Restore deployment
 or Rollback. Then run `check:deploy` again.
 
 Current status: the `/actueel` fixes and the 18 December data are merged

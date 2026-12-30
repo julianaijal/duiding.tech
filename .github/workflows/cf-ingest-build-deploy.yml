@@ -139,7 +139,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           npx --prefix apps/politiek wrangler@latest pages deploy apps/politiek/dist \
-            --project-name=politiek-duiding \
+            --project-name=politiekeduiding \
             --branch=ingest-preview \
             --commit-dirty=true
 
