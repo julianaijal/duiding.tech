@@ -227,6 +227,10 @@ if (rows.length === 0) {
   process.exit(3);
 }
 
+const [{ total: totalInD1 } = { total: rows.length }] = await queryD1(
+  "SELECT COUNT(*) AS total FROM motions WHERE verwijderd = 0",
+);
+
 const items = rows.map((row) => buildItem(JSON.parse(row.raw_json)));
 const watermark = rows[0].gewijzigd_op;
 
@@ -237,7 +241,7 @@ const snapshot = {
   orderby: "GewijzigdOp desc",
   top: 250,
   scope: "250 Moties ordered by GewijzigdOp desc; direct Besluit/Stemming",
-  count: null,
+  count: Number(totalInD1) || items.length,
   items,
 };
 
