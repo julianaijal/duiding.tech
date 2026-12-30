@@ -160,7 +160,7 @@ async function checkHeaders() {
 }
 
 await checkPage("/", "/", [
-  "Wat besloot de Tweede Kamer?",
+  "Wat besloot de politiek?",
   "Laatst ingediend",
   "Kies een debat",
   '"@type":"WebSite"',
