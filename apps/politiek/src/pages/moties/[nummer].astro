@@ -13,6 +13,7 @@ import SnapshotMarker from "../../components/SnapshotMarker.astro";
 import DossierContext from "../../components/DossierContext.astro";
 import { getMotionTitle } from "../../lib/motion-title.mjs";
 import { splitSubject, debateName, debateSlug } from "../../lib/motion-text.mjs";
+import { motieUitkomst, bucketSlug } from "../../lib/kabinetsadvies.mjs";
 import { wetForMotie, wetSlug, shortTitle } from "../../lib/wet.mjs";
 
 export const prerender = true;
@@ -218,6 +219,49 @@ const otherInDebate = data.items
     };
   });
 const otherPreview = otherInDebate.slice(0, 5);
+
+function toCrossRefRow(m) {
+  const other = splitSubject({ onderwerp: m.onderwerp, titel: m.titel, nummer: m.nummer });
+  const s = Array.isArray(m.stemmingen) ? m.stemmingen[0] : null;
+  const bs = (s?.besluitSoort || "").toLowerCase();
+  const result = bs.includes("aangenomen")
+    ? "Aangenomen"
+    : bs.includes("verworpen")
+      ? "Verworpen"
+      : "Geen stemming";
+  return {
+    nummer: m.nummer,
+    subject: other.subject,
+    submitter: other.submitter || "Indiener onbekend",
+    result,
+    voor: s?.zetelsVoor ?? 0,
+    tegen: s?.zetelsTegen ?? 0,
+    hasVote: Boolean(s) && (s.zetelsVoor + s.zetelsTegen) > 0
+  };
+}
+
+const currentUitkomst = motieUitkomst(item);
+const otherSameApprecUitkomst = kabinetRaw
+  ? data.items
+      .filter((m) =>
+        m.nummer !== item.nummer
+        && (m.kabinetsappreciatie || "").trim() === kabinetRaw
+        && motieUitkomst(m) === currentUitkomst,
+      )
+      .map(toCrossRefRow)
+  : [];
+const otherSameApprecUitkomstPreview = otherSameApprecUitkomst.slice(0, 5);
+
+const otherSameSubmitter = submitter
+  ? data.items
+      .filter((m) => {
+        if (m.nummer === item.nummer) return false;
+        const ms = splitSubject({ onderwerp: m.onderwerp, titel: m.titel, nummer: m.nummer });
+        return (ms.submitter || "").trim() === submitter.trim();
+      })
+      .map(toCrossRefRow)
+  : [];
+const otherSameSubmitterPreview = otherSameSubmitter.slice(0, 5);
 
 const documentData = item.document;
 const documentNumber = documentData?.DocumentNummer || "";
@@ -506,6 +550,70 @@ const creativeWorkData = {
             {otherInDebate.length > otherPreview.length && debateTitle && debateSlug(debateTitle) ? (
               <a class="button button--ghost" href={`/debat/${debateSlug(debateTitle)}/`}>
                 Alle {otherInDebate.length + 1} moties bij dit debat
+              </a>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
+
+      {otherSameApprecUitkomstPreview.length > 0 ? (
+        <section class="other-combo" aria-labelledby="combo-kop">
+          <div class="container">
+            <h2 id="combo-kop">Andere moties met kabinetsadvies "{kabinetRaw}" en uitkomst {currentUitkomst.toLowerCase()}</h2>
+            <ul class="motion-list">
+              {otherSameApprecUitkomstPreview.map((other) => (
+                <li>
+                  <div class="motion-list__result">
+                    <p class="motion-list__verdict">{other.result}</p>
+                    {other.hasVote ? (
+                      <VoteBar voor={other.voor} tegen={other.tegen} nietDeelgenomen={150 - other.voor - other.tegen} />
+                    ) : null}
+                    <p class="motion-list__count">
+                      {other.hasVote ? `${other.voor} voor, ${other.tegen} tegen` : "Zegt niets over de uitkomst"}
+                    </p>
+                  </div>
+                  <div class="motion-list__body">
+                    <h3><a href={`/moties/${other.nummer}/`}>{other.subject}</a></h3>
+                    <p class="muted">{other.submitter}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            {otherSameApprecUitkomst.length > otherSameApprecUitkomstPreview.length ? (
+              <a class="button button--ghost" href={`/kabinetsadvies/#${bucketSlug(kabinetRaw)}`}>
+                Hele kruistabel kabinetsadvies × uitkomst
+              </a>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
+
+      {otherSameSubmitterPreview.length > 0 ? (
+        <section class="other-submitter" aria-labelledby="submitter-kop">
+          <div class="container">
+            <h2 id="submitter-kop">Andere moties van {submitter}</h2>
+            <ul class="motion-list">
+              {otherSameSubmitterPreview.map((other) => (
+                <li>
+                  <div class="motion-list__result">
+                    <p class="motion-list__verdict">{other.result}</p>
+                    {other.hasVote ? (
+                      <VoteBar voor={other.voor} tegen={other.tegen} nietDeelgenomen={150 - other.voor - other.tegen} />
+                    ) : null}
+                    <p class="motion-list__count">
+                      {other.hasVote ? `${other.voor} voor, ${other.tegen} tegen` : "Zegt niets over de uitkomst"}
+                    </p>
+                  </div>
+                  <div class="motion-list__body">
+                    <h3><a href={`/moties/${other.nummer}/`}>{other.subject}</a></h3>
+                    <p class="muted">{other.submitter}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            {otherSameSubmitter.length > otherSameSubmitterPreview.length ? (
+              <a class="button button--ghost" href={`/overzicht/?q=${encodeURIComponent(submitter)}`}>
+                Alle {otherSameSubmitter.length + 1} moties van {submitter}
               </a>
             ) : null}
           </div>
