@@ -32,6 +32,7 @@ jobs:
         run: bash scripts/check-static.sh
         env:
           SKIP_PA11Y: "true"
+          CHECK_LINKS_SKIP_EXTERNAL: ${{ github.event_name == 'pull_request' && '1' || '' }}
 
       - name: Production dependency audit
         run: npm --prefix apps/politiek audit --omit=dev
@@ -66,9 +67,6 @@ jobs:
         env:
           CHROME_PATH: ${{ steps.setup-chrome.outputs.chrome-path }}
         run: npm --prefix apps/politiek run check:ui
-
-      - name: Link check
-        run: npm --prefix apps/politiek run check:links
 
       - name: Docs state check
         run: npm --prefix apps/politiek run check:docs
