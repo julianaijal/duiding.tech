@@ -19,7 +19,7 @@ Current phase: 1 — political MVP (in progress). The foundation is largely done
 
 What is live (3390 indexable pages):
 
-- Cloudflare Pages project `politiek-duiding`; the canonical live URL is `https://politiek.duiding.tech` (HTTP 200). `politiek-duiding.pages.dev` redirects with 301 to the custom domain, including path and querystring.
+- Cloudflare Pages project `politiek-duiding`; the canonical live URL is `https://politiekeduiding.nl` (HTTP 200). `politiek.duiding.tech` redirects with 301 to the new canonical (DEC-007). `politiek-duiding.pages.dev` redirects with 301 to the custom domain, including path and querystring.
 - `/` explains which pages exist and surfaces top debates, outcome tiles and the "krapste uitslag" row.
 - `/overzicht/` shows 3000 motions from the last six months, with search, filters on withdrawn/cabinet appreciation/vote, vote totals per vote decision, and a link to the TK document.
 - `/overzicht/aangenomen/`, `/overzicht/verworpen/`, `/overzicht/zonder-stemming/` — three uitslag-landings (1599/1030/371 motions in the current snapshot), each a crawlable index of its outcome bucket.
@@ -317,14 +317,14 @@ Current pipeline count: 1 (TK OData → Worker → D1 → site). After Wave 3.B 
    - Wave 3.A status: 2 shipped (A2, A4), 1 skipped (A3), 1 awaiting post-recess measurement (A1).
 4. **Scope-copy rewrite.** Tagline, hero copy, `/privacy/`, `llms.txt` and `/about`-equivalents need a pass once Wave 3.A canonical pages exist: the site is now "politieke besluitvorming in NL", not "TK-moties". Navigation also grows (`Verkiezingen`, `Wetten`, `Gemeenten` as new top-level items).
 5. **Deeper layer.** Pagefind is live at `/zoeken/` and motion full-text is indexed. Legal review of `/privacy/` remains open. Sitemap/robots and structured data are in place. Detail pages can still be simplified where the data warrants it.
-6. **Domain migration to politiekeduiding.nl** (in progress, 30-12-2026 — see DEC-007).
+6. **Domain migration to politiekeduiding.nl** (phases 1-6 shipped 30-12-2026, phase 7 deferred — see DEC-007).
    - **Phase 1 — CF zone added** (done 30-12-2026). `politiekeduiding.nl` added as new Cloudflare zone on the existing account. CF scanned 6 TransIP-default DNS records (A/AAAA to parking IP, CNAME www, MX/SPF/DMARC placeholders) and imported them. Assigned nameservers: `alice.ns.cloudflare.com`, `konnor.ns.cloudflare.com`.
    - **Phase 2 — TransIP NS change submitted** (done 30-12-2026). TransIP-instellingen toggled off; both CF nameservers set as primary + secondary; empty extras cleared. TransIP confirms "~1 uur tot doorvoer bij het .NL register".
-   - **Phase 3 — Add as CF Pages custom domain**. Blocked on NS propagation. Once CF marks the zone Active, add `politiekeduiding.nl` and `www.politiekeduiding.nl` as additional custom domains on the `politiek-duiding` Pages project, NOT yet primary. SSL issues automatically.
-   - **Phase 4 — Code PR for canonical switch**. Replace every hardcoded `https://politiek.duiding.tech` with the new canonical in Astro pages (`index`, `overzicht`, `actueel`, `zoeken`, `uitslag/krap`, `moties/[nummer]`, `dossier/[slug]`, `overzicht/[uitslag]`, `verkiezing/2025`, `privacy`, `kabinetsadvies`), `pages/sitemap.xml.ts`, `components/Footer.astro`, `lib/og-template.mjs`, `pages/moties/[nummer]/og.svg.ts` and `public/robots.txt`. Merge only after Phase 3 is verified.
-   - **Phase 5 — Flip primary + 301 old domains**. In Pages, set `politiekeduiding.nl` as primary custom domain. Add Cloudflare Bulk Redirects or Single Redirect Rules on `duiding.tech`, `politiek.duiding.tech`, `politieke-duiding.nl` and `politiekeduiding.online` → `https://politiekeduiding.nl${path}${query}` with HTTP 301.
-   - **Phase 6 — Google Search Console**. Add `politiekeduiding.nl` as new domain property (verify via CF DNS TXT). Keep existing `politiek.duiding.tech` property for ≥6 months to monitor the 301 transition. Submit new sitemap. Verify link between old and new in GSC change-of-address tool.
-   - Run `npm run check:deploy` after each deploy step and check the rollback path. The deploy itself remains human-approved.
+   - **Phase 3 — Add as CF Pages custom domain** (done 30-12-2026). `politiekeduiding.nl` and `www.politiekeduiding.nl` added as additional custom domains on `politiek-duiding`; both Active, SSL issued. `politiek.duiding.tech` kept as custom domain through the 301 transition.
+   - **Phase 4 — Code PR for canonical switch** (done 30-12-2026, PR #138). `site:` in `astro.config.mjs`, 17 Astro pages, `sitemap.xml.ts`, `Footer.astro`, `og-template.mjs`, `moties/[nummer]/og.svg.ts`, `public/robots.txt`, `functions/_middleware.js` `CANONICAL_ORIGIN`, `scripts/check-links.mjs`, `scripts/check-deploy.mjs`, `scripts/check-docs-state.mjs`, `apps/politiek/README.md`, and `docs/mission.md`/`agent-ops.md`/`security.md`/`deploy.md` canonical references switched to `politiekeduiding.nl`. `check:deploy` against new URL returned 14 ok / 0 problems.
+   - **Phase 5 — 301 `politiek.duiding.tech`** (done 30-12-2026, scope narrowed). CF Single Redirect Rule "Redirect politiek.duiding.tech to politiekeduiding.nl (301)" on zone `duiding.tech`, matches `http.host eq "politiek.duiding.tech"` → `concat("https://politiekeduiding.nl", http.request.uri.path)` with preserve-query-string, placed First. `duiding.tech` apex and `www.duiding.tech` are NOT redirected; the TLD stays as engineering identity. `politieke-duiding.nl` and `politiekeduiding.online` left untouched for the same reason.
+   - **Phase 6 — Google Search Console** (done 30-12-2026). New domain property `politiekeduiding.nl` verified via Cloudflare DNS integration (one-time TXT authorization, no persistent Google DNS access). Sitemap `https://politiekeduiding.nl/sitemap.xml` submitted. Change-of-address from `sc-domain:politiek.duiding.tech` → `sc-domain:politiekeduiding.nl` validated (301 ✓, verification ✓) and confirmed. Old property retained for ≥6 months to monitor the 301 transition.
+   - **Phase 7 — Rename GitHub repo + CF Pages project** (deferred). See Open decisions below.
 7. **Phase 3 Wave B — Lokale weerklank + choropleth.** Open Raadsinformatie bridge + CBS/PDOK kaart. Blocked on the D6 pilot producing at least one measured end-to-end latency figure (~7 January 2027). Reason: stacking two more pipelines on an unmeasured near-real-time path multiplies the monitoring surface.
 8. **Backlog items (deferred).** User research (usability test with 5–8 people, R1 interviews per `docs/validation-plan-r1-r2.md`) and user-facing alerts/email are in the Backlog section below. Picked up when there is a route to recruit people, not before.
 
@@ -370,12 +370,12 @@ Record of strategic choices made on the project. Each entry has an ID, date, the
 
 ### DEC-007 (30-12-2026): Canonical domain switch to politiekeduiding.nl
 
-- **Status**: COMMITTED (migration in progress)
-- **Decision**: `politiekeduiding.nl` becomes the canonical consumer-facing URL. `duiding.tech` stays as the engineering identity (repo, Cloudflare account, CI). `politiek.duiding.tech`, `politieke-duiding.nl` and `politiekeduiding.online` 301 to the new canonical once the code switch lands.
+- **Status**: COMMITTED (phases 1-6 shipped 30-12-2026)
+- **Decision**: `politiekeduiding.nl` becomes the canonical consumer-facing URL. `duiding.tech` stays as the engineering identity (repo, Cloudflare account, CI, TLD itself). Only `politiek.duiding.tech` 301s to the new canonical. `duiding.tech` apex, `www.duiding.tech`, `politieke-duiding.nl` and `politiekeduiding.online` are deliberately NOT funneled, so the TLD and alternative domains stay free for other engineering or standalone uses.
 - **Alternatives considered**: (a) keep the umbrella model on `politiek.duiding.tech`; (b) move to `politieke-duiding.nl` (hyphenated); (c) move to `politiekeduiding.online`.
 - **Why**: the site is Dutch political reference content aimed at naslag use, where organic search and link-citation matter most. Exact-match `.nl` is a measurably stronger signal than a `.tech` subdomain for both Google ranking on Dutch queries and for citeerbaarheid in journalism/education. The umbrella brand has no equity to spread across verticals and only one vertical exists. Migration is asymmetrically cheap now (no significant external backlinks yet) and expensive later once naslag-traffic builds. Hyphen and `.online` are weaker type-in and recall than the no-hyphen `.nl`.
 - **Trigger to reopen**: a second vertical ships that benefits from a shared umbrella brand, OR real user data shows `.nl` adds no measurable ranking or CTR lift against `.tech` after six months (unlikely but measurable via Search Console).
-- **Reference**: migration tracked as phases 1-6 below (zone, NS, Pages custom domain, code PR, 301 flip, Search Console). GA4 explicitly deferred pending separate brainstorm on measurement goals vs. existing Cloudflare Web Analytics.
+- **Reference**: migration tracked as phases 1-6 above (zone, NS, Pages custom domain, code PR, 301 flip, Search Console), all shipped 30-12-2026. Phase 7 (repo + CF project rename) deferred. GA4 explicitly deferred pending separate brainstorm on measurement goals vs. existing Cloudflare Web Analytics.
 
 ### DEC-006 (29-12-2026): Worker historical catch-up for D1 bulk-load
 
@@ -448,8 +448,12 @@ Chronological record of PRs and commits that moved the project state, not the fu
 
 ### 2026-12-30
 
-- **DEC-007 committed**: canonical domain switch to `politiekeduiding.nl`. See Decisions log.
-- **Domain migration phases 1-2 done**: `politiekeduiding.nl` added as new CF zone (Free plan, 6 TransIP-default records imported); TransIP nameservers changed to `alice.ns.cloudflare.com` + `konnor.ns.cloudflare.com`; TransIP confirms ~1u tot doorvoer bij .NL register. Phases 3-6 queued in Next steps item 6.
+- **DEC-007 committed and executed**: canonical domain switch to `politiekeduiding.nl`. Phases 1-6 shipped same day. See Decisions log and Next steps item 6.
+- **Domain migration phase 3**: `politiekeduiding.nl` + `www.politiekeduiding.nl` live as CF Pages custom domains on `politiek-duiding`, SSL issued.
+- **Domain migration phase 4** (PR #138): canonical URL switched in site, scripts and docs. `check:deploy` against new URL: 14 ok, 0 problems.
+- **Domain migration phase 5**: CF Single Redirect rule on zone `duiding.tech` 301s `politiek.duiding.tech` to `https://politiekeduiding.nl${path}${query}`. Scope narrowed to only this subdomain; `duiding.tech` apex, `www.duiding.tech`, `politieke-duiding.nl` and `politiekeduiding.online` are not redirected.
+- **Domain migration phase 6**: new GSC domain property `politiekeduiding.nl` verified via CF DNS integration; sitemap submitted; change-of-address from `politiek.duiding.tech` to `politiekeduiding.nl` validated and confirmed.
+- **Analytics decision deferred**: GA4 request raised and parked. Brainstorm surfaced that GA4 conflicts with current privacy posture (`privacy.astro` promises cookieloos) and with NL AP interpretation. PostHog added as alternative to analyze later alongside GA4; Plausible/Umami/CF-only also on the shortlist. See Open decisions.
 - **Analytics decision deferred**: GA4 request raised and parked. Brainstorm surfaced that GA4 conflicts with current privacy posture (`privacy.astro` promises cookieloos) and with NL AP interpretation. PostHog added as alternative to analyze later alongside GA4; Plausible/Umami/CF-only also on the shortlist. See Open decisions.
 
 ### 2026-12-29
