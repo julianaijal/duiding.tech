@@ -16,6 +16,23 @@ database_name = "politiek-ingest"
 database_id = "5f8c8f92-3f28-47b6-8712-ba974172de44"
 migrations_dir = "migrations"
 
+# Catch-up queue (DEC-006 reopen 2026-12-31): the live 2026-12-31 run
+# hit the Cloudflare Workers subrequest ceiling after 2 pages because
+# runCatchup packed ~44 D1 batches per page into one invocation. Moving
+# to a queue makes each page its own invocation, so the ceiling never
+# bites. Free-tier quota (10k ops/day) covers the ~540-op backfill
+# comfortably; the delta-ingest path does not touch this queue.
+[[queues.producers]]
+binding = "CATCHUP_QUEUE"
+queue = "duiding-politiek-catchup"
+
+[[queues.consumers]]
+queue = "duiding-politiek-catchup"
+# One message per invocation: each page runs on a fresh subrequest
+# budget. max_retries protects against transient OData/D1 failures.
+max_batch_size = 1
+max_retries = 5
+
 [env.production]
 
 [[env.production.d1_databases]]
@@ -23,6 +40,15 @@ binding = "INGEST_DB"
 database_name = "politiek-ingest"
 database_id = "5f8c8f92-3f28-47b6-8712-ba974172de44"
 migrations_dir = "migrations"
+
+[[env.production.queues.producers]]
+binding = "CATCHUP_QUEUE"
+queue = "duiding-politiek-catchup"
+
+[[env.production.queues.consumers]]
+queue = "duiding-politiek-catchup"
+max_batch_size = 1
+max_retries = 5
 
 [observability]
 enabled = true
