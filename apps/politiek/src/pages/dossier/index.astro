@@ -1,0 +1,160 @@
+---
+import data from "../../data/recent-moties.json";
+import tokensCss from "../../styles/tokens.css?raw";
+import Header from "../../components/Header.astro";
+import Favicons from "../../components/Favicons.astro";
+import Footer from "../../components/Footer.astro";
+import SnapshotMarker from "../../components/SnapshotMarker.astro";
+import { groupByDossier } from "../../lib/dossiers.mjs";
+
+const groups = groupByDossier(data.items);
+
+const rows = groups.map((g) => ({
+  slug: g.slug,
+  nummer: `${g.dossier.nummer}${g.dossier.toevoeging || ""}`,
+  titel: g.dossier.titel || "Dossier zonder titel",
+  count: g.items.length,
+  status: g.dossier.afgesloten ? "afgesloten" : "lopend",
+}));
+
+const totalMotionsWithDossier = rows.reduce((acc, r) => acc + r.count, 0);
+
+const canonicalUrl = "https://politiekeduiding.nl/dossier/";
+const metaDescription = `${rows.length} Kamerstukdossiers die in de huidige snapshot ten minste één motie hebben, gesorteerd op aantal moties. ${totalMotionsWithDossier} van de ${data.items.length} moties hangen aan een dossier.`;
+
+const breadcrumbData = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: "https://politiekeduiding.nl/" },
+    { "@type": "ListItem", position: 2, name: "Dossiers", item: canonicalUrl },
+  ],
+};
+---
+
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content={metaDescription}>
+    <meta name="robots" content="index,follow">
+    <link rel="canonical" href={canonicalUrl}>
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Kamerstukdossiers in de snapshot">
+    <meta property="og:description" content={metaDescription}>
+    <meta property="og:url" content={canonicalUrl}>
+    <meta property="og:image" content="https://politiekeduiding.nl/og-default.svg">
+    <meta property="og:image:type" content="image/svg+xml">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="theme-color" content="#ECEDEE">
+    <Favicons />
+    <link rel="preload" href="/fonts/SchibstedGrotesk-Latin.woff2" as="font" type="font/woff2" crossorigin>
+    <title>Kamerstukdossiers in de snapshot — Politieke duiding</title>
+    <style set:html={tokensCss}></style>
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbData)} />
+  </head>
+  <body>
+    <Header current="dossier" />
+    <main id="inhoud" tabindex="-1">
+      <div class="container">
+        <header class="page-hero">
+          <p class="eyebrow">Dossiers</p>
+          <h1>Kamerstukdossiers in de snapshot</h1>
+          <p class="hero-lead">
+            De {rows.length} Kamerstukdossiers die ten minste één motie in deze snapshot hebben,
+            gesorteerd op aantal moties. Samen dekken ze {totalMotionsWithDossier} van de {data.items.length} recente moties.
+            Klik door voor de moties in het dossier en een link naar het volledige kamerstuk-timeline op officielebekendmakingen.nl.
+          </p>
+          <SnapshotMarker fetchedAt={data.fetchedAt} />
+        </header>
+
+        <ol class="dossier-list">
+          {rows.map((row) => (
+            <li class="dossier-row">
+              <a class="dossier-row__link" href={`/dossier/${row.slug}/`}>
+                <span class="dossier-row__nummer">Dossier {row.nummer}</span>
+                <span class="dossier-row__titel">{row.titel}</span>
+              </a>
+              <div class="dossier-row__meta">
+                <span class={`dossier-pill dossier-pill--${row.status}`}>{row.status}</span>
+                <span>{row.count} {row.count === 1 ? "motie" : "moties"}</span>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </main>
+    <Footer />
+
+    <style>
+      .page-hero { padding: 24px 0 8px; }
+      .page-hero .eyebrow {
+        margin: 0 0 4px;
+        font-size: 12px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .page-hero h1 { margin: 0 0 8px; }
+      .hero-lead { max-width: 60ch; }
+
+      .dossier-list {
+        list-style: none;
+        padding: 0;
+        margin: 24px 0 48px;
+        border-top: 1px solid var(--band);
+      }
+      .dossier-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 6px 16px;
+        padding: 14px 0;
+        border-bottom: 1px solid var(--band);
+      }
+      .dossier-row__link {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        color: var(--ink);
+        text-decoration: none;
+        flex: 1 1 60%;
+      }
+      .dossier-row__link:hover .dossier-row__titel,
+      .dossier-row__link:focus-visible .dossier-row__titel {
+        text-decoration: underline;
+      }
+      .dossier-row__nummer {
+        font-size: 12px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .dossier-row__titel {
+        font-weight: 600;
+        font-size: 1.0625rem;
+        line-height: 1.35;
+      }
+      .dossier-row__meta {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.9375rem;
+        color: var(--muted);
+      }
+      .dossier-pill {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        text-transform: lowercase;
+        background: var(--band);
+      }
+      .dossier-pill--lopend { color: var(--ink); }
+      .dossier-pill--afgesloten { color: var(--muted); }
+    </style>
+  </body>
+</html>
