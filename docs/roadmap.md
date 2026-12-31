@@ -388,14 +388,14 @@ Record of strategic choices made on the project. Each entry has an ID, date, the
 - **Trigger to reopen**: a second vertical ships that benefits from a shared umbrella brand, OR real user data shows `.nl` adds no measurable ranking or CTR lift against `.tech` after six months (unlikely but measurable via Search Console).
 - **Reference**: migration tracked as phases 1-6 above (zone, NS, Pages custom domain, code PR, 301 flip, Search Console), all shipped 30-12-2026. Phase 7 (repo + CF project rename) deferred. GA4 explicitly deferred pending separate brainstorm on measurement goals vs. existing Cloudflare Web Analytics.
 
-### DEC-006 (29-12-2026): Worker historical catch-up for D1 bulk-load
+### DEC-006 (29-12-2026, mechanism revised 31-12-2026): Worker historical catch-up for D1 bulk-load
 
-- **Status**: COMMITTED
-- **Decision**: Extend the Worker (`apps/politiek/workers/ingest/`) with a backfill mode that paginates the full TK motion history from OData into D1 in one go, triggered via `workflow_dispatch`. After backfill, the existing 5-minute delta-ingest keeps D1 current without changes.
-- **Alternatives considered**: One-off backfill via a local script + `wrangler d1 execute` reading the current snapshot JSON (route A in the finding below).
-- **Why**: route A ties D1's contents to the current 3000-motion window. The moment the snapshot grows or Route C's end state asks for all 67 170 motions to have permanent URLs, that backfill has to be re-run and kept in sync. B makes D1 the true source of truth and reuses the Worker's existing OData client + upsert code, so there is one path in production, not two.
-- **Trigger to reopen**: Worker runtime limits make 67k pagination infeasible within a single invocation (unlikely at 250/page = ~269 requests, well within Workers' 30s subrequest window if paced). OR: D1 pricing on write-volume makes a full backfill cost-prohibitive, in which case A becomes attractive.
-- **Reference finding**: on 29-12-2026 a `wrangler d1 execute` query showed D1 held motions=250, votes=205, faction_rows=3485 against a snapshot of 3000 / 2629 / 44693. The Worker ingest window is `$orderby=GewijzigdOp desc&$top=250`, so over 1797 runs D1 never grew beyond that window. This blocks Route C step 2 (verify D1) and reshapes §"What C still needs".
+- **Status**: COMMITTED. Mechanism revised 31-12-2026 after the reopen trigger fired on the live run.
+- **Decision**: Extend the Worker (`apps/politiek/workers/ingest/`) with a backfill mode that paginates the full TK motion history from OData into D1 one page per invocation, driven by a Cloudflare Queue. `POST /catchup` enqueues the first page message, the queue consumer processes one page and enqueues the next until the source is exhausted. After backfill, the existing 5-minute delta-ingest keeps D1 current without changes.
+- **Alternatives considered**: One-off backfill via a local script + `wrangler d1 execute` reading the current snapshot JSON (route A in the finding below). Inline multi-page catchup within a single Worker invocation (initial 29-12-2026 design, retired 31-12-2026).
+- **Why**: route A ties D1's contents to the current 3000-motion window. The moment the snapshot grows or Route C's end state asks for all 67 170 motions to have permanent URLs, that backfill has to be re-run and kept in sync. Queue-driven pagination makes D1 the true source of truth, reuses the Worker's existing OData client and upsert code, and gives each page its own subrequest budget so the ceiling that killed the inline version does not reappear.
+- **Trigger to reopen (original)**: Worker runtime limits make 67k pagination infeasible within a single invocation (unlikely at 250/page = ~269 requests, well within Workers' 30s subrequest window if paced). OR: D1 pricing on write-volume makes a full backfill cost-prohibitive, in which case A becomes attractive. **This trigger fired on 31-12-2026**: an inline catchup hit the Workers subrequest ceiling after 2 pages, because each page runs ~44 D1 batches (motions, votes, factions_per_vote under `D1_BATCH_BIND_LIMIT=90`) and 2 pages sum to roughly 88 subrequests, past the free-tier 50-per-invocation cap.
+- **Reference findings**: on 29-12-2026 a `wrangler d1 execute` query showed D1 held motions=250, votes=205, faction_rows=3485 against a snapshot of 3000 / 2629 / 44693. On 31-12-2026 the first live catchup dispatch returned HTTP 500 "Too many API requests by single Worker invocation" after writing 500 motions across 2 pages. Both blocks Route C step 2 (verify D1) and together reshape §"What C still needs".
 
 ### DEC-005 (29-12-2026): Route C for /moties/<nummer>/ scaling
 
@@ -456,6 +456,13 @@ Record of strategic choices made on the project. Each entry has an ID, date, the
 ## Shipped milestones
 
 Chronological record of PRs and commits that moved the project state, not the full git log. Entries land here when a change is strategically relevant (a feature ships, a block clears, a direction moves). Routine data refreshes and dependency bumps stay in git. Newest first.
+
+### 2026-12-31
+
+- **PR #157 (roadmap sync)**: Wave 3.A' A7 and A8 flipped from "potential" to Shipped. Earlier status was out of sync with the deployed site.
+- **PR #158 (A9 defer)**: research spike `docs/research/2026-12-31-a9-kabinetsperiode-filter.md` measured zero cabinet transitions in the current 3000-motion snapshot (kabinet-Jetten I covers 17-06 through 17-12), so a kabinetsperiode selector would be a one-option filter today. A9 formally deferred until the snapshot widens past a cabinet-fall date or a reader asks.
+- **PR #159 (catchup workflow)**: `cf-ingest-catchup.yml` added so the Worker's catchup endpoint can be dispatched from the Actions tab.
+- **DEC-006 mechanism revised**: the 29-12 inline-catchup design hit the Workers subrequest ceiling on first live dispatch (2 pages, 500 motions in D1, HTTP 500). DEC-006 now runs queue-driven: POST /catchup enqueues one page message, the consumer processes one page per invocation and enqueues the next. Each page gets a fresh subrequest budget, so the ceiling never bites.
 
 ### 2026-12-30
 
