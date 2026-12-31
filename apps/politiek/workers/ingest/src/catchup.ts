@@ -19,7 +19,7 @@ import { fetchMotionsPage, type FetchPageOptions } from "./odata.js";
 import { normalizeMotions } from "./transform.js";
 import { upsertBatch } from "./upsert.js";
 import { readState, recordCatchupCompleted, recordCatchupProgress, recordCatchupStart } from "./state.js";
-import type { CatchupResult } from "./types.js";
+import type { CatchupPageResult, CatchupResult } from "./types.js";
 
 export interface CatchupOptions extends FetchPageOptions {
   /** Max pages to fetch in one invocation. Default 300, enough for the
@@ -29,6 +29,67 @@ export interface CatchupOptions extends FetchPageOptions {
   pageSize?: number;
   /** Overrides Date.now when stamping start/completed timestamps. */
   now?: () => string;
+}
+
+export interface ProcessPageOptions extends FetchPageOptions {
+  /** Rows per OData request. Default 250 (OData per-request cap). */
+  pageSize?: number;
+  /** Overrides Date.now when stamping the completed timestamp. */
+  now?: () => string;
+}
+
+/**
+ * Process exactly one catch-up page: fetch at $skip, upsert, update
+ * state. Used by the queue consumer (one Worker invocation = one page,
+ * so subrequest budget covers one page's D1 writes with room to spare).
+ *
+ * Idempotency: upsertBatch is version-guarded (gewijzigd_op newer wins),
+ * and state writes use additive counters, so a redelivered message
+ * neither duplicates rows nor inflates counters unless the consumer's
+ * upstream enqueues the same skip twice (which the consumer guards
+ * against by only enqueueing after a successful page).
+ *
+ * Does NOT call recordCatchupStart; that is the producer's job so the
+ * timestamp reflects when the operator kicked the run off rather than
+ * when the first message happened to be delivered.
+ */
+export async function processCatchupPage(
+  db: IngestDB,
+  skip: number,
+  opts: ProcessPageOptions = {},
+): Promise<CatchupPageResult> {
+  const now = opts.now ?? (() => new Date().toISOString());
+  const pageSize = opts.pageSize ?? 250;
+
+  const motions = await fetchMotionsPage({
+    ...opts,
+    orderby: "Id asc",
+    top: pageSize,
+    skip,
+  });
+
+  let motionsWritten = 0;
+  if (motions.length > 0) {
+    const batch = normalizeMotions(motions);
+    const upsert = await upsertBatch(db, batch);
+    motionsWritten = upsert.inserted + upsert.updated;
+  }
+
+  const nextSkip = skip + motions.length;
+  // Persist progress even on a zero-row page so a resume does not
+  // re-fetch the tail.
+  await recordCatchupProgress(db, {
+    nextSkip,
+    pagesDelta: 1,
+    motionsDelta: motions.length,
+  });
+
+  const completed = motions.length < pageSize;
+  if (completed) {
+    await recordCatchupCompleted(db, { now: now() });
+  }
+
+  return { motionsWritten, rowsOnPage: motions.length, completed, nextSkip };
 }
 
 /**
@@ -68,34 +129,13 @@ export async function runCatchup(
   let motionsWritten = 0;
 
   for (let i = 0; i < maxPages; i += 1) {
-    const motions = await fetchMotionsPage({
-      ...opts,
-      orderby: "Id asc",
-      top: pageSize,
-      skip,
-    });
+    const page = await processCatchupPage(db, skip, { ...opts, pageSize, now });
     pagesFetched += 1;
+    motionsWritten += page.motionsWritten;
+    skip = page.nextSkip;
 
-    if (motions.length > 0) {
-      const batch = normalizeMotions(motions);
-      const upsert = await upsertBatch(db, batch);
-      motionsWritten += upsert.inserted + upsert.updated;
-    }
-
-    const nextSkip = skip + motions.length;
-    // Persist progress even on a zero-row page so a resume does not
-    // re-fetch the tail.
-    await recordCatchupProgress(db, {
-      nextSkip,
-      pagesDelta: 1,
-      motionsDelta: motions.length > 0 ? motions.length : 0,
-    });
-    skip = nextSkip;
-
-    if (motions.length < pageSize) {
-      // End of source: a short or empty page means no more rows.
-      await recordCatchupCompleted(db, { now: now() });
-      return { pagesFetched, motionsWritten, completed: true, nextSkip };
+    if (page.completed) {
+      return { pagesFetched, motionsWritten, completed: true, nextSkip: skip };
     }
   }
 
