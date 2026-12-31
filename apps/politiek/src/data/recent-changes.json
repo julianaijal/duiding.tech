@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-29T12:42:24.661Z",
+  "fetchedAt": "2026-12-31T12:29:37.981Z",
   "source": "https://gegevensmagazijn.tweedekamer.nl/OData/v4/2.0/Zaak",
   "filter": "Soort eq 'Motie'",
   "orderby": "GewijzigdOp desc",
@@ -38,7 +38,7 @@
         "titel": "Vaststelling van de begrotingsstaten van het Ministerie van Onderwijs, Cultuur en Wetenschap (VIII) voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 146,
+        "hoogsteVolgnummer": 148,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z24504&did=2026D56584"
@@ -3908,7 +3908,7 @@
         "titel": "Wijziging van de Omgevingswet (spoedwet vervangen omgevingswaarden stikstofdepositie door omgevingswaarden stikstofemissie)",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 52,
+        "hoogsteVolgnummer": 53,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28999&did=2026D67504"
@@ -4119,7 +4119,7 @@
         "titel": "Wijziging van de Omgevingswet (spoedwet vervangen omgevingswaarden stikstofdepositie door omgevingswaarden stikstofemissie)",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 52,
+        "hoogsteVolgnummer": 53,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28998&did=2026D67503"
@@ -4330,7 +4330,7 @@
         "titel": "Wijziging van de Omgevingswet (spoedwet vervangen omgevingswaarden stikstofdepositie door omgevingswaarden stikstofemissie)",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 52,
+        "hoogsteVolgnummer": 53,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28995&did=2026D67488"
@@ -4541,7 +4541,7 @@
         "titel": "Wijziging van de Omgevingswet (spoedwet vervangen omgevingswaarden stikstofdepositie door omgevingswaarden stikstofemissie)",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 52,
+        "hoogsteVolgnummer": 53,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28988&did=2026D67477"
@@ -4577,7 +4577,7 @@
         "titel": "Wijziging van de Omgevingswet (spoedwet vervangen omgevingswaarden stikstofdepositie door omgevingswaarden stikstofemissie)",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 52,
+        "hoogsteVolgnummer": 53,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28992&did=2026D67483"
@@ -4788,7 +4788,7 @@
         "titel": "Wijziging van de Omgevingswet (spoedwet vervangen omgevingswaarden stikstofdepositie door omgevingswaarden stikstofemissie)",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 52,
+        "hoogsteVolgnummer": 53,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28968&did=2026D67449"
@@ -4824,7 +4824,7 @@
         "titel": "Wijziging van de Omgevingswet (spoedwet vervangen omgevingswaarden stikstofdepositie door omgevingswaarden stikstofemissie)",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 52,
+        "hoogsteVolgnummer": 53,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28978&did=2026D67461"
@@ -5035,7 +5035,7 @@
         "titel": "Wijziging van de Omgevingswet (spoedwet vervangen omgevingswaarden stikstofdepositie door omgevingswaarden stikstofemissie)",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 52,
+        "hoogsteVolgnummer": 53,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28973&did=2026D67457"
@@ -5246,7 +5246,7 @@
         "titel": "Wijziging van de Omgevingswet (spoedwet vervangen omgevingswaarden stikstofdepositie door omgevingswaarden stikstofemissie)",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 52,
+        "hoogsteVolgnummer": 53,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28975&did=2026D67458"
@@ -5457,7 +5457,7 @@
         "titel": "Wijziging van de Omgevingswet (spoedwet vervangen omgevingswaarden stikstofdepositie door omgevingswaarden stikstofemissie)",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 52,
+        "hoogsteVolgnummer": 53,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28977&did=2026D67459"
@@ -5668,7 +5668,7 @@
         "titel": "Wijziging van de Omgevingswet (spoedwet vervangen omgevingswaarden stikstofdepositie door omgevingswaarden stikstofemissie)",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 52,
+        "hoogsteVolgnummer": 53,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28980&did=2026D67473"
@@ -5879,7 +5879,7 @@
         "titel": "Wijziging van de Omgevingswet (spoedwet vervangen omgevingswaarden stikstofdepositie door omgevingswaarden stikstofemissie)",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 52,
+        "hoogsteVolgnummer": 53,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28967&did=2026D67448"
@@ -5915,7 +5915,7 @@
         "titel": "Wijziging van de Omgevingswet (spoedwet vervangen omgevingswaarden stikstofdepositie door omgevingswaarden stikstofemissie)",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 52,
+        "hoogsteVolgnummer": 53,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28965&did=2026D67445"
@@ -6126,7 +6126,7 @@
         "titel": "Wijziging van de Omgevingswet (spoedwet vervangen omgevingswaarden stikstofdepositie door omgevingswaarden stikstofemissie)",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 52,
+        "hoogsteVolgnummer": 53,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28966&did=2026D67447"
@@ -6337,7 +6337,7 @@
         "titel": "Wijziging van de Omgevingswet (spoedwet vervangen omgevingswaarden stikstofdepositie door omgevingswaarden stikstofemissie)",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 52,
+        "hoogsteVolgnummer": 53,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z29060&did=2026D67747"
@@ -6548,7 +6548,7 @@
         "titel": "Wijziging van de Omgevingswet (spoedwet vervangen omgevingswaarden stikstofdepositie door omgevingswaarden stikstofemissie)",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 52,
+        "hoogsteVolgnummer": 53,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z29073&did=2026D67828"
@@ -6759,7 +6759,7 @@
         "titel": "Wijziging van de Omgevingswet (spoedwet vervangen omgevingswaarden stikstofdepositie door omgevingswaarden stikstofemissie)",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 52,
+        "hoogsteVolgnummer": 53,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z29079&did=2026D67847"
@@ -7181,7 +7181,7 @@
         "titel": "Raad voor Vervoer, Telecommunicatie en Energie",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1281,
+        "hoogsteVolgnummer": 1283,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28940&did=2026D67368"
@@ -7814,7 +7814,7 @@
         "titel": "Drugbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 588,
+        "hoogsteVolgnummer": 589,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28852&did=2026D67100"
@@ -14422,7 +14422,7 @@
         "titel": "Drugbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 588,
+        "hoogsteVolgnummer": 589,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28788&did=2026D66881"
@@ -14633,7 +14633,7 @@
         "titel": "Drugbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 588,
+        "hoogsteVolgnummer": 589,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28785&did=2026D66878"
@@ -14844,7 +14844,7 @@
         "titel": "Drugbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 588,
+        "hoogsteVolgnummer": 589,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28783&did=2026D66876"
@@ -15055,7 +15055,7 @@
         "titel": "Drugbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 588,
+        "hoogsteVolgnummer": 589,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28782&did=2026D66874"
@@ -15266,7 +15266,7 @@
         "titel": "Drugbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 588,
+        "hoogsteVolgnummer": 589,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28778&did=2026D66869"
@@ -16954,7 +16954,7 @@
         "titel": "Vreemdelingenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3735,
+        "hoogsteVolgnummer": 3739,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28706&did=2026D66697"
@@ -17165,7 +17165,7 @@
         "titel": "Vreemdelingenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3735,
+        "hoogsteVolgnummer": 3739,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28705&did=2026D66696"
@@ -17376,7 +17376,7 @@
         "titel": "Vreemdelingenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3735,
+        "hoogsteVolgnummer": 3739,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28704&did=2026D66695"
@@ -17587,7 +17587,7 @@
         "titel": "Vreemdelingenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3735,
+        "hoogsteVolgnummer": 3739,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28703&did=2026D66694"
@@ -17798,7 +17798,7 @@
         "titel": "Vreemdelingenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3735,
+        "hoogsteVolgnummer": 3739,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28700&did=2026D66690"
@@ -18009,7 +18009,7 @@
         "titel": "Vreemdelingenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3735,
+        "hoogsteVolgnummer": 3739,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28697&did=2026D66687"
@@ -18220,7 +18220,7 @@
         "titel": "Vreemdelingenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3735,
+        "hoogsteVolgnummer": 3739,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28684&did=2026D66665"
@@ -18431,7 +18431,7 @@
         "titel": "Vreemdelingenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3735,
+        "hoogsteVolgnummer": 3739,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28680&did=2026D66661"
@@ -18642,7 +18642,7 @@
         "titel": "Drugbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 588,
+        "hoogsteVolgnummer": 589,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28787&did=2026D66880"
@@ -18853,7 +18853,7 @@
         "titel": "Drugbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 588,
+        "hoogsteVolgnummer": 589,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28786&did=2026D66879"
@@ -20752,7 +20752,7 @@
         "titel": "Vreemdelingenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3735,
+        "hoogsteVolgnummer": 3739,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28707&did=2026D66698"
@@ -20963,7 +20963,7 @@
         "titel": "Vreemdelingenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3735,
+        "hoogsteVolgnummer": 3739,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28701&did=2026D66691"
@@ -21174,7 +21174,7 @@
         "titel": "Vreemdelingenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3735,
+        "hoogsteVolgnummer": 3739,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28699&did=2026D66689"
@@ -21385,7 +21385,7 @@
         "titel": "Vreemdelingenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3735,
+        "hoogsteVolgnummer": 3739,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28698&did=2026D66688"
@@ -21596,7 +21596,7 @@
         "titel": "Vreemdelingenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3735,
+        "hoogsteVolgnummer": 3739,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28696&did=2026D66686"
@@ -21807,7 +21807,7 @@
         "titel": "Vreemdelingenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3735,
+        "hoogsteVolgnummer": 3739,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28695&did=2026D66685"
@@ -22018,7 +22018,7 @@
         "titel": "Vreemdelingenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3735,
+        "hoogsteVolgnummer": 3739,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28694&did=2026D66684"
@@ -22229,7 +22229,7 @@
         "titel": "Vreemdelingenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3735,
+        "hoogsteVolgnummer": 3739,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28693&did=2026D66683"
@@ -22440,7 +22440,7 @@
         "titel": "Vreemdelingenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3735,
+        "hoogsteVolgnummer": 3739,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28692&did=2026D66682"
@@ -22651,7 +22651,7 @@
         "titel": "Vreemdelingenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3735,
+        "hoogsteVolgnummer": 3739,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28690&did=2026D66679"
@@ -22862,7 +22862,7 @@
         "titel": "Vreemdelingenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3735,
+        "hoogsteVolgnummer": 3739,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28685&did=2026D66668"
@@ -23073,7 +23073,7 @@
         "titel": "Vreemdelingenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3735,
+        "hoogsteVolgnummer": 3739,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28683&did=2026D66664"
@@ -23284,7 +23284,7 @@
         "titel": "Vreemdelingenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3735,
+        "hoogsteVolgnummer": 3739,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28682&did=2026D66663"
@@ -23495,7 +23495,7 @@
         "titel": "Vreemdelingenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3735,
+        "hoogsteVolgnummer": 3739,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28679&did=2026D66660"
@@ -23706,7 +23706,7 @@
         "titel": "Vreemdelingenbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3735,
+        "hoogsteVolgnummer": 3739,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28678&did=2026D66659"
@@ -23886,7 +23886,7 @@
         "titel": "Raad voor Vervoer, Telecommunicatie en Energie",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1281,
+        "hoogsteVolgnummer": 1283,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27182&did=2026D63062"
@@ -24030,7 +24030,7 @@
         "titel": "Drugbeleid",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 588,
+        "hoogsteVolgnummer": 589,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28780&did=2026D66871"
@@ -24210,7 +24210,7 @@
         "titel": "Belastingdienst",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1588,
+        "hoogsteVolgnummer": 1590,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z18585&did=2026D42592"
@@ -24282,7 +24282,7 @@
         "titel": "Mijnbouw",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 328,
+        "hoogsteVolgnummer": 329,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z18476&did=2026D42309"
@@ -26083,7 +26083,7 @@
         "titel": "Vaststelling van de begrotingsstaat van het Mobiliteitsfonds voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 40,
+        "hoogsteVolgnummer": 41,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28562&did=2026D66327"
@@ -26541,7 +26541,7 @@
         "titel": "Raad voor Economische en Financiële Zaken",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 2231,
+        "hoogsteVolgnummer": 2232,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28050&did=2026D64982"
@@ -29917,7 +29917,7 @@
         "titel": "Vaststelling van de begrotingsstaat van het Mobiliteitsfonds voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 40,
+        "hoogsteVolgnummer": 41,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27714&did=2026D64219"
@@ -30128,7 +30128,7 @@
         "titel": "Vaststelling van de begrotingsstaat van het Mobiliteitsfonds voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 40,
+        "hoogsteVolgnummer": 41,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27712&did=2026D64217"
@@ -30339,7 +30339,7 @@
         "titel": "Vaststelling van de begrotingsstaat van het Mobiliteitsfonds voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 40,
+        "hoogsteVolgnummer": 41,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27697&did=2026D64193"
@@ -31183,7 +31183,7 @@
         "titel": "Raad voor Economische en Financiële Zaken",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 2231,
+        "hoogsteVolgnummer": 2232,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28049&did=2026D64981"
@@ -31394,7 +31394,7 @@
         "titel": "Raad voor Economische en Financiële Zaken",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 2231,
+        "hoogsteVolgnummer": 2232,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28048&did=2026D64980"
@@ -34559,7 +34559,7 @@
         "titel": "Vaststelling van de begrotingsstaat van het Mobiliteitsfonds voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 40,
+        "hoogsteVolgnummer": 41,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27715&did=2026D64220"
@@ -34770,7 +34770,7 @@
         "titel": "Vaststelling van de begrotingsstaat van het Mobiliteitsfonds voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 40,
+        "hoogsteVolgnummer": 41,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27708&did=2026D64212"
@@ -34981,7 +34981,7 @@
         "titel": "Vaststelling van de begrotingsstaat van het Mobiliteitsfonds voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 40,
+        "hoogsteVolgnummer": 41,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27707&did=2026D64211"
@@ -35192,7 +35192,7 @@
         "titel": "Vaststelling van de begrotingsstaat van het Mobiliteitsfonds voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 40,
+        "hoogsteVolgnummer": 41,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27706&did=2026D64210"
@@ -35403,7 +35403,7 @@
         "titel": "Vaststelling van de begrotingsstaat van het Mobiliteitsfonds voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 40,
+        "hoogsteVolgnummer": 41,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27704&did=2026D64205"
@@ -35614,7 +35614,7 @@
         "titel": "Vaststelling van de begrotingsstaat van het Mobiliteitsfonds voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 40,
+        "hoogsteVolgnummer": 41,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27702&did=2026D64202"
@@ -35825,7 +35825,7 @@
         "titel": "Vaststelling van de begrotingsstaat van het Mobiliteitsfonds voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 40,
+        "hoogsteVolgnummer": 41,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27701&did=2026D64201"
@@ -36036,7 +36036,7 @@
         "titel": "Vaststelling van de begrotingsstaat van het Mobiliteitsfonds voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 40,
+        "hoogsteVolgnummer": 41,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27700&did=2026D64197"
@@ -36247,7 +36247,7 @@
         "titel": "Vaststelling van de begrotingsstaat van het Mobiliteitsfonds voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 40,
+        "hoogsteVolgnummer": 41,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27698&did=2026D64194"
@@ -36458,7 +36458,7 @@
         "titel": "Vaststelling van de begrotingsstaat van het Mobiliteitsfonds voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 40,
+        "hoogsteVolgnummer": 41,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27696&did=2026D64191"
@@ -36669,7 +36669,7 @@
         "titel": "Vaststelling van de begrotingsstaat van het Mobiliteitsfonds voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 40,
+        "hoogsteVolgnummer": 41,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27695&did=2026D64190"
@@ -36880,7 +36880,7 @@
         "titel": "Vaststelling van de begrotingsstaat van het Mobiliteitsfonds voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 40,
+        "hoogsteVolgnummer": 41,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27693&did=2026D64186"
@@ -38393,7 +38393,7 @@
         "titel": "Vaststelling van de begrotingsstaat van het Mobiliteitsfonds voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 40,
+        "hoogsteVolgnummer": 41,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27710&did=2026D64214"
@@ -38640,7 +38640,7 @@
         "titel": "Vaststelling van de begrotingsstaten van het Ministerie van Volksgezondheid, Welzijn en Sport (XVI) voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 145,
+        "hoogsteVolgnummer": 146,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z26872&did=2026D62219"
@@ -38748,7 +38748,7 @@
         "titel": "Vaststelling van de begrotingsstaat van het Mobiliteitsfonds voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 40,
+        "hoogsteVolgnummer": 41,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27713&did=2026D64218"
@@ -39103,7 +39103,7 @@
         "titel": "Raad Algemene Zaken en Raad Buitenlandse Zaken ",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3532,
+        "hoogsteVolgnummer": 3533,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28131&did=2026D65130"
@@ -39314,7 +39314,7 @@
         "titel": "Raad Algemene Zaken en Raad Buitenlandse Zaken ",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3532,
+        "hoogsteVolgnummer": 3533,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28133&did=2026D65135"
@@ -39525,7 +39525,7 @@
         "titel": "Raad Algemene Zaken en Raad Buitenlandse Zaken ",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3532,
+        "hoogsteVolgnummer": 3533,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28129&did=2026D65129"
@@ -39736,7 +39736,7 @@
         "titel": "Raad Algemene Zaken en Raad Buitenlandse Zaken ",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3532,
+        "hoogsteVolgnummer": 3533,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28127&did=2026D65125"
@@ -39947,7 +39947,7 @@
         "titel": "Raad Algemene Zaken en Raad Buitenlandse Zaken ",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3532,
+        "hoogsteVolgnummer": 3533,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28124&did=2026D65116"
@@ -40158,7 +40158,7 @@
         "titel": "Raad Algemene Zaken en Raad Buitenlandse Zaken ",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3532,
+        "hoogsteVolgnummer": 3533,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28128&did=2026D65127"
@@ -40369,7 +40369,7 @@
         "titel": "Raad Algemene Zaken en Raad Buitenlandse Zaken ",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3532,
+        "hoogsteVolgnummer": 3533,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28126&did=2026D65123"
@@ -40580,7 +40580,7 @@
         "titel": "Raad Algemene Zaken en Raad Buitenlandse Zaken ",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3532,
+        "hoogsteVolgnummer": 3533,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28119&did=2026D65110"
@@ -40791,7 +40791,7 @@
         "titel": "Raad Algemene Zaken en Raad Buitenlandse Zaken ",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3532,
+        "hoogsteVolgnummer": 3533,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28120&did=2026D65111"
@@ -41002,7 +41002,7 @@
         "titel": "Raad Algemene Zaken en Raad Buitenlandse Zaken ",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 3532,
+        "hoogsteVolgnummer": 3533,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z28123&did=2026D65114"
@@ -42901,7 +42901,7 @@
         "titel": "Vaststelling van de begrotingsstaten van het Ministerie van Defensie (X) voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 126,
+        "hoogsteVolgnummer": 130,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z21751&did=2026D50032"
@@ -43359,7 +43359,7 @@
         "titel": "Vaststelling van de begrotingsstaten van het Ministerie van Justitie en Veiligheid (VI) voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 158,
+        "hoogsteVolgnummer": 159,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27906&did=2026D64659"
@@ -43570,7 +43570,7 @@
         "titel": "Vaststelling van de begrotingsstaten van het Ministerie van Justitie en Veiligheid (VI) voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 158,
+        "hoogsteVolgnummer": 159,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27904&did=2026D64657"
@@ -43781,7 +43781,7 @@
         "titel": "Vaststelling van de begrotingsstaten van het Ministerie van Justitie en Veiligheid (VI) voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 158,
+        "hoogsteVolgnummer": 159,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27900&did=2026D64653"
@@ -43992,7 +43992,7 @@
         "titel": "Vaststelling van de begrotingsstaten van het Ministerie van Justitie en Veiligheid (VI) voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 158,
+        "hoogsteVolgnummer": 159,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27894&did=2026D64647"
@@ -44203,7 +44203,7 @@
         "titel": "Vaststelling van de begrotingsstaten van het Ministerie van Justitie en Veiligheid (VI) voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 158,
+        "hoogsteVolgnummer": 159,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27892&did=2026D64645"
@@ -44414,7 +44414,7 @@
         "titel": "Vaststelling van de begrotingsstaten van het Ministerie van Justitie en Veiligheid (VI) voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 158,
+        "hoogsteVolgnummer": 159,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27891&did=2026D64644"
@@ -44625,7 +44625,7 @@
         "titel": "Vaststelling van de begrotingsstaten van het Ministerie van Justitie en Veiligheid (VI) voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 158,
+        "hoogsteVolgnummer": 159,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27890&did=2026D64643"
@@ -44836,7 +44836,7 @@
         "titel": "Vaststelling van de begrotingsstaten van het Ministerie van Justitie en Veiligheid (VI) voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 158,
+        "hoogsteVolgnummer": 159,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27889&did=2026D64642"
@@ -45047,7 +45047,7 @@
         "titel": "Vaststelling van de begrotingsstaten van het Ministerie van Justitie en Veiligheid (VI) voor het jaar 2027",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 158,
+        "hoogsteVolgnummer": 159,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z27888&did=2026D64641"

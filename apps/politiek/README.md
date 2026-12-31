@@ -54,7 +54,7 @@ kloppen.
 - Snapshot: 3.000 moties (van 67.170 in de bron)
 - Stemmingen: 2629 moties met één direct stemmingbesluit, 371 zonder
 - Fractieregels: 44.693 (17 fracties per besluit, 150 zetels)
-- Snapshot-datum: 29 december 2026
+- Snapshot-datum: 31 december 2026
 <!-- counts:end -->
 
 ## Near-real-time pad (phase 2)
