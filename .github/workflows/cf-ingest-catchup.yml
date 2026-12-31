@@ -1,0 +1,79 @@
+name: cf-ingest-catchup
+
+# DEC-006: Historical D1 bulk-load.
+#
+# Manual-only dispatch. POSTs /catchup on the Worker so it paginates
+# the full TK motion history from OData into D1. The Worker's default
+# maxPages=300 covers the ~269 pages at pageSize=250 needed for 67k
+# motions in a single invocation. Progress is persisted in
+# pipeline_state so a rerun resumes from catchup_next_skip rather
+# than restarting.
+#
+# Prerequisites:
+#   - vars.INGEST_WORKER_URL points at the deployed Worker.
+#   - secrets.CATCHUP_SECRET matches the Worker env's CATCHUP_SECRET
+#     (set on the Worker via `wrangler secret put CATCHUP_SECRET`).
+#   - D1 has migration 0003_catchup_state.sql applied.
+#
+# Fails closed on missing prerequisites. Never touches the 5-minute
+# delta-ingest watermark. Safe to run multiple times.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cf-ingest-catchup
+  cancel-in-progress: false
+
+jobs:
+  catchup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check prerequisites
+        id: prereqs
+        env:
+          INGEST_WORKER_URL: ${{ vars.INGEST_WORKER_URL }}
+          CATCHUP_SECRET: ${{ secrets.CATCHUP_SECRET }}
+        run: |
+          missing=""
+          [ -z "$INGEST_WORKER_URL" ] && missing="$missing INGEST_WORKER_URL(var)"
+          [ -z "$CATCHUP_SECRET" ] && missing="$missing CATCHUP_SECRET(secret)"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing prerequisites:$missing"
+            exit 1
+          fi
+
+      - name: POST /catchup
+        env:
+          INGEST_WORKER_URL: ${{ vars.INGEST_WORKER_URL }}
+          CATCHUP_SECRET: ${{ secrets.CATCHUP_SECRET }}
+        run: |
+          set -euo pipefail
+          # Hide the bearer token from any trace output.
+          auth_header="Authorization: Bearer $CATCHUP_SECRET"
+          response_file="$(mktemp)"
+          http_status=$(curl --silent --show-error --output "$response_file" \
+            --write-out "%{http_code}" \
+            --max-time 180 \
+            -X POST \
+            -H "$auth_header" \
+            "$INGEST_WORKER_URL/catchup")
+          echo "HTTP $http_status"
+          cat "$response_file"
+          echo ""
+          if [ "$http_status" != "200" ]; then
+            echo "::error::Catchup POST returned HTTP $http_status"
+            exit 1
+          fi
+
+      - name: Read /status after run
+        env:
+          INGEST_WORKER_URL: ${{ vars.INGEST_WORKER_URL }}
+        run: |
+          set -euo pipefail
+          curl --silent --show-error --max-time 10 "$INGEST_WORKER_URL/status"
+          echo ""
