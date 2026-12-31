@@ -19,6 +19,6 @@
     "better-sqlite3": "^11.10.0",
     "typescript": "^5.9.3",
     "vitest": "^2.1.9",
-    "wrangler": "^3.114.17"
+    "wrangler": "^4.177.0"
   }
 }
