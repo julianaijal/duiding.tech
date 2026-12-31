@@ -83,6 +83,8 @@ const urls: Url[] = [
   { path: "/privacy/", lastmod: fetchedAtIso },
   { path: "/zoeken/", lastmod: fetchedAtIso },
   { path: "/verkiezing/2025/", lastmod: fetchedAtIso },
+  { path: "/dossier/", lastmod: fetchedAtIso },
+  { path: "/fractie/", lastmod: fetchedAtIso },
   { path: "/kabinetsadvies/", lastmod: fetchedAtIso },
   { path: "/uitslag/krap/", lastmod: fetchedAtIso },
   ...wetData.wetten.map((w: { stbId: string }) => ({
