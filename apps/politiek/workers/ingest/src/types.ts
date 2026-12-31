@@ -166,6 +166,28 @@ export interface CatchupResult {
   nextSkip: number;
 }
 
+/**
+ * One queue message describing one page of catch-up work.
+ * The consumer picks up a message, fetches the page at `skip`, upserts,
+ * and enqueues the next skip unless the source is exhausted.
+ */
+export interface CatchupMessage {
+  skip: number;
+}
+
+/**
+ * Result of processing a single catch-up page. Mirrors `CatchupResult`
+ * for the per-page scope: counts are for this message only.
+ */
+export interface CatchupPageResult {
+  motionsWritten: number;
+  /** Rows returned by OData on this page. A short page (< pageSize) means
+   *  source is exhausted and the consumer should NOT enqueue a next skip. */
+  rowsOnPage: number;
+  completed: boolean;
+  nextSkip: number;
+}
+
 export interface RunResult {
   fetched: number;
   inserted: number;
