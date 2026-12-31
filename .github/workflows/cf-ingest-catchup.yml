@@ -1,19 +1,27 @@
 name: cf-ingest-catchup
 
-# DEC-006: Historical D1 bulk-load.
+# DEC-006: Historical D1 bulk-load, queue-driven after the reopen on
+# 2026-12-31. POST /catchup enqueues one page message and returns 202.
+# The Worker's queue consumer processes one page per invocation and
+# enqueues the next skip until the source is exhausted, so the
+# subrequest ceiling (hit live on 2026-12-31 after 2 pages inline)
+# never bites again.
 #
-# Manual-only dispatch. POSTs /catchup on the Worker so it paginates
-# the full TK motion history from OData into D1. The Worker's default
-# maxPages=300 covers the ~269 pages at pageSize=250 needed for 67k
-# motions in a single invocation. Progress is persisted in
-# pipeline_state so a rerun resumes from catchup_next_skip rather
-# than restarting.
+# This workflow fires the start message then polls /status until
+# catchupCompletedAt is set, with a 50-min cap. Progress is durable:
+# if the cap trips, a second dispatch is safe and resumes from
+# catchup_next_skip. A second dispatch while the queue is still
+# draining is a no-op because /catchup also no-ops on an already-
+# completed run and an un-completed run with an in-flight message
+# simply gets a duplicate enqueue (processCatchupPage is idempotent).
 #
 # Prerequisites:
 #   - vars.INGEST_WORKER_URL points at the deployed Worker.
 #   - secrets.CATCHUP_SECRET matches the Worker env's CATCHUP_SECRET
-#     (set on the Worker via `wrangler secret put CATCHUP_SECRET`).
+#     (set on the Worker via wrangler secret put CATCHUP_SECRET).
 #   - D1 has migration 0003_catchup_state.sql applied.
+#   - The Cloudflare queue duiding-politiek-catchup exists on the
+#     account (operator step: wrangler queues create).
 #
 # Fails closed on missing prerequisites. Never touches the 5-minute
 # delta-ingest watermark. Safe to run multiple times.
@@ -31,7 +39,7 @@ concurrency:
 jobs:
   catchup:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 55
     steps:
       - name: Check prerequisites
         id: prereqs
@@ -47,33 +55,61 @@ jobs:
             exit 1
           fi
 
-      - name: POST /catchup
+      - name: Enqueue start message via POST /catchup
         env:
           INGEST_WORKER_URL: ${{ vars.INGEST_WORKER_URL }}
           CATCHUP_SECRET: ${{ secrets.CATCHUP_SECRET }}
         run: |
           set -euo pipefail
-          # Hide the bearer token from any trace output.
           auth_header="Authorization: Bearer $CATCHUP_SECRET"
           response_file="$(mktemp)"
           http_status=$(curl --silent --show-error --output "$response_file" \
             --write-out "%{http_code}" \
-            --max-time 180 \
+            --max-time 30 \
             -X POST \
             -H "$auth_header" \
             "$INGEST_WORKER_URL/catchup")
           echo "HTTP $http_status"
           cat "$response_file"
           echo ""
-          if [ "$http_status" != "200" ]; then
-            echo "::error::Catchup POST returned HTTP $http_status"
-            exit 1
-          fi
+          case "$http_status" in
+            200|202) ;;
+            *)
+              echo "::error::Catchup enqueue returned HTTP $http_status"
+              exit 1
+              ;;
+          esac
 
-      - name: Read /status after run
+      - name: Poll /status until catchupCompletedAt
         env:
           INGEST_WORKER_URL: ${{ vars.INGEST_WORKER_URL }}
         run: |
           set -euo pipefail
+          # Poll every 30 seconds. 100 iterations caps the step at
+          # ~50 minutes. If the cap trips the workflow succeeds the
+          # enqueue step but fails here, and a second dispatch resumes
+          # cleanly.
+          max_iter=100
+          for i in $(seq 1 $max_iter); do
+            body=$(curl --silent --show-error --max-time 10 "$INGEST_WORKER_URL/status")
+            pages=$(echo "$body" | jq -r '.catchupPagesFetched')
+            rows=$(echo "$body" | jq -r '.catchupMotionsWritten')
+            next_skip=$(echo "$body" | jq -r '.catchupNextSkip')
+            completed_at=$(echo "$body" | jq -r '.catchupCompletedAt // ""')
+            echo "iter=$i pages=$pages rows=$rows nextSkip=$next_skip completed=$completed_at"
+            if [ -n "$completed_at" ]; then
+              echo "::notice::Catchup completed at $completed_at ($rows motions in $pages pages)"
+              exit 0
+            fi
+            sleep 30
+          done
+          echo "::error::Catchup still in progress after $max_iter iterations. Re-dispatch to continue."
+          exit 1
+
+      - name: Final /status snapshot
+        if: always()
+        env:
+          INGEST_WORKER_URL: ${{ vars.INGEST_WORKER_URL }}
+        run: |
           curl --silent --show-error --max-time 10 "$INGEST_WORKER_URL/status"
           echo ""
