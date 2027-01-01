@@ -35,7 +35,6 @@ export function normalizeMotions(zaken: ODataZaak[]): NormalizedBatch {
       afgedaan: zaak.Afgedaan ? 1 : 0,
       kabinetsappreciatie: zaak.Kabinetsappreciatie,
       verwijderd: zaak.Verwijderd === true ? 1 : 0,
-      raw_json: JSON.stringify(zaak),
     });
 
     for (const besluit of zaak.Besluit ?? []) {
@@ -62,7 +61,6 @@ export function normalizeMotions(zaken: ODataZaak[]): NormalizedBatch {
         zetels_overig: summary.zetelCounts.overig,
         gewijzigd_op,
         verwijderd: 0,
-        raw_json: JSON.stringify(besluit),
       });
 
       factions.push(...summary.fracties);

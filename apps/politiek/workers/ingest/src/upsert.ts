@@ -113,15 +113,15 @@ const MOTION_INSERT_SQL = `
 INSERT INTO motions (
   id, nummer, soort, titel, citeertitel, onderwerp, status, behandelstatus,
   vergaderjaar, gestart_op, gewijzigd_op, afgedaan, kabinetsappreciatie,
-  verwijderd, raw_json
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  verwijderd
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 `;
 
 const MOTION_UPDATE_SQL = `
 UPDATE motions SET
   nummer = ?, soort = ?, titel = ?, citeertitel = ?, onderwerp = ?, status = ?,
   behandelstatus = ?, vergaderjaar = ?, gestart_op = ?, gewijzigd_op = ?,
-  afgedaan = ?, kabinetsappreciatie = ?, verwijderd = ?, raw_json = ?,
+  afgedaan = ?, kabinetsappreciatie = ?, verwijderd = ?,
   updated_at = CURRENT_TIMESTAMP
 WHERE id = ?
 `;
@@ -131,8 +131,8 @@ INSERT INTO votes (
   besluit_id, motion_id, agendapunt_id, besluit_soort, stemming_soort,
   besluit_tekst, opmerking, status, voor, tegen, niet_deelgenomen, overig,
   total, zetels_voor, zetels_tegen, zetels_niet_deelgenomen, zetels_overig,
-  gewijzigd_op, verwijderd, raw_json
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  gewijzigd_op, verwijderd
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 `;
 
 const VOTE_UPDATE_SQL = `
@@ -141,7 +141,7 @@ UPDATE votes SET
   besluit_tekst = ?, opmerking = ?, status = ?, voor = ?, tegen = ?,
   niet_deelgenomen = ?, overig = ?, total = ?, zetels_voor = ?, zetels_tegen = ?,
   zetels_niet_deelgenomen = ?, zetels_overig = ?, gewijzigd_op = ?,
-  verwijderd = ?, raw_json = ?, updated_at = CURRENT_TIMESTAMP
+  verwijderd = ?, updated_at = CURRENT_TIMESTAMP
 WHERE besluit_id = ?
 `;
 
@@ -158,7 +158,6 @@ function motionInsertBinds(row: MotionRow): unknown[] {
     row.id, row.nummer, row.soort, row.titel, row.citeertitel, row.onderwerp,
     row.status, row.behandelstatus, row.vergaderjaar, row.gestart_op,
     row.gewijzigd_op, row.afgedaan, row.kabinetsappreciatie, row.verwijderd,
-    row.raw_json,
   ];
 }
 
@@ -166,7 +165,7 @@ function motionUpdateBinds(row: MotionRow): unknown[] {
   return [
     row.nummer, row.soort, row.titel, row.citeertitel, row.onderwerp, row.status,
     row.behandelstatus, row.vergaderjaar, row.gestart_op, row.gewijzigd_op,
-    row.afgedaan, row.kabinetsappreciatie, row.verwijderd, row.raw_json,
+    row.afgedaan, row.kabinetsappreciatie, row.verwijderd,
     row.id,
   ];
 }
@@ -177,7 +176,7 @@ function voteInsertBinds(row: VoteRow): unknown[] {
     row.stemming_soort, row.besluit_tekst, row.opmerking, row.status,
     row.voor, row.tegen, row.niet_deelgenomen, row.overig, row.total,
     row.zetels_voor, row.zetels_tegen, row.zetels_niet_deelgenomen,
-    row.zetels_overig, row.gewijzigd_op, row.verwijderd, row.raw_json,
+    row.zetels_overig, row.gewijzigd_op, row.verwijderd,
   ];
 }
 
@@ -187,7 +186,7 @@ function voteUpdateBinds(row: VoteRow): unknown[] {
     row.besluit_tekst, row.opmerking, row.status, row.voor, row.tegen,
     row.niet_deelgenomen, row.overig, row.total, row.zetels_voor,
     row.zetels_tegen, row.zetels_niet_deelgenomen, row.zetels_overig,
-    row.gewijzigd_op, row.verwijderd, row.raw_json, row.besluit_id,
+    row.gewijzigd_op, row.verwijderd, row.besluit_id,
   ];
 }
 
