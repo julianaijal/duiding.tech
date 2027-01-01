@@ -33,6 +33,10 @@ export interface StatusResponse {
   catchupNextSkip: number | null;
   catchupPagesFetched: number | null;
   catchupMotionsWritten: number | null;
+  /** Wall-clock of the most recent catch-up page write. NULL while no
+   *  catch-up has started, when the current catch-up began before
+   *  migration 0004, or when no page has been written yet. */
+  catchupLastProgressAt: string | null;
 }
 
 /**
@@ -65,6 +69,7 @@ export function computeStatus(
     catchupNextSkip: state.catchup_next_skip ?? null,
     catchupPagesFetched: state.catchup_pages_fetched ?? null,
     catchupMotionsWritten: state.catchup_motions_written ?? null,
+    catchupLastProgressAt: state.catchup_last_progress_at ?? null,
   };
 }
 
