@@ -81,7 +81,6 @@ export interface MotionRow {
   afgedaan: number; // 0/1
   kabinetsappreciatie: string | null;
   verwijderd: number; // 0/1
-  raw_json: string;
 }
 
 export interface VoteRow {
@@ -104,7 +103,6 @@ export interface VoteRow {
   zetels_overig: number;
   gewijzigd_op: string; // propagated from parent motion for version checks
   verwijderd: number;
-  raw_json: string;
 }
 
 export interface FactionRow {
