@@ -83,17 +83,61 @@ async function handleCatchupMessage(
   env: Env,
 ): Promise<void> {
   const { skip } = message.body;
-  const page = await processCatchupPage(env.INGEST_DB, skip);
-  // Enqueue the next page BEFORE ack so a failed send() retries this
-  // whole message (processing is idempotent via upsertBatch's version
-  // guard). The 2026-12-31 silent stall at skip=36500 traced back to an
-  // ack-before-enqueue ordering that dropped the chain on a single
-  // failed send with no retry. The scheduled watchdog is a further
-  // backstop for failure modes outside this function's reach.
-  if (!page.completed) {
-    await env.CATCHUP_QUEUE.send({ skip: page.nextSkip });
+  try {
+    const page = await processCatchupPage(env.INGEST_DB, skip);
+    // Enqueue the next page BEFORE ack so a failed send() retries this
+    // whole message (processing is idempotent via upsertBatch's version
+    // guard). The 2026-12-31 silent stall at skip=36500 traced back to
+    // an ack-before-enqueue ordering that dropped the chain on a single
+    // failed send with no retry. The scheduled watchdog is a further
+    // backstop for failure modes outside this function's reach.
+    if (!page.completed) {
+      await env.CATCHUP_QUEUE.send({ skip: page.nextSkip });
+    }
+    message.ack();
+  } catch (err) {
+    if (isD1CapacityError(err)) {
+      // D1 Free-tier caps (daily 100k row writes, 5 GB per database)
+      // do not resolve within Cloudflare's queue retry window. Retrying
+      // only burns budget and fills the tail log with the same error.
+      // Ack without enqueuing: the chain pauses here, and the scheduled
+      // watchdog re-nudges on every 5-min cron, which becomes a
+      // successful enqueue as soon as the cap resets (midnight UTC for
+      // daily writes, or an operator action for the storage cap).
+      console.log(
+        "catchup paused: D1 capacity exhausted at skip=",
+        skip,
+        "-",
+        err instanceof Error ? err.message : String(err),
+      );
+      message.ack();
+      return;
+    }
+    throw err;
   }
-  message.ack();
+}
+
+/**
+ * True for errors D1 throws when a Free-tier cap blocks a write. Matches
+ * the two known wordings as of 01-01-2027:
+ *   "D1_ERROR: Exceeded maximum DB size" (storage cap)
+ *   "Your account has exceeded D1's free tier daily row write limit"
+ *   (daily row-write cap, error code 7500)
+ * A simple substring test is deliberate: the Worker runtime does not
+ * surface Cloudflare's numeric error codes on D1 exceptions, so matching
+ * on wording is the contract we have. Widened generously so a minor
+ * wording tweak on Cloudflare's side still classifies correctly.
+ */
+export function isD1CapacityError(err: unknown): boolean {
+  const message = err instanceof Error ? err.message : String(err);
+  if (!message.includes("D1")) return false;
+  const lower = message.toLowerCase();
+  return (
+    lower.includes("exceeded") ||
+    lower.includes("maximum db size") ||
+    lower.includes("daily") ||
+    lower.includes("limit")
+  );
 }
 
 async function handleCatchupRequest(request: Request, env: Env): Promise<Response> {
