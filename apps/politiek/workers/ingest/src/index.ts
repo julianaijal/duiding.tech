@@ -13,6 +13,7 @@ import { runIngest } from "./ingest.js";
 import { readState, recordCatchupStart } from "./state.js";
 import { handleStatusRequest } from "./status.js";
 import type { CatchupMessage } from "./types.js";
+import { runCatchupWatchdog } from "./watchdog.js";
 
 export interface Env {
   INGEST_DB: D1Database;
@@ -33,6 +34,20 @@ export default {
       runIngest(env.INGEST_DB).catch((err) => {
         console.error("ingest run failed:", err);
       }),
+    );
+    // Catch-up watchdog: costs one extra D1 read per cron fire when no
+    // catch-up is in flight, one D1 read + one queue send when a stall
+    // is detected. Does not block the delta-ingest above.
+    ctx.waitUntil(
+      runCatchupWatchdog(env.INGEST_DB, env.CATCHUP_QUEUE)
+        .then((result) => {
+          if (result.action === "nudged") {
+            console.log("catchup watchdog:", result.reason);
+          }
+        })
+        .catch((err) => {
+          console.error("catchup watchdog failed:", err);
+        }),
     );
   },
 
@@ -69,13 +84,16 @@ async function handleCatchupMessage(
 ): Promise<void> {
   const { skip } = message.body;
   const page = await processCatchupPage(env.INGEST_DB, skip);
-  // Ack unconditionally: processCatchupPage is idempotent via
-  // upsertBatch's version guard, so a retry of a partially-written
-  // page can only no-op its already-written rows.
-  message.ack();
+  // Enqueue the next page BEFORE ack so a failed send() retries this
+  // whole message (processing is idempotent via upsertBatch's version
+  // guard). The 2026-12-31 silent stall at skip=36500 traced back to an
+  // ack-before-enqueue ordering that dropped the chain on a single
+  // failed send with no retry. The scheduled watchdog is a further
+  // backstop for failure modes outside this function's reach.
   if (!page.completed) {
     await env.CATCHUP_QUEUE.send({ skip: page.nextSkip });
   }
+  message.ack();
 }
 
 async function handleCatchupRequest(request: Request, env: Env): Promise<Response> {
