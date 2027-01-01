@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-31T12:29:27.327Z",
+  "fetchedAt": "2027-01-01T12:55:05.040Z",
   "source": "https://gegevensmagazijn.tweedekamer.nl/OData/v4/2.0/Zaak",
   "filter": "Soort eq 'Motie'",
   "orderby": "GestartOp desc",
@@ -319061,7 +319061,7 @@
         "titel": "Informatie- en communicatietechnologie (ICT)",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1597,
+        "hoogsteVolgnummer": 1598,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z19889&did=2026D46009"
@@ -321665,7 +321665,7 @@
         "titel": "Informatie- en communicatietechnologie (ICT)",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1597,
+        "hoogsteVolgnummer": 1598,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z19887&did=2026D46006"
@@ -323847,7 +323847,7 @@
         "titel": "Informatie- en communicatietechnologie (ICT)",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1597,
+        "hoogsteVolgnummer": 1598,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z19888&did=2026D46008"
@@ -326276,7 +326276,7 @@
         "titel": "Informatie- en communicatietechnologie (ICT)",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1597,
+        "hoogsteVolgnummer": 1598,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z19890&did=2026D46011"
@@ -485296,7 +485296,7 @@
         "titel": "Dierenwelzijn",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1495,
+        "hoogsteVolgnummer": 1496,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z14345&did=2026D32132"
@@ -491945,7 +491945,7 @@
         "titel": "Dierenwelzijn",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1495,
+        "hoogsteVolgnummer": 1496,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z14342&did=2026D32128"
@@ -494055,7 +494055,7 @@
         "titel": "Dierenwelzijn",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1495,
+        "hoogsteVolgnummer": 1496,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z14338&did=2026D32123"
@@ -494477,7 +494477,7 @@
         "titel": "Dierenwelzijn",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1495,
+        "hoogsteVolgnummer": 1496,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z14332&did=2026D32116"
@@ -495954,7 +495954,7 @@
         "titel": "Dierenwelzijn",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1495,
+        "hoogsteVolgnummer": 1496,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z14341&did=2026D32127"
@@ -498136,7 +498136,7 @@
         "titel": "Dierenwelzijn",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1495,
+        "hoogsteVolgnummer": 1496,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z14346&did=2026D32133"
@@ -498558,7 +498558,7 @@
         "titel": "Dierenwelzijn",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1495,
+        "hoogsteVolgnummer": 1496,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z14333&did=2026D32117"
@@ -498980,7 +498980,7 @@
         "titel": "Dierenwelzijn",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1495,
+        "hoogsteVolgnummer": 1496,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z14331&did=2026D32115"
@@ -499402,7 +499402,7 @@
         "titel": "Dierenwelzijn",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1495,
+        "hoogsteVolgnummer": 1496,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z14329&did=2026D32114"
@@ -500246,7 +500246,7 @@
         "titel": "Dierenwelzijn",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1495,
+        "hoogsteVolgnummer": 1496,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z14335&did=2026D32119"
@@ -501759,7 +501759,7 @@
         "titel": "Dierenwelzijn",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1495,
+        "hoogsteVolgnummer": 1496,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z14337&did=2026D32122"
@@ -501970,7 +501970,7 @@
         "titel": "Dierenwelzijn",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1495,
+        "hoogsteVolgnummer": 1496,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z14340&did=2026D32126"
@@ -502639,7 +502639,7 @@
         "titel": "Dierenwelzijn",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1495,
+        "hoogsteVolgnummer": 1496,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z14334&did=2026D32118"
@@ -503483,7 +503483,7 @@
         "titel": "Dierenwelzijn",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1495,
+        "hoogsteVolgnummer": 1496,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z14339&did=2026D32125"
@@ -503694,7 +503694,7 @@
         "titel": "Dierenwelzijn",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1495,
+        "hoogsteVolgnummer": 1496,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z14336&did=2026D32121"
@@ -505840,7 +505840,7 @@
         "titel": "Dierenwelzijn",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1495,
+        "hoogsteVolgnummer": 1496,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z14344&did=2026D32131"
@@ -521752,7 +521752,7 @@
         "titel": "Dierenwelzijn",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1495,
+        "hoogsteVolgnummer": 1496,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z13784&did=2026D30980"
@@ -524742,7 +524742,7 @@
         "titel": "Dierenwelzijn",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1495,
+        "hoogsteVolgnummer": 1496,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z13800&did=2026D31003"
@@ -527979,7 +527979,7 @@
         "titel": "Dierenwelzijn",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1495,
+        "hoogsteVolgnummer": 1496,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z13791&did=2026D30994"
@@ -528015,7 +528015,7 @@
         "titel": "Dierenwelzijn",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1495,
+        "hoogsteVolgnummer": 1496,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z13785&did=2026D30982"
@@ -529528,7 +529528,7 @@
         "titel": "Dierenwelzijn",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1495,
+        "hoogsteVolgnummer": 1496,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z13797&did=2026D31000"
@@ -529950,7 +529950,7 @@
         "titel": "Dierenwelzijn",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1495,
+        "hoogsteVolgnummer": 1496,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z13793&did=2026D30996"
@@ -532132,7 +532132,7 @@
         "titel": "Dierenwelzijn",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1495,
+        "hoogsteVolgnummer": 1496,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z13796&did=2026D30999"
@@ -532765,7 +532765,7 @@
         "titel": "Dierenwelzijn",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1495,
+        "hoogsteVolgnummer": 1496,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z13788&did=2026D30990"
@@ -533187,7 +533187,7 @@
         "titel": "Dierenwelzijn",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1495,
+        "hoogsteVolgnummer": 1496,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z13787&did=2026D30989"
@@ -535930,7 +535930,7 @@
         "titel": "Dierenwelzijn",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1495,
+        "hoogsteVolgnummer": 1496,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z13794&did=2026D30997"
@@ -535966,7 +535966,7 @@
         "titel": "Dierenwelzijn",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1495,
+        "hoogsteVolgnummer": 1496,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z13795&did=2026D30998"
@@ -536599,7 +536599,7 @@
         "titel": "Dierenwelzijn",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1495,
+        "hoogsteVolgnummer": 1496,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z13790&did=2026D30993"
@@ -542790,7 +542790,7 @@
         "titel": "Dierenwelzijn",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1495,
+        "hoogsteVolgnummer": 1496,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z13786&did=2026D30988"
@@ -543423,7 +543423,7 @@
         "titel": "Dierenwelzijn",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1495,
+        "hoogsteVolgnummer": 1496,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z13802&did=2026D31005"
@@ -543845,7 +543845,7 @@
         "titel": "Dierenwelzijn",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1495,
+        "hoogsteVolgnummer": 1496,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z13804&did=2026D31009"
@@ -544056,7 +544056,7 @@
         "titel": "Dierenwelzijn",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1495,
+        "hoogsteVolgnummer": 1496,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z13789&did=2026D30992"
@@ -544128,7 +544128,7 @@
         "titel": "Dierenwelzijn",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1495,
+        "hoogsteVolgnummer": 1496,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z13799&did=2026D31002"
@@ -544550,7 +544550,7 @@
         "titel": "Dierenwelzijn",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1495,
+        "hoogsteVolgnummer": 1496,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z13783&did=2026D30979"
@@ -545430,7 +545430,7 @@
         "titel": "Dierenwelzijn",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1495,
+        "hoogsteVolgnummer": 1496,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z13792&did=2026D30995"
@@ -547401,7 +547401,7 @@
         "titel": "Dierenwelzijn",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1495,
+        "hoogsteVolgnummer": 1496,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z13801&did=2026D31004"
@@ -549758,7 +549758,7 @@
         "titel": "Dierenwelzijn",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1495,
+        "hoogsteVolgnummer": 1496,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z13803&did=2026D31007"
@@ -551868,7 +551868,7 @@
         "titel": "Dierenwelzijn",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1495,
+        "hoogsteVolgnummer": 1496,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z13798&did=2026D31001"
@@ -558782,7 +558782,7 @@
         "titel": "Informatie- en communicatietechnologie (ICT)",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1597,
+        "hoogsteVolgnummer": 1598,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z13510&did=2026D30506"
@@ -560331,7 +560331,7 @@
         "titel": "Informatie- en communicatietechnologie (ICT)",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1597,
+        "hoogsteVolgnummer": 1598,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z13513&did=2026D30509"
@@ -561422,7 +561422,7 @@
         "titel": "Informatie- en communicatietechnologie (ICT)",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1597,
+        "hoogsteVolgnummer": 1598,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z13511&did=2026D30507"
@@ -561669,7 +561669,7 @@
         "titel": "Informatie- en communicatietechnologie (ICT)",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1597,
+        "hoogsteVolgnummer": 1598,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z13515&did=2026D30511"
@@ -564201,7 +564201,7 @@
         "titel": "Informatie- en communicatietechnologie (ICT)",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1597,
+        "hoogsteVolgnummer": 1598,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z13516&did=2026D30512"
@@ -567474,7 +567474,7 @@
         "titel": "Informatie- en communicatietechnologie (ICT)",
         "citeertitel": "",
         "afgesloten": false,
-        "hoogsteVolgnummer": 1597,
+        "hoogsteVolgnummer": 1598,
         "kamer": "Tweede Kamer"
       },
       "url": "https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z13514&did=2026D30510"
