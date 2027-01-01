@@ -379,6 +379,15 @@ Items in this section are not scheduled. They move to "Next steps" only when the
 
 Record of strategic choices made on the project. Each entry has an ID, date, the choice in one sentence, alternatives considered, the reason, the trigger that would reopen it, and a pointer to full reasoning. Newest first. Status marker is one of **COMMITTED** (chosen and in effect), **SUPERSEDED** (replaced by a later DEC) or **DEPRECATED** (abandoned without replacement). This log is retrospective only up to its first entry; earlier choices live in the Phase sections and in git history.
 
+### DEC-008 (01-01-2027): Drop raw_json from D1 schema to stay on Free tier
+
+- **Status**: COMMITTED
+- **Decision**: Drop `raw_json` from `motions` and `votes`. Store only the normalized columns the worker and the site actually read.
+- **Alternatives considered**: (a) Upgrade to Workers Paid (`$5/mo`), which lifts D1's per-database storage cap. Rejected for now because the "in principe €0" cost target in DEC-006 is still load-bearing, and the raw blob has no reader to justify the recurring spend. (b) Keep `raw_json` but compress it or strip low-value fields. Rejected as a workaround: the blob has zero readers, so any effort spent shaping it is effort on dead weight.
+- **Why**: on 01-01-2027 at 41250 motions the D1 database hit `D1_ERROR: Exceeded maximum DB size`, breaking every queue-driven upsertBatch call and stalling both catch-up and delta-ingest writes. The `raw_json` column stored the full OData entity per row as a "just in case" blob but nothing in the worker, the site, or the ingest tests actually reads it. Normalized columns are the real source of truth, and TK OData is the ultimate fallback if a raw record is ever needed.
+- **Trigger to reopen**: a concrete reader for the raw OData blob lands (for example, a debugging workflow that needs byte-for-byte replay), OR the D1 Free-tier storage cap changes in a way that makes the space reclamation moot.
+- **Reference**: migration `apps/politiek/workers/ingest/migrations/0005_drop_raw_json.sql`, code change in `src/upsert.ts`, `src/transform.ts`, `src/types.ts`. If 0005 itself fails on the over-cap production DB, the operator path is to destroy and recreate the D1 database and re-run catch-up on the new schema.
+
 ### DEC-007 (30-12-2026): Canonical domain switch to politiekeduiding.nl
 
 - **Status**: COMMITTED (phases 1-6 shipped 30-12-2026)
