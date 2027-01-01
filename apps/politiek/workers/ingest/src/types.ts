@@ -153,6 +153,11 @@ export interface PipelineState {
   catchup_next_skip?: number;
   catchup_pages_fetched?: number;
   catchup_motions_written?: number;
+  // Wall-clock of the most recent catch-up page write (migration 0004).
+  // NULL means either (a) no progress yet under this schema, or (b) the
+  // current catch-up started before 0004 was applied. Watchdog callers
+  // fall back to catchup_started_at in both cases.
+  catchup_last_progress_at?: string | null;
 }
 
 export interface CatchupResult {
