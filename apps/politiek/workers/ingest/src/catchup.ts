@@ -82,6 +82,7 @@ export async function processCatchupPage(
     nextSkip,
     pagesDelta: 1,
     motionsDelta: motions.length,
+    now: now(),
   });
 
   const completed = motions.length < pageSize;

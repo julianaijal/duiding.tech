@@ -15,6 +15,7 @@ export async function readState(db: IngestDB): Promise<PipelineState> {
       `SELECT watermark, last_success_at, last_error_at, last_error_msg,
               last_run_entries, runs_count,
               catchup_started_at, catchup_completed_at,
+              catchup_last_progress_at,
               COALESCE(catchup_next_skip, 0) AS catchup_next_skip,
               COALESCE(catchup_pages_fetched, 0) AS catchup_pages_fetched,
               COALESCE(catchup_motions_written, 0) AS catchup_motions_written
@@ -22,16 +23,28 @@ export async function readState(db: IngestDB): Promise<PipelineState> {
     )
     .first<PipelineState>()
     .catch(async () => {
-      // Columns missing (migration 0003 not applied): fall back to the
-      // phase-1 columns and let the status endpoint surface undefined
-      // catch-up fields instead of crashing the Worker.
+      // 0004 not applied yet: drop the new column, keep the 0003 shape.
       return db
         .prepare(
           `SELECT watermark, last_success_at, last_error_at, last_error_msg,
-                  last_run_entries, runs_count
+                  last_run_entries, runs_count,
+                  catchup_started_at, catchup_completed_at,
+                  COALESCE(catchup_next_skip, 0) AS catchup_next_skip,
+                  COALESCE(catchup_pages_fetched, 0) AS catchup_pages_fetched,
+                  COALESCE(catchup_motions_written, 0) AS catchup_motions_written
            FROM pipeline_state WHERE id = 1`,
         )
-        .first<PipelineState>();
+        .first<PipelineState>()
+        .catch(async () => {
+          // 0003 also missing: fall back to phase-1 columns.
+          return db
+            .prepare(
+              `SELECT watermark, last_success_at, last_error_at, last_error_msg,
+                      last_run_entries, runs_count
+               FROM pipeline_state WHERE id = 1`,
+            )
+            .first<PipelineState>();
+        });
     });
   if (row) return row;
   // Defensive: if the singleton row is missing (should not happen after
@@ -105,18 +118,36 @@ export async function recordCatchupStart(
 
 export async function recordCatchupProgress(
   db: IngestDB,
-  args: { nextSkip: number; pagesDelta: number; motionsDelta: number },
+  args: { nextSkip: number; pagesDelta: number; motionsDelta: number; now?: string },
 ): Promise<void> {
-  await db
-    .prepare(
-      `UPDATE pipeline_state SET
-         catchup_next_skip = ?,
-         catchup_pages_fetched = catchup_pages_fetched + ?,
-         catchup_motions_written = catchup_motions_written + ?
-       WHERE id = 1`,
-    )
-    .bind(args.nextSkip, args.pagesDelta, args.motionsDelta)
-    .run();
+  const nowIso = args.now ?? new Date().toISOString();
+  // Stamp catchup_last_progress_at on every progress write so the
+  // watchdog can measure time-since-progress. Falls back to the
+  // 0003-era statement if 0004 has not been applied yet.
+  try {
+    await db
+      .prepare(
+        `UPDATE pipeline_state SET
+           catchup_next_skip = ?,
+           catchup_pages_fetched = catchup_pages_fetched + ?,
+           catchup_motions_written = catchup_motions_written + ?,
+           catchup_last_progress_at = ?
+         WHERE id = 1`,
+      )
+      .bind(args.nextSkip, args.pagesDelta, args.motionsDelta, nowIso)
+      .run();
+  } catch {
+    await db
+      .prepare(
+        `UPDATE pipeline_state SET
+           catchup_next_skip = ?,
+           catchup_pages_fetched = catchup_pages_fetched + ?,
+           catchup_motions_written = catchup_motions_written + ?
+         WHERE id = 1`,
+      )
+      .bind(args.nextSkip, args.pagesDelta, args.motionsDelta)
+      .run();
+  }
 }
 
 export async function recordCatchupCompleted(
